@@ -1,0 +1,3070 @@
+@import './tokens.css';
+
+/* ------------------------------------------------------------------ base --- */
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--pl-ink);
+  color: var(--pl-text);
+  font-family: var(--pl-font);
+  -webkit-font-smoothing: antialiased;
+  /* Un gioco a trascinamento non deve mai far scrollare o zoomare la pagina. */
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pl-brand);
+  outline-offset: 3px;
+  border-radius: var(--pl-radius-sm);
+}
+
+.pl-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Testo per soli lettori di schermo. */
+.pl-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---------------------------------------------------------------- schermo --- */
+.pl-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pl-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 20px 28px;
+}
+
+/* --------------------------------------------------------------- pulsanti --- */
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;              /* bersaglio tattile generoso */
+  padding: 0 24px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface-2);
+  color: var(--pl-text);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+  transition: transform var(--pl-t-instant) var(--pl-ease-out),
+              background var(--pl-t-fast) var(--pl-ease-out);
+}
+.pl-btn:active { transform: scale(0.97); }
+
+.pl-btn--primario {
+  background: linear-gradient(180deg, var(--pl-brand), var(--pl-brand-deep));
+  color: #1a1405;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 64px;
+  box-shadow: var(--pl-shadow-lift);
+}
+
+.pl-btn--fantasma { background: transparent; color: var(--pl-text-dim); }
+.pl-btn--fantasma:hover { color: var(--pl-text); }
+
+.pl-btn--largo { width: 100%; }
+
+/* -------------------------------------------------------------------- hud --- */
+.pl-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 10px;
+}
+
+.pl-hud__punteggio { text-align: left; }
+.pl-hud__record { text-align: right; }
+
+.pl-hud__etichetta {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+
+.pl-hud__valore {
+  display: block;
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--pl-brand);
+}
+
+.pl-hud__valore--piccolo { font-size: 18px; color: var(--pl-text-dim); }
+
+.pl-hud__menu {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pl-surface);
+  color: var(--pl-text-dim);
+}
+
+/* --------------------------------------------------------------- catena --- */
+.pl-catena {
+  padding: 0 18px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* L'avviso di ultima chiamata va a capo sotto la barra invece di stringerla: la
+     barra e' l'informazione principale e non deve rimpicciolirsi quando compare. */
+  flex-wrap: wrap;
+}
+
+/* La riga della Catena a riposo: la barra si fa piu' discreta e accanto compare la
+   frase che dice come accenderla. */
+.pl-catena--riposo .pl-catena__barra { opacity: 0.55; }
+.pl-catena__spunto {
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--pl-text-faint);
+  white-space: nowrap;
+}
+
+.pl-catena__barra {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pl-surface);
+  overflow: hidden;
+}
+
+.pl-catena__riempimento {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pl-block-2), var(--pl-brand), var(--pl-block-1));
+  transition: width var(--pl-t-base) var(--pl-ease-out);
+}
+
+.pl-catena__valore {
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--pl-text-dim);
+  min-width: 46px;
+  text-align: right;
+}
+.pl-catena__valore--attiva { color: var(--pl-brand); }
+
+/* --------------------------------------------------------------- plancia --- */
+/* La plancia prende lo spazio che avanza, ma il tray non deve mai schiacciarsi:
+   su schermi bassi si stringe la plancia, non i pezzi da prendere in mano. */
+/* IL TAVOLO SI ADATTA ALLO SPAZIO CHE HA, e non a una frazione dello schermo.
+
+   Prima la plancia era limitata solo da `min(96vw, 58vh)`: una misura presa dal
+   viewport, che pero' non sa che cosa altro c'e' sullo schermo. Nei livelli ci sono in
+   piu' la fascia dell'obiettivo e l'avviso della Catena, e su uno schermo da 360x640 il
+   blocco del tavolo diventava alto 416px in uno spazio di 355. Sbordava di 61 pixel, e
+   siccome era centrato ne colava meta' sopra e meta' sotto: quella sotto finiva SOPRA i
+   pezzi in mano, e la scritta "Trascina un pezzo sulla griglia" si leggeva addosso a
+   loro. In partita libera non succedeva, perche' quei due elementi non ci sono -- ed e'
+   il motivo per cui non se n'era accorto nessuno.
+
+   Adesso l'involucro della plancia e' l'elemento elastico della colonna: quando lo
+   spazio manca si stringe lui, la plancia lo segue perche' ha `max-height: 100%`, e
+   `aspect-ratio` le fa perdere anche in larghezza restando quadrata. Il tetto in `vh`
+   resta come limite massimo su schermi alti, dove serviva. */
+.pl-plancia-area {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-items: stretch;
+  min-height: 0;
+  /* Ai lati quasi niente: quei dieci pixel per parte erano venti pixel di plancia in
+     meno, e sul tabellone si vedono. Sopra e sotto restano, perche' li' la plancia non
+     e' limitata da quel bordo ma dalla propria forma quadrata. */
+  padding: 4px 2px;
+}
+
+/* Il tavolo da gioco: barra della Catena, plancia e suggerimento restano attaccati. */
+.pl-tavolo {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.pl-tavolo .pl-catena { width: 100%; max-width: var(--pl-plancia-max); padding: 0 4px 2px; }
+
+/* LA PLANCIA SI MISURA IN ALTEZZA, non in larghezza, e la differenza non e' teorica.
+   
+   Con `width: 100%` piu' `aspect-ratio`, l'altezza e' una conseguenza della larghezza:
+   il vincolo viaggia in un verso solo, e un `max-height` non la fa rimpicciolire. E'
+   costato un difetto grave pubblicato: la plancia sforava il proprio riquadro di 68
+   pixel e finiva SOPRA il pulsante "Rimetti a posto il pezzo", che spariva a meta'.
+   Misurato: involucro 312px, plancia 380px.
+   
+   Partendo dall'altezza il vincolo viaggia nel verso giusto -- l'altezza e' definita,
+   la larghezza la segue, e `max-width` la riporta indietro se il riquadro e' stretto.
+   I due vecchi tetti restano dentro il `min` (adesso nel token --pl-plancia-max):
+   servivano a non far diventare enorme la plancia sugli schermi molto alti, e quel
+   compito ce l'hanno ancora.
+
+   IL TETTO IN LARGHEZZA E' SALITO DA 96vw A 99vw, dopo averlo misurato. Su un telefono
+   alto la plancia e' limitata dalla LARGHEZZA e non dall'altezza: a 390x844 occupava
+   374 pixel su 390, mentre in altezza ne aveva 466 a disposizione -- novantadue buttati,
+   che essendo la plancia quadrata non si possono recuperare in nessun altro modo che
+   allargandola. La griglia e' il fulcro del gioco: ogni pixel che non prende lei lo
+   prende il vuoto. */
+.pl-plancia {
+  position: relative;
+  height: min(100%, var(--pl-plancia-max));
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  padding: 6px;
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-ink-2);
+  box-shadow: inset 0 0 0 1px var(--pl-line), var(--pl-shadow-soft);
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: var(--pl-gap-cell);
+  touch-action: none;
+}
+
+.pl-cella {
+  position: relative;
+  border-radius: var(--pl-radius-cell);
+  background: var(--pl-cella-vuota);
+}
+
+/* Le linee spesse che separano i nove quadranti: e' la firma del tabellone. */
+.pl-plancia__quadranti {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border-radius: 10px;
+  background:
+    linear-gradient(to right, transparent calc(33.333% - 1px), var(--pl-line-strong) calc(33.333% - 1px), var(--pl-line-strong) calc(33.333% + 1px), transparent calc(33.333% + 1px)),
+    linear-gradient(to right, transparent calc(66.666% - 1px), var(--pl-line-strong) calc(66.666% - 1px), var(--pl-line-strong) calc(66.666% + 1px), transparent calc(66.666% + 1px)),
+    linear-gradient(to bottom, transparent calc(33.333% - 1px), var(--pl-line-strong) calc(33.333% - 1px), var(--pl-line-strong) calc(33.333% + 1px), transparent calc(33.333% + 1px)),
+    linear-gradient(to bottom, transparent calc(66.666% - 1px), var(--pl-line-strong) calc(66.666% - 1px), var(--pl-line-strong) calc(66.666% + 1px), transparent calc(66.666% + 1px));
+  /* Piena: a 0,85 la linea si spegneva proprio dove serviva, cioe' sul fondo scuro. */
+  opacity: 1;
+}
+
+/* LA SCACCHIERA DEI QUADRANTI.
+   Cinque dei nove riquadri -- i quattro angoli e il centro -- portano una velatura
+   appena percettibile. Non e' decorazione:
+   una LINEA la si perde -- basta il sole, uno schermo economico, un dito sopra -- mentre
+   un'AREA resta leggibile, ed e' cosi' che i tabelloni a nove riquadri si leggono da
+   sempre. La velatura sta sotto le celle e sotto i pezzi, quindi non tocca il contrasto
+   dei blocchi: cambia solo il colore del vuoto.
+   E' lo schema a scacchi su tre caselle per lato: ogni riquadro confina solo con
+   riquadri di tinta diversa. */
+.pl-plancia__scacchi {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border-radius: 10px;
+  --q: 33.3333%;
+  background-image:
+    linear-gradient(var(--pl-quadrante-velo), var(--pl-quadrante-velo)),
+    linear-gradient(var(--pl-quadrante-velo), var(--pl-quadrante-velo)),
+    linear-gradient(var(--pl-quadrante-velo), var(--pl-quadrante-velo)),
+    linear-gradient(var(--pl-quadrante-velo), var(--pl-quadrante-velo)),
+    linear-gradient(var(--pl-quadrante-velo), var(--pl-quadrante-velo));
+  background-size: var(--q) var(--q);
+  background-repeat: no-repeat;
+  background-position:
+    0 0,
+    100% 0,
+    50% 50%,
+    0 100%,
+    100% 100%;
+}
+
+/* ---------------------------------------------------------------- blocchi --- */
+.pl-blocco {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pl-radius-cell);
+  background: var(--blocco);
+  /* Rilievo appena accennato: con tinte sature un bordo troppo marcato le sporca. */
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.26);
+}
+
+.pl-blocco--1 { --blocco: var(--pl-block-1); }
+.pl-blocco--2 { --blocco: var(--pl-block-2); }
+.pl-blocco--3 { --blocco: var(--pl-block-3); }
+.pl-blocco--4 { --blocco: var(--pl-block-4); }
+.pl-blocco--5 { --blocco: var(--pl-block-5); }
+.pl-blocco--6 { --blocco: var(--pl-block-6); }
+
+/* Il masso della Torre: pietra grigia con due segni scolpiti. Non si muove, non si
+   accende e non sparisce, quindi non ha animazioni: e' l'unico blocco fermo. */
+.pl-blocco--masso {
+  background: linear-gradient(150deg, var(--pl-masso) 0%, var(--pl-masso-ombra) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2.5px 0 rgba(0, 0, 0, 0.38),
+    inset 2px 0 0 rgba(255, 255, 255, 0.08);
+}
+.pl-masso__segni {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--pl-masso-segno);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Anteprima del pezzo sotto il dito. */
+.pl-cella--anteprima .pl-blocco { opacity: 0.55; }
+.pl-cella--vietata { box-shadow: inset 0 0 0 2px var(--pl-danger); }
+
+/* Celle che stanno per essere eliminate dalla mossa in corso: e' il vero aiuto
+   strategico del gioco, ed e' un'opzione che si puo' spegnere. */
+.pl-cella--incandidata::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--pl-radius-cell);
+  box-shadow: 0 0 0 2px var(--pl-brand), 0 0 14px color-mix(in srgb, var(--pl-brand) 55%, transparent);
+  animation: pl-pulsa 1s ease-in-out infinite;
+  animation-name: pl-pulsa;
+}
+
+@keyframes pl-pulsa {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ tray --- */
+.pl-tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px calc(10px + env(safe-area-inset-bottom));
+}
+
+.pl-tray__posto {
+  display: grid;
+  place-items: center;
+  /* Lo spazio che avanza va ai pezzi da prendere, non al vuoto: bersagli piu' grandi
+     da afferrare e forme piu' leggibili prima di muovere.
+     RIDOTTO DOPO AVERLO MISURATO: a 17vh il riquadro era alto 129px per disegnarci
+     dentro un pezzo da 60, e quei 40px di vuoto li pagava la plancia. Il bersaglio
+     resta il riquadro intero, cioe' due volte e mezza i 44px raccomandati. */
+  height: clamp(84px, 12vh, 124px);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-cella-vuota);
+  transition: background var(--pl-t-fast) var(--pl-ease-out);
+}
+
+.pl-tray__posto--vuoto { background: transparent; }
+.pl-tray__posto--selezionato { background: color-mix(in srgb, var(--pl-brand) 12%, transparent); }
+
+/* Un pezzo che non entra piu' da nessuna parte viene detto chiaramente, invece di
+   lasciare il giocatore a chiedersi perche' non funziona.
+   La sola opacita' non basta piu' da quando le tinte sono sature: un arancio al 34%
+   su fondo scuro diventa un marrone, e sembra un SETTIMO colore invece che un pezzo
+   disabilitato. Togliendo prima il colore, "spento" si legge come spento. */
+.pl-tray__posto--morto {
+  opacity: 0.55;
+  filter: grayscale(0.9);
+}
+
+.pl-pezzo {
+  display: grid;
+  gap: var(--pl-gap-cell);
+  touch-action: none;
+  transition: transform var(--pl-t-fast) var(--pl-ease-pop);
+}
+.pl-pezzo__cella { position: relative; }
+.pl-pezzo--preso { opacity: 0.18; }
+
+/* Il pezzo trascinato: fuori dal flusso, alla stessa scala della griglia. */
+.pl-trascinato {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  display: grid;
+  gap: var(--pl-gap-cell);
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55));
+}
+
+/* ------------------------------------------------------------- messaggi --- */
+/* Una riga che ospita tre cose diverse -- come si muove, dove appoggiare, il "rimetti
+   a posto" -- e riserva SEMPRE l'altezza del pulsante, anche quando mostra solo testo.
+   Se crescesse all'apparire del pulsante, la plancia si restringerebbe di colpo a meta'
+   partita: un tabellone che cambia misura sotto il dito e' peggio del difetto che il
+   pulsante cura. */
+.pl-suggerimento {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  /* Piu' piccola e piu' spaziata di prima: e' una didascalia, non un testo da leggere.
+     A 12,5px piena, centrata e senza nessun altro segno attorno, sembrava una scritta
+     rimasta li' per sbaglio. Il peso di questa riga deve stare sul pulsante, quando
+     c'e'; quando non c'e', la riga deve sapere sparire. */
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+  color: var(--pl-text-faint);
+  padding: 0 20px;
+  min-height: 44px;
+  /* LARGA QUANTO LA PLANCIA, SEMPRE.
+     Questa riga sta in una colonna con `align-items: center`, quindi senza una larghezza
+     sua si stringe attorno al proprio contenuto -- e il contenuto cambia a ogni mossa:
+     "Rimetti a posto il pezzo", "Trascina un pezzo sulla griglia", oppure niente. La
+     pastiglia degli attrezzi e' agganciata al bordo destro della riga, quindi si
+     spostava avanti e indietro a ogni mossa. Misurato: riga larga 374 col messaggio
+     lungo e 386 senza, e la pastiglia che scivolava verso il centro.
+     Agganciata alla stessa larghezza della plancia, la pastiglia sta ferma dove il
+     giocatore l'ha vista l'ultima volta. */
+  width: 100%;
+  max-width: var(--pl-plancia-max);
+  /* Lo stacco sopra e sotto si stringe sugli schermi bassi. Li' la plancia NON e'
+     limitata dalla larghezza ma dall'altezza -- misurato: 270 pixel di plancia su 412
+     di schermo disponibile -- e ogni pixel che questa riga non prende lo prende la
+     griglia. Sugli schermi alti resta l'aria di prima, perche' li' non servirebbe a
+     niente: la plancia e' gia' larga quanto lo schermo. */
+  margin: clamp(3px, 1.4vh, 11.5px) 0;
+}
+
+/* ------------------------------------------------- attrezzi del cantiere --- */
+
+/* LA RIGA SOTTO LA PLANCIA OSPITA DUE COSE: il messaggio (o il pulsante "Rimetti a
+   posto il pezzo") e la pastiglia degli attrezzi, all'estremo destro.
+
+   PRIMA LA PASTIGLIA STAVA IN POSIZIONE ASSOLUTA, per tenere il messaggio al centro
+   esatto dello schermo. Funzionava finche' il messaggio era corto: "Rimetti a posto il
+   pezzo" e' un pulsante largo, e centrato sullo schermo arrivava a finirci SOTTO. Visto
+   su un telefono vero al livello 73, con il testo tagliato a meta' dalla pastiglia.
+   Un elemento fuori dal flusso non fa spazio a nessuno: e' proprio cio' che significa
+   toglierlo dal flusso, e qui lo si era chiesto senza accettarne la conseguenza.
+
+   Adesso e' una griglia di tre colonne: `1fr auto 1fr`. Le due laterali sono uguali,
+   quindi il messaggio al centro resta centrato sullo schermo esattamente come prima; la
+   pastiglia sta nella terza e occupa spazio suo, quindi il messaggio si stringe invece
+   di finirle sotto. Quando non c'e' abbastanza posto per entrambi, a cedere e' il
+   messaggio -- che si accorcia -- e non la leggibilita'. */
+.pl-suggerimento--conattrezzi {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+.pl-suggerimento__testo {
+  grid-column: 2;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  /* Senza questo, un pulsante largo si rifiuta di stringersi e sfonda la colonna. */
+  min-width: 0;
+}
+.pl-attrezzi__pastiglia {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  color: var(--pl-brand);
+  transition: transform var(--pl-t-instant) var(--pl-ease-out);
+}
+.pl-attrezzi__pastiglia:active { transform: scale(0.95); }
+/* Vuota resta visibile, solo spenta: chi non ha mai avuto un attrezzo deve comunque
+   sapere che esistono, e toccandola scopre come si guadagnano. */
+.pl-attrezzi__pastiglia--vuota { color: var(--pl-text-faint); }
+
+.pl-attrezzi__posti { display: flex; gap: 3px; }
+.pl-attrezzi__posto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-line-strong);
+}
+.pl-attrezzi__posto--pieno { background: var(--pl-brand); }
+
+.pl-attrezzi__pannello {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-surface);
+  box-shadow: var(--pl-shadow-lift);
+}
+.pl-attrezzi__intestazione {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+.pl-attrezzi__scelte { display: grid; gap: 8px; }
+.pl-attrezzi__scelta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface-2);
+  text-align: left;
+  color: var(--pl-text);
+  transition: transform var(--pl-t-instant) var(--pl-ease-out);
+}
+.pl-attrezzi__scelta:active { transform: scale(0.98); }
+.pl-attrezzi__icona {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--pl-surface);
+  color: var(--pl-brand);
+}
+.pl-attrezzi__testi { display: grid; gap: 2px; }
+.pl-attrezzi__testi strong { font-size: 15px; }
+.pl-attrezzi__testi span { font-size: 12.5px; line-height: 1.35; color: var(--pl-text-dim); }
+.pl-attrezzi__conto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--pl-brand);
+}
+.pl-attrezzi__vuoto { margin: 0; font-size: 13px; line-height: 1.45; color: var(--pl-text-dim); }
+
+/* La legenda: le stesse voci dell'elenco, ma spente e non premibili. Si vede che cosa
+   ti aspetta senza che sembri qualcosa da toccare -- il fondo sparisce e il testo si
+   attenua, cosi' "non e' un pulsante" si legge prima di provarci. */
+.pl-attrezzi__scelte--legenda .pl-attrezzi__scelta {
+  background: transparent;
+  cursor: default;
+  padding-left: 0;
+  padding-right: 0;
+}
+.pl-attrezzi__scelte--legenda .pl-attrezzi__icona { opacity: 0.6; }
+.pl-attrezzi__scelte--legenda .pl-attrezzi__testi strong { color: var(--pl-text-dim); }
+
+/* Modo "quale pezzo cambio": l'invito prende la riga e il vassoio si illumina. */
+.pl-attrezzi__invito { display: inline-flex; align-items: center; gap: 10px; color: var(--pl-brand); }
+.pl-attrezzi__annulla {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  color: var(--pl-text-dim);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+.pl-tray-scelta .pl-tray__posto {
+  outline: 2px solid var(--pl-brand);
+  outline-offset: -2px;
+  border-radius: var(--pl-radius-md);
+  animation: pl-attrezzo-chiama var(--pl-t-attrezzo) var(--pl-ease-out) infinite;
+}
+@keyframes pl-attrezzo-chiama {
+  0%, 100% { outline-color: color-mix(in srgb, var(--pl-brand) 45%, transparent); }
+  50%      { outline-color: var(--pl-brand); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-tray-scelta .pl-tray__posto { animation: none; }
+}
+
+/* IL PICCONE: la plancia diventa il bersaglio, e si deve vedere. Lo stesso richiamo
+   pulsante che usa il tray quando si sceglie un pezzo, cosi' i due attrezzi che
+   chiedono "quale?" parlano la stessa lingua invece di inventarsene una a testa. */
+.pl-plancia-scavo {
+  outline: 2px solid var(--pl-brand);
+  outline-offset: 4px;
+  border-radius: var(--pl-radius-md);
+  animation: pl-attrezzo-chiama var(--pl-t-attrezzo) var(--pl-ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-plancia-scavo { animation: none; }
+}
+
+/* LA MENSOLA: il pezzo messo da parte, nella colonna di sinistra della riga sotto la
+   plancia. Prima aveva una striscia sua fra la plancia e i pezzi, e su un telefono
+   quella striscia la pagava il tabellone: la griglia si rimpiccioliva appena si usava
+   l'attrezzo. Qui non costa niente in altezza, perche' quella colonna c'era gia' ed era
+   vuota -- serviva solo a bilanciare la pastiglia a destra. */
+.pl-mensola {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  /* Il bersaglio resta grande anche se il pezzo disegnato dentro e' piccolo: sotto i
+     44px un pulsante su un telefono si sbaglia, e sbagliarlo qui vuol dire non
+     riprendersi il pezzo proprio nel momento in cui serve. */
+  min-width: 44px;
+  min-height: 38px;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  cursor: pointer;
+  transition: transform var(--pl-t-instant) var(--pl-ease-out);
+}
+.pl-mensola:active { transform: scale(0.95); }
+
+/* Gli attrezzi guadagnati e quelli persi, a fine livello. Due righe sobrie: una notizia
+   buona e una brutta, e la brutta non va nascosta ne' urlata. */
+.pl-fine__attrezzo {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--pl-brand);
+  text-align: center;
+}
+.pl-fine__attrezzo--perso { color: var(--pl-text-dim); }
+
+/* IL PREMIO: l'attrezzo appena guadagnato. Un riquadro, non una riga fra le altre --
+   e' la cosa migliore che succede in quel livello e deve vedersi come tale. */
+.pl-fine__premio {
+  /* Una riga sola con la cassetta a sinistra: era un riquadro da quattro righe, e con
+     l'atto chiuso la fine del livello non stava piu' nello schermo. Resta evidente per
+     il colore e il bordo, non per l'altezza. */
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  margin: 8px auto 12px;
+  padding: 8px 14px;
+  max-width: 320px;
+  border-radius: var(--pl-radius-md);
+  background: color-mix(in srgb, var(--pl-brand) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pl-brand) 34%, transparent);
+  text-align: left;
+}
+.pl-fine__premio-icona {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pl-brand) 22%, transparent);
+  color: var(--pl-brand);
+}
+.pl-fine__premio-titolo {
+  margin: 0;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--pl-brand);
+  text-align: left;
+}
+.pl-fine__premio-conto {
+  margin: 0;
+  font-size: 12px;
+  color: var(--pl-text-dim);
+  text-align: left;
+}
+
+
+/* Il segno del gesso sulla plancia: un contorno tratteggiato, non un riempimento. Deve
+   dire "qui", senza sembrare un blocco gia' appoggiato ne' l'anteprima del pezzo che si
+   sta trascinando, che sono due cose che il giocatore vede in continuazione. */
+.pl-cella--segnata::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 6px;
+  border: 2px dashed var(--pl-brand);
+  animation: pl-gesso var(--pl-t-attrezzo) var(--pl-ease-out) infinite;
+}
+@keyframes pl-gesso {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-cella--segnata::after { animation: none; opacity: 1; }
+}
+
+/* Bersaglio pieno da 44px, come ogni altra cosa che si tocca in questo gioco: lo tocca
+   chi ha appena sbagliato la mira, quindi e' l'ultimo posto dove si puo' fare piccolo.
+
+   RESTA SPENTO, MA NON SEMBRA PIU' UN SEGNAPOSTO. La prima versione era un contorno
+   sottile e basta, senza riempimento: l'intenzione era giusta (e' una correzione, non
+   un'azione da invitare a fare) ma il risultato a schermo sembrava un elemento non
+   finito. Il riempimento adesso c'e', ed e' quello delle superfici rialzate, lo stesso
+   dei riquadri dei pezzi: da' forma al pulsante senza dargli un colore d'accento, che
+   e' cio' che lo trasformerebbe in un invito. */
+.pl-annulla {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 17px 0 14px;
+  border: 1px solid var(--pl-line-strong);
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  color: var(--pl-text-dim);
+  font: inherit;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+  transition: color var(--pl-t-fast), border-color var(--pl-t-fast),
+              background var(--pl-t-fast), transform var(--pl-t-fast);
+}
+.pl-annulla:hover { color: var(--pl-text); border-color: var(--pl-text-faint); }
+/* Il pulsante si abbassa sotto il dito. Su un comando che si usa dopo un errore, sapere
+   di averlo premuto davvero conta piu' che su qualunque altro. */
+.pl-annulla:active { transform: translateY(1px); background: var(--pl-surface); }
+.pl-annulla__segno { flex: none; opacity: 0.75; }
+
+/* Il bersaglio da toccare e' TUTTO lo slot, non il disegno del pezzo.
+   Misurato prima della correzione: un pezzo da una cella offriva 34x34 px su uno
+   schermo da 390 e 29x29 su uno da 360, contro i 44x44 raccomandati. Su
+   l'interazione che si ripete centinaia di volte in una partita era il difetto
+   piu' costoso dell'interfaccia. La presa viene poi riportata dentro il pezzo
+   (vedi useTrascinamento), cosi' afferrare un angolo vuoto dello slot non fa
+   saltare il pezzo lontano dal dito. */
+.pl-pezzo-presa {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: var(--pl-radius-md);
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------------ logo --- */
+.pl-logo { display: flex; align-items: center; gap: 14px; }
+.pl-logo__testo {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pl-text);
+}
+
+/* ------------------------------------------------------------------ home --- */
+/*
+ * LA HOME NON DEVE MAI TAGLIARE NIENTE.
+ *
+ * Questa schermata era `justify-content: center` con `overflow: visible`, ed e' andata
+ * bene finche' il contenuto ci stava. Poi sono arrivate tre voci nuove -- archivio,
+ * profilo, partita con anteprima -- e su un telefono da 360x800, con una partita e una
+ * sfida entrambe in corso, il contenuto ha superato l'altezza dello schermo. Centrare
+ * qualcosa piu' alto del contenitore lo fa sporgere da TUTTE E DUE le parti, e senza
+ * scorrimento quella parte non e' solo invisibile: e' irraggiungibile. Il logo finiva
+ * sotto la barra di stato e la versione spariva sotto il bordo inferiore.
+ *
+ * Tre cose lo impediscono, e servono tutte e tre:
+ *   - `safe center`: il centraggio si comporta come un allineamento in alto appena il
+ *     contenuto non ci sta, invece di sporgere sopra. La riga senza `safe` resta come
+ *     ripiego per i browser che non la conoscono.
+ *   - `overflow-y: auto`: se anche cosi' non ci sta -- caratteri ingranditi, schermo
+ *     piccolo -- si scorre. Non ci si arrende a nascondere.
+ *   - un `gap` che si stringe sugli schermi bassi invece di restare a 5vh.
+ */
+.pl-home {
+  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  /* Il respiro fra i gruppi e' proporzionale all'altezza, ma con un tetto basso: la
+     home ha sette voci piu' il marchio, e su uno schermo da 640px il ritmo precedente
+     (5vh, fino a 44px) la faceva sforare di una cinquantina di pixel. Una home che
+     scorre e' un difetto che si nota subito, perche' e' la prima cosa che si vede.
+     Le misure sono verificate su cinque formati da tests/e2e/impaginazione.mjs. */
+  gap: clamp(8px, 3vh, 30px);
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.pl-home__testata { display: grid; place-items: center; gap: 12px; }
+.pl-home__claim {
+  margin: 0;
+  color: var(--pl-text-faint);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.pl-home__azioni { display: grid; gap: 12px; max-width: 380px; width: 100%; margin: 0 auto; }
+/* Le tre voci secondarie devono stare su una riga sola anche su schermi stretti:
+   una voce che va a capo da sola sembra un errore di impaginazione.
+   Non sono ancorate in fondo: con un menu appiccicato al bordo inferiore, su un
+   telefono alto si apriva un vuoto di quasi meta' schermo nel mezzo della home.
+   Meglio una composizione centrata con lo stesso respiro sopra e sotto. */
+.pl-home__menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+/* L'ultima voce prende tutta la riga: con cinque voci una resta spaiata comunque, e
+   una larga in fondo si legge come una scelta, una stretta a sinistra come un avanzo. */
+.pl-home__menu .pl-home__voce:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pl-home__voce {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 14px;
+  min-height: 46px;
+}
+.pl-home__voce-icona {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--pl-brand);
+}
+
+/* Piu' piccolo e piu' spento delle voci di menu: e' l'ultima cosa della pagina, e
+   deve leggersi come tale. */
+.pl-home__pie {
+  margin: 0;
+  text-align: center;
+  color: var(--pl-text-faint);
+  font-size: 12px;
+}
+.pl-home__sostieni {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pl-text-faint);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pl-home__sostieni:hover { color: var(--pl-text-dim); }
+
+/* L'icona e la sua parola sono UNA cosa sola: `inline-flex` le tiene incollate e le
+   allinea al centro, invece di lasciare l'icona appoggiata alla linea di base dove
+   sembrerebbe caduta. Il sottolineato resta solo sotto la parola, perche' passa sotto
+   il testo e non sotto un disegno. */
+.pl-home__sostieni {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.pl-home__sostieni .pl-icona + * { text-decoration: underline; text-underline-offset: 3px; }
+/* Un filo piu' grande del testo: a 12px un disegno della stessa altezza delle lettere
+   sembra piu' piccolo di loro, perche' le lettere hanno le aste e lui no.
+   Piu' di 12 non si puo': misurato, a 14px la riga va a capo su uno schermo da 360
+   e la home ricomincia a scorrere -- lo stesso difetto che la 1.3.3 aveva appena
+   tolto, e che `npm run impaginazione` ha ripreso al primo tentativo. */
+.pl-icona { width: 12px; height: 12px; flex: none; }
+
+/* ------------------------------------------------------------------ fine --- */
+.pl-fine { text-align: center; }
+.pl-fine .pl-scroll { padding-top: 2vh; padding-bottom: 12px; }
+/* La fine del livello deve stare tutta nello schermo, senza scorrere, dal telefono da
+   320x700 al portatile da 1366x768 (richiesta del proprietario, 8 ottobre 2026; misurato
+   da e2e-quadri). Gli 8vh di aria in cima e i margini larghi costavano fino a 90 px:
+   la schermata e' gia' centrata in verticale, quell'aria non serviva. */
+.pl-fine__titolo {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+.pl-fine__motivo { margin: 6px auto 16px; max-width: 320px; color: var(--pl-text-dim); font-size: 14px; }
+.pl-fine__punteggio { display: grid; gap: 4px; justify-items: center; margin-bottom: 14px; }
+.pl-fine__numero {
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 60px;
+  line-height: 1;
+  color: var(--pl-brand);
+}
+/* Sui telefoni bassi (fino a 720 px, fuori dalla cornice da PC) il numero delle mosse
+   cede qualche pixel: a 320x700 erano gli ultimi 6 che facevano scorrere la schermata. */
+@media (max-height: 720px) and (max-width: 719px) {
+  .pl-fine__numero { font-size: 50px; }
+}
+/* La fine del livello affollata (gettone guadagnato o atto appena chiuso): qualche
+   pixel in meno a numero e margini, perche' tutto stia nello schermo senza scorrere. */
+.pl-fine--affollata .pl-fine__numero { font-size: 46px; }
+.pl-fine--affollata .pl-scroll { padding-top: 4px; }
+.pl-fine--affollata .pl-fine__motivo { margin-bottom: 10px; }
+.pl-fine--affollata .pl-fine__punteggio { margin-bottom: 8px; }
+.pl-fine__nastro {
+  margin-top: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--pl-brand);
+  color: #1a1405;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pl-fine__precedente { color: var(--pl-text-faint); font-size: 13px; }
+.pl-fine__extra { margin: 2px 0; color: var(--pl-ok); font-size: 13px; font-weight: 600; }
+.pl-fine__dettagli {
+  max-width: 380px;
+  margin: 26px auto 0;
+  display: grid;
+  gap: 1px;
+  background: var(--pl-line);
+  border-radius: var(--pl-radius-md);
+  overflow: hidden;
+}
+.pl-fine__riga {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: var(--pl-surface);
+  font-size: 14px;
+  color: var(--pl-text-dim);
+}
+.pl-fine__riga strong { color: var(--pl-text); font-variant-numeric: tabular-nums; }
+
+/* La sconfitta di un livello: ogni obiettivo con la sua barra. Il layout a griglia vale
+   SOLO qui (`--obiettivi`): la stessa `.pl-fine__riga` in Fine.jsx ha due figli
+   affiancati e deve restare com'e'. */
+.pl-fine__dettagli--obiettivi .pl-fine__riga {
+  display: grid;
+  /* UNA COLONNA CHE PRENDE TUTTA LA RIGA, e va detto esplicitamente. La regola di base di
+     `.pl-fine__riga` e' scritta per flex e porta con se' `justify-content: space-between`:
+     su una griglia quella proprieta' non allarga le tracce, le impacchetta alla larghezza
+     del contenuto. Risultato, misurato: riga larga 350px e colonna larga 159, cioe' la
+     barra dell'obiettivo tagliata a meta' e il numero appiccicato all'etichetta invece che
+     in fondo. Una proprieta' di flex rimasta addosso a un contenitore diventato griglia. */
+  grid-template-columns: 1fr;
+  justify-content: normal;
+  gap: 9px;
+}
+.pl-fine__riga-testo { display: flex; justify-content: space-between; gap: 12px; }
+.pl-fine__riga strong.pl-fine__riga--fatto { color: var(--pl-ok); }
+.pl-fine__barra {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pl-line-strong);
+  overflow: hidden;
+}
+.pl-fine__barra-pieno {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pl-brand);
+  transition: width var(--pl-t-base) var(--pl-ease-out);
+}
+.pl-fine__barra-pieno--fatto { background: var(--pl-ok); }
+
+/* La via d'uscita: un riquadro con il bordo del colore "ok", perche' e' la notizia buona
+   della schermata. Testo a sinistra: sono due frasi, e le frasi centrate si leggono male. */
+.pl-fine__uscita {
+  max-width: 380px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface-2);
+  border: 1px solid var(--pl-ok);
+  text-align: left;
+}
+.pl-fine__uscita p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pl-text); }
+.pl-fine__azioni {
+  display: grid;
+  gap: 8px;
+  padding: 12px 24px calc(20px + env(safe-area-inset-bottom));
+  max-width: 420px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------- pagine --- */
+.pl-pagina__testata {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 12px 16px 8px;
+}
+.pl-pagina__titolo {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-text-dim);
+}
+
+.pl-lista {
+  display: grid;
+  gap: 1px;
+  background: var(--pl-line);
+  border-radius: var(--pl-radius-md);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.pl-voce {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--pl-surface);
+  font-size: 14px;
+  color: var(--pl-text-dim);
+}
+.pl-voce strong { color: var(--pl-text); font-variant-numeric: tabular-nums; }
+
+.pl-gruppo { display: grid; gap: 10px; margin-bottom: 24px; }
+
+.pl-segmenti { display: flex; gap: 8px; }
+.pl-segmento {
+  flex: 1;
+  min-height: 46px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+  color: var(--pl-text-dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pl-segmento--attivo { background: var(--pl-surface-2); color: var(--pl-text); box-shadow: inset 0 0 0 1px var(--pl-line-strong); }
+
+.pl-interruttore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--pl-surface);
+  text-align: left;
+}
+.pl-interruttore__testi { display: grid; gap: 2px; }
+.pl-interruttore__etichetta { font-size: 15px; color: var(--pl-text); }
+.pl-interruttore__desc { font-size: 12px; color: var(--pl-text-faint); }
+.pl-interruttore__leva {
+  flex: none;
+  width: 50px; height: 30px;
+  border-radius: 999px;
+  background: var(--pl-line);
+  padding: 3px;
+  transition: background var(--pl-t-fast) var(--pl-ease-out);
+}
+.pl-interruttore__leva--on { background: var(--pl-ok); }
+.pl-interruttore__pallino {
+  display: block;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--pl-t-fast) var(--pl-ease-out);
+}
+.pl-interruttore__leva--on .pl-interruttore__pallino { transform: translateX(20px); }
+
+.pl-btn--pericolo {
+  flex: 1;
+  background: var(--pl-danger-fondo);
+  color: #fff;
+  font-weight: 700;
+}
+
+.pl-sezione {
+  margin: 24px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+.pl-testo { margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: var(--pl-text-dim); }
+.pl-campo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: var(--pl-radius-md);
+  border: 1px solid var(--pl-line-strong);
+  background: var(--pl-surface-2);
+  color: var(--pl-text);
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.pl-campo:focus-visible { outline: 2px solid var(--pl-brand); outline-offset: 2px; }
+
+.pl-nota { margin: 0 0 14px; font-size: 13px; color: var(--pl-text-faint); }
+.pl-nota--allarme { color: var(--pl-danger); }
+.pl-nota--piede { text-align: center; margin-top: 26px; }
+/* La schermata vuota: Plinto, che cosa comparira' qui, e la strada per farcelo
+   comparire. Centrata nello spazio che ha, non appoggiata in cima. */
+.pl-vuoto {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 52px 8px 40px;
+  text-align: center;
+}
+.pl-vuoto__testo {
+  margin: 0;
+  max-width: 300px;
+  color: var(--pl-text-dim);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.pl-vuoto .pl-btn { margin-top: 4px; }
+
+/* ------------------------------------------------------------------ menu --- */
+.pl-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(6, 8, 13, 0.72);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.pl-menu {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-surface);
+  box-shadow: var(--pl-shadow-lift);
+}
+
+/* Chi ha chiesto meno animazioni al sistema operativo non deve vedere nemmeno le
+   pulsazioni continue: i token accorciano le durate, questa regola ferma i cicli. */
+@media (prefers-reduced-motion: reduce) {
+  .pl-cella--incandidata::after { animation: none; opacity: 1; }
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+}
+
+/* ------------------------------------------------------- game feel: celle --- */
+/* Involucro che consente di sovrapporre alla plancia elementi in coordinate
+   percentuali (i punti volanti) senza toccare il layout della griglia. */
+.pl-plancia-involucro {
+  position: relative;
+  width: 100%;
+  /* L'elemento che cede per primo quando lo spazio manca. `min-height: 0` non e'
+     decorativo: senza, un figlio di flex non scende sotto la propria altezza naturale e
+     la colonna sborda invece di stringersi. */
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.pl-plancia__particelle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Il blocco appena appoggiato "atterra": parte leggermente piu' grande e si assesta.
+   Dura poco piu' di un quarto di secondo: abbastanza da vedersi, non abbastanza da
+   far aspettare chi sta gia' pensando alla mossa dopo. */
+.pl-blocco--posato { animation: pl-atterra var(--pl-t-atterraggio) var(--pl-ease-pop) both; }
+
+@keyframes pl-atterra {
+  0%   { transform: scale(1.28); filter: brightness(1.5); }
+  60%  { transform: scale(0.96); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* Il blocco che sparisce: parte dal PROPRIO colore, sbianca e collassa.
+   Partire dal colore reale rende leggibile quale blocco e' esploso quando ne
+   spariscono venti insieme; un lampo bianco e basta li appiattiva tutti. */
+.pl-blocco--esploso {
+  background: var(--esploso, var(--pl-text));
+  animation: pl-svanisci var(--pl-t-esplosione) var(--pl-ease-out) both;
+}
+
+@keyframes pl-svanisci {
+  0%   { transform: scale(1); opacity: 1; filter: brightness(1); }
+  18%  { transform: scale(1.16); opacity: 1; filter: brightness(2.6) saturate(0.35); }
+  100% { transform: scale(0.2); opacity: 0; filter: brightness(2.6) saturate(0.35); }
+}
+
+/* LA TINTA. Il gruppo chiuso era quasi tutto dello stesso colore: invece di sbiancare
+   come gli altri, i blocchi se ne vanno con un alone del PROPRIO colore, che si allarga
+   mentre il blocco si stringe.
+
+   Perche' merita un'animazione sua. La Tinta paga una eliminazione su dieci circa: se
+   se ne andasse come tutte le altre, il giocatore vedrebbe solo un numero piu' grosso
+   e non saprebbe mai PERCHE'. L'alore colorato e' la spiegazione, e arriva nello stesso
+   istante del premio invece che in una schermata di regole che nessuno apre. */
+.pl-blocco--esploso.pl-blocco--tinta {
+  animation: pl-svanisci-tinta var(--pl-t-esplosione) var(--pl-ease-out) both;
+}
+
+@keyframes pl-svanisci-tinta {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+    box-shadow: 0 0 0 0 var(--esploso, var(--pl-text));
+  }
+  22% {
+    transform: scale(1.24);
+    opacity: 1;
+    filter: brightness(2.2) saturate(1.4);
+    box-shadow: 0 0 14px 4px var(--esploso, var(--pl-text));
+  }
+  100% {
+    transform: scale(0.18);
+    opacity: 0;
+    filter: brightness(2.2) saturate(1.4);
+    box-shadow: 0 0 34px 2px transparent;
+  }
+}
+
+/* IL LAMPO DELLO SVUOTAMENTO. La griglia e' rimasta completamente vuota: l'evento piu'
+   raro del gioco, e fino a ieri l'unico che si sentiva soltanto (un suono e una
+   vibrazione, niente da vedere). Chi gioca in silenzio non sapeva nemmeno che fosse
+   successo qualcosa di speciale.
+
+   Non copre il tabellone: e' un velo chiaro che si accende e si spegne, e sotto ci
+   sono le caselle vuote -- che sono il punto. Non intercetta il tocco, perche' arriva
+   proprio mentre il giocatore sta gia' cercando dove appoggiare il prossimo pezzo. */
+.pl-plancia__lampo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  /* Lo sfondo sta QUI e non nei fotogrammi: fra due gradienti il browser non
+     interpola, salta. Si anima quello che si anima davvero -- opacita' e scala --
+     e il risultato e' un alone che si accende e si allarga invece di un lampeggio. */
+  background: radial-gradient(circle at 50% 50%, var(--pl-brand) 0%, rgba(0, 0, 0, 0) 66%);
+  animation: pl-lampo var(--pl-t-svuotamento) var(--pl-ease-out) both;
+}
+
+@keyframes pl-lampo {
+  0%   { opacity: 0; transform: scale(0.3); }
+  22%  { opacity: 0.45; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* --------------------------------------------------- game feel: punteggio --- */
+.pl-punti-volanti {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--pl-brand);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  animation: pl-sali var(--pl-t-punti) var(--pl-ease-out) both;
+  white-space: nowrap;
+  text-align: center;
+}
+.pl-punti-volanti--buona { font-size: 22px; }
+.pl-punti-volanti--ottima { font-size: 28px; }
+.pl-punti-volanti--eccellente { font-size: 34px; color: var(--pl-block-2); }
+.pl-punti-volanti--perfetta { font-size: 40px; color: var(--pl-block-1); }
+
+@keyframes pl-sali {
+  0%   { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+  18%  { transform: translate(-50%, -14px) scale(1.1); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(-50%, -74px) scale(1); opacity: 0; }
+}
+
+/* --- La frase di incitamento, sopra la griglia ----------------------------
+   Sta al centro della plancia perche' li' guarda chi ha appena giocato. Non
+   intercetta il tocco: sotto ci sono le caselle, e una casella che non risponde
+   al dito perche' sopra c'e' un complimento e' un complimento che costa una mossa.
+
+   La MISURA e' il messaggio. Quattro livelli, dal piu' comune al piu' raro, e la
+   dimensione cresce con la rarita': la frase che esce una mossa su sei e' piccola e
+   sobria, quella che esce una volta ogni trecento riempie il tabellone. Se fossero
+   tutte grandi uguali, l'unica cosa che il giocatore imparerebbe e' a non guardarle. */
+.pl-incitamento {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* La centratura sta QUI e non solo nei fotogrammi dell'animazione. Ce l'avevano solo
+     quelli, e finche' l'animazione parte il risultato e' identico -- ma un elemento il
+     cui posto dipende dall'animazione e' un elemento fuori posto ogni volta che
+     l'animazione non parte. Visto per davvero mettendo `animation: none` per
+     fotografare i quattro livelli: la frase piu' lunga usciva dal bordo destro della
+     plancia. I fotogrammi ripetono la stessa traslazione perche' devono aggiungerci
+     l'ingrandimento, e in CSS una transform sostituisce l'altra invece di sommarsi. */
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  margin: 0;
+  max-width: 92%;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--pl-velo);
+  border: 1px solid var(--pl-velo-bordo);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  color: var(--pl-text);
+  animation: pl-incita var(--pl-t-incitamento) var(--pl-ease-out) both;
+}
+
+/* Il livello 1 esce una mossa su sei: e' una pacca sulla spalla, non un annuncio.
+   Resta piu' piccolo, piu' stretto e di un colore piu' quieto degli altri.
+
+   IL VELO PERO' CE L'HA, E NON E' UN RIPENSAMENTO DI GUSTO. La prima stesura glielo
+   toglieva, con l'idea che una frase cosi' frequente dovesse pesare il meno possibile
+   sulla griglia. Fotografata sopra dei blocchi accesi non si leggeva, e i numeri dicono
+   perche': il testo attenuato sui sei colori dei blocchi sta fra 1,09 e 1,64 di
+   contrasto, e persino il testo pieno arriva al massimo a 3,63 -- tutti sotto il 4,5
+   richiesto, quasi tutti sotto il 3. NESSUN colore di testo e' leggibile sopra i
+   blocchi: l'unica cosa che rende leggibile la frase e' il velo, che porta il contrasto
+   a 7,44 nel tema scuro e 7,12 in quello chiaro. Toglierlo non alleggeriva il messaggio,
+   lo cancellava proprio quando capitava sopra la parte piena della griglia. */
+.pl-incitamento--l1 {
+  font-size: clamp(14px, 4.2vw, 17px);
+  font-weight: 700;
+  color: var(--pl-text-dim);
+  padding: 6px 12px;
+  border-radius: 11px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.pl-incitamento--l2 { font-size: clamp(17px, 5.2vw, 21px); }
+.pl-incitamento--l3 { font-size: clamp(19px, 6.0vw, 25px); color: var(--pl-ok); }
+.pl-incitamento--l4 { font-size: clamp(21px, 6.8vw, 29px); color: var(--pl-brand); }
+
+@keyframes pl-incita {
+  0%   { transform: translate(-50%, -50%) scale(0.82); opacity: 0; }
+  12%  { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+  22%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  76%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -62%) scale(1.01); opacity: 0; }
+}
+
+/* Chi ha chiesto meno movimento riceve la stessa frase, per lo stesso tempo, senza
+   lo scatto: cambia l'animazione, non la permanenza. Per questo --pl-t-incitamento
+   e' l'unica durata che il blocco prefers-reduced-motion di tokens.css non azzera. */
+@keyframes pl-incita-fermo {
+  0%   { transform: translate(-50%, -50%); opacity: 0; }
+  10%  { transform: translate(-50%, -50%); opacity: 1; }
+  82%  { transform: translate(-50%, -50%); opacity: 1; }
+  100% { transform: translate(-50%, -50%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-incitamento { animation-name: pl-incita-fermo; }
+}
+
+/* Lo stesso, per chi ha spento le animazioni dalle impostazioni del gioco invece che
+   da quelle del sistema. Il foglio di stile non puo' leggere un interruttore che vive
+   in React, quindi e' React a dirglielo con questa classe. */
+.pl-incitamento--fermo { animation-name: pl-incita-fermo; }
+
+/* La Tinta si annuncia sotto il punteggio, piu' piccola dell'etichetta della mossa:
+   e' un contorno anche nel punteggio, e deve esserlo anche nell'occhio. */
+.pl-etichetta-tinta {
+  display: block;
+  font-size: 0.34em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0.75;
+}
+
+/* Il punteggio in testata reagisce quando cresce. */
+.pl-hud__valore--scatta { animation: pl-scatta var(--pl-t-base) var(--pl-ease-pop) both; }
+@keyframes pl-scatta {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+/* La barra della Catena pulsa quando sale di livello. */
+.pl-catena__riempimento--cresciuta { animation: pl-lampo var(--pl-t-esplosione) var(--pl-ease-out) both; }
+@keyframes pl-lampo {
+  0%   { filter: brightness(2.2); }
+  100% { filter: brightness(1); }
+}
+
+/* ------------------------------------------------------- gioco da tastiera --- */
+/* Il cursore della tastiera deve essere visibile senza dipendere dal colore:
+   e' un anello spesso, non una tinta diversa. */
+.pl-cella--cursore::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: var(--pl-radius-cell);
+  box-shadow: 0 0 0 3px var(--pl-text), 0 0 0 5px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ primo avvio --- */
+/*
+ * Presentazione e fine partita hanno la stessa struttura: un blocco di contenuto e,
+ * sotto, l'azione principale. Se l'area del contenuto prende tutto lo spazio
+ * disponibile, su uno schermo alto il pulsante resta inchiodato al fondo a
+ * duecentocinquanta pixel dal testo, e l'interfaccia non sembra progettata: sembra
+ * rotta. Con `flex: 0 1 auto` il contenuto occupa solo cio' che gli serve e i due
+ * blocchi si centrano INSIEME, restando comunque scorrevoli se lo spazio manca.
+ */
+.pl-intro,
+.pl-fine {
+  justify-content: center;
+}
+
+.pl-intro .pl-scroll,
+.pl-fine .pl-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.pl-intro .pl-scroll {
+  max-width: 460px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pl-intro__testata { display: grid; place-items: center; margin-bottom: 34px; }
+
+.pl-intro__regole { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 16px; }
+.pl-intro__regole li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: start;
+  gap: 14px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--pl-text);
+}
+.pl-intro__numero {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--pl-surface-2);
+  color: var(--pl-brand);
+  font-family: var(--pl-font-num);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.pl-intro__esempio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+}
+.pl-intro__piu { color: var(--pl-text-faint); font-size: 20px; font-weight: 700; }
+.pl-intro__risultato {
+  color: var(--pl-ok);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pl-intro__azioni {
+  padding: 18px 24px calc(20px + env(safe-area-inset-bottom));
+  max-width: 420px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ------------------------------------------------------------- guida a passi --- */
+/* Il conteggio dei passi: piccolo e spento, ma sempre presente. Chi apre un gioco per
+   la prima volta deve sapere quanto dura la cosa che sta leggendo, altrimenti la salta
+   per prudenza invece che per scelta. */
+.pl-guida__passo {
+  margin: 0 0 4px;
+  color: var(--pl-text-faint);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pl-guida .pl-sezione { margin-top: 0; }
+
+/* "Indietro" resta della sua larghezza e "Avanti" prende il resto: cosi' il pulsante
+   principale sta sempre nello stesso punto sotto il pollice, passo dopo passo. */
+.pl-guida__navigazione {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.pl-guida__navigazione .pl-btn--largo { flex: 1; }
+.pl-guida__navigazione .pl-btn[disabled] { opacity: 0.35; cursor: default; }
+
+.pl-guida__salta {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--pl-text-faint);
+  font-size: 12px;
+}
+.pl-guida__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pl-text-faint);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pl-guida__link:hover { color: var(--pl-text-dim); }
+
+/* La barra della Catena disegnata ferma: serve a farla RICONOSCERE durante la partita,
+   non a spiegarla una seconda volta. */
+/* La riga della Catena nella guida: etichetta, barra e moltiplicatore, nello stesso
+   ordine e con lo stesso aspetto della riga vera sopra la plancia. */
+.pl-guida__catena {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 6px;
+}
+.pl-guida__catena .pl-guida__barra { flex: 1; margin: 0; }
+.pl-guida__catena-valore {
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--pl-text-dim);
+}
+
+.pl-guida__barra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  overflow: hidden;
+  margin: 18px 0 6px;
+}
+.pl-guida__riempimento {
+  height: 100%;
+  background: var(--pl-brand);
+  border-radius: 999px;
+}
+
+/* Sette caselle su nove dello stesso colore: la maggioranza si vede, non si spiega.
+   Ogni casella e' un contenitore con posizione propria: `.pl-blocco` e' `position:
+   absolute; inset: 0`, perche' sulla plancia riempie la sua cella. Appoggiato
+   direttamente in una griglia, si ancora al primo antenato posizionato che trova --
+   che qui sarebbe la pagina -- e finisce nell'angolo in alto a sinistra dello schermo.
+   E' successo esattamente cosi'. */
+/* Il disegno dell'Intreccio nella guida: la stessa MiniGriglia dell'apertura dei
+   livelli, centrata e con un po' d'aria sopra e sotto. */
+.pl-guida__disegno {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 6px;
+}
+
+.pl-guida__tinta {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  gap: 4px;
+  justify-content: center;
+  margin: 18px 0 6px;
+}
+.pl-guida__cella {
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+
+/* ------------------------------------------------------- schermo orizzontale --- */
+/* Su un telefono coricato la colonna verticale non ci sta: plancia a sinistra,
+   punteggio e pezzi a destra, senza cambiare un solo componente. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .pl-screen--gioco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.75fr);
+    grid-template-areas: 'plancia lato';
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  .pl-screen--gioco .pl-plancia-area { grid-area: plancia; padding: 0; }
+  .pl-screen--gioco .pl-hud,
+  .pl-screen--gioco .pl-tray,
+  .pl-screen--gioco .pl-suggerimento { grid-area: lato; }
+  .pl-screen--gioco .pl-hud {
+    align-self: start;
+    grid-template-columns: 1fr auto;
+    padding: 4px 0 0;
+  }
+  .pl-screen--gioco .pl-hud__record { display: none; }
+  .pl-screen--gioco .pl-tray {
+    align-self: end;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 0 4px;
+  }
+  .pl-screen--gioco .pl-tray__posto { height: clamp(70px, 26vh, 110px); }
+  .pl-screen--gioco .pl-suggerimento { display: none; }
+  .pl-plancia { max-width: min(92vh, 46vw); }
+  .pl-tavolo .pl-catena { max-width: min(92vh, 46vw); }
+}
+
+/* Schermi molto piccoli: si stringe tutto invece di far sparire pezzi di plancia. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .pl-hud { padding: 8px 16px 4px; }
+  .pl-hud__valore { font-size: 26px; }
+  .pl-tray__posto { height: clamp(84px, 14vh, 110px); }
+}
+
+/*
+ * SCHERMI BASSI: la home deve entrare anche quando il pie' di pagina va a capo.
+ *
+ * LA STORIA, perche' e' il motivo per cui questa regola non e' un ritocco estetico.
+ * Il pie' di pagina e' una riga sola: "Sostieni il progetto · Idee e segnalazioni ·
+ * v1.9.3". Su 360x640 quella riga stava dentro per un soffio -- misurato: la home
+ * arrivava esattamente a 640 pixel su 640 disponibili, zero di margine. Poi la versione
+ * e' passata da `v1.9.3` a `v1.10.0`, un carattere in piu', la riga e' andata a capo e
+ * la home ha ricominciato a scorrere di 7 pixel. Un numero di versione che cresce e'
+ * l'unica cosa certa di un progetto, quindi una home che entra solo finche' la versione
+ * e' corta e' una home che si rompe da sola, a data ignota.
+ *
+ * QUI SI COMPRA IL MARGINE. Una ventina di pixel recuperati dai respiri, solo sotto i
+ * 680 di altezza: i telefoni piu' alti non cambiano di una virgola. Il pie' di pagina
+ * puo' andare a capo quanto vuole, e `npm run impaginazione` lo verifica adesso anche
+ * con una versione lunga apposta, invece di fidarsi di quella del momento.
+ */
+@media (max-height: 680px) and (orientation: portrait) {
+  .pl-home { gap: clamp(8px, 2.4vh, 30px); }
+  .pl-home__testata { gap: 8px; }
+  .pl-home__azioni { gap: 10px; }
+}
+
+/* ------------------------------------------------------- sfida del giorno --- */
+/* Un secondo pulsante, non un richiamo: stesso peso visivo degli altri comandi
+   secondari, nessuna animazione che attiri l'occhio, nessun contatore alla rovescia. */
+.pl-sfida-avvio {
+  justify-content: space-between;
+  padding: 0 18px;
+}
+.pl-sfida-avvio__esito {
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--pl-brand);
+}
+
+/* --------------------------------------------------- schermi grandi (desktop) --- */
+/*
+ * PLINTO e' pensato per il telefono: una colonna sola, testata in alto, pezzi in
+ * basso sotto il pollice. Lasciato libero su un monitor da 1600 px quella colonna si
+ * sfilaccia: il pulsante resta inchiodato al fondo dello schermo a trecento pixel dal
+ * contenuto, e la partita galleggia in mezzo al vuoto.
+ *
+ * Su schermi ampi l'applicazione viene quindi racchiusa in un riquadro delle
+ * proporzioni di un telefono, centrato. Non e' una scorciatoia: e' la stessa
+ * interfaccia, alle stesse distanze fra le dita e i comandi, in una cornice che
+ * dichiara cosa e'. Sotto queste soglie non cambia assolutamente nulla.
+ */
+@media (min-width: 720px) and (min-height: 720px) {
+  body {
+    display: grid;
+    place-items: center;
+    /* Il fondo attorno alla cornice e' piu' scuro del gioco, cosi' il riquadro si
+       stacca invece di sembrare una finestra senza bordi. */
+    background:
+      radial-gradient(120% 90% at 50% 0%,
+        color-mix(in srgb, var(--pl-surface) 45%, var(--pl-ink)) 0%,
+        var(--pl-ink) 70%);
+  }
+
+  #root {
+    width: min(430px, 92vw);
+    height: min(920px, 92vh);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px var(--pl-line),
+      0 30px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Dentro la cornice non serve lo spazio per le tacche dei telefoni. */
+  .pl-app { padding: 0; }
+
+  /* IL TETTO DELLA PLANCIA E' LA CORNICE, NON LA FINESTRA. Il token misura in vw e vh,
+     cioe' sulla finestra: sul telefono coincidono, dentro la cornice no. Su un monitor
+     alto 58vh supera i 430 px della cornice (626 px a 1080 di altezza) e la plancia,
+     quadrata, usciva a destra, tagliata dall'`overflow: hidden` del riquadro. Segnalato
+     dal proprietario da Chrome su PC, 8 ottobre 2026. I 4 px sono il padding laterale
+     di .pl-plancia-area. */
+  :root { --pl-plancia-max: min(calc(min(430px, 92vw) - 4px), 58vh); }
+
+  /* NIENTE BARRE DI SCORRIMENTO DENTRO LA CORNICE. Sul telefono le barre sono sottili e
+     spariscono da sole; Chrome su Windows le disegna larghe e sempre visibili, e dentro
+     un riquadro da telefono stonano (segnalato dal proprietario l'8 ottobre 2026, sulla
+     fine del livello). Si nasconde solo la barra: il contenuto scorre come prima, con la
+     rotella, il trascinamento e la tastiera. */
+  #root, #root * { scrollbar-width: none; }
+  #root ::-webkit-scrollbar { display: none; }
+}
+
+/* Schermi larghi ma bassi (un portatile molto panoramico): niente cornice, che
+   taglierebbe la plancia, ma almeno si limita la larghezza della colonna. */
+@media (min-width: 720px) and (max-height: 719px) {
+  .pl-app {
+    width: min(430px, 100%);
+    margin: 0 auto;
+    box-shadow: 0 0 0 1px var(--pl-line);
+  }
+}
+
+/* --------------------------------------------------------------- bombe --- */
+/*
+ * Una bomba deve riconoscersi PRIMA di appoggiarla, altrimenti la sorpresa non e'
+ * una sorpresa ma un caso. Il segno e' geometrico e non cromatico: chi non distingue
+ * i colori vede comunque l'anello. Sta al centro della cella, cosi' si legge anche
+ * alla dimensione ridotta del tray.
+ */
+/* Il segno della bomba (src/ui/Bomba.jsx) riempie la cella e scala con lei. */
+.pl-bomba {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pl-bomba__corpo { fill: var(--pl-bomba-corpo); }
+.pl-bomba__alone { fill: var(--pl-bomba-alone); }
+.pl-bomba__luce {
+  fill: none;
+  stroke: var(--pl-bomba-luce);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.pl-bomba__miccia {
+  fill: none;
+  stroke: var(--pl-bomba-corpo);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* La scintilla e' l'unica parte accesa e l'unica che si muove: l'occhio va li'. */
+.pl-bomba__scintilla {
+  fill: var(--pl-bomba-scintilla);
+  transform-origin: 72px 14px;
+  animation: pl-bomba-respira 1.6s ease-in-out infinite;
+}
+
+@keyframes pl-bomba-respira {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50%      { transform: scale(0.68) rotate(45deg); opacity: 0.85; }
+}
+
+/* La cella portata via dall'esplosione, non dal gruppo: lampeggia piu' forte e piu'
+   a lungo, cosi' si vede che l'ha presa la bomba e non la riga. */
+.pl-blocco--saltato {
+  animation: pl-salta var(--pl-t-esplosione) var(--pl-ease-out) both;
+}
+
+@keyframes pl-salta {
+  0%   { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+  25%  { transform: scale(1.4) rotate(8deg); opacity: 1; filter: brightness(3.4) saturate(0.2); }
+  100% { transform: scale(0.1) rotate(24deg); opacity: 0; filter: brightness(3.4) saturate(0.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-bomba__scintilla { animation: none; }
+}
+
+/* ----------------------------------------------------------- mappa dei quadri --- */
+.pl-mappa__testata {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.pl-mappa__conteggio {
+  margin: 0 0 6px;
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--pl-text);
+}
+.pl-mappa__barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pl-surface);
+  overflow: hidden;
+}
+.pl-mappa__riempimento {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pl-block-2), var(--pl-brand));
+  transition: width var(--pl-t-base) var(--pl-ease-out);
+}
+
+/* Le schede delle opere, in cima alla mappa: il Ponte e la Torre. */
+.pl-opere {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--pl-surface);
+}
+.pl-opere__scheda {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pl-text-dim);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pl-opere__scheda--scelta {
+  background: var(--pl-surface-2);
+  color: var(--pl-text);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+}
+.pl-opere__scheda:focus-visible { outline: 2px solid var(--pl-brand); outline-offset: 2px; }
+.pl-opere__lucchetto { width: 13px; height: 13px; flex: none; color: var(--pl-text-faint); }
+
+/* Perche' l'opera e' chiusa e quanto manca ad aprirla. */
+.pl-opera-chiusa {
+  margin: -8px 0 18px;
+  padding: 12px 14px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pl-text-dim);
+}
+
+.pl-atto { margin-bottom: 26px; }
+.pl-atto--chiuso { opacity: 0.55; }
+
+.pl-atto__testata {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.pl-atto__nome {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pl-text-dim);
+}
+.pl-atto__conteggio {
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--pl-text-faint);
+}
+.pl-atto__obiettivo {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--pl-text-faint);
+}
+
+/* Le tappe: una fila che va a capo, non una colonna infinita. Cento tappe in
+   colonna sarebbero un rotolo; a griglia si vedono un atto per schermata. */
+.pl-tappe {
+  list-style: none;
+  margin: 0;
+  /* Lo spazio in alto e' per Plinto, che sta appoggiato SOPRA la tappa corrente:
+     senza, finisce addosso al titolo dell'atto. */
+  padding: 26px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pl-tappa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--pl-surface);
+  color: var(--pl-text-dim);
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.pl-tappa--fatta { background: var(--pl-ok); color: #06231d; }
+.pl-tappa--chiusa {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  color: var(--pl-text-faint);
+  cursor: default;
+}
+
+/* La legenda della cassetta, sotto la testata della mappa. */
+.pl-mappa__legenda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--pl-text-faint);
+}
+.pl-mappa__legenda-icona {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  color: var(--pl-brand);
+}
+.pl-mappa__legenda-icona svg { width: 14px; height: 14px; }
+
+/* LA CASSETTA SULLA CASELLA CHE PORTA AL PROSSIMO ATTREZZO.
+   Piccola e in un angolo: la casella deve restare leggibile come numero, e l'icona e'
+   un'aggiunta, non il contenuto. Il cerchio di fondo la stacca sia dalla casella chiusa
+   (trasparente) sia da quella corrente (ottone), che altrimenti se la mangerebbe. */
+.pl-tappa__attrezzo {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--pl-surface-2);
+  box-shadow: 0 0 0 2px var(--pl-bg);
+  color: var(--pl-brand);
+}
+.pl-tappa__attrezzo svg { width: 13px; height: 13px; }
+
+/* La tappa corrente: piu' grande, in ottone, con Plinto appoggiato sopra. */
+.pl-tappa--qui {
+  background: var(--pl-brand);
+  color: #1a1405;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pl-brand) 26%, transparent);
+}
+.pl-tappa__plinto {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+/* ---------------------------------------------------- obiettivo in partita --- */
+.pl-obiettivo {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--pl-plancia-max);
+  margin: 0 auto;
+  padding: 8px 12px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+}
+
+.pl-obiettivo__testi { display: grid; gap: 2px; min-width: 0; }
+.pl-obiettivo__frase {
+  font-size: 13.5px;
+  color: var(--pl-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-obiettivo__progressi { display: flex; gap: 8px; }
+.pl-obiettivo__quota {
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--pl-text-dim);
+}
+.pl-obiettivo__quota--completo { color: var(--pl-ok); }
+.pl-obiettivo__su { font-size: 11px; color: var(--pl-text-faint); }
+
+.pl-obiettivo__mosse { text-align: right; }
+.pl-obiettivo__mosse strong {
+  display: block;
+  font-family: var(--pl-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  color: var(--pl-text);
+}
+/* Rosso solo sull'ultima mossa: un contatore che allarma sempre non allarma piu'. */
+.pl-obiettivo__mosse--poche strong { color: var(--pl-danger); }
+
+/* Il titolo dell'esito. Sulla sconfitta e' del colore del testo, NON di --pl-danger:
+   quel rosso e' il colore del pulsante che cancella i dati, e un livello non superato
+   non e' un pericolo. E' la stessa ragione per cui l'avviso della Catena ha smesso di
+   essere rosso nella 1.9.3. La vittoria resta verde: la' il colore aggiunge, qui toglieva. */
+.pl-quadro-esito {
+  margin: 6px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--pl-text);
+}
+.pl-quadro-esito--vinto { color: var(--pl-ok); }
+
+/* --------------------------------------------------------------- Plinto --- */
+.pl-plinto { display: block; overflow: visible; }
+
+/* Un respiro appena percettibile: fermo del tutto sembra un'illustrazione, non un
+   personaggio. Lento e minimo, perche' non deve rubare l'attenzione al gioco. */
+.pl-plinto--vivo { animation: pl-plinto-respira 3.2s ease-in-out infinite; transform-origin: 50% 92%; }
+
+@keyframes pl-plinto-respira {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-2.5%) scaleY(1.015); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-plinto--vivo { animation: none; }
+}
+
+.pl-fine__plinto { display: grid; place-items: center; margin: 8px 0 4px; }
+
+/* Ultima chiamata della Catena: il momento in cui il giocatore sta per perdere il
+   moltiplicatore. Va sulla riga sotto, allineato al valore, senza mai coprirlo. */
+/* L'ULTIMA CHIAMATA DELLA CATENA, detta dalla barra.
+   Un anello del colore della Catena e un respiro lento sul riempimento: il segnale sta
+   dove sta gia' l'informazione, invece di aggiungere una riga di testo rosso sotto.
+   Il respiro serve perche' senza parole un contorno fermo non lo nota nessuno. */
+.pl-catena__barra--ultima {
+  box-shadow: 0 0 0 1px var(--pl-brand-deep), 0 0 10px color-mix(in srgb, var(--pl-brand) 22%, transparent);
+}
+.pl-catena__barra--ultima .pl-catena__riempimento {
+  animation: pl-catena-avviso 1.5s ease-in-out infinite;
+}
+@keyframes pl-catena-avviso {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Niente respiro, ma lo stato deve restare visibile: il riempimento resta acceso. */
+  .pl-catena__barra--ultima .pl-catena__riempimento {
+    animation: none;
+    filter: brightness(1.4);
+  }
+}
+
+/* --------------------------------------------------- apertura di un Quadro --- */
+/* Stessa impalcatura della presentazione al primo avvio: contenuto che scorre,
+   azioni ancorate in fondo. Il pulsante deve stare sempre allo stesso posto, perche'
+   fra un Quadro e il successivo si preme decine di volte. */
+.pl-apertura { display: flex; flex-direction: column; height: 100%; padding: 18px; }
+
+.pl-apertura .pl-fine__titolo { text-align: center; }
+
+/* Il contenuto e' corto: centrarlo verticalmente evita la colonna di vuoto sotto,
+   che su uno schermo alto fa sembrare la schermata incompiuta.
+
+   MA NON CON `justify-content: center`, ed e' costato un difetto vero. Quando il
+   contenuto diventa PIU' ALTO del contenitore -- succede sui livelli che chiedono due
+   obiettivi, che hanno due spiegazioni, due disegni e due consigli -- `center` spinge
+   l'eccedenza fuori da TUTTE E DUE le estremita', e quella in cima non si puo'
+   raggiungere nemmeno scorrendo: `scrollTop` e' gia' zero. Sul quadro 44 sparivano il
+   nome dell'atto, il numero del livello e mezza riga dell'obiettivo.
+
+   I due pseudo-elementi con margine automatico fanno la stessa cosa senza il difetto:
+   quando c'e' spazio libero se lo dividono e il contenuto risulta centrato, quando non
+   ce n'e' collassano a zero e la schermata scorre dall'inizio come qualunque altra. */
+.pl-apertura .pl-scroll { display: flex; flex-direction: column; }
+.pl-apertura .pl-scroll::before,
+.pl-apertura .pl-scroll::after { content: ''; margin-block: auto; }
+
+.pl-apertura__atto {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pl-brand);
+  margin: 0 0 2px;
+}
+
+/* Plinto a sinistra e il suo fumetto a destra: si legge come un personaggio che
+   parla, non come un pannello di aiuto. */
+.pl-apertura__scena {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.pl-apertura__fumetto {
+  position: relative;
+  background: var(--pl-surface-2);
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius-lg);
+  padding: 14px 16px;
+}
+
+/* La punta del fumetto: due triangoli sovrapposti, quello di sopra del colore del
+   fondo, cosi' il bordo resta continuo senza disegnare un poligono. */
+.pl-apertura__fumetto::before,
+.pl-apertura__fumetto::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 28px;
+  border: 9px solid transparent;
+  border-left: 0;
+  border-right-color: var(--pl-line);
+}
+.pl-apertura__fumetto::after {
+  left: -8px;
+  border-right-color: var(--pl-surface-2);
+}
+
+.pl-apertura__obiettivo {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pl-text);
+}
+
+.pl-apertura__spiega {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pl-text-dim);
+}
+.pl-apertura__spiega + .pl-apertura__spiega { margin-top: 8px; }
+
+.pl-apertura__consiglio {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-cella-vuota);
+  border-left: 3px solid var(--pl-ok);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pl-text-dim);
+}
+.pl-apertura__consiglio .pl-hud__etichetta { display: block; margin-bottom: 4px; }
+/* La regola dei massi nella presentazione di un livello della Torre: il masso
+   disegnato accanto alla frase, perche' la frase parla di quella casella grigia. */
+.pl-apertura__massi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left-color: var(--pl-masso);
+}
+.pl-apertura__masso { flex: none; position: relative; width: 30px; height: 30px; }
+.pl-apertura__masso .pl-blocco { position: absolute; inset: 0; }
+/* Con due obiettivi i consigli sono due, dentro lo stesso riquadro: separati da uno
+   spazio, non da un secondo titolo. */
+.pl-apertura__consiglio-riga { margin: 0; }
+.pl-apertura__consiglio-riga + .pl-apertura__consiglio-riga { margin-top: 8px; }
+
+.pl-apertura__mosse {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pl-text-faint);
+  text-align: center;
+}
+
+.pl-apertura__azioni { display: grid; gap: 10px; padding-top: 16px; }
+
+/* ---------------------------------------- festeggiamento e avanzamento --- */
+
+/* I coriandoli: sei quadratini dei colori dei blocchi che cadono dietro Plinto.
+   Sono pseudo-elementi di due nodi, non un canvas: durano un secondo e mezzo, si
+   spengono da soli e non aggiungono un ciclo di requestAnimationFrame a una
+   schermata che non ne ha nessuno. */
+.pl-festa { position: relative; }
+.pl-festa::before,
+.pl-festa::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: pl-coriandolo var(--pl-t-festa) var(--pl-ease-out) both;
+}
+.pl-festa::before { left: 32%; background: var(--pl-block-4); }
+.pl-festa::after { right: 32%; background: var(--pl-block-2); animation-delay: 140ms; }
+
+@keyframes pl-coriandolo {
+  0%   { transform: translateY(-14px) rotate(0deg); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translateY(92px) rotate(320deg); opacity: 0; }
+}
+
+/* Plinto rimbalza una volta sola quando arriva l'esito: la vittoria si vede prima
+   di leggerla. Una sola volta, non in ciclo: un festeggiamento che non finisce
+   smette di essere un festeggiamento. */
+.pl-festa .pl-plinto { animation: pl-salta-gioia var(--pl-t-festa) var(--pl-ease-pop) both; }
+
+@keyframes pl-salta-gioia {
+  0%   { transform: translateY(0) scale(0.7); }
+  35%  { transform: translateY(-16px) scale(1.08); }
+  60%  { transform: translateY(0) scale(0.98); }
+  80%  { transform: translateY(-5px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.pl-avanza { margin: 14px 0 6px; }
+
+.pl-avanza__atto {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pl-brand);
+}
+
+/* Il pezzo di strada. Le tappe sono collegate da una linea continua che passa
+   dietro: e' quello che le fa leggere come un percorso invece che come sette bottoni. */
+.pl-avanza__strada {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  margin: 0 0 18px;
+  /* Lo spazio in alto e' per Plinto, che sta SOPRA la sua tappa e altrimenti
+     finirebbe addosso al nome dell'atto. */
+  padding: 32px 0 0;
+}
+.pl-avanza__strada::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  /* Centro delle tappe: il riempimento in alto piu' meta' dei loro 34px. */
+  top: calc(32px + 17px);
+  height: 2px;
+  background: var(--pl-line);
+}
+
+.pl-avanza__tappa {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pl-surface-2);
+  border: 2px solid var(--pl-line);
+  color: var(--pl-text-faint);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background var(--pl-t-base) var(--pl-ease-out),
+              border-color var(--pl-t-base) var(--pl-ease-out),
+              color var(--pl-t-base) var(--pl-ease-out);
+}
+.pl-avanza__tappa--fatta {
+  background: color-mix(in srgb, var(--pl-ok) 22%, transparent);
+  border-color: var(--pl-ok);
+  color: var(--pl-ok);
+}
+
+/* Plinto si sposta sulla tappa nuova: e' la transizione che si deve vedere. */
+.pl-avanza__plinto {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: none;
+}
+.pl-avanza__tappa--qui { border-color: var(--pl-brand); }
+
+.pl-avanza__conteggio {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--pl-text-dim);
+}
+
+.pl-avanza__barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pl-surface);
+  overflow: hidden;
+}
+.pl-avanza__riempimento {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pl-ok), var(--pl-brand));
+  /* Lenta di proposito: e' l'unica animazione della schermata che il giocatore
+     guarda apposta, e a 240ms sarebbe finita prima di essere notata. */
+  transition: width var(--pl-t-festa) var(--pl-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-festa::before,
+  .pl-festa::after { animation: none; opacity: 0; }
+  .pl-festa .pl-plinto { animation: none; }
+}
+
+/* La bomba nella presentazione: il blocco con il segno accanto al quadrato 3x3 che
+   porta via. Il disegno dice in un colpo quello che la riga a parole dice in due. */
+.pl-intro__bomba { margin-top: 10px; }
+
+.pl-intro__blocco-bomba { display: block; width: 40px; height: 40px; position: relative; }
+.pl-intro__blocco-bomba .pl-blocco { position: absolute; inset: 0; }
+
+.pl-intro__scoppio {
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  grid-template-rows: repeat(3, 12px);
+  gap: 2px;
+}
+.pl-intro__scheggia {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pl-danger) 40%, transparent);
+}
+/* La cella centrale e' la bomba stessa: piena, non velata, cosi' si capisce che le
+   otto intorno spariscono PER via sua e non insieme a lei per caso. */
+.pl-intro__scheggia--centro { background: var(--pl-danger); }
+
+/* ------------------------------------------------------ come si gioca --- */
+.pl-aiuto__saluto {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.pl-aiuto__bomba {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+/* L'elenco degli attrezzi nell'aiuto. Senza pallini: ogni voce comincia gia' con il
+   nome in grassetto, e un pallino davanti a un nome in grassetto e' rumore. */
+.pl-aiuto__elenco {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.pl-aiuto__elenco > li { margin: 0; }
+/* Il paragrafo che segue l'elenco e' un'altra cosa, non l'ultima voce: senza questo
+   stacco "Nella sfida del giorno non ci sono" si legge come parte della mensola. */
+.pl-aiuto__elenco + .pl-testo { margin-top: 14px; }
+
+/* Nella pagina di aiuto le regole numerate hanno piu' aria che nella presentazione:
+   li' si scorrono, qui si leggono. */
+.pl-screen .pl-aiuto__saluto + .pl-sezione { margin-top: 18px; }
+
+/* ------------------------------------------ griglia in miniatura (obiettivo) --- */
+/* Illustra l'obiettivo di un livello sulla stessa griglia 9x9 su cui si giochera'
+   un secondo dopo. Una parola si puo' fraintendere; nove caselle accese in fila no. */
+.pl-apertura__disegno {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+
+.pl-mini {
+  display: grid;
+  grid-template-columns: repeat(9, 15px);
+  grid-template-rows: repeat(9, 15px);
+  gap: 1px;
+  padding: 6px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-ink-2);
+  border: 1px solid var(--pl-line);
+}
+
+.pl-mini__cella {
+  border-radius: 2px;
+  background: var(--pl-cella-vuota);
+}
+/* Le caselle dell'obiettivo sono in ottone, lo stesso colore con cui il gioco
+   evidenzia i gruppi che stai per chiudere: il segno e' gia' familiare a chi gioca. */
+.pl-mini__cella--accesa { background: var(--pl-brand); }
+.pl-mini__cella--tenue { background: color-mix(in srgb, var(--pl-brand) 40%, transparent); }
+
+/* Le linee spesse dei quadranti, come sul tabellone vero. */
+.pl-mini__cella--stacco-sx { box-shadow: inset 2px 0 0 var(--pl-line-strong); }
+.pl-mini__cella--stacco-su { box-shadow: inset 0 2px 0 var(--pl-line-strong); }
+.pl-mini__cella--stacco-sx.pl-mini__cella--stacco-su {
+  box-shadow: inset 2px 0 0 var(--pl-line-strong), inset 0 2px 0 var(--pl-line-strong);
+}
+
+.pl-apertura__didascalia {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pl-text-dim);
+  text-align: center;
+}
+
+/* ------------------------------------------------- home: modalita e versione --- */
+
+/* Il menu in fondo alla home ha CINQUE voci: come si gioca, statistiche, profilo,
+   impostazioni, info. In fila non ci stavano: prima "Come si gioca" andava a capo su
+   tre righe (sembrava un errore, non una scelta), poi restava "Info" da solo.
+   Due colonne: bilanciato, prevedibile, e ogni voce resta su una riga. */
+.pl-home__menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  max-width: 380px;
+  margin: 0 auto;
+  width: 100%;
+}
+/* Su due colonne una voce lunga va a capo invece di allargare la sua colonna.
+   Con `1fr` e `nowrap` "Il tuo profilo di gioco" (200 px) si prendeva la colonna di
+   sinistra e spingeva quella di destra fuori dallo schermo: su 360 px "Impostazioni"
+   e "Statistiche" uscivano tagliate dal bordo. Visto il 9 ottobre 2026; ora lo misura
+   `npm run impaginazione`. */
+.pl-home__menu .pl-btn {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+  min-height: 44px;
+}
+/* Sui telefoni stretti si stringono i margini della voce, cosi' "Come si gioca" resta
+   su una riga: va a capo solo la voce lunga. */
+@media (max-width: 380px) {
+  .pl-home__menu .pl-home__voce { padding: 0 8px; gap: 8px; }
+}
+/* Con un numero DISPARI di voci l'ultima resterebbe appoggiata alla colonna di
+   sinistra, come se quella accanto fosse sparita: si legge come un errore, non come
+   una scelta. Occupando tutta la riga e centrandosi, la colonna vuota non si vede.
+
+   `:nth-child(odd)` e non il solo `:last-child`: con un numero pari l'ultima voce ha la
+   sua vicina e non va toccata. Cosi' la regola vale anche il giorno in cui le voci
+   diventano sei, senza che nessuno debba ricordarsene. */
+.pl-home__menu .pl-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+/* Dove c'e' spazio tornano tutte in fila, che resta la forma migliore. `auto-fit` e non
+   un numero: il numero era 4 ed e' rimasto indietro quando le voci sono diventate 5,
+   lasciando di nuovo "Info" da solo -- stavolta su uno schermo grande, dove lo spazio
+   c'era eccome.
+
+   SOLO FRA 560 E 719 PX. Da 720 in su la home sta in una colonna da 430 px (la cornice,
+   o la colonna limitata sugli schermi bassi), qualunque sia la larghezza della finestra:
+   la media query misura la finestra e non la colonna, e da PC metteva le cinque voci in
+   fila in 430 px. Con `minmax(0, max-content)` e `nowrap` si schiacciavano fino a
+   sovrapporsi. Segnalato dal proprietario da Chrome su PC, 8 ottobre 2026. */
+@media (min-width: 560px) and (max-width: 719px) {
+  .pl-home__menu {
+    grid-template-columns: repeat(auto-fit, minmax(0, max-content));
+    justify-content: center;
+  }
+  .pl-home__menu .pl-btn { white-space: nowrap; }
+  /* In fila l'ultima voce non e' piu' spaiata: la regola di sopra non deve applicarsi. */
+  .pl-home__menu .pl-btn:last-child:nth-child(odd) { grid-column: auto; }
+}
+
+.pl-home__versione {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--pl-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Il nome della modalita', al posto in cui nei livelli sta l'obiettivo. Discreto ma
+   presente: serve a rispondere alla domanda "dove sono", non a decorare. */
+.pl-modalita {
+  width: 100%;
+  max-width: var(--pl-plancia-max);
+  margin: 0 auto;
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+
+/* La Sfida del Giorno dice QUALE giorno e che cosa chiede: due righe, non una. */
+.pl-modalita--sfida {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 12px;
+}
+
+/* Il giorno e' il titolo: si legge per primo, ed e' l'unica cosa che distingue questa
+   sfida da quella di ieri riaperta dall'archivio. */
+.pl-modalita__titolo {
+  color: var(--pl-text-soft);
+}
+
+/* La riga che spiega non e' un titolo: minuscola, senza spaziatura tirata, e piu' quieta
+   del giorno. Si legge una volta e poi si smette di vederla, che e' quello che deve fare. */
+.pl-modalita__nota {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pl-text-faint);
+}
+
+/* --------------------------------------------------- rete di sicurezza --- */
+/* Quello che si vede se un errore ferma il gioco. Deve essere leggibile senza
+   dipendere da niente di complicato: se siamo qui, qualcosa non ha funzionato. */
+.pl-crash { display: grid; place-items: center; padding: 24px; text-align: center; }
+.pl-crash__corpo { max-width: 380px; display: grid; gap: 4px; }
+.pl-crash__titolo {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--pl-text);
+}
+.pl-crash__dettaglio {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  word-break: break-word;
+  margin-bottom: 18px;
+}
+
+/* ------------------------------------------------ ricominciare da capo --- */
+/* In fondo alla mappa, staccato dai livelli e in tono minore: e' un'azione che si
+   cerca, non una che deve farsi notare. */
+/* LA DECISIONE CHE CANCELLA ORE DI GIOCO STA IN UN RIQUADRO SUO.
+   Prima erano due righe di testo rosso appoggiate in fondo alla mappa, sotto cento
+   livelli: senza un contorno si leggevano come un errore comparso da solo, non come una
+   domanda a cui rispondere. Il fondo e' `--pl-surface` e non `--pl-surface-2` perche' i
+   pulsanti dentro usano gia' quest'ultimo: con lo stesso colore sparirebbero nel riquadro.
+   Il bordo cresce fra la prima e la seconda conferma: la seconda non e' la ripetizione
+   della prima, e' l'ultimo passo. */
+.pl-azzera {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+  border: 1px solid color-mix(in srgb, var(--pl-danger) 35%, transparent);
+  text-align: left;
+}
+.pl-azzera--ultimo {
+  border-color: var(--pl-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pl-danger) 12%, transparent);
+}
+.pl-azzera__passo {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+.pl-azzera__titolo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--pl-text);
+}
+.pl-azzera__etichetta {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+/* L'elenco di quello che sparisce: la voce a sinistra, quanto ce n'e' a destra. Un
+   numero accanto al nome dice in un colpo quanto costa, dove "cancella i tuoi dati"
+   non dice niente. */
+.pl-azzera__elenco { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.pl-azzera__voce {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--pl-surface-2);
+  font-size: 14px;
+  color: var(--pl-text-dim);
+}
+.pl-azzera__voce strong { color: var(--pl-danger); font-variant-numeric: tabular-nums; }
+.pl-azzera__testo { margin: 0; font-size: 14px; line-height: 1.45; color: var(--pl-text); }
+.pl-azzera__testo--forte { font-weight: 700; color: var(--pl-danger); }
+.pl-azzera__resta { margin: 0; font-size: 13px; line-height: 1.4; color: var(--pl-text-faint); }
+/* I due pulsanti si dividono la riga. Il respiro laterale si stringe rispetto a un
+   pulsante normale: con quello di partenza "Si, ricomincia" andava a capo su due righe,
+   e un'etichetta spezzata su un pulsante rosso si legge peggio proprio dove serve
+   leggerla bene. */
+.pl-azzera .pl-segmenti .pl-btn { flex: 1; padding: 0 12px; }
+.pl-velo .pl-azzera { width: 100%; max-width: 360px; box-shadow: var(--pl-shadow-lift); }
+
+/* Il salvataggio: due pulsanti per riga, con il respiro laterale stretto. Con quello di
+   un pulsante normale "Scarica il file" andava a capo, e un'etichetta spezzata in due su
+   un bersaglio da toccare si legge come un errore di impaginazione. */
+.pl-salva .pl-segmenti .pl-btn { flex: 1; padding: 0 12px; }
+/* Le due meta' della sezione: portare via e rimettere. Senza queste etichette i quattro
+   pulsanti sono un elenco piatto in cui non si capisce quali due vanno insieme. */
+.pl-salva__etichetta {
+  margin: 6px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-text-faint);
+}
+.pl-salva__spiega { margin: 0; }
+
+.pl-ricomincia {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--pl-line);
+  display: grid;
+  gap: 10px;
+}
+
+/* ------------------------------------------------------ installa l app --- */
+.pl-installa {
+  max-width: 380px;
+  width: 100%;
+  margin: 4px auto 0;
+  display: grid;
+  gap: 8px;
+}
+.pl-installa__come {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--pl-text-dim);
+  text-align: left;
+}
+
+/* ------------------------------------------------------- archivio sfide --- */
+/* Il calendario e' una <table> vera, quindi lo stile deve disfare un po' di
+   comportamento nativo della tabella senza toglierle la semantica: `border-collapse`
+   e cornici via padding, mai `display: block`, che cancellerebbe righe e colonne
+   proprio per chi ne ha bisogno. */
+.pl-archivio__navigazione {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin: 14px 0 10px;
+}
+.pl-archivio__mese {
+  margin: 0; font-size: 1.05rem; font-weight: 700; text-align: center;
+  color: var(--pl-text); flex: 1;
+}
+.pl-archivio__freccia {
+  min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; line-height: 1;
+}
+
+.pl-calendario {
+  width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed;
+}
+.pl-calendario th {
+  font-size: 0.72rem; font-weight: 600; color: var(--pl-text-faint);
+  padding: 2px 0; text-align: center;
+}
+.pl-calendario__settimana { width: 1.4rem; font-size: 0.66rem; }
+.pl-calendario__fuori { background: none; }
+
+/* La casella e' un pulsante alto abbastanza da essere premuto con il pollice:
+   44px e' il minimo sotto il quale un bersaglio si sbaglia, e un calendario e'
+   fatto di bersagli piccoli e vicini. */
+.pl-giorno {
+  width: 100%; min-height: 44px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+  padding: 2px; border: 1px solid var(--pl-line); border-radius: var(--pl-radius-sm);
+  background: var(--pl-ink-2); color: var(--pl-text); cursor: pointer;
+  font: inherit; line-height: 1.1;
+}
+.pl-giorno__numero { font-size: 0.86rem; font-weight: 600; }
+.pl-giorno__punti { font-size: 0.6rem; color: var(--pl-text-faint); }
+/* Il segno geometrico esiste perche' "giocato" non puo' essere solo un colore. */
+.pl-giorno__segno { font-size: 0.5rem; color: var(--pl-brand); line-height: 1; }
+.pl-giorno--giocato { border-color: var(--pl-brand); }
+.pl-giorno--oggi { border-width: 2px; border-color: var(--pl-text); font-weight: 700; }
+.pl-giorno--spento {
+  background: none; color: var(--pl-text-faint); border-style: dashed; cursor: default;
+}
+.pl-giorno:focus-visible {
+  outline: 3px solid var(--pl-brand); outline-offset: 2px;
+}
+
+/* ----------------------------------------------------- profilo di gioco --- */
+.pl-profilo__blocco { margin: 0 0 22px; }
+.pl-profilo__titolo {
+  margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; color: var(--pl-text);
+}
+.pl-dato {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 5px 0; border-bottom: 1px solid var(--pl-line);
+}
+.pl-dato__etichetta { font-size: 0.85rem; color: var(--pl-text-dim); }
+.pl-dato__valore { font-family: var(--pl-font-num); font-weight: 700; }
+
+.pl-tabella { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.pl-tabella th, .pl-tabella td { padding: 4px 6px; text-align: right; }
+.pl-tabella th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
+.pl-tabella thead th { color: var(--pl-text-faint); font-weight: 600; font-size: 0.74rem; }
+.pl-tabella tbody tr { border-bottom: 1px solid var(--pl-line); }
+.pl-tabella__debole { color: var(--pl-text-dim); }
+
+/* La barra e' un aiuto a colpo d'occhio e nient'altro: il numero le sta sempre
+   accanto, e la barra e' nascosta ai lettori di schermo perche' ripeterebbe
+   quel numero in una forma che non si puo' leggere. */
+.pl-barra {
+  display: inline-block; width: 54px; height: 7px; margin-right: 6px;
+  background: var(--pl-line); border-radius: 4px; overflow: hidden; vertical-align: middle;
+}
+.pl-barra__pieno { display: block; height: 100%; background: var(--pl-brand); }
+
+.pl-mappa { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+.pl-mappa th {
+  font-size: 0.62rem; color: var(--pl-text-faint); font-weight: 600; padding: 0; text-align: center;
+}
+/* L'intensita' e' una tinta sopra il fondo, non l'informazione: il numero c'e' sempre,
+   e resta leggibile anche sulla casella piu' calda. */
+.pl-mappa__cella {
+  text-align: center; font-size: 0.6rem; font-family: var(--pl-font-num);
+  padding: 4px 0; border-radius: 4px; color: var(--pl-text);
+  background: color-mix(in srgb, var(--pl-brand) calc(var(--intensita, 0) * 42%), var(--pl-ink-2));
+}
+
+/* --------------------------------------------------- scheda condivisibile --- */
+.pl-condividi { margin: 18px 0 4px; }
+/* Il testo della scheda si vede per intero: e' esattamente quello che verra'
+   condiviso, e vederlo prima e' l'unico modo di sapere cosa si sta mandando. */
+.pl-scheda {
+  margin: 10px 0 0; padding: 10px 12px;
+  background: var(--pl-ink-2); border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius-sm);
+  font-family: var(--pl-font-num); font-size: 0.78rem; line-height: 1.5;
+  color: var(--pl-text-dim); white-space: pre-wrap; word-break: break-word;
+}
+/* I blocchi hanno larghezze diverse in molti font di sistema: qui si chiede
+   esplicitamente una famiglia a spaziatura fissa, cosi' la riga resta dritta almeno
+   dentro il gioco. Fuori, nelle chat, non possiamo decidere noi. */
+.pl-scheda__forma { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+/* ------------------------------------------- anteprima della prossima terna --- */
+/* Si distingue dalla mano vera per DIMENSIONE e POSIZIONE, non per opacita': se e'
+   informazione sta sopra AA come tutto il resto, e un'anteprima sbiadita e' la via
+   piu' rapida per far fallire npm run contrasti. */
+.pl-anteprima {
+  display: flex; align-items: center; gap: 12px;
+  margin: 2px auto 6px; padding: 5px 12px;
+  border: 1px solid var(--pl-line); border-radius: var(--pl-radius-sm);
+  background: var(--pl-ink-2);
+}
+.pl-anteprima:focus-visible { outline: 3px solid var(--pl-brand); outline-offset: 2px; }
+.pl-anteprima__etichetta {
+  font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--pl-text-dim); white-space: nowrap;
+}
+.pl-anteprima__pezzi { display: flex; align-items: center; gap: 14px; }
+.pl-anteprima__pezzo { display: grid; gap: 1px; }
+/* Sagome in grigio di struttura: il colore dei pezzi e' estetico, e mostrarlo qui
+   suggerirebbe che conti qualcosa.
+   LA DIMENSIONE E' STATA SBAGLIATA UNA VOLTA: celle da 6 px, striscia alta 23. Il
+   controllo nel browser verificava che la striscia CI FOSSE, non che si vedesse, e
+   passava; un giocatore l'ha aperta e ha detto "non vedo l'anteprima dei pezzi". Aveva
+   ragione: c'era ed era illeggibile. Adesso la cella e' grande la meta' di una del
+   tabellone -- abbastanza da leggere la forma a colpo d'occhio, abbastanza meno da non
+   confondersi con la mano vera. */
+.pl-anteprima__cella {
+  width: 11px; height: 11px; border-radius: 2px;
+  background: var(--pl-text); position: relative;
+}
+.pl-anteprima__cella .pl-bomba { position: absolute; inset: -1px; }
+.pl-anteprima__vuoto { width: 11px; height: 11px; }
+
+/* ==========================================================================
+   La fine del percorso: la festa dei cento livelli e la fascia dell'atto
+   ========================================================================== */
+
+/* La pioggia di blocchi.
+
+   E' DIETRO tutto e non intercetta niente: `pointer-events: none` non e' una
+   precauzione, e' l'unica cosa che impedisce a ventiquattro quadrati sovrapposti di
+   mangiarsi i tocchi sui pulsanti e sulla condivisione, che stanno proprio sotto.
+
+   `overflow: hidden` sul contenitore tiene i blocchi dentro lo schermo anche mentre
+   cadono oltre il bordo: senza, il corpo della pagina guadagna una barra di scorrimento
+   orizzontale per un secondo e mezzo. */
+.pl-pioggia {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.pl-pioggia__blocco {
+  position: absolute;
+  top: -10%;
+  border-radius: 4px;
+  opacity: 0.85;
+  animation-name: pl-cade;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes pl-cade {
+  0%   { transform: translateY(-20vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.85; }
+  90%  { opacity: 0.85; }
+  100% { transform: translateY(115vh) rotate(420deg); opacity: 0; }
+}
+
+.pl-trionfo { position: relative; }
+/* Il contenuto sta SOPRA la pioggia. Senza lo z-index i blocchi passerebbero davanti al
+   titolo: disegnati dopo nell'ordine del documento, vincerebbero a parita' di livello. */
+.pl-trionfo__dentro { position: relative; z-index: 1; text-align: center; }
+
+.pl-trionfo__plinto { display: flex; justify-content: center; margin-top: 8px; }
+
+/* Il velo dietro il titolo: vedi il commento in Trionfo.jsx. Stessi token della frase
+   di incitamento, perche' e' lo stesso problema risolto nello stesso modo. */
+.pl-trionfo__intestazione {
+  margin: 10px auto 18px;
+  max-width: 32ch;
+  padding: 10px 16px 14px;
+  border-radius: 18px;
+  background: var(--pl-velo);
+  border: 1px solid var(--pl-velo-bordo);
+}
+
+.pl-trionfo__titolo {
+  margin: 0 0 2px;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--pl-text);
+}
+.pl-trionfo__sotto {
+  margin: 0 auto;
+  max-width: 30ch;
+  color: var(--pl-text-dim);
+  line-height: 1.45;
+}
+
+/* I tre numeri. `flex-wrap` e non una griglia a tre colonne: su uno schermo stretto tre
+   numeri a quattro cifre non ci stanno, e schiacciarli li rende illeggibili. */
+.pl-trionfo__numeri {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.pl-trionfo__numero {
+  flex: 1 1 88px;
+  max-width: 132px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: var(--pl-surface-2);
+  border: 1px solid var(--pl-line);
+}
+.pl-trionfo__numero strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--pl-text);
+  font-variant-numeric: tabular-nums;
+}
+.pl-trionfo__numero span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--pl-text-dim);
+  line-height: 1.25;
+}
+
+.pl-trionfo__nota {
+  margin: 0 auto 18px;
+  max-width: 34ch;
+  font-size: 0.9rem;
+  color: var(--pl-text-dim);
+  line-height: 1.45;
+}
+
+/* L'annuncio dei prossimi livelli. Riquadro e non paragrafo: e' l'unica cosa nella
+   schermata che parla del futuro, e deve distinguersi dai numeri del passato. */
+.pl-trionfo__annuncio {
+  margin: 0 auto 16px;
+  padding: 14px 16px;
+  max-width: 34ch;
+  border-radius: 16px;
+  background: var(--pl-surface-2);
+  border: 1px solid var(--pl-line);
+  text-align: left;
+}
+.pl-trionfo__annuncioTitolo {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--pl-text);
+}
+/* Il nome dell'opera che verra': d'ottone come i traguardi, ma senza alone -- non e'
+   una cosa fatta, e' una cosa annunciata. */
+.pl-trionfo__annuncioOpera {
+  margin: 4px 0 2px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--pl-brand);
+}
+.pl-trionfo__annuncioTesto {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--pl-text-dim);
+  line-height: 1.45;
+}
+
+/* La fascia dell'atto chiuso: piccola per scelta, vedi il commento in FineQuadro.jsx. */
+.pl-atto-chiuso {
+  margin: 14px auto 4px;
+  padding: 10px 14px;
+  max-width: 32ch;
+  border-radius: 14px;
+  background: var(--pl-surface-2);
+  /* Il bordo e' d'ottone, come il nastro del record: e' cosi' che si distingue da un
+     pulsante, che sta subito sotto e ha la stessa forma. Senza, la fascia si legge come
+     una cosa da premere -- e una cosa da premere che non fa niente e' un difetto. */
+  border: 1px solid var(--pl-brand-deep);
+  text-align: center;
+}
+.pl-atto-chiuso__titolo {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--pl-brand);
+}
+.pl-atto-chiuso__riga {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--pl-text-dim);
+}
+.pl-atto-chiuso__intestazione {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.pl-atto-chiuso__frase {
+  margin: 5px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--pl-text);
+}
+/* I sette atti. Sei pallini accesi su sette si leggono in un colpo d'occhio, e sono un
+   dato vero che cresce: non serve aggiungere un effetto per dire che conta di piu'. */
+.pl-atto-chiuso__pallini { display: flex; justify-content: center; gap: 5px; margin-top: 9px; }
+.pl-atto-chiuso__pallino {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pl-line-strong);
+}
+.pl-atto-chiuso__pallino--acceso { background: var(--pl-brand); }
+
+/* I tre gradini. L'alone e' sempre lo stesso ottone del bordo, solo piu' o meno fitto:
+   un colore nuovo direbbe "altra cosa", non "stessa cosa che pesa di piu'". Nessuno dei
+   tre arriva vicino alla festa dei cento livelli, che resta una schermata tutta sua. */
+.pl-atto-chiuso--i2 {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pl-brand) 12%, transparent);
+}
+.pl-atto-chiuso--i3 {
+  padding: 13px 16px;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--pl-brand) 20%, transparent),
+    0 6px 20px color-mix(in srgb, var(--pl-brand) 15%, transparent);
+}
+.pl-atto-chiuso--i3 .pl-atto-chiuso__titolo { font-size: 1.05rem; }
+
+.pl-atto-chiuso--entra { animation: pl-atto-entra var(--pl-t-festa) var(--pl-ease-pop) both; }
+@keyframes pl-atto-entra {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Moto ridotto: la pioggia sparisce del tutto invece di rallentare. Ventiquattro oggetti
+   che scendono sono esattamente il tipo di movimento per cui quella preferenza esiste, e
+   non c'e' un modo "lento" di farli cadere che la rispetti. Il testo resta tutto: la
+   schermata continua a dire le stesse cose. */
+@media (prefers-reduced-motion: reduce) {
+  .pl-pioggia { display: none; }
+  .pl-atto-chiuso--entra { animation: none; }
+}

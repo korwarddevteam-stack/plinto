@@ -1,0 +1,615 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { usePartita } from '../state/usePartita.js';
+import { useImpostazioni } from '../state/useImpostazioni.js';
+import { traduttore } from '../i18n/index.js';
+import { impostaLingua } from '../i18n/formato.js';
+import { impostaAudio, suonoBottone, sbloccaAudio } from '../audio/suoni.js';
+import { impostaVibrazione } from '../feel/vibrazione.js';
+import { clearAll } from '../persistence/storage.js';
+import { deadPieces } from '../core/engine.js';
+import { loadStats, loadRecords } from '../persistence/records.js';
+import { sfidaDelGiorno, storicoSfide } from '../persistence/sfide.js';
+import { SchermoGioco } from './SchermoGioco.jsx';
+import { SchermoHome } from './schermate/Home.jsx';
+import { SchermoFine } from './schermate/Fine.jsx';
+import { SchermoStatistiche } from './schermate/Statistiche.jsx';
+import { SchermoImpostazioni } from './schermate/Impostazioni.jsx';
+import { SchermoInfo } from './schermate/Info.jsx';
+import { SchermoSostieni } from './schermate/Sostieni.jsx';
+import { PrimoAvvio } from './schermate/PrimoAvvio.jsx';
+import { SchermoQuadri } from './schermate/Quadri.jsx';
+import { SchermoArchivio } from './schermate/Archivio.jsx';
+import { SchermoProfilo } from './schermate/Profilo.jsx';
+import { SchermoComeSiGioca } from './schermate/ComeSiGioca.jsx';
+import { SchermoFineQuadro } from './schermate/FineQuadro.jsx';
+import { SchermoTrionfo } from './schermate/Trionfo.jsx';
+import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
+import { useQuadro } from '../state/useQuadro.js';
+import {
+  QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
+  livelliDellOpera,
+} from '../config/quadri.js';
+import {
+  quantiSuperati, prossimoQuadro, quadroDopo, riepilogoPercorso, riepilogoAtto, quadroSbloccato,
+  superatiNellOpera,
+} from '../persistence/progressi.js';
+import { leggiRipresa } from '../persistence/ripresa.js';
+import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
+import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
+import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
+
+/**
+ * Radice dell'applicazione.
+ *
+ * Niente router: le schermate sono poche e la navigazione e' un valore di stato.
+ * Meno dipendenze, avvio piu' rapido, e nessun URL da gestire in un gioco che si apre e
+ * si chiude in pochi secondi.
+ *
+ * L'unica eccezione e' l'ancora `#/sfida/AAAA-MM-GG` (vedi ui/rotta.js), che serve a una
+ * cosa sola: aprire la sfida di un giorno preciso arrivando da un collegamento. Non e'
+ * una navigazione, e' un punto d'ingresso.
+ */
+/** Pezzi che non entrano piu': serve anche ai Quadri, che non passano da usePartita. */
+function deadPiecesDi(partita) {
+  return partita ? deadPieces(partita) : [];
+}
+
+export function App() {
+  const [schermata, setSchermata] = useState('home');
+  const [menuAperto, setMenuAperto] = useState(false);
+  // "Sostieni" si apre da due posti, e il ritorno deve riportare a quello giusto: da
+  // Info si torna a Info, dalla home alla home. Senza, il tasto Indietro dalla home
+  // porterebbe dentro una schermata che il giocatore non ha mai aperto.
+  const [sostieniDa, setSostieniDa] = useState('info');
+  /**
+   * La guida saltata "per ora": vale per questa sessione e basta.
+   *
+   * NON si salva. E' esattamente la differenza fra i due pulsanti: "non mostrarmela
+   * piu'" scrive `introVista` e vale per sempre, "salta per ora" no e la guida torna al
+   * prossimo avvio. Salvare anche questo li renderebbe lo stesso pulsante scritto in
+   * due modi.
+   */
+  const [guidaSaltata, setGuidaSaltata] = useState(false);
+  const [statistiche, setStatistiche] = useState(() => loadStats());
+
+  const { impostazioni, cambia, inverti } = useImpostazioni();
+
+  // Le preferenze audio e vibrazione vivono in moduli senza React: qui le si tiene
+  // allineate, cosi' i componenti non devono passarsele di mano in mano.
+  useEffect(() => { impostaLingua(impostazioni.lingua); }, [impostazioni.lingua]);
+  useEffect(() => { impostaAudio(impostazioni.audio); }, [impostazioni.audio]);
+  useEffect(() => { impostaVibrazione(impostazioni.vibrazione); }, [impostazioni.vibrazione]);
+  const t = useMemo(() => traduttore(impostazioni.lingua), [impostazioni.lingua]);
+
+  const {
+    partita, modalita, esitoSfida, record, nuoviRecord, pezziMorti, riepilogo,
+    nuovaPartita, nuovaSfida, riprendi, abbandona, gioca, cePartitaSalvata,
+    siPuoAnnullare, annulla,
+  } = usePartita();
+
+  const [salvataggioDisponibile, setSalvataggioDisponibile] = useState(() => cePartitaSalvata());
+  const [sfidaSalvata, setSfidaSalvata] = useState(() => cePartitaSalvata('sfida'));
+  const [sfidaOggi, setSfidaOggi] = useState(() => sfidaDelGiorno());
+  const [quadriFatti, setQuadriFatti] = useState(() => quantiSuperati());
+  // Il livello a cui il giocatore e' arrivato. Dipende dai progressi salvati, non dal
+  // conteggio: un livello puo' essere stato superato fuori ordine tornando indietro.
+  const livelloCorrente = useMemo(
+    () => prossimoQuadro(TOTALE_QUADRI),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [quadriFatti],
+  );
+
+  const quadri = useQuadro();
+
+  /**
+   * Un collegamento del tipo `#/sfida/2026-09-12` apre quella sfida all'avvio.
+   *
+   * Aspetta che la presentazione iniziale sia stata vista: buttare un giocatore al
+   * primo avvio dentro una partita senza avergli detto le regole e' il modo piu' rapido
+   * di fargli chiudere il gioco. Il collegamento non si perde, viene solo servito dopo.
+   *
+   * Un giorno non giocabile (il futuro, o una data inventata scritta a mano
+   * nell'indirizzo) non fa niente e lascia la home: meglio una schermata normale che un
+   * messaggio d'errore per una cosa che il giocatore non ha sbagliato.
+   */
+  const rotta = usaRotta();
+
+  const iniziaNuova = useCallback(() => {
+    sbloccaAudio();
+    suonoBottone();
+    nuovaPartita();
+    setSalvataggioDisponibile(false);
+    setMenuAperto(false);
+    setSchermata('gioco');
+  }, [nuovaPartita]);
+
+  const riprendiPartita = useCallback(() => {
+    if (riprendi()) setSchermata('gioco');
+  }, [riprendi]);
+
+  /**
+   * Apre la sfida di un giorno. Senza argomenti e' quella di oggi.
+   *
+   * Se era rimasta a meta' una partita della sfida, si riprende invece di ricominciare
+   * -- ma SOLO se e' dello stesso giorno che si sta aprendo. Con l'archivio le due cose
+   * non coincidono piu': riprendere la sfida di ieri quando si chiede quella del 12
+   * marzo darebbe al giocatore una partita che non ha chiesto, con il punteggio che
+   * finisce nel giorno sbagliato.
+   */
+  const apriSfida = useCallback((giorno = giornoDiOggi()) => {
+    if (!sfidaGiocabile(giorno)) return;
+    sbloccaAudio();
+    suonoBottone();
+    const salvata = cePartitaSalvata('sfida') ? riprendi('sfida') : null;
+    if (salvata && salvata.seedLabel === giorno) {
+      scriviRotta(rottaSfida(giorno));
+      setSchermata('gioco');
+      return;
+    }
+    if (salvata) abbandona();
+    if (!nuovaSfida(giorno)) return;
+    setSfidaSalvata(false);
+    scriviRotta(rottaSfida(giorno));
+    setSchermata('gioco');
+  }, [cePartitaSalvata, riprendi, nuovaSfida, abbandona]);
+
+  useEffect(() => {
+    if (!rotta || rotta.nome !== 'sfida') return;
+    // Basta essere USCITI dalla guida, non averla conclusa: chi arriva da un
+    // collegamento a una sfida e sceglie "salta per ora" deve trovarci la sua sfida,
+    // non la home. Il collegamento non si perde, viene solo servito dopo.
+    if (!impostazioni.introVista && !guidaSaltata) return;
+    // Gia' dentro quella sfida: non si ricomincia da capo a ogni ridisegno.
+    if (modalita === 'sfida' && partita?.seedLabel === rotta.giorno) return;
+    apriSfida(rotta.giorno);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rotta, impostazioni.introVista, guidaSaltata]);
+
+  /**
+   * TORNARE DOV'ERAVAMO, se l'assenza e' stata breve.
+   *
+   * Su Android il gioco vive dentro una Trusted Web Activity: quando l'app va in secondo
+   * piano il sistema puo' buttare via la pagina, e alla riapertura la TWA la ricarica da
+   * zero. Chi ci gioca lo ha descritto cosi': "mettendo temporaneamente l'app in secondo
+   * piano si perde la partita in corso, e' come se scadesse la sessione". La partita in
+   * realta' non si perdeva (si salva a ogni mossa), si perdeva il POSTO -- e il livello
+   * invece si perdeva sul serio, perche' non veniva salvato affatto.
+   *
+   * UNA VOLTA SOLA, AL PRIMO MONTAGGIO. Non e' una navigazione che si puo' rifare: se
+   * questo effetto girasse di nuovo, riporterebbe dentro la partita chi e' appena uscito
+   * per andare al menu. Per questo l'elenco delle dipendenze e' vuoto.
+   *
+   * LA GUIDA E IL COLLEGAMENTO A UNA SFIDA VENGONO PRIMA. Al primo avvio si spiegano le
+   * regole, e un collegamento a una sfida e' un punto d'ingresso esplicito: in tutti e
+   * due i casi il giocatore ha chiesto qualcosa, e la ripresa e' solo una comodita'.
+   *
+   * La finestra di due ore e il perche' stanno in persistence/ripresa.js.
+   */
+  useEffect(() => {
+    if (!impostazioni.introVista) return;
+    if (rotta && rotta.nome === 'sfida') return;
+    const dove = leggiRipresa();
+    if (!dove) return;
+
+    if (dove.dove === 'quadro') {
+      if (quadri.riprendiSalvato()) setSchermata('quadro');
+      return;
+    }
+    const quale = dove.dove === 'sfida' ? 'sfida' : 'libera';
+    if (riprendi(quale)) setSchermata('gioco');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const tornaAllaHome = useCallback(() => {
+    // L'ancora della sfida non deve sopravvivere all'uscita: chi ricarica la pagina
+    // dalla home si ritroverebbe dentro una partita che aveva appena abbandonato.
+    scriviRotta('');
+    abbandona();
+    setStatistiche(loadStats());
+    setSalvataggioDisponibile(cePartitaSalvata());
+    setSfidaSalvata(cePartitaSalvata('sfida'));
+    setSfidaOggi(sfidaDelGiorno());
+    setQuadriFatti(quantiSuperati());
+    quadri.chiudi();
+    setMenuAperto(false);
+    setSchermata('home');
+  }, [abbandona, cePartitaSalvata, quadri]);
+
+  const azzeraDati = useCallback(() => {
+    clearAll();
+    setStatistiche(loadStats());
+    setSalvataggioDisponibile(false);
+    setSfidaSalvata(false);
+    setSfidaOggi(sfidaDelGiorno());
+    setQuadriFatti(0);
+    quadri.chiudi();
+  }, [quadri]);
+
+  // --- Quadri --------------------------------------------------------------
+  const apriQuadro = useCallback((definizione) => {
+    sbloccaAudio();
+    suonoBottone();
+    quadri.apri(definizione);
+    setSchermata('quadro');
+  }, [quadri]);
+
+  const tornaAiQuadri = useCallback(() => {
+    setQuadriFatti(quantiSuperati());
+    quadri.chiudi();
+    setSchermata('quadri');
+  }, [quadri]);
+
+  /** Il pulsante principale della home: entra direttamente nel livello corrente. */
+  const giocaLivelloCorrente = useCallback(() => {
+    const livello = quadroNumero(livelloCorrente);
+    if (livello) apriQuadro(livello);
+    else setSchermata('quadri');
+  }, [livelloCorrente, apriQuadro]);
+
+  const quadroSuccessivo = useCallback(() => {
+    const prossimo = quadroNumero(quadroDopo(quadri.quadro?.numero ?? 0, TOTALE_QUADRI));
+    if (prossimo) apriQuadro(prossimo);
+    else tornaAiQuadri();
+  }, [quadri.quadro, apriQuadro, tornaAiQuadri]);
+
+  /**
+   * Il conteggio dei livelli superati va riletto appena un livello finisce.
+   *
+   * Prima veniva aggiornato solo tornando alla mappa o alla home: bastava, perche'
+   * lo leggeva solo la home. Adesso lo legge anche la schermata di vittoria, che deve
+   * mostrare l'avanzamento COMPRESO il livello appena superato; con il valore vecchio
+   * il giocatore vedrebbe la barra ferma proprio nel momento in cui e' andato avanti.
+   */
+  useEffect(() => {
+    if (quadri.esito?.completato) setQuadriFatti(quantiSuperati());
+  }, [quadri.esito]);
+
+  // --- Tasto Indietro di Android -------------------------------------------
+  // Un passo indietro alla volta, nello stesso ordine dei pulsanti sullo schermo: prima
+  // si chiude il menu se e' aperto, poi si risale di una schermata. Dalla home non si
+  // fa niente, e il tasto torna a fare il suo mestiere: uscire dall'app.
+  const passoIndietro = useCallback(() => {
+    if (menuAperto) { setMenuAperto(false); return; }
+    if (schermata === 'quadro') { tornaAiQuadri(); return; }
+    if (schermata === 'gioco') { tornaAllaHome(); return; }
+    if (schermata === 'sostieni') { setSchermata(sostieniDa); return; }
+    setSchermata(GENITORE[schermata] ?? 'home');
+  }, [menuAperto, schermata, sostieniDa, tornaAiQuadri, tornaAllaHome]);
+
+  useTastoIndietro(
+    // Il menu conta come un gradino: si chiude col tasto Indietro senza uscire dalla
+    // schermata sotto, come ci si aspetta da qualunque app Android.
+    // "Sostieni" sta a due gradini se ci si e' arrivati da Info, a uno se dalla home:
+    // la profondita' non e' una proprieta' della schermata, e' del percorso fatto.
+    (schermata === 'sostieni' ? (sostieniDa === 'home' ? 1 : 2) : (PROFONDITA[schermata] ?? 1))
+      + (menuAperto ? 1 : 0),
+    passoIndietro,
+    // L'ancora della sfida sopravvive nelle voci di cronologia lasciate indietro:
+    // qui si ripulisce, prima che qualcuno la rilegga e riapra la sfida.
+    useCallback(() => { if (schermata === 'home') scriviRotta(''); }, [schermata]),
+  );
+
+  // Partita finita: si passa automaticamente al riepilogo.
+  const inGioco = partita && partita.status === 'playing';
+  const finita = partita && partita.status === 'over';
+
+  if (schermata === 'gioco' && finita) {
+    return (
+      <div className="pl-app">
+        <SchermoFine
+          riepilogo={riepilogo}
+          record={record}
+          nuoviRecord={nuoviRecord}
+          modalita={modalita}
+          esitoSfida={esitoSfida}
+          // Il giorno serve alla scheda condivisibile: il collegamento in fondo deve
+          // aprire LA STESSA sfida, non la home ne' quella di oggi.
+          giornoSfida={partita?.seedLabel ?? null}
+          onRigioca={modalita === 'sfida'
+            // Il giorno e' quello della partita appena finita: dall'archivio si rigioca
+            // il 12 marzo, non oggi. Senza la lambda, per giunta, React passerebbe
+            // l'evento del click al posto del giorno.
+            ? () => apriSfida(partita?.seedLabel ?? giornoDiOggi())
+            : iniziaNuova}
+          onHome={tornaAllaHome}
+          t={t}
+        />
+      </div>
+    );
+  }
+
+  /**
+   * Presentazione al primo avvio: una volta sola, e chi ha gia' giocato non la vede mai.
+   *
+   * "INIZIA" PORTA ALLA HOME, e non dentro una partita. Questa riga e' stata sbagliata a
+   * lungo, e vale la pena scrivere sia il difetto sia la correzione mancata.
+   *
+   * Il difetto: "Inizia" avviava la PARTITA LIBERA. Dei tester hanno raccontato di non
+   * essersi accorti che esistesse una modalita' a livelli, e di aver creduto che PLINTO
+   * fosse solo il gioco senza fine. Il percorso a cento livelli e' il gioco; la partita
+   * libera e' l'alternativa.
+   *
+   * La correzione mancata: farlo entrare nel LIVELLO 1. Cura il sintomo e crea quello
+   * speculare -- chi parte dentro un livello non vede la partita libera, ne' la sfida
+   * del giorno, ne' l'archivio. Il problema non era in quale modalita' si finiva: era
+   * che al primo avvio LA HOME NON LA VEDEVA NESSUNO, cioe' proprio nel momento in cui
+   * il giocatore si sta facendo un'idea di che cosa sia questo gioco. Saltarla verso una
+   * destinazione diversa resta saltarla.
+   *
+   * La home e' l'unica schermata che mostra la FORMA del gioco: il percorso col livello
+   * a cui sei arrivato nel pulsante piu' grande, la mappa, la partita libera, la sfida
+   * di oggi. Costa un tocco, e quel tocco lo sceglie il giocatore.
+   *
+   * Non si usa `tornaAllaHome`, che sarebbe sembrata la funzione giusta: quella cancella
+   * anche l'ancora dell'indirizzo, e chi arriva da un collegamento a una sfida se la
+   * vedrebbe buttare via proprio mentre la presentazione gliela stava tenendo da parte.
+   * Qui non c'e' niente da abbandonare -- e' il primo avvio -- e basta scegliere dove
+   * mostrarsi.
+   *
+   * `sbloccaAudio` va chiamato QUI perche' questo e' il primo tocco della sessione, e i
+   * browser sbloccano l'audio solo dentro un gesto dell'utente. Prima lo faceva
+   * `iniziaNuova`, che da questa strada non passa piu'.
+   */
+  if (!impostazioni.introVista && !guidaSaltata) {
+    const esci = (perSempre) => {
+      sbloccaAudio();
+      suonoBottone();
+      if (perSempre) cambia('introVista', true);
+      else setGuidaSaltata(true);
+      setSchermata('home');
+    };
+    return (
+      <div className="pl-app">
+        <PrimoAvvio
+          t={t}
+          onInizia={() => esci(true)}
+          onSaltaPerOra={() => esci(false)}
+        />
+      </div>
+    );
+  }
+
+  // --- Quadro in corso, oppure il suo esito --------------------------------
+  if (schermata === 'quadro' && quadri.quadro && quadri.partita) {
+    if (quadri.esito) {
+      // I progressi si leggono DAI PROGRESSI SALVATI, non da `quadriFatti`: quel numero
+      // e' uno stato di React aggiornato dopo, e alla prima resa dell'esito racconta
+      // ancora il percorso di un istante fa. La festa finale che arriva un livello in
+      // ritardo sarebbe il difetto piu' beffardo possibile.
+      const appenaVinto = quadri.esito.completato
+        ? { numero: quadri.quadro.numero, primaVolta: Boolean(quadri.esito.primaVolta) }
+        : null;
+      // Il percorso che conta qui e' quello dell'OPERA del livello: la festa del Ponte
+      // arriva quando e' finito il Ponte, quella della Torre quando e' finita la Torre.
+      const opera = operaDelQuadro(quadri.quadro.numero);
+      const percorso = riepilogoPercorso(undefined, livelliDellOpera(opera), opera.da);
+      const successiva = operaSuccessiva(opera);
+      const atto = appenaVinto
+        ? riepilogoAtto(attoDelQuadro(quadri.quadro.numero), appenaVinto)
+        : null;
+
+      // La festa finale si mostra quando questa vittoria ha CHIUSO il percorso: non
+      // basta che il percorso sia completo (lo resta per sempre, e la rivedresti a ogni
+      // livello rigiocato), serve che sia questa vittoria ad averlo completato -- cioe'
+      // che il livello appena vinto fosse ancora da superare.
+      if (percorso.completo && appenaVinto?.primaVolta) {
+        return (
+          <div className="pl-app">
+            <SchermoTrionfo
+              riepilogo={percorso}
+              opera={opera}
+              successiva={successiva}
+              onSuccessiva={() => {
+                const primo = successiva ? quadroNumero(successiva.da) : null;
+                if (primo) apriQuadro(primo);
+                else tornaAiQuadri();
+              }}
+              animazioni={impostazioni.animazioni}
+              onLibera={iniziaNuova}
+              onElenco={tornaAiQuadri}
+              t={t}
+            />
+          </div>
+        );
+      }
+
+      return (
+        <div className="pl-app">
+          <SchermoFineQuadro
+            quadro={quadri.quadro}
+            esito={quadri.esito}
+            // L'ultimo livello giocabile, non solo l'ultimo del gioco: dopo il centesimo
+            // la Torre puo' essere ancora chiusa (si apre finendo tutto il Ponte), e un
+            // pulsante "Livello successivo" che porta a un livello chiuso non porta da
+            // nessuna parte.
+            ultimo={quadri.quadro.numero >= TOTALE_QUADRI || !quadroSbloccato(quadri.quadro.numero + 1)}
+            opera={opera}
+            superatiTotali={superatiNellOpera(opera)}
+            atto={atto}
+            percorsoCompleto={percorso.completo}
+            animazioni={impostazioni.animazioni}
+            onRiprova={quadri.riprova}
+            onProssimo={quadroSuccessivo}
+            onElenco={tornaAiQuadri}
+            t={t}
+          />
+        </div>
+      );
+    }
+    // Prima di giocare, Plinto dice che cosa chiede questo Quadro e come ottenerlo.
+    if (quadri.daPresentare) {
+      return (
+        <div className="pl-app">
+          <AperturaQuadro
+            quadro={quadri.quadro}
+            onGioca={quadri.avvia}
+            onElenco={tornaAiQuadri}
+            t={t}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="pl-app">
+        <SchermoGioco
+          partita={quadri.partita}
+          siPuoAnnullare={quadri.siPuoAnnullare}
+          onAnnulla={quadri.annulla}
+          record={record}
+          pezziMorti={deadPiecesDi(quadri.partita)}
+          onGioca={quadri.gioca}
+          onMenu={() => setMenuAperto(true)}
+          animazioni={impostazioni.animazioni}
+          quadro={quadri.quadro}
+          statoQuadro={quadri.stato}
+          attrezzi={quadri.attrezzi}
+          suggerimento={quadri.suggerimento}
+          onCarriola={quadri.usaCarriola}
+          onGessetto={quadri.usaGessetto}
+          onPiccone={quadri.usaPiccone}
+          onMensola={quadri.usaMensola}
+          onRiprendiMensola={quadri.riprendiMensola}
+          t={t}
+        />
+        {menuAperto ? (
+          <div className="pl-velo" onClick={() => setMenuAperto(false)}>
+            <div className="pl-menu" onClick={(e) => e.stopPropagation()}>
+              <button type="button" className="pl-btn pl-btn--largo" onClick={() => setMenuAperto(false)}>
+                {t('comune.tornaAllaPartita')}
+              </button>
+              <button type="button" className="pl-btn pl-btn--largo" onClick={() => { setMenuAperto(false); quadri.riprova(); }}>
+                {t('quadri.riprova')}
+              </button>
+              <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={() => { setMenuAperto(false); tornaAiQuadri(); }}>
+                {t('quadri.elenco')}
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="pl-app">
+      {schermata === 'gioco' && inGioco ? (
+        <SchermoGioco
+          partita={partita}
+          siPuoAnnullare={siPuoAnnullare}
+          onAnnulla={annulla}
+          record={record}
+          pezziMorti={pezziMorti}
+          onGioca={gioca}
+          onMenu={() => setMenuAperto(true)}
+          animazioni={impostazioni.animazioni}
+          modalita={modalita}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'home' ? (
+        <SchermoHome
+          record={record}
+          cePartitaSalvata={salvataggioDisponibile}
+          sfidaOggi={sfidaOggi}
+          sfidaInCorso={sfidaSalvata}
+          // Il conteggio della home e' quello dell'opera in cui si sta giocando: "12 di
+          // 100" della Torre, non "112 di 200" di un percorso che a meta' cambia regole.
+          quadriFatti={superatiNellOpera(operaDelQuadro(livelloCorrente))}
+          quadriTotali={livelliDellOpera(operaDelQuadro(livelloCorrente))}
+          operaCorrente={operaDelQuadro(livelloCorrente).id}
+          livelloCorrente={livelloCorrente}
+          versione={__APP_VERSION__}
+          onQuadri={() => setSchermata('quadri')}
+          onGiocaLivello={giocaLivelloCorrente}
+          onGioca={iniziaNuova}
+          onRiprendi={riprendiPartita}
+          onSfida={() => apriSfida()}
+          onArchivio={() => setSchermata('archivio')}
+          onVai={setSchermata}
+          onSostieni={() => { setSostieniDa('home'); setSchermata('sostieni'); }}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'profilo' ? (
+        <SchermoProfilo onIndietro={() => setSchermata('home')} onGioca={iniziaNuova} t={t} />
+      ) : null}
+
+      {schermata === 'archivio' ? (
+        <SchermoArchivio
+          onApri={apriSfida}
+          onIndietro={() => setSchermata('home')}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'quadri' ? (
+        <SchermoQuadri
+          onApri={apriQuadro}
+          onIndietro={() => setSchermata('home')}
+          // Dopo l'azzeramento il conteggio va riletto: la mappa si ridisegna da sola
+          // perche' rilegge il salvataggio, ma la home mostrerebbe ancora il vecchio
+          // livello sul pulsante principale.
+          onAzzerato={() => setQuadriFatti(quantiSuperati())}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'statistiche' ? (
+        <SchermoStatistiche
+          onGioca={iniziaNuova}
+          record={loadRecords()}
+          stats={statistiche}
+          storicoSfide={storicoSfide()}
+          onIndietro={() => setSchermata('home')}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'impostazioni' ? (
+        <SchermoImpostazioni
+          impostazioni={impostazioni}
+          cambia={cambia}
+          inverti={inverti}
+          onAzzera={azzeraDati}
+          onIndietro={() => setSchermata('home')}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'aiuto' ? (
+        <SchermoComeSiGioca onIndietro={() => setSchermata('home')} t={t} />
+      ) : null}
+
+      {schermata === 'info' ? (
+        <SchermoInfo
+          onIndietro={() => setSchermata('home')}
+          onSostieni={() => { setSostieniDa('info'); setSchermata('sostieni'); }}
+          t={t}
+        />
+      ) : null}
+
+      {schermata === 'sostieni' ? (
+        <SchermoSostieni onIndietro={() => setSchermata(sostieniDa)} t={t} />
+      ) : null}
+
+      {menuAperto ? (
+        <div className="pl-velo" onClick={() => setMenuAperto(false)}>
+          <div className="pl-menu" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="pl-btn pl-btn--largo" onClick={() => setMenuAperto(false)}>
+              {t('comune.tornaAllaPartita')}
+            </button>
+            <button type="button" className="pl-btn pl-btn--largo" onClick={iniziaNuova}>
+              {t('home.nuovaPartita')}
+            </button>
+            <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={tornaAllaHome}>
+              {t('fine.home')}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
