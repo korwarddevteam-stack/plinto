@@ -1,0 +1,32 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+npm-debug.log*
+logs/
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+.prova-sw/
+verifica.log
+verifica-livelli.json
+# La firma della geometria: e' una misura di QUESTA macchina, come verifica-livelli.json.
+geometria.json
+
+# Le schermate che i controlli nel browser scattano per farsi guardare. Servono a chi
+# sta lavorando su una modifica grafica, non al negozio: quelle del negozio le genera
+# `npm run schermate` e stanno in store/ senza sottocartella.
+store/prove/
+
+# Il montaggio per lo store. Non si versiona: e' un file da un megabyte e mezzo che si
+# rifa' a ogni versione con `npm run video`, e la storia di git non ha motivo di
+# portarsene dietro una copia per ogni giro.
+store/video/
+dist-itch

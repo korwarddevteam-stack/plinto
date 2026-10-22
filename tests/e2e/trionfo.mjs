@@ -1,0 +1,406 @@
+/**
+ * La fine del percorso, provata nel browser.
+ *
+ * Le regole di quando festeggiare sono gia' provate da tests/trionfo.test.js, che le
+ * interroga pure. Questo file prova la cosa che quei test non possono vedere: che il
+ * gioco vero, con i progressi veri nella memoria del browser, DISEGNI la schermata
+ * giusta al momento giusto. Fra una funzione che risponde "completo: true" e una festa
+ * che compare c'e' tutto il cablaggio, ed e' li' che si sbaglia.
+ *
+ * Il metodo e' quello di tests/e2e/quadri.mjs: la sequenza vincente si calcola in Node
+ * con il motore vero e si RIGIOCA trascinando i pezzi. I livelli che non si giocano si
+ * scrivono direttamente nella memoria: giocarne novantanove per arrivare al centesimo
+ * non proverebbe niente di piu' e ci metterebbe un'ora.
+ *
+ * Uso: npm run e2e-trionfo
+ */
+
+import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
+import { quadroNumero, TOTALE_QUADRI, ATTI } from '../../src/config/quadri.js';
+import { traduttore } from '../../src/i18n/index.js';
+import { OGNI_LIVELLI } from '../../src/persistence/attrezzi.js';
+import { sequenzaVincente, posizioneMossa } from '../../tools/sequenza-vincente.mjs';
+
+const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
+  ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const ESEGUIBILE = existsSync(PERCORSO_NOTO) ? PERCORSO_NOTO : undefined;
+const INDIRIZZO = process.env.PLINTO_E2E_URL ?? 'http://localhost:5173/';
+const OUT = process.env.PLINTO_E2E_OUT ?? '/tmp/plinto-trionfo';
+await mkdir(OUT, { recursive: true });
+
+const errori = [];
+
+async function serverRisponde() {
+  try { return (await fetch(INDIRIZZO, { signal: AbortSignal.timeout(1500) })).ok; }
+  catch { return false; }
+}
+let server = null;
+if (!(await serverRisponde())) {
+  const { spawn } = await import('node:child_process');
+  server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', '5173'], {
+    cwd: new URL('../..', import.meta.url).pathname, stdio: 'ignore', detached: true,
+  });
+  chiudiAllUscita(server);
+  const scadenza = Date.now() + 30000;
+  while (Date.now() < scadenza && !(await serverRisponde())) await new Promise((r) => setTimeout(r, 400));
+}
+
+const browser = await chromium.launch({ executablePath: ESEGUIBILE });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
+page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
+
+/**
+ * Prepara i progressi e apre il livello 1 gia' in gioco.
+ *
+ * `superati` sono i numeri dei livelli da scrivere come gia' vinti. Il livello 1 resta
+ * sempre fuori: e' quello che si gioca davvero, ed e' il piu' corto.
+ */
+async function preparaEGioca(superati) {
+  await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
+  await page.evaluate(({ numeri }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem('plinto:settings', JSON.stringify({
+      introVista: true, lingua: 'it', tema: 'scuro', animazioni: true, aiutoVisivo: true,
+    }));
+    const livelli = {};
+    for (const n of numeri) livelli[n] = { mosse: 12, punteggio: 300, tentativi: 1 };
+    window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
+  }, { numeri: superati });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
+  await page.waitForSelector('.pl-tappe');
+  await page.locator('.pl-tappa').nth(0).click();
+  // L'apertura del Quadro spiega l'obiettivo: si parte da li'.
+  const gioca = page.getByRole('button', { name: /^Gioca/ });
+  if (await gioca.count() > 0) await gioca.first().click();
+  await page.waitForSelector('.pl-plancia .pl-cella');
+}
+
+/** Rigioca la sequenza vincente sul livello 1 e restituisce l'esito letto a schermo. */
+async function vinciIlPrimo() {
+  const quadro = quadroNumero(1);
+  const sequenza = sequenzaVincente(quadro);
+  if (!sequenza) { errori.push('il motore non riesce a superare il livello 1: il controllo non prova nulla'); return false; }
+  for (const mossa of sequenza) {
+    const punti = await posizioneMossa(page, mossa);
+    if (!punti) break;
+    await page.mouse.move(punti.px, punti.py);
+    await page.mouse.down();
+    await page.mouse.move(punti.cx, punti.cy, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(45);
+    if (await page.locator('.pl-quadro-esito, .pl-trionfo').count() > 0) break;
+  }
+  await page.waitForTimeout(400);
+  return true;
+}
+
+const tutti = Array.from({ length: TOTALE_QUADRI }, (_, i) => i + 1);
+
+// ---------- 1. Novantanove su cento: l'ultimo che manca fa la festa ----------
+console.log('1. tutti i livelli superati tranne il primo: lo vinco e mi aspetto la festa finale...');
+await preparaEGioca(tutti.filter((n) => n !== 1));
+if (await vinciIlPrimo()) {
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${OUT}/1-trionfo.png` });
+
+  const feste = await page.locator('.pl-trionfo').count();
+  if (feste !== 1) {
+    errori.push(`TRIONFO: chiudendo il centesimo livello la schermata di festa non compare (trovate ${feste})`);
+  } else {
+    const testo = await page.locator('.pl-trionfo').innerText();
+
+    // I numeri devono essere quelli veri. Il percorso qui e': 99 livelli scritti a 12
+    // mosse + il primo giocato davvero. Non si controlla il totale esatto (dipende dalla
+    // partita), si controlla che sia PLAUSIBILE e non uno zero o un NaN.
+    const mosse = Number((testo.match(/(\d+)\s*\n?\s*mosse spese/i) ?? [])[1] ?? NaN);
+    if (!Number.isFinite(mosse) || mosse < 99 * 12) {
+      errori.push(`TRIONFO: le mosse totali a schermo sono "${mosse}", e i soli livelli scritti ne valgono ${99 * 12}`);
+    }
+    const livelli = Number((testo.match(/(\d+)\s*\n?\s*livelli superati/i) ?? [])[1] ?? NaN);
+    if (livelli !== TOTALE_QUADRI) {
+      errori.push(`TRIONFO: dice ${livelli} livelli superati invece di ${TOTALE_QUADRI}`);
+    }
+
+    // L'annuncio dei prossimi livelli c'e' e non promette date.
+    if (!/in lavorazione/i.test(testo)) {
+      errori.push('TRIONFO: manca l annuncio dei prossimi livelli');
+    }
+    if (/\b(20\d\d|presto|settiman|mes[ei])\b/i.test(testo)) {
+      errori.push(`TRIONFO: la schermata promette una data. Testo: "${testo.replace(/\n/g, ' | ')}"`);
+    }
+
+    // La pioggia NON deve passare DAVANTI al testo. E' il difetto che questa schermata
+    // rischia per costruzione: ventiquattro quadrati opachi che attraversano l'area dove
+    // stanno il titolo e i numeri.
+    //
+    // COME SI MISURA, E PERCHE' NON BASTA `elementFromPoint` COSI' COM'E'. La pioggia ha
+    // `pointer-events: none`, ed `elementFromPoint` quella proprieta' la RISPETTA: salta
+    // l'elemento e restituisce quello sotto. Un controllo scritto in modo diretto non
+    // troverebbe mai la pioggia sopra niente -- passerebbe sempre, anche con la pioggia
+    // disegnata davanti a tutto. (Provato: con `pointer-events: none` il punto sul titolo
+    // restituisce il titolo anche quando il velo lo copre per intero.)
+    //
+    // Quindi si riattiva `pointer-events` SOLO per la durata della misura: la prova di
+    // collisione segue l'ordine di disegno, che e' esattamente la cosa da controllare.
+    // Il tocco vero si prova subito sotto, con la regola rimessa a posto.
+    const stile = await page.addStyleTag({
+      content: '.pl-pioggia, .pl-pioggia__blocco { pointer-events: auto !important; }',
+    });
+    const davanti = [];
+    for (let giro = 0; giro < 12; giro += 1) {
+      davanti.push(...await page.evaluate(() => {
+        const fuori = [];
+        for (const sel of ['.pl-trionfo__titolo', '.pl-trionfo__sotto', '.pl-trionfo__numero']) {
+          for (const el of document.querySelectorAll(sel)) {
+            const r = el.getBoundingClientRect();
+            for (let i = 1; i <= 9; i += 1) {
+              const sopra = document.elementFromPoint(r.left + (r.width * i) / 10, r.top + r.height / 2);
+              if (sopra?.closest('.pl-pioggia')) fuori.push(sel);
+            }
+          }
+        }
+        return fuori;
+      }));
+      await page.waitForTimeout(120);
+    }
+    await stile.evaluate((n) => n.remove());
+    if (davanti.length) {
+      errori.push(`TRIONFO: la pioggia passa DAVANTI al testo (${[...new Set(davanti)].join(', ')}): il titolo diventa illeggibile`);
+    }
+
+    // IL TESTO DEVE RESTARE LEGGIBILE SOPRA UN BLOCCO QUALSIASI.
+    //
+    // "La pioggia sta dietro" non basta, ed e' la lezione gia' pagata con le frasi di
+    // incitamento: un quadrato pieno DIETRO una parola la rende illeggibile lo stesso se
+    // i due colori non contrastano. Li' il contrasto misurato scendeva a 1,09.
+    //
+    // Qui non si misurano i pixel, si calcola: il velo dietro il titolo ha un'opacita'
+    // nota, i sei colori dei blocchi pure, quindi il fondo peggiore possibile e' una
+    // composizione esatta e il rapporto di contrasto si ricava da quella. Un calcolo non
+    // dipende da dove stava un blocco nell'istante dello scatto -- cioe' non passa per
+    // fortuna, che e' il difetto di ogni controllo campionato.
+    const misuraLeggibilita = () => page.evaluate(() => {
+      const rgba = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = ([r, g, b]) => {
+        const f = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const rapporto = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+      };
+      const sopra = (fg, bg) => {
+        const a = fg[3] ?? 1;
+        return [0, 1, 2].map((i) => Math.round(fg[i] * a + bg[i] * (1 - a)));
+      };
+      const radice = getComputedStyle(document.documentElement);
+      const blocchi = [1, 2, 3, 4, 5, 6].map((n) => {
+        const v = radice.getPropertyValue(`--pl-block-${n}`).trim();
+        const m = /^#([0-9a-f]{6})$/i.exec(v);
+        return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null;
+      }).filter(Boolean);
+
+      const velo = rgba(getComputedStyle(document.querySelector('.pl-trionfo__intestazione')).backgroundColor);
+      const peggiori = [];
+      for (const sel of ['.pl-trionfo__titolo', '.pl-trionfo__sotto']) {
+        const testo = rgba(getComputedStyle(document.querySelector(sel)).color);
+        let peggio = Infinity, colore = null;
+        for (const b of blocchi) {
+          const r = rapporto(testo, sopra(velo, b));
+          if (r < peggio) { peggio = r; colore = b; }
+        }
+        peggiori.push({ sel, rapporto: Math.round(peggio * 100) / 100, colore, velo: velo[3] ?? 1 });
+      }
+      return peggiori;
+    });
+
+    // SI MISURAVA IN TUTTI E DUE I TEMI, e il chiaro non c'e' piu'. La ragione per cui
+    // c'erano entrambi resta scritta perche' vale per il prossimo tema che qualcuno
+    // volesse aggiungere: il chiaro era stato pubblicato rotto -- punteggio a 1,53:1 --
+    // proprio perche' si misurava solo l'altro.
+    for (const m of await misuraLeggibilita()) {
+      console.log(`   ${m.sel}: contrasto peggiore sopra un blocco ${m.rapporto}:1 (velo ${m.velo})`);
+      // 4.5 e' la soglia WCAG AA per il testo normale. Il titolo e' grande e potrebbe
+      // cavarsela con 3, ma il sottotitolo no: si chiede la stessa cosa a entrambi.
+      if (m.rapporto < 4.5) {
+        errori.push(`TRIONFO: ${m.sel} sopra un blocco arriva a ${m.rapporto}:1, sotto la soglia AA di 4.5`);
+      }
+    }
+
+    // E i tocchi devono attraversarla. Qui la regola vera e' `pointer-events: none` sulla
+    // pioggia: si controlla quella, e poi si preme davvero il pulsante per vedere che la
+    // pressione arrivi a destinazione. Una delle due da sola non basterebbe: la proprieta'
+    // senza la pressione non dice che il pulsante funziona, la pressione senza la
+    // proprieta' passerebbe anche se Playwright aggirasse un ostacolo che una dita non
+    // aggira.
+    const passaAttraverso = await page.evaluate(() => {
+      const pioggia = document.querySelector('.pl-pioggia');
+      if (!pioggia) return 'assente';
+      return getComputedStyle(pioggia).pointerEvents;
+    });
+    if (passaAttraverso !== 'none') {
+      errori.push(`TRIONFO: la pioggia intercetta i tocchi (pointer-events: ${passaAttraverso})`);
+    }
+
+    // E la condivisione deve esserci: chiudere cento livelli e' la cosa che si racconta.
+    // Il nome del pulsante si prende dai testi del gioco: cercava "li hai finiti|racconta"
+    // e si e' rotto quando il pulsante e' diventato "Condividi il traguardo" (1.19.4).
+    if (await page.getByRole('button', { name: traduttore('it')('scheda.condividiTrionfo') }).count() === 0) {
+      errori.push('TRIONFO: manca il pulsante per condividere la fine del percorso');
+    }
+
+    // Il pulsante grande porta davvero in partita libera, premuto con la pioggia addosso.
+    const bottone = page.getByRole('button', { name: /partita libera/i });
+    if (await bottone.count() === 0) {
+      errori.push('TRIONFO: manca il pulsante per la partita libera');
+    } else {
+      await bottone.first().click();
+      await page.waitForTimeout(400);
+      if (await page.locator('.pl-trionfo').count() > 0) {
+        errori.push('TRIONFO: premendo "partita libera" non succede niente: la pioggia si e mangiata il tocco');
+      }
+      await page.goBack().catch(() => {});
+    }
+    console.log('   festa finale: mostrata, con i numeri del percorso e l annuncio.');
+  }
+}
+
+// ---------- 2. Un percorso con dei buchi NON fa la festa ----------
+// E' il controllo che protegge dalla bugia: al centesimo si arriva anche per insistenza.
+console.log('2. novantotto livelli su cento: vinco il primo e la festa NON deve comparire...');
+await preparaEGioca(tutti.filter((n) => n !== 1 && n !== 55));
+if (await vinciIlPrimo()) {
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/2-niente-festa.png` });
+  if (await page.locator('.pl-trionfo').count() > 0) {
+    errori.push('TRIONFO: la festa finale compare con un livello ancora da superare. E una bugia.');
+  }
+  if (await page.locator('.pl-quadro-esito').count() === 0) {
+    errori.push('TRIONFO: senza festa non compare nemmeno la schermata di esito normale');
+  }
+}
+
+// ---------- 3. La fascia dell'atto chiuso ----------
+const primoAtto = ATTI[0];
+// Il nome dell'atto non sta piu' nei dati: si chiede alle traduzioni, nella lingua in cui
+// la pagina di prova sta girando.
+const nomeAtto = traduttore('it')(`atti.${primoAtto.id}`);
+console.log(`3. tutto il primo atto ("${nomeAtto}") tranne il primo livello: mi aspetto la fascia...`);
+await preparaEGioca(tutti.filter((n) => n > 1 && n <= primoAtto.a));
+if (await vinciIlPrimo()) {
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: `${OUT}/3-atto-chiuso.png` });
+  // Il caso piu' affollato della fine del livello: atto chiuso E gettone guadagnato (il
+  // decimo livello superato). Deve stare tutto nello schermo anche cosi', senza scorrere:
+  // richiesta del proprietario dell'8 ottobre 2026.
+  console.log(`   gettone guadagnato a schermo: ${await page.locator('.pl-fine__premio').count() > 0 ? 'si' : 'no'}`);
+  for (const [w, h] of [[390, 844], [360, 800], [360, 740], [320, 700], [1920, 1080], [1366, 768]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    const eccesso = await page.evaluate(() => {
+      const s = document.querySelector('.pl-fine .pl-scroll');
+      return s ? s.scrollHeight - s.clientHeight : null;
+    });
+    console.log(`   fine del livello con l atto chiuso a ${w}x${h}: ${eccesso > 0 ? `da scorrere ${eccesso} px` : 'sta tutta nello schermo'}`);
+    if (eccesso > 0) errori.push(`ATTO: a ${w}x${h} la fine del livello va scorsa di ${eccesso} px`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  const fasce = await page.locator('.pl-atto-chiuso').count();
+  if (fasce !== 1) {
+    errori.push(`ATTO: chiudendo "${nomeAtto}" la fascia non compare (trovate ${fasce})`);
+  } else {
+    const testo = await page.locator('.pl-atto-chiuso').innerText();
+    if (!testo.includes(nomeAtto)) {
+      errori.push(`ATTO: la fascia non nomina l atto. Dice: "${testo.replace(/\n/g, ' | ')}"`);
+    }
+    console.log(`   fascia dell atto: "${testo.replace(/\n/g, ' | ')}"`);
+
+    // I pallini degli atti. Chiudendo il PRIMO ne deve essere acceso esattamente uno:
+    // se ne accendesse sette, la fascia direbbe a chi ha appena finito i primi dieci
+    // livelli che ha finito tutto il percorso.
+    const pallini = await page.locator('.pl-atto-chiuso__pallino').count();
+    const accesi = await page.locator('.pl-atto-chiuso__pallino--acceso').count();
+    if (pallini !== ATTI.length) {
+      errori.push(`ATTO: i pallini degli atti sono ${pallini}, gli atti sono ${ATTI.length}`);
+    }
+    if (accesi !== 1) {
+      errori.push(`ATTO: chiudendo il primo atto i pallini accesi sono ${accesi} invece di 1`);
+    }
+    // La frase dell'atto c'e' e non e' la chiave grezza.
+    if (/quadri\.attoFrasi/.test(testo)) {
+      errori.push(`ATTO: la fascia mostra la chiave di traduzione invece della frase: "${testo}"`);
+    }
+    if (await page.locator('.pl-atto-chiuso__frase').count() !== 1) {
+      errori.push('ATTO: manca la frase che dice che cosa ha chiesto l atto');
+    }
+  }
+  if (await page.locator('.pl-trionfo').count() > 0) {
+    errori.push('ATTO: chiudere un atto mostra la festa finale. Sono due traguardi diversi.');
+  }
+}
+
+// ---------- 3 bis. Il gettone SENZA atto chiuso ----------
+// E' la fine affollata piu' frequente (giocando in ordine 17 volte su 100: al 5, 15,
+// 20, 25 ...) e nessuna prova la misurava: qui sopra c'e' solo atto + gettone, in
+// e2e-quadri solo la fine normale. Scorreva di 23 px a 320x700 e di 16 a 1366x768
+// (collaudo 1.21.15, E1). Con MAPPA_RIDOTTA_COL_GETTONE l'avanzamento resta solo la
+// barra «N di 100», senza le tappe con Plinto, e deve stare tutto nello schermo.
+console.log(`3 bis. superati 2..${OGNI_LIVELLI}, vinco il primo: gettone guadagnato, atto ancora aperto...`);
+await preparaEGioca(tutti.filter((n) => n > 1 && n <= OGNI_LIVELLI));
+if (await vinciIlPrimo()) {
+  // Si aspetta la barra che si allunga, come in e2e-quadri.
+  await page.waitForTimeout(1100);
+  await page.screenshot({ path: `${OUT}/3bis-solo-gettone.png` });
+  if (await page.locator('.pl-fine__premio').count() !== 1) {
+    errori.push(`GETTONE: superando il livello numero ${OGNI_LIVELLI} il riquadro del gettone non compare: il controllo non prova nulla`);
+  }
+  if (await page.locator('.pl-atto-chiuso').count() !== 0) {
+    errori.push('GETTONE: compare la fascia dell atto, ma l atto non e chiuso: il caso provato e un altro');
+  }
+  const tappe = await page.locator('.pl-avanza__tappa').count();
+  const conteggio = (await page.locator('.pl-avanza__conteggio').innerText().catch(() => '')).trim();
+  const barra = await page.locator('.pl-avanza__barra').getAttribute('aria-valuenow').catch(() => null);
+  console.log(`   avanzamento: ${tappe} tappe, "${conteggio}", barra a ${barra}`);
+  if (tappe !== 0) errori.push(`GETTONE: l avanzamento mostra ${tappe} tappe, col gettone deve restare solo la barra`);
+  if (barra !== String(OGNI_LIVELLI)) errori.push(`GETTONE: la barra dice ${barra} livelli superati invece di ${OGNI_LIVELLI}`);
+  for (const [w, h] of [[390, 844], [360, 800], [360, 740], [320, 700], [1920, 1080], [1366, 768]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    const eccesso = await page.evaluate(() => {
+      const s = document.querySelector('.pl-fine .pl-scroll');
+      return s ? s.scrollHeight - s.clientHeight : null;
+    });
+    console.log(`   fine del livello col solo gettone a ${w}x${h}: ${eccesso > 0 ? `da scorrere ${eccesso} px` : 'sta tutta nello schermo'}`);
+    if (eccesso > 0) errori.push(`GETTONE: a ${w}x${h} la fine del livello va scorsa di ${eccesso} px`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+}
+
+// ---------- 4. Rigiocare dentro un atto gia chiuso non rifesteggia ----------
+console.log('4. rigioco il primo livello con l atto gia chiuso: la fascia NON deve tornare...');
+await preparaEGioca(tutti.filter((n) => n <= primoAtto.a));
+if (await vinciIlPrimo()) {
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: `${OUT}/4-niente-bis.png` });
+  const fasce = await page.locator('.pl-atto-chiuso').count();
+  if (fasce !== 0) {
+    errori.push('ATTO: la fascia torna rigiocando un livello di un atto gia chiuso. Non e successo niente di nuovo.');
+  }
+}
+
+await browser.close();
+if (server) server.kill();
+
+if (errori.length) {
+  console.error(`\n${errori.length} problemi:`);
+  errori.forEach((e) => console.error(` - ${e}`));
+  process.exit(1);
+}
+console.log(`\nTutto a posto. Immagini in ${OUT}`);

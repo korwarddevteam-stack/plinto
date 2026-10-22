@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Nessun permesso. PLINTO non accede a rete, posizione, contatti o archivio: il
+         contenuto lo carica il browser di sistema, che i suoi permessi ce li ha gia'. -->
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/appName"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+
+        <!-- La dichiarazione che lega app e sito. Deve corrispondere a quella pubblicata
+             su https://antoniovairo-rgb.github.io/.well-known/assetlinks.json: e' il patto
+             fra i due, e va scritto da entrambe le parti. Se le due dichiarazioni non si
+             corrispondono, il gioco si apre con la barra dell'indirizzo in cima. -->
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/assetStatements" />
+
+        <!--
+          NON E' FACOLTATIVA, anche se sembra un dettaglio delle impostazioni di sistema.
+
+          E' l'Activity dietro la voce "Cancella dati" nelle impostazioni Android dell'app.
+          All'avvio `LauncherActivity.launchTwa` chiama `addSiteSettingsShortcut`, che prova
+          ad ATTIVARE questo componente, e lo fa senza prima verificare che esista. Se non
+          e' dichiarato, il sistema risponde `IllegalArgumentException: Component class ...
+          does not exist` e l'app muore prima di mostrare qualsiasi cosa.
+
+          E' successo davvero, alla prima installazione su un telefono vero: era stata
+          giudicata superflua leggendo il progetto di riferimento di Google, e omessa "per
+          ridurre il rischio".
+        -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="@string/urlIniziale" />
+        </activity>
+
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:exported="true"
+            android:label="@string/appName"
+            android:theme="@style/Theme.Avvio">
+
+            <meta-data
+                android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                android:value="@string/urlAvvio" />
+
+            <meta-data
+                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
+                android:resource="@color/coloreTema" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
+                android:resource="@color/coloreTema" />
+
+            <!-- La plancia e' quadrata e i pezzi stanno sotto: in orizzontale non ci
+                 sta niente al posto giusto. Il gioco non guadagna nulla dalla rotazione e
+                 ci perde in leggibilita', quindi si blocca.
+                 Va dichiarato QUI e non basta il manifest web: l'app dello store e' una
+                 finestra di fiducia, e la finestra la apre Android leggendo questo file,
+                 non il sito. Il manifest web copre l'altro caso, chi installa dal browser. -->
+            <meta-data
+                android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION"
+                android:value="portrait" />
+
+            <!-- SCHERMO INTERO VERO: niente ora in alto, niente pulsanti in basso, come
+                 ogni gioco (richiesta del proprietario, 14 ottobre 2026). «sticky-immersive»
+                 e' la modalita' della libreria per i giochi: scorrendo dal bordo le barre
+                 ricompaiono per un attimo e poi si nascondono da sole. Valori ammessi dalla
+                 libreria (LauncherActivityMetadata): default, immersive, sticky-immersive,
+                 minimal-ui, browser. Come l'orientamento, lo decide questo file e non il sito. -->
+            <meta-data
+                android:name="android.support.customtabs.trusted.DISPLAY_MODE"
+                android:value="sticky-immersive" />
+
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
+                android:resource="@drawable/splash" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR"
+                android:resource="@color/coloreSfondo" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION"
+                android:value="300" />
+
+            <!-- SENZA QUESTA RIGA L'APP SI CHIUDE ALL'AVVIO.
+                 Le tre meta-data qui sopra chiedono una schermata d'avvio, ma l'immagine
+                 non la disegna questa app: la disegna il browser, in un altro processo,
+                 e per riceverla ha bisogno di un FileProvider. Questa dice alla libreria
+                 quale. Mancava, e la prima installazione su un telefono vero e' morta
+                 all'apertura, l'unico controllo che poteva accorgersene. -->
+            <meta-data
+                android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
+                android:value="@string/providerAutorita" />
+
+            <!-- Da dove parte l'app: l'icona sul telefono. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- E i collegamenti al sito si aprono nell'app invece che nel browser.
+                 `autoVerify` fa controllare ad Android il file assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="antoniovairo-rgb.github.io" />
+            </intent-filter>
+        </activity>
+
+        <!-- Serve alla libreria per riportare in primo piano la finestra di fiducia
+             quando l'app viene riaperta dall'icona. Non ha interfaccia propria. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+
+        <!-- Il canale attraverso cui l'immagine d'avvio arriva al browser. Non espone
+             niente: `exported="false"` e una sola cartella condivisa, quella dichiarata
+             in res/xml/filepaths.xml. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="@string/providerAutorita"
+            android:grantUriPermissions="true"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/filepaths" />
+        </provider>
+
+        <!-- Il servizio che tiene viva la finestra di fiducia. Lo usa la libreria; non ha
+             niente a che vedere con le notifiche, che PLINTO non manda. -->
+        <!-- `exported="true"` non e' una svista: chi ci si collega e' il BROWSER, che e'
+             un'altra applicazione. Con `false` non puo', ed era l'altra differenza rispetto
+             al progetto di riferimento di Google. Il controllo di chi puo' collegarsi lo fa
+             la libreria stessa, non un permesso di sistema: da qui l'avviso da ignorare. -->
+        <service
+            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+    </application>
+</manifest>
