@@ -1,0 +1,157 @@
+/**
+ * PLINTO — sistema di design.
+ *
+ * Direzione artistica: MINERALE. Superfici opache come pietra levigata, non plastica
+ * lucida; bordi netti; luce che viene dai blocchi stessi e non da riflessi finti.
+ * Nessun font esterno, nessuna risorsa di terze parti: e' una scelta di privacy
+ * (zero richieste verso domini esterni) prima ancora che di peso.
+ *
+ * Ogni valore usato nell'interfaccia deve venire da qui.
+ */
+
+:root {
+  /* --- Fondali e superfici ------------------------------------------------ */
+  --pl-ink: #0e1118;          /* fondo dell'app */
+  --pl-ink-2: #131722;        /* fondo della plancia */
+  --pl-surface: #181d2a;      /* pannelli, tray */
+  --pl-surface-2: #1f2534;    /* elementi rialzati */
+  --pl-line: #262d3f;         /* linee sottili della griglia */
+  /* Separatori dei quadranti 3x3: la firma del tabellone.
+     ALZATO da #3a4460. Riga e colonna si vedono da sole -- sono i bordi del tabellone --
+     mentre il quadrante va DISEGNATO, e con gli obiettivi che dicono "chiudi 4 quadranti"
+     il giocatore deve trovarli a occhio, anche al sole. */
+  --pl-line-strong: #55618a;
+  /* La velatura dei quadranti a scacchiera. Serve a far leggere i nove riquadri come
+     REGIONI e non come quattro righe sottili: una linea si perde, un'area no. Tenuta
+     bassissima perche' sotto ci passano le celle vuote, e una plancia a scacchi
+     griderebbe piu' dei pezzi. */
+  --pl-quadrante-velo: rgba(255, 255, 255, 0.034);
+  /* Tinta delle celle libere. E' un token e non un bianco trasparente scritto a mano
+     perche' su fondo chiaro un velo bianco e' semplicemente invisibile. */
+  --pl-cella-vuota: rgba(255, 255, 255, 0.03);
+  /* Il velo sotto la frase di incitamento, che sta SOPRA la griglia. Deve essere
+     abbastanza coprente da rendere il testo leggibile anche quando sotto c'e' un
+     blocco saturo, e abbastanza breve da non far dimenticare dov'erano i pezzi.
+     E' un token e non un nero trasparente scritto a mano perche' nel tema chiaro
+     dev'essere l'opposto: un velo scuro su fondo chiaro sarebbe una macchia. */
+  --pl-velo: rgba(10, 13, 19, 0.88);
+  --pl-velo-bordo: rgba(255, 255, 255, 0.10);
+
+  /* --- Testo -------------------------------------------------------------- */
+  /* Contrasti misurati sul fondo piu' chiaro dell'interfaccia (--pl-surface-2):
+     testo 12.95, testo attenuato 5.85, testo tenue 4.54. Tutti sopra la soglia
+     WCAG AA di 4.5 per testo normale. Il valore precedente di --pl-text-faint
+     (#626b83) si fermava a 2.88 ed era illeggibile sui pannelli. */
+  --pl-text: #e9ecf4;
+  --pl-text-dim: #98a0b5;
+  --pl-text-faint: #838ca1;
+
+  /* --- Colore identitario ------------------------------------------------- */
+  --pl-brand: #f2c14e;        /* ottone: punteggio, accenti, logo */
+  --pl-brand-deep: #c9922a;
+  /* L'ottone del «cantiere di notte»: cornice della plancia (src/styles/finiture.css).
+     Nella Torre lo usano anche il tratteggio del marchio e il filo dell'icona. */
+  --pl-ottone: #e3b04a;
+  --pl-danger: #ec6d8e;        /* 5.21 su --pl-surface-2 */
+  /* Fondo dei comandi distruttivi: il testo bianco sopra --pl-danger stava a 2.94:1,
+     e quel pulsante e' proprio quello che cancella i dati del giocatore. */
+  --pl-danger-fondo: #b81f47;  /* bianco sopra: 6.32 */
+  --pl-ok: #4cb5a5;
+
+  /* --- Il segno della bomba ------------------------------------------------
+     Il corpo e' quasi nero e l'alone chiarissimo: insieme reggono su tutte e sei le
+     famiglie cromatiche, compreso il viola, che e' la piu' scura. La scintilla e'
+     l'unica parte accesa, ed e' cio' che rende il simbolo riconoscibile a colpo
+     d'occhio anche quando la cella e' piccola come nel tray. */
+  --pl-bomba-corpo: #14161f;
+  --pl-bomba-alone: rgba(255, 255, 255, 0.92);
+  --pl-bomba-luce: rgba(255, 255, 255, 0.55);
+  --pl-bomba-scintilla: #ffd23d;
+
+  /* --- Famiglie cromatiche dei blocchi ------------------------------------
+     Sei tinte SATURE. La prima versione era volutamente smorzata ("minerale"),
+     ma su schermo risultava spenta: i blocchi sono l'unica cosa colorata di tutta
+     l'interfaccia e devono cantare. La saturazione e' spinta al massimo utile e la
+     luminosita' scelta perche' ogni tinta resti sopra 3:1 sul fondo della plancia
+     in ENTRAMBI i temi (contrasti misurati, riportati in docs/DESIGN_SYSTEM.md).
+     Il colore in PLINTO non ha nessuna regola di gioco: e' identita' del pezzo. */
+  --pl-block-1: #ff6a2b;      /* arancio    6.26:1 */
+  --pl-block-2: #12e1b0;      /* verde     10.59:1 */
+  --pl-block-3: #9b4dff;      /* viola      4.18:1 */
+  --pl-block-4: #ffc212;      /* oro       11.06:1 */
+  --pl-block-5: #ff3d71;      /* rosa       5.25:1 */
+  --pl-block-6: #2e97ff;      /* azzurro    5.95:1 */
+
+  /* --- Geometria ---------------------------------------------------------- */
+  --pl-radius-cell: 22%;      /* raggio del blocco, in percentuale del lato */
+  --pl-radius-sm: 8px;
+  --pl-radius-md: 14px;
+  --pl-radius-lg: 22px;
+  --pl-gap-cell: 2px;
+
+  /* --- Tipografia --------------------------------------------------------- */
+  --pl-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --pl-font-num: ui-rounded, 'SF Pro Rounded', -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- Tempi (vedi docs: il game feel vive qui) --------------------------- */
+  /* QUANTO PUO' ESSERE GRANDE LA PLANCIA.
+     Sta in un token e non ripetuto in quattro regole perche' la barra della Catena, la
+     striscia dell'obiettivo e l'anteprima devono restare larghe ESATTAMENTE quanto la
+     plancia: scritto a mano in piu' posti, basta cambiarne uno e si disallineano.
+     I due tetti dicono due cose diverse: `vw` e' quanto schermo puo' prendere in
+     larghezza, `vh` impedisce che su uno schermo altissimo diventi enorme. */
+  --pl-plancia-max: min(99vw, 58vh);
+
+  --pl-t-instant: 90ms;
+  --pl-t-fast: 160ms;
+  --pl-t-base: 240ms;
+  /* Durate degli effetti di gioco. Sono le stesse costanti usate da
+     src/feel/useEffettiMossa.js: se cambiano qui devono cambiare anche li',
+     altrimenti l'animazione e il momento in cui viene rimossa si scollano. */
+  --pl-t-atterraggio: 380ms;
+  --pl-t-esplosione: 420ms;
+  --pl-t-punti: 950ms;
+  --pl-t-scia: 520ms;
+  --pl-t-intreccio: 950ms;
+  --pl-t-svuotamento: 700ms;
+  /* La frase di incitamento. NON compare nel blocco prefers-reduced-motion qui sotto,
+     ed e' l'unica durata che non ci compare: le altre misurano un movimento, questa
+     misura per quanto tempo si puo' LEGGERE un testo. Azzerarla non toglierebbe del
+     moto a chi ne ha chiesto di meno, gli toglierebbe il messaggio. Sotto quella
+     preferenza cambia l'animazione, non la permanenza. */
+  --pl-t-incitamento: 1250ms;
+  /* Festeggiamento fra un livello e l'altro: coriandoli, salto di Plinto e barra
+     dell'avanzamento. Lunga perche' e' un momento da guardare, non un riscontro. */
+  --pl-t-festa: 900ms;
+
+  /* Il respiro con cui un attrezzo chiama l'attenzione: il vassoio quando aspetta di
+     sapere quale pezzo cambiare, e il segno del gesso sulla plancia. Lento di proposito:
+     e' un invito, non un allarme. */
+  --pl-t-attrezzo: 1500ms;
+  --pl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pl-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* --- Ombre -------------------------------------------------------------- */
+  --pl-shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --pl-shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+
+/* Chi ha chiesto meno animazioni al sistema operativo le riceve ridotte ovunque.
+   I token da soli NON bastavano: le transizioni li usavano, ma tutte le @keyframes
+   avevano durate scritte a mano e continuavano a girare per intero. Ora anche le
+   animazioni passano da qui, e in app.css c'e' una regola che le azzera. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pl-t-instant: 1ms;
+    --pl-t-fast: 1ms;
+    --pl-t-base: 1ms;
+    --pl-t-atterraggio: 1ms;
+    --pl-t-esplosione: 1ms;
+    --pl-t-punti: 1ms;
+    --pl-t-scia: 1ms;
+    --pl-t-intreccio: 1ms;
+    --pl-t-svuotamento: 1ms;
+    --pl-t-festa: 1ms;
+  }
+}

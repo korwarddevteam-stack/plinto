@@ -1,0 +1,290 @@
+# Testi per la scheda Play Store
+
+Pronti da incollare. I limiti indicati sono quelli imposti dalla console.
+
+**Dove si incollano.** Play Console → **Espandi la base utenti** → Presenza sullo Store →
+Scheda principale dello Store. Nomi delle voci letti dalla console dell'11 settembre 2026;
+Google li rinomina ogni tanto. L'AAB invece sta sotto **Testa e rilascia**, ed e' un'altra
+revisione: aggiornare testi e immagini NON richiede un rilascio nuovo.
+
+**Stato dei testi.** Ritoccati il 10 ottobre 2026 per la 1.21.0: la regola dell'ultimo
+livello (1.20.0) e l'Intreccio che ora si vede. Riscritti per intero l'11 settembre 2026,
+con la versione 1.9.1. I testi per l'uscita della Torre stanno sul ramo `opera-torre`. La stesura
+precedente era ferma a prima delle bombe, della Tinta, dell'anteprima della terna,
+dell'archivio delle sfide, delle statistiche e della condivisione: raccontava un gioco
+piu' piccolo di quello che si scarica. I cento livelli sono stati portati in apertura,
+perche' sono il percorso principale e non un contorno.
+
+---
+
+## Nome dell'app (max 30 caratteri)
+
+```
+PLINTO - puzzle a blocchi
+```
+*25 caratteri. Trattino semplice, come quello gia' pubblicato.*
+
+## Descrizione breve (max 80 caratteri)
+
+**In linea (verificato sulla scheda pubblica il 13 ottobre 2026)**: questa, in italiano, e la sua
+versione inglese in tutte le varianti en-*. Dice il numero che colpisce, la regola che distingue il
+gioco dagli altri puzzle a blocchi, e la cosa che piu' spesso manca agli altri.
+
+```
+Cento livelli, e i quadranti 3×3 oltre a righe e colonne. Niente pubblicità.
+```
+*76 caratteri.*
+
+Due alternative gia' misurate, se preferisci un'altra enfasi:
+
+```
+Cento livelli tarati. Righe, colonne e quadranti. Senza pubblicità né acquisti.
+```
+*79 caratteri: passa, ma con un solo carattere di margine.*
+
+```
+Righe, colonne e quadranti. Niente pubblicità, niente acquisti, niente conti.
+```
+*77 caratteri. Era la versione in linea fino all'aggiornamento della scheda per la 1.21.0.*
+
+## Descrizione completa (max 4000 caratteri)
+
+```
+PLINTO è un puzzle a blocchi con una regola in più: oltre alle righe e alle colonne si eliminano anche i quadranti 3×3. Tre direzioni invece di due, e una mossa che ne chiude più di uno insieme vale molto di più.
+
+CENTO LIVELLI, MISURATI E NON INVENTATI
+I cento livelli formano un percorso in sette atti, dalle Fondamenta all'Ultima pietra. Ognuno ha un obiettivo dichiarato e un tetto di mosse, e dal quarto atto in poi alcuni ne chiedono due insieme. I bersagli non li ha scelti nessuno a occhio: ogni livello viene giocato venti volte da un giocatore simulato, deve riuscire almeno sei volte, e ogni atto ha una sua fascia di difficoltà, che sale lungo il percorso. Nessun livello è imbattibile. Se uno proprio non riesce, dopo otto tentativi il successivo si apre lo stesso, senza che il gioco finga che tu l'abbia superato. Solo il centesimo non fa sconti: si apre quando hai superato tutti gli altri.
+
+GLI ATTREZZI DEL CANTIERE
+Sono quattro: la carriola cambia un pezzo della mano, il gessetto ti mostra dove conviene mettere un pezzo, il piccone svuota una casella occupata, la mensola mette da parte un pezzo per dopo. Per usarli servono i gettoni: nei livelli ne guadagni 1 ogni cinque livelli superati, e ne tieni al massimo tre. Con ogni gettone usi l'attrezzo che scegli tu, quando ti blocchi. Non si comprano: si guadagnano giocando.
+
+L'INTRECCIO
+Chiudere due o tre gruppi con un solo pezzo è la mossa che vale di più, ed è quella che il gioco esiste per insegnare. Quando ci riesci, la plancia te lo fa vedere.
+
+LA CATENA
+Ogni mossa che elimina qualcosa fa salire un moltiplicatore che resta. Una mossa a vuoto non lo tocca; dalla seconda di fila scende di uno a ogni mossa. È una tolleranza dichiarata, non una regola nascosta.
+
+LE BOMBE
+Ogni tanto un pezzo porta una bomba. Non fa niente finché non chiudi il gruppo che la contiene: a quel punto si porta via anche le caselle intorno, e le bombe che investe esplodono a loro volta.
+
+LA TINTA
+Il colore non è decorazione. Chiudere un gruppo in cui almeno sette caselle su nove sono dello stesso colore paga di più. Una maggioranza così non capita per caso: se scatta, è perché ci hai pensato.
+
+LA SFIDA DEL GIORNO
+Ogni giorno la partita parte uguale per tutti. Nessun limite di tentativi, niente serie da mantenere: saltare un giorno non toglie niente. I giorni passati restano giocabili, perché si ricalcolano dalla data, e un archivio permette di tornarci.
+
+PARTITA LIBERA
+Senza obiettivi e senza tetto di mosse, finché i pezzi entrano.
+
+IL GIOCO TI DICE QUELLO CHE SA
+Nei livelli vedi in anticipo i prossimi tre pezzi. Un pezzo appoggiato per sbaglio si rimette a posto. Le statistiche raccontano come giochi, non solo quanto hai fatto. Un risultato si condivide con un messaggio di testo, e i progressi si portano su un altro telefono con un file, senza account.
+
+COSA NON TROVERAI
+Nessuna pubblicità. Nessun acquisto. Nessun account. Nessuna vita da aspettare, nessun timer, nessuna notifica. Nessuna raccolta di dati: quello che giochi resta sul tuo telefono e non viene mandato da nessuna parte.
+
+FUNZIONA SENZA RETE
+Una volta installato si gioca offline.
+
+ACCESSIBILE
+Contrasti verificati secondo lo standard WCAG AA, gioco completo da tastiera, descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
+```
+*3342 caratteri su 4000. Ritoccata per la 1.21.0 (ultimo livello, Intreccio che si vede); prima aggiornata alla 1.19.4 (attrezzi e gettoni distinti: gli attrezzi sono i quattro strumenti, i gettoni sono quello che si guadagna); prima alla 1.19.1: soglia della Tinta (sette su nove, dalla 1.15.0), Catena contata in mosse, taratura a venti partite con fasce per atto (1.17.0), attrezzi del cantiere, animazioni che seguono il sistema invece di un interruttore.*
+
+## In inglese (Play Console → Traduzioni)
+
+Il gioco e' gia' tradotto in inglese dentro l'app, quindi una scheda solo in italiano
+lascia fuori tutti quelli che il gioco saprebbe gia' servire. Stessi contenuti, stessa
+voce: non e' una traduzione letterale riga per riga, e' lo stesso testo detto in inglese.
+
+### App name (max 30)
+
+```
+PLINTO - block puzzle
+```
+*21 caratteri.*
+
+### Short description (max 80)
+
+```
+A hundred levels, and 3×3 quadrants on top of rows and columns. No ads.
+```
+*71 caratteri. Alternativa piu' piana, 68: «A hundred levels. Rows, columns and quadrants. No ads, no purchases.»*
+
+### Full description (max 4000)
+
+```
+PLINTO is a block puzzle with one extra rule: besides rows and columns, you also clear 3×3 quadrants. Three directions instead of two, and a move that closes more than one at once is worth far more.
+
+A HUNDRED LEVELS, MEASURED AND NOT INVENTED
+The hundred levels form a path in seven acts, from the Foundations to the Last Stone. Each has a stated goal and a move limit, and from the fourth act on, some ask for two at once. The targets were not picked by eye: every level is played twenty times by a simulated player, must come off at least six times, and each act has its own difficulty band, rising along the path. No level is unbeatable. If one really will not go, after eight attempts the next one opens anyway, without the game pretending you cleared it. Only the hundredth makes no allowances: it opens once you have cleared all the others.
+
+THE SITE TOOLS
+There are four: the wheelbarrow swaps a piece in your hand, the chalk shows you where a piece fits best, the pickaxe empties a filled square, the shelf sets a piece aside for later. To use them you need tokens: in the levels you earn 1 every five levels cleared, and you can keep up to three. With each token you use whichever tool you pick, when you are stuck. They cannot be bought: you earn them by playing.
+
+THE INTERLACE
+Closing two or three groups with a single piece is the move that pays most, and it is the one the game exists to teach. When you pull it off, the board lets you see it.
+
+THE CHAIN
+Every move that clears something raises a multiplier that stays. One empty move leaves it alone; from the second in a row it drops by one with each move. That tolerance is stated, not hidden.
+
+BOMBS
+Now and then a piece carries a bomb. It does nothing until you close the group holding it: at that point it takes the surrounding squares with it, and any bombs it reaches go off in turn.
+
+THE TINT
+Colour is not decoration. Closing a group where at least seven squares out of nine share one colour pays more. A majority like that does not happen by chance: if it triggers, it is because you planned it.
+
+THE DAILY CHALLENGE
+Every day the game starts the same for everyone. No attempt limit, no streak to keep: skipping a day costs you nothing. Past days stay playable, because they are recomputed from the date, and an archive lets you go back to them.
+
+FREE PLAY
+No goals and no move limit, for as long as the pieces still fit.
+
+THE GAME TELLS YOU WHAT IT KNOWS
+In the levels you see the next three pieces before you have to play them. A piece dropped by mistake goes back. The stats say how you play, not just how much you scored. A result shares as a text message, and your progress moves to another phone with a file, with no account.
+
+WHAT YOU WILL NOT FIND
+No ads. No purchases. No account. No lives to wait for, no timers, no notifications. No data collection: what you play stays on your phone and is not sent anywhere.
+
+WORKS OFFLINE
+Once installed, it plays without a connection.
+
+ACCESSIBLE
+Contrast verified to the WCAG AA standard, full keyboard play, descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
+```
+*3148 caratteri su 4000. Ritoccata per la 1.21.0; prima aggiornata alla 1.19.4.*
+
+## Note di rilascio della 1.21.0 («Novità»)
+
+Si incollano nella release di produzione, non nella scheda, e servono solo se si carica
+un pacchetto nuovo: il gioco arriva gia' a tutti dal sito. Limite: **500 caratteri
+Unicode per lingua** (guida di Play Console, «Preparare e implementare una release»,
+letta il 9 ottobre 2026), ogni lingua fra i suoi tag.
+
+```
+<it-IT>
+PLINTO ha una veste nuova: blocchi lucidi, la plancia d'ottone, la home più chiara. E nuove animazioni: i blocchi spariscono a onda dal pezzo che hai appena messo, una scia di luce corre lungo ogni riga e colonna chiusa, e quando chiudi più gruppi con una mossa la plancia te lo dice. Chi ha chiesto meno animazioni al telefono non le vede.
+</it-IT>
+<en-US>
+PLINTO has a new look: glossy blocks, a brass board, a clearer home screen. And new animations: blocks clear in a wave from the piece you just placed, a streak of light runs along every row and column you close, and when one move closes several groups the board tells you. If you asked your phone for reduced motion, you will not see them.
+</en-US>
+```
+*Italiano 340 caratteri, inglese 339.*
+
+## Categoria
+
+Giochi → Rompicapo
+
+## Tag suggeriti
+
+puzzle, blocchi, rompicapo, livelli, offline, senza pubblicità
+
+## URL informativa privacy
+
+```
+https://antoniovairo-rgb.github.io/Plinto/privacy.html
+```
+
+## Sicurezza dei dati (questionario)
+
+- Raccogli dati? **No**
+- Condividi dati? **No**
+- I dati sono criptati in transito? *non applicabile: non ci sono trasmissioni*
+- Gli utenti possono chiedere la cancellazione? **Sì** — Impostazioni → Azzera i miei dati
+
+⚠️ Il gioco salva record, statistiche e partita in corso **nella memoria locale del browser**.
+Nella terminologia di Google questo **non è «raccolta»**, perché il dato non lascia il
+dispositivo e non arriva a nessun server. La distinzione è quella corretta, ma se la console
+la contesta la risposta onesta è già scritta per intero nell'informativa privacy.
+
+## Classificazione dei contenuti
+
+Nessuna violenza, nessun contenuto sensibile, nessuna interazione fra utenti, nessun acquisto,
+nessuna pubblicità, nessuna condivisione di posizione.
+
+⚠️ **Una cosa da dichiarare**: c'è un collegamento esterno a PayPal nella schermata
+«Sostieni il progetto». Non è un acquisto in-app e non passa da Google, ma è un collegamento
+che porta fuori dall'app, e alcune domande del questionario lo riguardano. Va dichiarato:
+non dichiararlo è il tipo di omissione che fa rimuovere un'app dopo la pubblicazione.
+
+## Materiale grafico
+
+Tutto prodotto e rigenerabile. Le schermate si rifanno con `npm run schermate` e l'immagine
+in evidenza con `npm run immagine-store`: entrambe partono dal gioco vero, quindi vanno
+rigenerate dopo ogni versione che cambia una schermata.
+
+- **Icona**: `public/icone/icona-512.png`, generata da `npm run icone`
+- **Immagine in evidenza** 1024×500: `store/immagine-in-evidenza.png`
+- **Schermate del telefono**: in `store/`, otto da 1236×2196 (9:16), più la home di riserva
+
+### Le otto schermate da caricare, in quest'ordine
+
+Play ne accetta da due a otto e le mostra nell'ordine in cui si caricano. Il numero nel nome
+del file **è** l'ordine di caricamento: si caricano dalla 1 alla 8, senza tabelle da
+tradurre. Le prime due sono le uniche che quasi tutti vedono davvero, quindi aprono i
+livelli: sono il percorso principale del gioco, e la scheda attuale li teneva in fondo.
+
+Requisiti della Play Console, dalla sua guida («Add preview assets»): PNG o JPEG a 24 bit
+senza trasparenza, lati fra 320 e 3840 px, lato lungo **non oltre il doppio** del corto, al
+massimo otto per tipo di dispositivo; per le sezioni di raccomandazione almeno quattro
+schermate con lato corto di almeno 1080 px, in 9:16. Fino alla 1.19.0 lo strumento produceva
+nove immagini da 1170×2532 (rapporto 2,16): non sarebbero state accettate. Adesso
+`npm run schermate` controlla i file prodotti e si ferma se uno non è caricabile.
+
+| # | File | Che cosa dice nei primi due secondi |
+| --- | --- | --- |
+| 1 | `1-mappa-livelli.png` | Ci sono cento livelli e un percorso da fare, e la cassetta segna dove si guadagna un gettone per gli attrezzi. E' l'informazione che distingue PLINTO da un puzzle a blocchi infinito |
+| 2 | `2-apertura-livello.png` | Ogni livello ha un obiettivo dichiarato e un tetto di mosse: non si gioca a caso |
+| 3 | `3-livello.png` | Com'e' fatto un livello mentre lo giochi: l'obiettivo in cima, la prossima terna in vista, la cassetta degli attrezzi |
+| 4 | `4-eliminazione.png` | Il momento in cui la mossa va a segno: l'Intreccio con la sua scritta, le scie di luce, le particelle, i punti |
+| 5 | `5-partita.png` | La partita libera, per chi vuole giocare senza obiettivi |
+| 6 | `6-fine-partita.png` | La fine dice il motivo e i numeri di una partita vera, e il pulsante per rigiocare e' sotto il pollice |
+| 7 | `7-statistiche.png` | Il gioco tiene traccia di come giochi, non solo di quanto hai fatto |
+| 8 | `8-impostazioni.png` | Suoni, vibrazione e lingua, e i progressi si portano via con un file: niente account e niente da comprare |
+
+Fuori dalle otto resta `riserva-home.png`, che mostra bene l'insieme delle modalita' ma dice
+meno di una schermata di gioco a chi scorre in fretta. Se una delle otto qui sopra non
+convince, e' il primo ricambio.
+
+### Il video (link YouTube)
+
+Il file è `store/video/plinto-montaggio.webm`, generato con `npm run video` dal gioco vero:
+780×1688 (densità 2: a densità 3 il browser di registrazione perdeva fotogrammi proprio
+negli Intrecci), 30 fotogrammi al secondo, circa 90 secondi, senza audio. Rifatto il 10
+ottobre 2026 su richiesta del proprietario: una panoramica di un minuto e mezzo, a ritmo
+calmo, con una partita vinta e tante animazioni. Le parti: la guida in sei passi, la home, la mappa,
+l'apertura del livello 46 con la cassetta degli attrezzi, il livello vinto in sette mosse
+(sei eliminazioni, un Intreccio, cinque Tinte), la vittoria, la Sfida del giorno (tre mosse)
+e il suo archivio, sette mosse di partita libera che si aprono con un Intreccio da quattro
+gruppi, le statistiche e «Come si gioca». YouTube vuole un MP4: la conversione in H.264 si fa con un
+ffmpeg completo (quello di Playwright scrive solo VP8).
+
+Requisiti della Play Console, dalla sua guida («Add preview assets»):
+- link a **un singolo video**, non a un canale o a una playlist, e senza parametri come
+  l'istante di partenza;
+- visibilità **Pubblico** oppure **Non in elenco**, mai Privato;
+- **annunci disattivati** (monetizzazione spenta) e **nessun limite d'età**;
+- incorporamento consentito;
+- orizzontale o verticale, ma senza bande nere: questo è verticale e non ne ha;
+- si riproducono da soli solo i **primi 30 secondi**: qui la guida, la home, la mappa,
+  l'apertura e l'inizio del livello.
+
+Un video verticale sotto i tre minuti YouTube lo può classificare come Short. Nella Play
+Console si incolla comunque il link nella forma `https://www.youtube.com/watch?v=...`:
+come la Play Console tratti un link in forma `/shorts/` non è verificato.
+
+---
+
+## Il vincolo che detta i tempi
+
+Su un account personale aperto dopo novembre 2023, l'accesso alla produzione richiede un
+**test chiuso con almeno 12 tester per 14 giorni consecutivi**. Il **test interno non conta**:
+serve solo a verificare che l'app funzioni.
+
+Il conteggio e' partito il **10 settembre 2026** e, se non si interrompe, si chiude intorno
+al **24**. Fino ad allora sul Play Console non si tocca niente che non sia necessario:
+i testi e le immagini qui descritti sono pronti e si caricano dopo. Vedi
+`docs/RELEASE_CHECKLIST.md`, sezione «Da fare dopo i 14 giorni di test chiuso».
+
+I 12 tester hanno anche una funzione che non e' burocratica: su questo progetto sono state
+le prime persone diverse dall'autore a toccare il gioco, e le loro segnalazioni hanno gia'
+cambiato il gioco piu' volte.

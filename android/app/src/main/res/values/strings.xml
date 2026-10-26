@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">PLINTO</string>
+
+    <!--
+      Il nome con cui il FileProvider di questa app si presenta al sistema. Deve essere
+      unico sul telefono: si usa il nome del pacchetto come prefisso, che unico lo e' per
+      definizione. Compare in due posti (il `<provider>` e la meta-data che lo indica alla
+      libreria) e i due DEVONO combaciare.
+    -->
+    <string name="providerAutorita" translatable="false">io.github.antoniovairo_rgb.plinto.fileprovider</string>
+
+    <!-- L'indirizzo che l'app apre. La barra finale conta: senza, alcuni server
+         rispondono con un reindirizzamento e la finestra di fiducia parte due volte. -->
+    <string name="urlIniziale" translatable="false">https://antoniovairo-rgb.github.io/Plinto/</string>
+
+    <!-- L'indirizzo con cui l'app AVVIA il gioco: lo stesso, con `?origine=play`. E' cosi'
+         che il sito sa di essere dentro l'app del Play Store e mostra l'invito a recensire
+         (src/persistence/recensione.js). La gestione dei dati usa ancora `urlIniziale`. -->
+    <string name="urlAvvio" translatable="false">https://antoniovairo-rgb.github.io/Plinto/?origine=play</string>
+
+    <!--
+      La meta' "app" del patto con il sito.
+
+      L'altra meta' e' il file .well-known/assetlinks.json pubblicato sul dominio, e le due
+      devono corrispondere: questa dice "mi fido di quel sito", quella dice "mi fido di
+      questa app". Se una manca o non combacia, Android non toglie la barra dell'indirizzo
+      e NON dice perche'. Le virgolette vanno protette con la barra rovesciata perche'
+      questo e' un file XML che contiene del JSON.
+    -->
+    <string name="assetStatements" translatable="false">
+        [{
+          \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+          \"target\": {
+            \"namespace\": \"web\",
+            \"site\": \"https://antoniovairo-rgb.github.io\"
+          }
+        }]
+    </string>
+</resources>
