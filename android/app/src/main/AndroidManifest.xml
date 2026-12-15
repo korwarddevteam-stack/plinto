@@ -26,7 +26,7 @@
         android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
 
         <!-- La dichiarazione che lega app e sito. Deve corrispondere a quella pubblicata
-             su https://antoniovairo-rgb.github.io/.well-known/assetlinks.json: e' il patto
+             su https://plinto-ccl.pages.dev/.well-known/assetlinks.json: e' il patto
              fra i due, e va scritto da entrambe le parti. Se le due dichiarazioni non si
              corrispondono, il gioco si apre con la barra dell'indirizzo in cima. -->
         <meta-data
@@ -126,7 +126,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="antoniovairo-rgb.github.io" />
+                    android:host="plinto-ccl.pages.dev" />
             </intent-filter>
         </activity>
 

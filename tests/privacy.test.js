@@ -89,7 +89,7 @@ describe('promessa di privacy', () => {
     const AMMESSI = [
       /^(www\.)?paypal\.(com|me)$/,
       /^play\.google\.com$/,
-      /^antoniovairo-rgb\.github\.io$/,
+      /^plinto-ccl\.pages\.dev$/,
     ];
     const fuoriPosto = [];
     for (const percorso of file) {

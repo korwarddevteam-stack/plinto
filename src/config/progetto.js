@@ -49,7 +49,7 @@ export const CONTATTO = 'korward.devteam@gmail.com';
  * dell'anteprima dei collegamenti: quelli non possono essere relativi, perche' chi li
  * legge e' il server di WhatsApp o di Facebook e non ha nessuna pagina da cui contare.
  */
-export const SITO = 'https://antoniovairo-rgb.github.io/Plinto/';
+export const SITO = 'https://plinto-ccl.pages.dev/';
 
 /**
  * La scheda del gioco sul Play Store. Vuoto = si condivide il sito.

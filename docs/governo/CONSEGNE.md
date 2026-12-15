@@ -46,11 +46,14 @@ correggi questo file.
 5. **Merge su `main`** con `git merge --no-ff`, push. Mai force push. Prima di dire
    «fatto» verifica che il commit sia davvero su `main` (`git fetch origin main` e
    confronto degli hash).
-6. **Verifica online.** La versione è «pubblicata» solo quando il sito
-   `https://antoniovairo-rgb.github.io/Plinto/` serve il pacchetto nuovo (il file
-   `assets/index-*.js` contiene la versione) **e** la CI del merge è verde («verifica» e
-   «pubblica su Pages»). Se il sito non si raggiunge dal container, il bundle si legge dal
-   branch `gh-pages` con l'API di GitHub, e lo si dice. Errore già fatto una volta: segnare
+6. **Pubblicazione e verifica online** (dal 15 dicembre 2026 il sito è su Cloudflare Pages,
+   progetto `plinto`; github.io non esiste più). Da `main` aggiornato: `npm run build`, poi
+   `npx wrangler pages deploy dist --project-name plinto --branch main` col token
+   `CLOUDFLARE_API_TOKEN` dell'ambiente (mai scriverlo). La versione è «pubblicata» solo quando
+   `https://plinto-ccl.pages.dev/` serve il pacchetto nuovo (il file `assets/index-*.js`
+   contiene la versione) **e** la CI «verifica» del merge è verde. Il deploy si verifica con
+   l'API di Cloudflare (ultimo deployment di produzione: stato `success` e commit giusto) e,
+   se il sito non si raggiunge dal container, lo si dice. Errore già fatto una volta: segnare
    «pubblicata» prima che il sito si aggiornasse.
 7. **Registri**: aggiorna `ULTIMO-RILASCIO.json` (versione, data, commit, bundle, come è stato
    verificato), `BACKLOG.md`, `DECISIONI.md`, `docs/ROADMAP.md`.
@@ -62,7 +65,7 @@ Mai «fatto» senza una misura; le stime si dicono come stime.
 
 ## 3. Sicurezza
 
-- Repository pubblico: niente credenziali, niente email personali, niente `.env`, nessun nome
+- Repository privato (korwarddevteam-stack/plinto dal 15/12/2026): comunque niente credenziali, niente email personali, niente `.env`, nessun nome
   o identificativo di modello nei file e nei commit.
 - Se un controllo automatico blocca un commit o un push, non lo si aggira riformulando il
   comando: si chiede al PO di scrivere «fai il commit e il push» nel thread.

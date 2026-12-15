@@ -7,6 +7,21 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## Non pubblicato nel pacchetto — 15 dicembre 2026 — Il sito trasloca su Cloudflare
+
+Il gioco è lo stesso della 1.22.2 (stesso bundle `assets/index-EjU1cQwH.js`); cambia dove vive.
+- **Perché:** il 14 dicembre l'account GitHub `antoniovairo-rgb` è stato sospeso: il sito su
+  github.io risponde 404 e l'app del Play Store, che apre quel sito, non si apre più.
+- **Dove:** `https://plinto-ccl.pages.dev/` (Cloudflare Pages, progetto `plinto`; `plinto.pages.dev`
+  era già preso). Codice in `korwarddevteam-stack/plinto` (privato), ricostruito dal clone rimasto
+  in una sessione del 5 dicembre: 141 commit dal 10 ottobre, gli hash cambiano (il clone era parziale).
+- **Sito:** `SITO`, `og:url` e `og:image` sul nuovo indirizzo; `public/.well-known/assetlinks.json`
+  (prima stava in un secondo repository per la radice di github.io: su pages.dev la radice è il sito).
+- **App:** `urlIniziale`, `urlAvvio`, `assetStatements` e `android:host` sul nuovo indirizzo;
+  versionCode 11917. Il pacchetto si costruisce con il flusso a mano `android-aab.yml` (non firmato,
+  la firma la fa il PO sul suo PC).
+- **CI:** `pages.yml` non parte più a ogni push (resta a mano); «verifica» invariata.
+
 ## [1.22.2] — 3 novembre 2026 — Il livello giusto
 
 Correzioni dal collaudo della 1.22.1 (`docs/sviluppo/COLLAUDO-1.22.1.md`, § 5; rapporto

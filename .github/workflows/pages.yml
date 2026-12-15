@@ -14,11 +14,14 @@
 #   Settings -> Pages -> Build and deployment -> Source: "Deploy from a branch"
 #   -> Branch: gh-pages / (root)
 # Da quel momento ogni push su main aggiorna il sito da solo.
+# DAL 15 DICEMBRE 2026 NON E' PIU' LA PUBBLICAZIONE DEL GIOCO. L'account antoniovairo-rgb e' stato
+# sospeso, github.io risponde 404 e il gioco vive su Cloudflare Pages (https://plinto-ccl.pages.dev/),
+# caricato direttamente con `npx wrangler pages deploy dist --project-name plinto`, come Korward Elite.
+# Questo flusso resta solo a mano (in un repository privato GitHub Pages non serve un sito gratuito):
+# non parte piu' a ogni push. Procedura in docs/governo/CONSEGNE.md.
 name: pubblica su Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # Serve solo poter scrivere un branch: nessun permesso di amministrazione.

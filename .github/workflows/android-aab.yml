@@ -1,0 +1,77 @@
+# Costruisce l'Android App Bundle (TWA) di PLINTO. SOLO A MANO: Actions -> «Android AAB» -> Run workflow.
+#
+# PERCHE' ESISTE. Dal 15 dicembre 2026 il gioco vive su https://plinto-ccl.pages.dev/ (Cloudflare Pages):
+# il vecchio account GitHub e' sospeso e il sito su github.io risponde 404. L'app sul Play Store apriva
+# quell'indirizzo, quindi serve un pacchetto nuovo che apra il nuovo. Prima il PO compilava in Android
+# Studio; questa e' la strada «senza PC» per la compilazione, sullo stesso schema di Korward Elite.
+#
+# L'AAB ESCE NON FIRMATO, apposta. La firma la fa il PO sul suo PC con la chiave di caricamento
+# (`jarsigner`, password scritte solo da lui nel terminale): nessuna chiave e nessuna password stanno
+# nel repository o nei segreti di GitHub. Nessuna pubblicazione automatica su Play.
+#
+# versionCode: Play rifiuta un numero gia' visto, anche di bozze cancellate. Vuoto = quello scritto in
+# android/app/build.gradle (11917 al 15/12/2026; ultimi noti: 11915 in produzione, 11916 preparato).
+# Se Play lo rifiuta, si rilancia con un numero piu' alto letto in Play Console (Esplora app bundle).
+name: Android AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      versionCode:
+        description: 'versionCode (vuoto = quello di android/app/build.gradle). Deve essere piu alto di ogni caricamento gia fatto.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Il default di setup-android installa il pacchetto «tools», che nei cmdline-tools recenti non esiste
+      # piu' (corsa fallita su Korward Elite, 25/11/2026). Si chiede solo platform-tools: piattaforma e
+      # build-tools li scarica Gradle.
+      - name: SDK Android
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: false
+
+      # Nessun wrapper nel progetto (scritto a mano, si apriva in Android Studio): Gradle lo porta questo passo.
+      # 8.14.3 e' quella provata su Korward Elite con AGP 8.x.
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: versionCode
+        run: |
+          VC="${{ github.event.inputs.versionCode }}"
+          if [ -n "$VC" ]; then
+            echo "$VC" | grep -Eq '^[0-9]+$' || { echo "::error::versionCode non numerico: $VC"; exit 1; }
+            sed -i -E "s/versionCode [0-9]+/versionCode $VC/" android/app/build.gradle
+          fi
+          grep -E "versionCode|versionName|applicationId" android/app/build.gradle
+          grep -E "urlAvvio|site" android/app/src/main/res/values/strings.xml
+
+      - name: Build AAB (release, non firmato)
+        run: |
+          gradle -p android --no-daemon bundleRelease
+          ls -la android/app/build/outputs/bundle/release
+
+      - name: Carica l'AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: plinto-aab-non-firmato
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14

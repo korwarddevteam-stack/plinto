@@ -74,14 +74,17 @@ Il dettaglio dei layer e di chi puo' importare chi e' in `docs/ARCHITECTURE.md`.
   lo impone.
 
 ## Build e deploy
-- Push su `main` → `.github/workflows/pages.yml` fa test, build, prova la build da una
-  sottocartella e spinge `dist/` sul branch `gh-pages`. Sito:
-  `https://antoniovairo-rgb.github.io/Plinto/`. Il branch `gh-pages` non si tocca a mano.
+- **Dal 15 dicembre 2026 il sito e' su Cloudflare Pages**: `https://plinto-ccl.pages.dev/`,
+  progetto `plinto`, caricato direttamente (`npm run build` e poi
+  `npx wrangler pages deploy dist --project-name plinto --branch main` col token
+  `CLOUDFLARE_API_TOKEN` dell'ambiente, mai scritto). Il deploy si verifica con l'API di
+  Cloudflare. Il vecchio `antoniovairo-rgb.github.io/Plinto/` non esiste piu' (account sospeso);
+  `pages.yml` resta solo a mano. `public/.well-known/assetlinks.json` e' il patto con l'app.
 - In parallelo `.github/workflows/verifica.yml` esegue `npm run verifica` **completo**.
   **Il verdetto che conta e' quello della CI**, non del gate locale: sul runner non
   possono esistere server di sviluppo rimasti accesi con una versione vecchia (e' gia'
   successo qui, e ha fatto passare un difetto).
-- Il deploy e' **solo** GitHub Pages. `netlify.toml` e' stato tolto nel settembre 2026:
+- Il deploy e' **solo** Cloudflare Pages (prima GitHub Pages). `netlify.toml` e' stato tolto nel settembre 2026:
   il proprietario del progetto non usa Netlify per PLINTO, e il file dichiarava una
   configurazione che non veniva applicata da nessuna parte.
 - **La CSP sta in un `<meta>` iniettato nella build** (plugin `politicaDiSicurezza` in

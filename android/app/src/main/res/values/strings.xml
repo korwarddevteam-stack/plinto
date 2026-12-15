@@ -12,12 +12,12 @@
 
     <!-- L'indirizzo che l'app apre. La barra finale conta: senza, alcuni server
          rispondono con un reindirizzamento e la finestra di fiducia parte due volte. -->
-    <string name="urlIniziale" translatable="false">https://antoniovairo-rgb.github.io/Plinto/</string>
+    <string name="urlIniziale" translatable="false">https://plinto-ccl.pages.dev/</string>
 
     <!-- L'indirizzo con cui l'app AVVIA il gioco: lo stesso, con `?origine=play`. E' cosi'
          che il sito sa di essere dentro l'app del Play Store e mostra l'invito a recensire
          (src/persistence/recensione.js). La gestione dei dati usa ancora `urlIniziale`. -->
-    <string name="urlAvvio" translatable="false">https://antoniovairo-rgb.github.io/Plinto/?origine=play</string>
+    <string name="urlAvvio" translatable="false">https://plinto-ccl.pages.dev/?origine=play</string>
 
     <!--
       La meta' "app" del patto con il sito.
@@ -33,7 +33,7 @@
           \"relation\": [\"delegate_permission/common.handle_all_urls\"],
           \"target\": {
             \"namespace\": \"web\",
-            \"site\": \"https://antoniovairo-rgb.github.io\"
+            \"site\": \"https://plinto-ccl.pages.dev\"
           }
         }]
     </string>
