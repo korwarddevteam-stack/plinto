@@ -1,0 +1,19 @@
+{
+  "versione": "1.22.2",
+  "data": "2026-11-04",
+  "commit_su_main": "bd3ac96",
+  "bundle_servito": "assets/index-EjU1cQwH.js",
+  "android": {
+    "versionCode_nel_repo": 11916,
+    "versionName_nel_repo": "1.22.2",
+    "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
+  },
+  "verificato_il": "2026-12-05T12:58Z",
+  "come_e_stato_verificato": [
+    "package.json:3 \"version\": \"1.22.2\"",
+    "android/app/build.gradle:42 versionCode 11916, :47 versionName '1.22.2'",
+    "branch gh-pages 1d39d8d (build da d2f64d4): index.html carica assets/index-EjU1cQwH.js, che contiene \"1.22.2\" (letto con l'API di GitHub; il sito pubblico non era raggiungibile dal container)",
+    "CI su d2f64d4: verifica 281 e pubblica su Pages 278 verdi"
+  ],
+  "prossima_versione": "si decide al rilascio: 1.22.3 per sole correzioni, 1.23.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
+}

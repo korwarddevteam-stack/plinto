@@ -3,7 +3,7 @@
 Questo file è il passaggio di consegne dalla sessione madre di ottobre-dicembre 2026
 alla sessione madre del Progetto «PLINTO» nell'app Claude. Leggilo per intero dopo
 `CLAUDE.md` e prima di fare qualsiasi altra cosa. La storia completa delle decisioni è in
-`docs/DECISIONI.md`; qui ci sono solo le regole di lavoro, lo stato e le procedure che
+`docs/governo/DECISIONI.md`; qui ci sono solo le regole di lavoro, lo stato e le procedure che
 finora vivevano nella conversazione.
 
 ## 1. Ruoli e modo di lavorare
@@ -15,11 +15,11 @@ finora vivevano nella conversazione.
   registra; a lavoro finito la figlia si archivia.
 - Al PO arrivano **solo le domande che cambiano il prodotto**, con almeno 3 opzioni e la
   consigliata per prima (strumento delle domande). Le scelte tecniche le decide la madre e
-  le scrive in `docs/DECISIONI.md`.
+  le scrive in `docs/governo/DECISIONI.md`.
 - Ogni risposta al PO comincia con la riga:
   `Lotto in corso: … · Voci toccate: PO-… · Richieste nuove registrate: PO-…`
-- Ogni richiesta del PO diventa una voce `PO-NNN` in `docs/BACKLOG.md` (l'ultima usata è
-  **PO-046**). Le voci trovate dalla madre o dalle figlie si scrivono «(voce della madre)».
+- Ogni richiesta del PO diventa una voce `PO-NNN` in `docs/governo/BACKLOG.md` (l'ultima usata è
+  **PO-048**). Le voci trovate dalla madre o dalle figlie si scrivono «(voce della madre)».
 
 ## 2. Regole che non si toccano
 
@@ -44,23 +44,10 @@ Parole del PO, da rispettare alla lettera:
 
 ## 3. Rilascio: la sequenza obbligatoria
 
-1. **Gate tutto verde** sul commit da pubblicare. `npm run verifica` dura più delle 2 ore
-   concesse a un comando in background: eseguilo **a pezzi**, cioè ogni comando di
-   `tools/verifica-tutto.mjs` uno dopo l'altro, annotando l'uscita di ognuno, con
-   `npm run livelli -- 1 100` e `npm run livelli -- 101 200` al posto di `livelli`.
-   Script pronto in § 7. Ultima misura (4 novembre): 34 controlli in circa 32 minuti,
-   più circa 8 minuti per ogni metà dei livelli.
-2. **Rosso/verde** di ogni interruttore nuovo (vedi § 2).
-3. Merge su `main` con `git merge --no-ff` (nessun force push), push.
-4. Aspetta che **il sito serva il pacchetto nuovo** (`https://antoniovairo-rgb.github.io/Plinto/`,
-   il file `assets/index-*.js` contiene la versione) **e** che la CI del merge sia verde
-   («verifica» e «pubblica su Pages»). Solo allora la versione è «pubblicata».
-   Errore già fatto una volta: segnare «pubblicata» prima che il sito si aggiornasse.
-5. Aggiorna ROADMAP, BACKLOG, DECISIONI; notifica al PO («Pubblicato — PLINTO x.y.z ...»);
-   lancia una figlia di **collaudo** sul sito pubblicato.
-6. Le versioni solo sito tengono il `versionCode` Android (oggi **11916**), ma
-   `versionName` in `android/app/build.gradle` deve essere uguale alla `version` di
-   `package.json` (lo controlla `tests/android.test.js`).
+Spostata il 5 dicembre 2026 in `docs/governo/CONSEGNE.md`, che è ora l'unica
+procedura di rilascio (con le regole nuove del PO: treno di rilascio, rilasci senza sosta,
+versione letta da `docs/governo/ULTIMO-RILASCIO.json`). Le regole di ogni giro sono in
+`docs/governo/MANDATO-GIRO.md`.
 
 ## 4. Stato al 5 dicembre 2026
 
@@ -158,29 +145,4 @@ visibile, **O** osservazione.
 
 ## 7. Script del gate a pezzi
 
-Da lanciare in background dalla cartella del clone, sul commit da pubblicare. Scrive
-`riepilogo.txt` con l'uscita e la durata di ogni comando e `FINE` alla fine.
-
-```bash
-#!/bin/bash
-cd "$(dirname "$0")"   # oppure: cd <cartella del clone>
-OUT=./gate-uscite; mkdir -p "$OUT"; : > "$OUT/riepilogo.txt"
-echo "commit $(git rev-parse --short HEAD)" >> "$OUT/riepilogo.txt"
-for s in versione-servita test contrasti build comunicazioni e2e e2e-quadri e2e-trionfo \
-  e2e-torre-aperta e2e-po041 e2e-ripresa e2e-po008 e2e-salvataggio e2e-sicurezza \
-  e2e-attrezzi e2e-scenografie guida annulla incitamenti archivio condivisione recensione \
-  correzioni anteprima indietro impaginazione home-spiegazione geometria precisione \
-  prova-pages installazione prova-desktop e2e-schermi soak; do
-  t0=$(date +%s)
-  if [ "$s" = test ]; then npm test > "$OUT/$s.log" 2>&1; else npm run "$s" > "$OUT/$s.log" 2>&1; fi
-  echo "$s uscita=$? $(( $(date +%s)-t0 ))s" >> "$OUT/riepilogo.txt"
-done
-for r in "1 100" "101 200"; do
-  t0=$(date +%s); npm run livelli -- $r > "$OUT/livelli-${r// /-}.log" 2>&1
-  echo "livelli $r uscita=$? $(( $(date +%s)-t0 ))s" >> "$OUT/riepilogo.txt"
-done
-echo FINE >> "$OUT/riepilogo.txt"
-```
-
-Prima di usarlo, confronta l'elenco con quello di `tools/verifica-tutto.mjs`: se nel gate è
-stato aggiunto un comando, aggiungilo qui. La cartella `gate-uscite/` non va committata.
+Spostato il 5 dicembre 2026 in `docs/governo/CONSEGNE.md`, § 4.

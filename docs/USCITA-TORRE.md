@@ -2,7 +2,7 @@
 
 Preparata il 9 ottobre 2026, aggiornata il 27 ottobre 2026. **La Torre va online solo dopo
 l'esito della revisione Google del pacchetto 11915** (decisione del PO del 26 ottobre,
-`docs/DECISIONI.md`): l'app del Play Store carica il sito pubblicato, e il revisore deve
+`docs/governo/DECISIONI.md`): l'app del Play Store carica il sito pubblicato, e il revisore deve
 vedere il gioco misurato di `main` (la 11915 e' la 1.21.25). Fino ad allora niente su `main`. Il ramo `opera-torre` ha gia': 100 livelli nuovi (101-200) con i massi, la
 grafica «cantiere di notte», l'icona e il logo a gemme, le animazioni (onda, scie,
 Intreccio, atterraggio), l'immagine in evidenza nuova.

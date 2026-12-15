@@ -48,6 +48,11 @@ tests/            *.test.js (Vitest) e e2e/*.mjs (Playwright, uno script per sce
 tools/            gate, misure, generatori, materiali per gli store
 docs/             ARCHITECTURE, GAMEPLAY_RULES, DESIGN_SYSTEM, TESTING, PRIVACY,
                   RELEASE_CHECKLIST, CHANGELOG (una voce per versione, obbligatoria)
+docs/governo/     registri di lavoro (dal 5 dicembre 2026): CONSEGNE (procedura di
+                  rilascio), MANDATO-GIRO (regole di ogni giro), BACKLOG, DECISIONI,
+                  ULTIMO-RILASCIO.json (versione pubblicata). Li scrive solo il treno
+                  di rilascio; i giri segnalano «Voce nuova: …» nel rapporto
+docs/sviluppo/    rapporti dei giri e dei collaudi, con le loro schermate
 store/            schermate e immagini per il Play Store, generate dal gioco vero
 ```
 Il dettaglio dei layer e di chi puo' importare chi e' in `docs/ARCHITECTURE.md`.
@@ -93,6 +98,9 @@ Il dettaglio dei layer e di chi puo' importare chi e' in `docs/ARCHITECTURE.md`.
   Il sito si aggiorna da solo dentro l'app. `versionCode` va alzato a OGNI caricamento.
 
 ## Rilasciare una versione
+La procedura completa e vincolante e' `docs/governo/CONSEGNE.md`; qui il riassunto.
+I commenti nel codice e i rapporti scritti prima del 5 dicembre 2026 citano
+`docs/DECISIONI.md` e `docs/BACKLOG.md`: sono gli stessi file, ora in `docs/governo/`.
 1. Alza `version` in `package.json` **e** `versionName` in `android/app/build.gradle`
    (un test controlla che coincidano). `versionCode` solo se carichi l'AAB.
 2. Scrivi la voce in `docs/CHANGELOG.md`: cosa, **perche'**, cosa e' stato misurato.
