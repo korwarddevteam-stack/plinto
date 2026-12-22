@@ -5,7 +5,7 @@ import { Masso } from '../Masso.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { getShape } from '../../core/shapes.js';
 import { REGOLE_INTRO } from '../../config/intro.js';
-import { OPERE, livelliDellOpera } from '../../config/quadri.js';
+import { conLivelliDelleOpere } from '../../config/quadri.js';
 import {
   CHAIN_MAX, INTRECCIO_STEP, CHAIN_GRACE, TINTA_SOGLIA,
   ESPLOSIONE_SOGLIA, PUNTI_CELLA_ESPLOSA, GRID_SIZE,
@@ -96,7 +96,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
           riaprire da qui: sarebbe una seconda strada, piu' povera, verso quello che
           questa pagina dice gia' meglio. */}
       <h2 className="pl-sezione">{t('guida.percorsoTitolo')}</h2>
-      <p className="pl-testo">{t('guida.percorso').replace('{ponte}', livelliDellOpera(OPERE[0])).replace('{torre}', livelliDellOpera(OPERE[1])).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
+      <p className="pl-testo">{conLivelliDelleOpere(t('guida.percorso')).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
       <p className="pl-testo">{t('guida.altreModalita')}</p>
 
       <h2 className="pl-sezione">{t('aiuto.baseTitolo')}</h2>

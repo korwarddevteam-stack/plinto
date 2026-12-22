@@ -613,8 +613,10 @@ export default {
     riprendiLibera: 'Resume game',
     nuovaLibera: 'New game',
   },
-  avvisoTorre: {
-    testo: 'The Tower is open: a hundred more levels and a new rule, the boulders.',
+  avvisoOpera: {
+    testi: {
+      torre: 'The Tower is open: a hundred more levels and a new rule, the boulders.',
+    },
     nonOra: 'Not now',
   },
 

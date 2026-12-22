@@ -22,7 +22,7 @@ function numeriInLettere(testo, lingua) {
 
 describe('avviso della Torre aperta (O1)', () => {
   for (const lingua of ['it', 'en']) {
-    for (const chiave of ['avvisoTorre.testo', 'trionfo.aperta.torre']) {
+    for (const chiave of ['avvisoOpera.testi.torre', 'trionfo.aperta.torre']) {
       it(`${lingua} ${chiave}: il numero in lettere e' quello dei livelli della Torre`, () => {
         const testo = traduttore(lingua)(chiave);
         const numeri = numeriInLettere(testo, lingua);

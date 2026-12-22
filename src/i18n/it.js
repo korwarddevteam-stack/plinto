@@ -719,8 +719,10 @@ export default {
   // e' il nome dell'opera (opere.torre); il pulsante e' quello della festa del Ponte
   // (trionfo.vai.torre). «cento» e' scritto in lettere come in trionfo.aperta.torre: lo
   // tiene allineato al numero vero dei livelli della Torre tests/avviso-torre.test.js.
-  avvisoTorre: {
-    testo: 'La Torre è aperta: altri cento livelli e una regola nuova, i massi.',
+  avvisoOpera: {
+    testi: {
+      torre: 'La Torre è aperta: altri cento livelli e una regola nuova, i massi.',
+    },
     nonOra: 'Non ora',
   },
   comune: {

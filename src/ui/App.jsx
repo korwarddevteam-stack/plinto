@@ -28,12 +28,12 @@ import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { useQuadro } from '../state/useQuadro.js';
 import {
-  QUADRI, TOTALE_QUADRI, OPERE, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
+  QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
   livelliDellOpera,
 } from '../config/quadri.js';
 import {
   quantiSuperati, prossimoQuadro, quadroDopo, riepilogoPercorso, riepilogoAtto, quadroSbloccato,
-  superatiNellOpera, quadroSuperato,
+  superatiNellOpera, quadroSuperato, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
 import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
@@ -265,26 +265,26 @@ export function App() {
   useEffect(() => { if (schermata !== 'quadri') setOperaMappa(null); }, [schermata]);
 
   /*
-   * L'avviso della Torre aperta (AVVISO_TORRE). Si guarda solo in home, dopo la guida, e
+   * L'avviso dell'opera appena aperta (AVVISO_TORRE: oggi la Torre, domani la terza; quale
+   * lo decide `operaDaAnnunciare`). Si guarda solo in home, dopo la guida, e
    * solo se non c'e' gia' un'altra domanda a schermo. Si segna come visto nel momento in
    * cui si mostra: «una volta sola» vuol dire anche se si chiude senza scegliere.
    */
-  const torre = OPERE.find((o) => o.id === 'torre');
   const guidaFatta = impostazioni.introVista || guidaSaltata;
   useEffect(() => {
-    if (!AVVISO_TORRE || !torre || schermata !== 'home' || !guidaFatta || conferma) return;
-    if (impostazioni.avvisoTorre) return;
-    if (!quadroSbloccato(torre.da) || superatiNellOpera(torre) > 0) return;
-    cambia('avvisoTorre', true);
+    if (!AVVISO_TORRE || schermata !== 'home' || !guidaFatta || conferma) return;
+    const nuova = operaDaAnnunciare(impostazioni);
+    if (!nuova) return;
+    cambia(chiaveAvviso(nuova.id), true);
     setConferma({
-      titolo: t(`opere.${torre.id}`),
-      testo: t('avvisoTorre.testo'),
-      etichettaTorna: t(`trionfo.vai.${torre.id}`),
-      etichettaContinua: t('avvisoTorre.nonOra'),
-      onTorna: () => { setConferma(null); setOperaMappa(torre.id); setSchermata('quadri'); },
+      titolo: t(`opere.${nuova.id}`),
+      testo: t(`avvisoOpera.testi.${nuova.id}`),
+      etichettaTorna: t(`trionfo.vai.${nuova.id}`),
+      etichettaContinua: t('avvisoOpera.nonOra'),
+      onTorna: () => { setConferma(null); setOperaMappa(nuova.id); setSchermata('quadri'); },
       onContinua: () => setConferma(null),
     });
-  }, [schermata, guidaFatta, conferma, impostazioni.avvisoTorre, quadriFatti, torre, cambia, t]);
+  }, [schermata, guidaFatta, conferma, impostazioni, quadriFatti, cambia, t]);
 
   /*
    * La pausa sulla plancia finale (PO-038). La fine "in corso" e' la partita finita (libera
@@ -816,9 +816,9 @@ export function App() {
               riepilogo={percorso}
               opera={opera}
               successiva={successiva}
-              // La festa del Ponte annuncia gia' la Torre: l'avviso non deve ripeterlo.
-              onMostrata={successiva?.id === 'torre' && AVVISO_TORRE
-                ? () => cambia('avvisoTorre', true) : undefined}
+              // La festa di un'opera annuncia gia' la successiva: l'avviso non deve ripeterlo.
+              onMostrata={successiva && AVVISO_TORRE
+                ? () => cambia(chiaveAvviso(successiva.id), true) : undefined}
               onSuccessiva={() => {
                 const primo = successiva ? quadroNumero(successiva.da) : null;
                 if (primo) apriQuadro(primo);

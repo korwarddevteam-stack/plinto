@@ -96,3 +96,11 @@ export function attoDelQuadro(numero) {
 }
 
 export const TOTALE_QUADRI = QUADRI.length;
+
+/**
+ * Mette in un testo quanti livelli ha ogni opera, al posto di «{ponte}», «{torre}»...
+ * Ogni opera in elenco ha il suo segnaposto: aggiungendone una cambia solo la frase.
+ */
+export function conLivelliDelleOpere(testo) {
+  return OPERE.reduce((s, o) => s.replace(`{${o.id}}`, livelliDellOpera(o)), testo);
+}

@@ -113,7 +113,7 @@ for (const [lingua, t] of [['it', it], ['en', en]]) {
   const testo = quante ? await finestra(page).innerText() : '';
   await page.screenshot({ path: `${OUT}/o1-avviso-${lingua}.png` });
   if (quante !== 1) errori.push(`O1 (${lingua}): con il Ponte finito la finestra della Torre non compare (trovate ${quante})`);
-  else if (!testo.includes(t('avvisoTorre.testo'))) errori.push(`O1 (${lingua}): la finestra non dice «${t('avvisoTorre.testo')}»: «${testo}»`);
+  else if (!testo.includes(t('avvisoOpera.testi.torre'))) errori.push(`O1 (${lingua}): la finestra non dice «${t('avvisoOpera.testi.torre')}»: «${testo}»`);
   const segnato = (await leggiImpostazioni(page)).avvisoTorre;
   if (quante && segnato !== true) errori.push(`O1 (${lingua}): mostrata, ma «avvisoTorre» nelle impostazioni e' ${segnato}`);
   if (quante) {
@@ -138,7 +138,7 @@ console.log('O1. «Non ora» la chiude, e non torna (nemmeno andando e tornando 
   const { contesto, page } = await apri({ superati: ponteFinito() });
   if (!(await finestra(page).count())) errori.push('O1 «Non ora»: la finestra non compare: la prova non prova nulla');
   else {
-    await page.getByRole('button', { name: it('avvisoTorre.nonOra') }).click();
+    await page.getByRole('button', { name: it('avvisoOpera.nonOra') }).click();
     if (await finestra(page).count()) errori.push('O1: «Non ora» non chiude la finestra');
     await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
     await page.waitForSelector('.pl-tappe');

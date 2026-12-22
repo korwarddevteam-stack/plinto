@@ -2255,6 +2255,11 @@ button {
 .pl-opere__nome { display: inline-flex; align-items: center; gap: 6px; }
 /* O2: quanti livelli mancano ad aprire l'opera, sotto il nome della scheda chiusa. */
 .pl-opere__scheda { flex-direction: column; gap: 0; line-height: 1.2; }
+/* Con tre opere e il testo al 200% la terza scheda usciva dalla fila (misurato con un'opera
+   finta: fino a 64 px a 320, 24 a 360). Senza la larghezza minima del contenuto le schede
+   restano uguali e il nome va a capo; con due opere, o al testo normale, non cambia niente. */
+.pl-opere__scheda { min-width: 0; }
+.pl-opere__nome { flex-wrap: wrap; justify-content: center; }
 .pl-opere__mancano {
   font-size: 11.5px;
   font-weight: 600;
