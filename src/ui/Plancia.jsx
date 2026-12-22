@@ -1,8 +1,9 @@
 import { forwardRef, useMemo } from 'react';
 import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
-import { idx, coloreDi, eBomba, eMasso } from '../core/grid.js';
+import { idx, coloreDi, eBomba, eMasso, eGradino } from '../core/grid.js';
 import { Bomba } from './Bomba.jsx';
 import { Masso } from './Masso.jsx';
+import { Gradino } from './Gradino.jsx';
 import { ritardoOnda } from '../feel/onda.js';
 
 /**
@@ -32,6 +33,10 @@ export const Plancia = forwardRef(function Plancia(
     appoggiate, esplosioni, celleEsplose, svuotata, intreccio, cursore, pezzoInMano,
     // Le caselle segnate col gesso: dove il gessetto dice di appoggiare.
     segnate,
+    // L'Arena: la riga che, completata, diventa un gradino. null fuori dall'Arena.
+    rigaDiTurno = null,
+    // Le caselle che con questa mossa diventerebbero un gradino.
+    inPietra,
     cellRefs, canvasRef, onCellPointerUp, t,
   },
   ref,
@@ -50,6 +55,7 @@ export const Plancia = forwardRef(function Plancia(
         const colore = coloreDi(valore);
         const bomba = eBomba(valore);
         const masso = eMasso(valore);
+        const gradino = eGradino(valore);
         const saltata = valore === 0 && celleEsplose?.has(i);
 
         const classi = ['pl-cella'];
@@ -57,6 +63,7 @@ export const Plancia = forwardRef(function Plancia(
         if (inAnteprima) classi.push('pl-cella--anteprima');
         if (inAnteprima && !anteprimaValida) classi.push('pl-cella--vietata');
         if (daEliminare) classi.push('pl-cella--incandidata');
+        if (inPietra?.has(i)) classi.push('pl-cella--in-pietra');
         if (segnate?.has(i)) classi.push('pl-cella--segnata');
 
         out.push(
@@ -69,7 +76,8 @@ export const Plancia = forwardRef(function Plancia(
             role="gridcell"
             aria-label={t
               ? `${t('a11y.cella').replace('{r}', r + 1).replace('{c}', c + 1)}, ${
-                valore === 0 ? t('a11y.cellaLibera') : (masso ? t('a11y.cellaMasso') : t('a11y.cellaOccupata'))}`
+                valore === 0 ? t('a11y.cellaLibera') : (masso ? t('a11y.cellaMasso')
+                  : (gradino ? t('a11y.cellaGradino') : t('a11y.cellaOccupata')))}`
               : undefined}
             onPointerUp={onCellPointerUp ? (e) => onCellPointerUp(e, r, c) : undefined}
           >
@@ -80,7 +88,10 @@ export const Plancia = forwardRef(function Plancia(
             {masso ? (
               <div className="pl-blocco pl-blocco--masso"><Masso /></div>
             ) : null}
-            {valore !== 0 && !masso ? (
+            {gradino ? (
+              <div className="pl-blocco pl-blocco--gradino"><Gradino /></div>
+            ) : null}
+            {valore !== 0 && !masso && !gradino ? (
               <div className={`pl-blocco pl-blocco--${colore} ${appenaPosata ? 'pl-blocco--posato' : ''}`}>
                 {bomba ? <Bomba /> : null}
               </div>
@@ -109,7 +120,7 @@ export const Plancia = forwardRef(function Plancia(
       }
     }
     return out;
-  }, [grid, segnate, anteprima, anteprimaColore, anteprimaValida, incandidate, appoggiate, esplosioni,
+  }, [grid, segnate, inPietra, anteprima, anteprimaColore, anteprimaValida, incandidate, appoggiate, esplosioni,
       celleEsplose, cursore, cellRefs, onCellPointerUp, t]);
 
   return (
@@ -128,6 +139,9 @@ export const Plancia = forwardRef(function Plancia(
       <div className="pl-plancia__scacchi" aria-hidden="true" />
       {celle}
       <div className="pl-plancia__quadranti" />
+      {rigaDiTurno !== null ? (
+        <div className="pl-riga-di-turno" style={{ '--r': rigaDiTurno }} aria-hidden="true" />
+      ) : null}
       {/* Il lampo dello svuotamento. E' un elemento a se' e non uno sfondo della
           plancia perche' deve stare SOPRA le caselle e sotto le particelle, e perche'
           rimontandolo a ogni svuotamento l'animazione riparte davvero: una classe

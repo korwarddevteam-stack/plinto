@@ -1,6 +1,8 @@
 import { Plinto } from '../Plinto.jsx';
 import { MiniGriglia, celleDa } from '../MiniGriglia.jsx';
 import { Masso } from '../Masso.jsx';
+import { Gradino } from '../Gradino.jsx';
+import { haGradinata } from '../../core/quadro.js';
 import { descriviObiettivi } from './Quadri.jsx';
 
 /**
@@ -70,6 +72,16 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t }) {
               <span className="pl-blocco pl-blocco--masso"><Masso /></span>
             </span>
             <p className="pl-apertura__consiglio-riga">{t('quadri.massiRegola')}</p>
+          </div>
+        ) : null}
+
+        {/* Nell'Arena la regola si dice a ogni livello, come per i massi. */}
+        {haGradinata(quadro) ? (
+          <div className="pl-apertura__consiglio pl-apertura__massi pl-apertura__gradini">
+            <span className="pl-apertura__masso" aria-hidden="true">
+              <span className="pl-blocco pl-blocco--gradino"><Gradino /></span>
+            </span>
+            <p className="pl-apertura__consiglio-riga">{t('quadri.gradiniRegola')}</p>
           </div>
         ) : null}
 

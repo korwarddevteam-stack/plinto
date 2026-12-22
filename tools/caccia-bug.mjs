@@ -21,7 +21,7 @@ import {
   canPlaceHandPiece, summarize, PAUSA_MASSIMA_MS,
 } from '../src/core/engine.js';
 import {
-  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO,
+  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, eFisso, gradiniPosati,
 } from '../src/core/grid.js';
 import { getShape } from '../src/core/shapes.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../src/core/quadro.js';
@@ -94,10 +94,12 @@ function controllaStato(s, dove, celleIniziali, scavate, massiIniziali = 0) {
   if (!(g instanceof Uint8Array) || g.length !== CELL_COUNT) difetto('griglia-forma', dove, g?.length);
   for (let i = 0; i < g.length; i += 1) {
     const v = g[i];
-    const ok = v === 0 || v === MASSO
+    const ok = v === 0 || v === MASSO || (v === GRADINO && s.gradinata)
       || (v >= 1 && v <= COLOR_COUNT) || (v > VALORE_BOMBA && v <= VALORE_BOMBA + COLOR_COUNT);
     if (!ok) { difetto('griglia-valore', dove, { i, v }); break; }
   }
+  // I gradini dell'Arena sono righe intere, impilate dal fondo senza salti.
+  if (g.filter((v) => v === GRADINO).length !== gradiniPosati(g) * 9) difetto('gradini-sparsi', dove, null);
   if (!Array.isArray(s.hand) || s.hand.length !== HAND_SIZE) difetto('mano-lunghezza', dove, s.hand?.length);
   if (!s.hand.every(pezzoValido)) difetto('mano-pezzo', dove, s.hand);
   if (!pezzoValido(s.mensola ?? null)) difetto('mensola-pezzo', dove, s.mensola);
@@ -230,8 +232,8 @@ function giocaUna({ modalita, seme, quadro }, rnd, contatori) {
       if (x) {
         dopo = x; scavate += 1;
         if (finita) difetto('piccone-a-partita-finita', { etichetta, passo }, null);
-        if (s.grid[bersaglio] === MASSO) difetto('piccone-su-masso', { etichetta, passo }, bersaglio);
-      } else if (!finita && s.grid[bersaglio] > 0 && s.grid[bersaglio] !== MASSO) {
+        if (eFisso(s.grid[bersaglio])) difetto('piccone-su-pietra', { etichetta, passo }, bersaglio);
+      } else if (!finita && s.grid[bersaglio] > 0 && !eFisso(s.grid[bersaglio])) {
         // Un masso il piccone NON deve toglierlo: rifiutarsi li' e' la regola, non un difetto.
         difetto('piccone-rifiutato', { etichetta, passo }, bersaglio);
       }
@@ -377,6 +379,14 @@ export function caccia(partite, seme) {
   // veri della Torre non esistono. Obiettivi e semi presi dal Ponte, griglia sostituita.
   for (const [n, griglia] of GRIGLIE_CON_MASSI.entries()) {
     const quadro = { ...QUADRI[(n * 17) % QUADRI.length], numero: 1001 + n, griglia };
+    for (let k = 0; k < giriLivello; k += 1) {
+      passi += giocaUna({ quadro }, mulberry(quadro.numero * 7919 + k + seme), contatori);
+      giocate += 1;
+    }
+  }
+  // La gradinata dell'Arena, con le stesse invarianti.
+  for (let n = 0; n < 6; n += 1) {
+    const quadro = { numero: 2001 + n, obiettivi: [{ tipo: 'gradini', quanti: 9 }], maxMosse: 60, griglia: null };
     for (let k = 0; k < giriLivello; k += 1) {
       passi += giocaUna({ quadro }, mulberry(quadro.numero * 7919 + k + seme), contatori);
       giocate += 1;

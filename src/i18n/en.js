@@ -310,6 +310,7 @@ export default {
     piccone: 'The pickaxe',
     picconeSpiega: 'Empties one filled square on the grid, except boulders. It costs no move.',
     picconeScegliMassi: 'Which square do I empty? Not the boulders: they stay where they are.',
+    picconeScegliGradini: 'Which square do I empty? Not the steps: they stay where they are.',
     picconeScegli: 'Which square do I empty?',
     mensola: 'The shelf',
     mensolaSpiega: 'Sets a piece aside: take it back whenever you like.',
@@ -394,6 +395,7 @@ export default {
     schedaMancano: '{n} levels to go',
     schedaMancaUno: '1 level to go',
     massiRegola: 'The grey squares are boulders: they count as filled, but they never disappear.',
+    gradiniRegola: 'Steps count as filled and never disappear. A quadrant with a step inside can no longer be cleared.',
     ultimoChiuso: 'Level {n} opens once you have cleared all the others. Still to clear: {elenco}.',
     ultimoChiusoUno: 'Level {n} opens once you have cleared all the others. Still to clear: level {m}.',
     eAltri: 'and {n} more',
@@ -451,6 +453,7 @@ export default {
       intreccio: 'A row and a column cleared with the same move.',
       intrecci: 'Two groups cleared with the same move. Here you must do it several times.',
       pulizia: 'The grid must end up like this: empty.',
+      gradini: 'The bottom row becomes the first step. Then comes the row above it.',
     },
     spiegazioni: {
       righe: 'A row is nine squares side by side, left to right. Fill it completely and it clears.',
@@ -464,6 +467,7 @@ export default {
       intrecci: 'An Interlace is clearing two or more groups with ONE move. One is not enough here: you must do it as many times as asked.',
       pulizia: 'You must end up with a completely empty grid.',
       sopravvivi: 'Nothing to clear: you just have to keep placing pieces for the required number of moves.',
+      gradini: 'Fill the whole bottom row: it turns into a stone step and stays there. Then comes the row above it.',
     },
     consigli: {
       righe: 'Pick one and finish it, instead of half filling three. And do not leave single empty squares: then only one exact piece will do.',
@@ -477,6 +481,7 @@ export default {
       intrecci: 'Do not clear groups as soon as they are ready: leave two of them one square short and wait for the piece that touches both. It costs a few moves and it is worth it.',
       pulizia: 'Near the end every square counts: do not put anything down that does not help close something.',
       sopravvivi: 'Do not chase points: keep the grid clear, because here losing means running out of room.',
+      gradini: 'Work on the marked row. Watch the columns: clearing one also takes away the square of the row you are building.',
     },
     obiettivi: {
       punteggio: 'Score {n} points',
@@ -489,6 +494,8 @@ export default {
       intreccio: 'Clear {n} groups in one move',
       intrecci: 'Make {n} Interlaces',
       intrecciUno: 'Make one Interlace',
+      gradini: 'Build {n} steps',
+      gradiniUno: 'Build one step',
       gruppiUno: 'Clear one group',
       righeUno: 'Clear one row',
       colonneUno: 'Clear one column',
@@ -574,6 +581,9 @@ export default {
     cellaLibera: 'empty',
     cellaOccupata: 'filled',
     cellaMasso: 'boulder',
+    cellaGradino: 'step',
+    gradinoPosato: 'one step built',
+    gradiniPosati: '{quanti} steps built',
     istruzioni: 'Use Tab to choose a piece, Enter to pick it up, the arrow keys to move on the grid and Enter to drop it. Esc cancels.',
   },
   varie: {

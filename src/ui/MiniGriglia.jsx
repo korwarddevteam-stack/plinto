@@ -55,6 +55,12 @@ export function celleDa(tipo) {
       const verticale = Array.from({ length: GRID_SIZE }, (_, r) => cella(r, colonna));
       return { celle: orizzontale, secondo: verticale.filter((i) => !orizzontale.includes(i)) };
     }
+    case 'gradini':
+      // La riga in fondo e, piu' tenue, quella sopra: l'ordine in cui si costruisce.
+      return {
+        celle: Array.from({ length: GRID_SIZE }, (_, c) => cella(GRID_SIZE - 1, c)),
+        secondo: Array.from({ length: GRID_SIZE }, (_, c) => cella(GRID_SIZE - 2, c)),
+      };
     case 'pulizia':
       // Nessuna cella accesa: la griglia vuota E' l'obiettivo.
       return { celle: [] };

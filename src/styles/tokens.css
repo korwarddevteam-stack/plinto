@@ -91,6 +91,11 @@
   --pl-masso-ombra: #6b7280;
   --pl-masso-segno: rgba(20, 22, 31, 0.55);
 
+  /* --- Il gradino dell'Arena: pietra chiara e calda, lontana dal grigio del masso. */
+  --pl-gradino: #d8c9ab;
+  --pl-gradino-ombra: #94846a;
+  --pl-gradino-segno: rgba(48, 38, 22, 0.42);
+
   /* --- Geometria ---------------------------------------------------------- */
   --pl-radius-cell: 22%;      /* raggio del blocco, in percentuale del lato */
   --pl-radius-sm: 8px;

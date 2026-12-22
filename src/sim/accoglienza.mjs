@@ -31,11 +31,12 @@ import { allPlacements, placeShape, findCompletedGroups, clearGroups } from '../
  * @param {Array} pezzi la terna successiva (puo' contenere buchi)
  * @param {(grigliaDopo: Uint8Array, gruppi: object[]) => number} valuta
  *        il metro di chi chiama: la stessa funzione con cui valuta le proprie mosse
+ * @param {boolean} [gradinata] la riga di turno diventa un gradino (l'Arena)
  * @returns {{valore: number, bloccato: boolean}}
  *          `bloccato` e' vero se almeno un pezzo non trova posto: non e' un dettaglio
  *          di punteggio, e' la fine della partita, e chi chiama lo pesa a modo suo.
  */
-export function accoglienza(grid, pezzi, valuta) {
+export function accoglienza(grid, pezzi, valuta, gradinata = false) {
   let corrente = grid;
   let valore = 0;
   let bloccato = false;
@@ -49,7 +50,7 @@ export function accoglienza(grid, pezzi, valuta) {
     for (const [row, col] of case_) {
       const { grid: posata } = placeShape(corrente, pezzo.shape, row, col, 1, pezzo.bombe);
       const gruppi = findCompletedGroups(posata);
-      const { grid: dopo } = clearGroups(posata, gruppi);
+      const { grid: dopo } = clearGroups(posata, gruppi, gradinata);
       const v = valuta(dopo, gruppi);
       if (migliore === null || v > migliore.v) migliore = { v, dopo };
     }

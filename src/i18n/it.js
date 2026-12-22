@@ -378,6 +378,7 @@ export default {
     picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi. Non costa una mossa.',
     picconeScegli: 'Quale casella svuoto?',
     picconeScegliMassi: 'Quale casella svuoto? I massi no: restano dove sono.',
+    picconeScegliGradini: 'Quale casella svuoto? I gradini no: restano dove sono.',
     mensola: 'La mensola',
     mensolaSpiega: 'Mette da parte un pezzo: lo riprendi quando vuoi.',
     mensolaScegli: 'Quale pezzo metto da parte?',
@@ -473,6 +474,7 @@ export default {
     schedaMancano: 'mancano {n} livelli',
     schedaMancaUno: 'manca 1 livello',
     massiRegola: 'Le caselle grigie sono massi: contano come piene, ma non spariscono mai.',
+    gradiniRegola: 'I gradini contano come pieni e non spariscono mai. Un quadrante con dentro un gradino non si chiude più.',
     ultimoChiuso: 'Il livello {n} si apre quando hai superato tutti gli altri. Ti mancano: {elenco}.',
     ultimoChiusoUno: 'Il livello {n} si apre quando hai superato tutti gli altri. Ti manca il livello {m}.',
     eAltri: 'e altri {n}',
@@ -545,6 +547,7 @@ export default {
       intreccio: 'Una riga e una colonna chiuse con la stessa mossa.',
       intrecci: 'Due gruppi chiusi con la stessa mossa. Qui va fatto più volte.',
       pulizia: 'La griglia deve restare così: vuota.',
+      gradini: 'La riga in fondo diventa il primo gradino. Poi tocca a quella sopra.',
     },
     spiegazioni: {
       righe: 'Una riga sono nove caselle in fila da sinistra a destra. Riempila tutta e sparisce.',
@@ -558,6 +561,7 @@ export default {
       intrecci: 'Un Intreccio è chiudere due o più gruppi con UNA SOLA mossa. Qui non ne basta uno: devi rifarlo il numero di volte richiesto.',
       pulizia: 'Devi arrivare a lasciare la griglia completamente vuota.',
       sopravvivi: 'Non c\'è niente da chiudere: devi solo riuscire a piazzare pezzi per tutte le mosse richieste.',
+      gradini: 'Riempi tutta la riga più in basso: diventa un gradino di pietra e resta lì. Poi tocca alla riga sopra.',
     },
     consigli: {
       righe: 'Scegline una e finiscila, invece di riempirne tre a metà. E non lasciare buchi da una casella sola: poi serve esattamente il pezzo giusto.',
@@ -571,6 +575,7 @@ export default {
       intrecci: 'Non chiudere i gruppi appena sono pronti: lasciane due a una casella dalla fine e aspetta il pezzo che li tocca entrambi. Costa qualche mossa e ne vale la pena.',
       pulizia: 'Verso la fine conta ogni casella: non appoggiare niente che non serva a chiudere qualcosa.',
       sopravvivi: 'Non fare punti a tutti i costi: tieni la griglia sgombra, perché qui perdere significa restare senza spazio.',
+      gradini: 'Lavora sulla riga segnata. Attento alle colonne: se ne chiudi una, porta via anche la casella della riga che stai costruendo.',
     },
     obiettivi: {
       punteggio: 'Fai {n} punti',
@@ -583,6 +588,8 @@ export default {
       intreccio: 'Chiudi {n} gruppi in una mossa',
       intrecci: 'Fai {n} Intrecci',
       intrecciUno: 'Fai un Intreccio',
+      gradini: 'Costruisci {n} gradini',
+      gradiniUno: 'Costruisci un gradino',
       gruppiUno: 'Chiudi un gruppo',
       righeUno: 'Chiudi una riga',
       colonneUno: 'Chiudi una colonna',
@@ -671,6 +678,9 @@ export default {
     cellaLibera: 'libera',
     cellaOccupata: 'occupata',
     cellaMasso: 'masso',
+    cellaGradino: 'gradino',
+    gradinoPosato: 'un gradino costruito',
+    gradiniPosati: '{quanti} gradini costruiti',
     istruzioni: 'Usa Tab per scegliere un pezzo, Invio per prenderlo, le frecce per muoverti sulla griglia e Invio per appoggiarlo. Esc annulla.',
   },
   varie: {

@@ -23,7 +23,8 @@ import {
   canPlace,
   hasAnyPlacement,
   isEmpty,
-  eMasso,
+  eFisso,
+  righeDaPosare,
   fillRatio,
   filledCount,
 } from './grid.js';
@@ -102,6 +103,8 @@ function emptyStats() {
  *   Serve ai Quadri, che partono da una configurazione di ostacoli invece che dal
  *   vuoto. La mano iniziale viene generata CONTRO questa griglia, non contro una
  *   griglia vuota: altrimenti il primo turno potrebbe arrivare gia' morto.
+ * @param {boolean} [options.gradinata] la riga in fondo, chiusa, diventa un gradino
+ *   (l'Arena). Fuori dai livelli che lo chiedono e' spento e non cambia niente.
  * @returns {object} stato di gioco
  */
 export function createGame(options = {}) {
@@ -127,6 +130,7 @@ export function createGame(options = {}) {
   return {
     version: STATE_VERSION,
     modalita,
+    gradinata: options.gradinata === true,
     seedLabel: typeof options.seed === 'string' ? options.seed : null,
     seed,
     rngState: successiva ? successiva.rngState : dealt.rngState,
@@ -273,8 +277,10 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
   const detonazione = groups.length > 0
     ? detonaBombe(placed.grid, celleGruppi)
     : { tutte: new Set(), esplose: [], bombe: [] };
+  // Nell'Arena la riga di turno non sparisce: diventa un gradino.
+  const posate = state.gradinata ? righeDaPosare(placed.grid, groups) : [];
   const cleared = groups.length > 0
-    ? svuotaCelle(placed.grid, detonazione.tutte)
+    ? svuotaCelle(placed.grid, detonazione.tutte, posate)
     : { grid: placed.grid, clearedCells: [] };
   const boardCleared = groups.length > 0 && isEmpty(cleared.grid);
 
@@ -364,6 +370,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
       placedCells: placed.cells,
       groups: groups.map((g) => ({ type: g.type, index: g.index, cells: g.cells })),
       clearedCells: cleared.clearedCells,
+      righePosate: posate,
       celleEsplose: detonazione.esplose,
       bombeDetonate: detonazione.bombe,
       points: scored.points,
@@ -453,8 +460,9 @@ export function scavaCella(state, index) {
   if (state.status !== 'playing') return null;
   if (!Number.isInteger(index) || index < 0 || index >= state.grid.length) return null;
   if (state.grid[index] === 0) return null;
-  // Il masso non si scava: con un gettone si annullerebbe la meccanica della Torre.
-  if (eMasso(state.grid[index])) return null;
+  // La pietra non si scava: con un gettone si annullerebbe la meccanica della Torre, e
+  // nell'Arena si disferebbe un gradino gia' vinto.
+  if (eFisso(state.grid[index])) return null;
   const grid = Uint8Array.from(state.grid);
   grid[index] = 0;
   return { ...state, grid };
@@ -568,6 +576,7 @@ export function serializeGame(state) {
   return {
     version: state.version,
     modalita: state.modalita ?? MODALITA.BASE,
+    gradinata: state.gradinata === true,
     manoSuccessiva: state.manoSuccessiva ? state.manoSuccessiva.map(pezzoSerializzato) : null,
     seed: state.seed,
     seedLabel: state.seedLabel,
@@ -627,6 +636,7 @@ export function deserializeGame(raw) {
       // Una partita salvata PRIMA che le modalita' esistessero e' una partita base: e'
       // l'unica lettura possibile, ed e' anche quella giusta.
       modalita: raw.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE,
+      gradinata: raw.gradinata === true,
       manoSuccessiva: Array.isArray(raw.manoSuccessiva) && raw.manoSuccessiva.length === HAND_SIZE
         ? raw.manoSuccessiva.map(ricostruisci)
         : null,

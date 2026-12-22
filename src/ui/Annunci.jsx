@@ -71,13 +71,21 @@ export function frasePerMossa(lastMove, t) {
   if (lastMove.groups.length > 0) {
     const tipi = { row: 0, col: 0, quadrant: 0 };
     lastMove.groups.forEach((g) => { tipi[g.type] += 1; });
+    // La riga diventata gradino non e' stata eliminata: si annuncia piu' sotto.
+    tipi.row -= lastMove.righePosate?.length ?? 0;
     const elenco = [];
     if (tipi.row) elenco.push(`${tipi.row} ${tipi.row === 1 ? t('a11y.riga') : t('a11y.righe')}`);
     if (tipi.col) elenco.push(`${tipi.col} ${tipi.col === 1 ? t('a11y.colonna') : t('a11y.colonne')}`);
     if (tipi.quadrant) {
       elenco.push(`${tipi.quadrant} ${tipi.quadrant === 1 ? t('a11y.quadrante') : t('a11y.quadranti')}`);
     }
-    parti.push(`${elenco.join(', ')} ${eliminate(tipi, t)}`);
+    if (elenco.length > 0) parti.push(`${elenco.join(', ')} ${eliminate(tipi, t)}`);
+  }
+
+  // Nell'Arena la riga di turno non sparisce: si dice che e' diventata un gradino.
+  if (lastMove.righePosate?.length > 0) {
+    parti.push(lastMove.righePosate.length === 1 ? t('a11y.gradinoPosato')
+      : t('a11y.gradiniPosati', { quanti: lastMove.righePosate.length }));
   }
 
   const punti = ANNUNCI_ACCORDATI && lastMove.points === 1 ? t('a11y.punto') : t('a11y.punti');
