@@ -390,7 +390,8 @@ console.log('O2. Tastiera: Tab arriva alla scheda scelta, le frecce cambiano sch
   if (sinistra.scelta !== 'Il Ponte' || sinistra.fuoco !== 'Il Ponte') errori.push(`O2 tastiera: freccia a sinistra -> ${JSON.stringify(sinistra)}`);
   await page.keyboard.press('End');
   const fine = await leggi();
-  if (fine.scelta !== 'La Torre') errori.push(`O2 tastiera: Fine -> ${JSON.stringify(fine)}`);
+  const ultima = it(`opere.${OPERE[OPERE.length - 1].id}`);
+  if (fine.scelta !== ultima) errori.push(`O2 tastiera: Fine -> ${JSON.stringify(fine)}`);
   await page.keyboard.press('Home');
   const inizio = await leggi();
   if (inizio.scelta !== 'Il Ponte') errori.push(`O2 tastiera: Inizio -> ${JSON.stringify(inizio)}`);

@@ -210,13 +210,13 @@ describe('conteggi e feste, opera per opera', () => {
   });
 });
 
-describe('i massi si spiegano', () => {
-  it('la guida nomina tutte le opere, e le regole hanno la sezione dei massi', async () => {
+describe('massi e gradini si spiegano', () => {
+  it('la guida nomina tutte le opere, e le regole hanno le sezioni di massi e gradini', async () => {
     const testiIt = (await import('../src/i18n/it.js')).default;
     const testiEn = (await import('../src/i18n/en.js')).default;
     for (const [lingua, testi] of [['it', testiIt], ['en', testiEn]]) {
       for (const { id } of OPERE) expect(testi.guida.percorso, lingua).toContain(`{${id}}`);
-      for (const chiave of ['massiTitolo', 'massi', 'massiEccezioni']) {
+      for (const chiave of ['massiTitolo', 'massi', 'massiEccezioni', 'gradiniTitolo', 'gradini', 'gradiniEccezioni']) {
         expect(typeof testi.aiuto[chiave], `${lingua}: aiuto.${chiave}`).toBe('string');
       }
       expect(typeof testi.quadri.massiRegola, `${lingua}: quadri.massiRegola`).toBe('string');
@@ -224,6 +224,7 @@ describe('i massi si spiegano', () => {
     }
     const regole = readFileSync(new URL('../src/ui/schermate/ComeSiGioca.jsx', import.meta.url), 'utf8');
     expect(regole).toContain("t('aiuto.massi')");
+    expect(regole).toContain("t('aiuto.gradini')");
     const apertura = readFileSync(new URL('../src/ui/schermate/AperturaQuadro.jsx', import.meta.url), 'utf8');
     expect(apertura).toContain("t('quadri.massiRegola')");
   });

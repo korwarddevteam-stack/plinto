@@ -14,6 +14,7 @@
 
 import * as ponte from './opere/ponte.js';
 import * as torre from './opere/torre.js';
+import * as arena from './opere/arena.js';
 
 /**
  * L'ordine e' quello in cui si giocano. Il nome di ogni opera sta nelle traduzioni,
@@ -22,6 +23,7 @@ import * as torre from './opere/torre.js';
 const ELENCO = [
   ['ponte', ponte],
   ['torre', torre],
+  ['arena', arena],
 ];
 
 for (const [id, opera] of ELENCO) {

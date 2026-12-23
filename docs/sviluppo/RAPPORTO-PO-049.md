@@ -77,8 +77,7 @@ sparivano appena messe. Da qui l'eccezione sui quadranti.
 
 ## I dieci livelli di prova
 
-`tools/prova-arena.mjs` scrive `src/config/opere/arena-prova.js`, fuori da `ELENCO`: il gioco
-pubblicato non li vede. Riuscite su 20 partite diverse da quelle della taratura:
+Generati da due file di prova, tolti il 23 dicembre: li sostituiscono i cento livelli (terza parte). Riuscite su 20 partite diverse da quelle della taratura:
 
 | Livello | 201 | 202 | 203 | 204 | 205 | 206 | 207 | 208 | 209 | 210 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -97,3 +96,41 @@ artificiale non è una persona: quanto siano belli o difficili lo dice la prova 
 - Non girati: gate intero, telefoni veri, orizzontale e testo al 200% con i gradini.
 - Da fare con i 100: generatore, nomi dei capitoli (da confermare), aiuto, controllo nel gate.
 - Ipotesi in attesa del PO: si parte facile e poi si sale; niente massi.
+
+# Terza parte: i cento livelli (23 dicembre 2026)
+
+Richiesta del PO: «si mi diverte, sempre 100 livelli con difficoltà graduale».
+
+`tools/genera-arena.mjs` scrive `src/config/opere/arena.js`. La ricetta decide i gradini; il
+tetto di mosse è il più piccolo che dà al giocatore artificiale la quota di riuscite del
+livello, che scende in linea retta dal 100% del 201 al 45% del 300. Quaranta partite per
+tarare, altre venti per verificare. Media delle verifiche per capitolo:
+
+| Capitolo | Sotterranei | Piano | Podio | Gradinate | Arcate | Uscite | Velario |
+|---|---|---|---|---|---|---|---|
+| Livelli | 201-210 | 211-224 | 225-240 | 241-258 | 259-276 | 277-292 | 293-300 |
+| Gradini | 1-2 | 2-3 | 3-4 | 3-5 | 4-5 | 4-5 | 5-6 |
+| Riuscite | 100% | 90% | 81% | 74% | 64% | 53% | 51% |
+
+Rigenerato da zero una seconda volta: file identico, byte per byte.
+
+Il singolo livello oscilla intorno alla linea: con venti partite la misura è grossolana. Il
+giocatore artificiale non è una persona. Due livelli (205 e 268) non riuscivano su nessuna
+griglia con i gradini della ricetta: il generatore ne chiede uno in meno.
+
+I nomi dei capitoli sono una proposta, non confermata dal PO.
+
+## Controlli
+
+- Tutti i cento livelli giocati e vinti nell'app col browser (`npm run livelli`, 201-300).
+- Nuovo controllo nel gate, `npm run e2e-arena`: avviso, tre schede in 8 formati e 2 lingue
+  (anche testo raddoppiato), quattro livelli vinti col mouse in verticale e in orizzontale, aiuto.
+- Verdi: `e2e-trionfo` (la festa finale adesso è dell'Arena), `e2e-torre-aperta`,
+  `e2e-po008`, `e2e-po041`, `guida`, `comunicazioni`, `npm run build`. Vitest: 734 prove verdi.
+- `tests/progressione.test.js` ha trovato il 207 con 5 mosse: ora il minimo è 8.
+- Non girati: gate intero, telefoni veri, CI.
+
+## Prima di pubblicare
+
+Ok del PO sui livelli, gate intero, `PUBBLICATA = true` nel generatore e impronta dei cento
+livelli in `tests/opere.test.js`, versione e changelog, schede e immagini degli store.

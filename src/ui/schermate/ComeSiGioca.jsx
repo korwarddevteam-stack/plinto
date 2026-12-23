@@ -2,6 +2,7 @@ import { Pagina } from './Pagina.jsx';
 import { Pezzo } from '../Pezzo.jsx';
 import { Bomba } from '../Bomba.jsx';
 import { Masso } from '../Masso.jsx';
+import { Gradino } from '../Gradino.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { getShape } from '../../core/shapes.js';
 import { REGOLE_INTRO } from '../../config/intro.js';
@@ -171,6 +172,16 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
         <p className="pl-testo">{t('aiuto.massi')}</p>
       </div>
       <p className="pl-testo">{t('aiuto.massiEccezioni')}</p>
+
+      {/* I GRADINI DELL'ARENA, per la stessa ragione dei massi. */}
+      <h2 className="pl-sezione">{t('aiuto.gradiniTitolo')}</h2>
+      <div className="pl-aiuto__bomba">
+        <span className="pl-intro__blocco-bomba">
+          <span className="pl-blocco pl-blocco--gradino"><Gradino /></span>
+        </span>
+        <p className="pl-testo">{t('aiuto.gradini')}</p>
+      </div>
+      <p className="pl-testo">{t('aiuto.gradiniEccezioni')}</p>
 
       {/* GLI ATTREZZI. Stanno qui e non solo nel pannello che si apre in partita: quel
           pannello lo trova chi ha gia' capito che esistono, e chi non lo ha ancora
