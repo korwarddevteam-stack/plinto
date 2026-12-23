@@ -3,9 +3,10 @@
  * `tests/e2e/trionfo.mjs`; sta qui perche' serve anche al caso N di
  * `tests/e2e/ripresa-livello.mjs`, che deve arrivare alla festa finale.
  */
-import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../src/core/quadro.js';
+import { iniziaQuadro, statoQuadro, giocaNelQuadro, haGradinata } from '../src/core/quadro.js';
 import { allPlacements, placeShape, findCompletedGroups, fillRatio, idx } from '../src/core/grid.js';
 import { createRng } from '../src/core/rng.js';
+import { preferenze, scegliMossa } from '../src/sim/giocatore-quadri.mjs';
 
 /** Le celle vuote senza vicine vuote: un pezzo non ci entrera' mai. */
 function buchi(grid) {
@@ -21,6 +22,8 @@ function buchi(grid) {
 
 /** La sequenza che supera il Quadro, calcolata con il motore vero. */
 export function sequenzaVincente(quadro, tentativi = 40) {
+  const gradinata = haGradinata(quadro);
+  const pref = preferenze(quadro);
   for (let prova = 0; prova < tentativi; prova += 1) {
     const rng = createRng(1000 + prova);
     let partita = iniziaQuadro(quadro, { now: 0 });
@@ -29,7 +32,10 @@ export function sequenzaVincente(quadro, tentativi = 40) {
     while (guardia < (quadro.maxMosse ?? 60)) {
       if (statoQuadro(quadro, partita).finito) break;
       let migliore = null, valore = -1e9;
-      partita.hand.forEach((pezzo, i) => {
+      // I gradini vogliono la riga in fondo, non un gruppo qualunque: li' gioca il
+      // giocatore che ha misurato i livelli, che sa dove guardare.
+      if (gradinata) migliore = scegliMossa(partita, pref, rng);
+      else partita.hand.forEach((pezzo, i) => {
         if (!pezzo) return;
         for (const [r, c] of allPlacements(partita.grid, pezzo.shape)) {
           const { grid: dopo } = placeShape(partita.grid, pezzo.shape, r, c, 1);

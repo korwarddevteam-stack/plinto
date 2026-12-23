@@ -21,7 +21,7 @@ npm install
 npm run dev                    # http://localhost:5173, anche dal telefono in Wi-Fi
 npm run build                  # dist/ — inietta la versione e precarica il service worker
 npm test                       # 28 file Vitest, ~25 s
-npm run verifica               # IL GATE: 33 controlli, ~2 h 25 min (duecento livelli rigiocati)
+npm run verifica               # IL GATE: 36 controlli; ~2 h 25 min con 200 livelli, con i 300 non misurato
 npm run verifica -- --veloce   # ~10 min: salta i cento livelli SOLO se il diff lo permette
 ```
 Gli altri script di `package.json` sono singoli controlli o strumenti (`schermate`,
@@ -31,8 +31,9 @@ Gli altri script di `package.json` sono singoli controlli o strumenti (`schermat
 ```
 src/core/         motore PURO: niente DOM, niente React, niente timer. Riduttore
                   (stato, azione) -> stato; seed riproducibile; lastMove verso il feel
-src/config/       rules.js (costanti di regolamento), quadri.js (100 livelli, GENERATO
-                  da tools/genera-quadri.mjs), progetto.js (link e contatti)
+src/config/       rules.js (costanti di regolamento), quadri.js (mette in fila le opere),
+                  opere/ (100 livelli l'una, GENERATI: ponte e torre da
+                  tools/genera-quadri.mjs, arena da tools/genera-arena.mjs), progetto.js (link e contatti)
 src/state/        hook che avvolgono motore e persistenza (usePartita, useQuadro...)
 src/persistence/  localStorage con prefisso `plinto:` (storage.js e' l'unico accesso)
 src/ui/           componenti e schermate (ui/schermate/), App.jsx e' la radice

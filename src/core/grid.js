@@ -6,6 +6,7 @@
  *   1..6     = cella piena, il valore e' la famiglia cromatica (solo estetica)
  *   11..16   = come sopra, ma la cella e' una BOMBA (colore + VALORE_BOMBA)
  *   30       = un MASSO (vedi MASSO qui sotto)
+ *   31       = un GRADINO dell'Arena (vedi GRADINO qui sotto)
  * Un array solo invece di due: copie, salvataggi e simulazioni restano quelli di prima.
  */
 
@@ -41,19 +42,42 @@ export function eMasso(valore) {
   return valore === MASSO;
 }
 
+/**
+ * IL GRADINO, la meccanica dell'Arena: «completa la riga in fondo: diventa un gradino di
+ * pietra e resta li'. Poi quella sopra» (scelta del proprietario, 22 dicembre 2026).
+ *
+ * Una volta posato si comporta come un masso: conta come pieno, non sparisce, resiste a
+ * bombe e piccone, non ha colore. E' un valore diverso perche' NASCE giocando, si conta
+ * per l'obiettivo e a schermo si deve distinguere.
+ *
+ * Quale riga puo' diventare gradino non si salva da nessuna parte: si legge dalla griglia
+ * (`gradiniPosati`), cosi' non esiste un contatore che possa raccontare altro.
+ */
+export const GRADINO = 31;
+
+/** La cella e' un gradino gia' posato? */
+export function eGradino(valore) {
+  return valore === GRADINO;
+}
+
+/** Pietra che non se ne va piu': masso o gradino. */
+export function eFisso(valore) {
+  return valore === MASSO || valore === GRADINO;
+}
+
 if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
   throw new Error('GRID_SIZE deve essere divisibile per QUADRANT_SIZE');
 }
 
-/** Colore di una cella, bomba o no. 0 se vuota, e 0 anche per un masso: non ha colore. */
+/** Colore di una cella, bomba o no. 0 se vuota, e 0 anche per la pietra: non ha colore. */
 export function coloreDi(valore) {
-  if (valore === 0 || valore === MASSO) return 0;
+  if (valore === 0 || eFisso(valore)) return 0;
   return ((valore - 1) % VALORE_BOMBA) + 1;
 }
 
 /** La cella contiene una bomba? */
 export function eBomba(valore) {
-  return valore > VALORE_BOMBA && valore !== MASSO;
+  return valore > VALORE_BOMBA && !eFisso(valore);
 }
 
 /** Valore di cella per un blocco-bomba del colore dato. */
@@ -94,7 +118,7 @@ export function detonaBombe(grid, celleIniziali) {
         if (r < 0 || c < 0 || r >= GRID_SIZE || c >= GRID_SIZE) continue;
         const vicina = idx(r, c);
         if (grid[vicina] === 0) continue;          // il vuoto non si elimina
-        if (grid[vicina] === MASSO) continue;      // e il masso resiste all'esplosione
+        if (eFisso(grid[vicina])) continue;        // e la pietra resiste all'esplosione
         if (!tutte.has(vicina)) {
           tutte.add(vicina);
           daEsaminare.push(vicina);
@@ -268,17 +292,30 @@ const TUTTI_I_GRUPPI = [
 ];
 
 /**
- * Un gruppo e' chiuso se non ha caselle vuote. Un gruppo fatto SOLO di massi non conta:
+ * Un gruppo e' chiuso se non ha caselle vuote. Un gruppo fatto SOLO di pietra non conta:
  * sarebbe pieno per sempre, e darebbe punti e Catena a ogni mossa senza svuotare niente.
  */
 function gruppoChiuso(grid, cells) {
-  let soloMassi = true;
+  let soloPietra = true;
   for (let i = 0; i < cells.length; i += 1) {
     const v = grid[cells[i]];
     if (v === 0) return false;
-    if (v !== MASSO) soloMassi = false;
+    if (!eFisso(v)) soloPietra = false;
   }
-  return !soloMassi;
+  return !soloPietra;
+}
+
+/**
+ * UN QUADRANTE CON DENTRO UN GRADINO NON SI CHIUDE PIU'. Senza questa eccezione la
+ * gradinata si fermava a due: con due righe di pietra a un quadrante in fondo mancano solo
+ * tre caselle, quindi si chiudeva e spariva prima che la terza riga potesse completarsi.
+ * Misurato il 22 dicembre 2026, 36 partite del giocatore artificiale che mira ai gradini,
+ * tetto 90 mosse: due gradini in 35, tre in 2.
+ *
+ * I gradini riempiono righe intere: basta guardare la prima colonna, l'ultima riga.
+ */
+function conGradino(grid, cells) {
+  return grid[cells[cells.length - 1]] === GRADINO;
 }
 
 /**
@@ -291,6 +328,7 @@ export function findCompletedGroups(grid) {
   const groups = [];
   for (let k = 0; k < TUTTI_I_GRUPPI.length; k += 1) {
     const { type, index, cells } = TUTTI_I_GRUPPI[k];
+    if (type === 'quadrant' && conGradino(grid, cells)) continue;
     if (gruppoChiuso(grid, cells)) groups.push({ type, index, cells: cells.slice() });
   }
   return groups;
@@ -303,21 +341,42 @@ export function findCompletedGroups(grid) {
  * non le celle, quindi non serve nessun accorgimento anti-doppio-conteggio nello scoring.
  * @returns {{grid: Uint8Array, clearedCells: number[]}}
  */
-export function clearGroups(grid, groups) {
+export function clearGroups(grid, groups, gradinata = false) {
   if (groups.length === 0) return { grid, clearedCells: [] };
   const seen = new Set();
   for (const group of groups) for (const cell of group.cells) seen.add(cell);
-  return svuotaCelle(grid, seen);
+  return svuotaCelle(grid, seen, gradinata ? righeDaPosare(grid, groups) : []);
+}
+
+/** Quanti gradini ci sono gia': le righe tutte di gradini, contate dal fondo. */
+export function gradiniPosati(grid) {
+  let n = 0;
+  while (n < GRID_SIZE && grid[idx(GRID_SIZE - 1 - n, 0)] === GRADINO) n += 1;
+  return n;
+}
+
+/**
+ * Le righe che questa mossa trasforma in gradini, dal basso in su. Solo la riga di turno,
+ * cioe' la piu' bassa senza gradino, e quelle subito sopra se si chiudono insieme. Una riga
+ * chiusa piu' in alto sparisce come sempre.
+ */
+export function righeDaPosare(grid, groups) {
+  const chiuse = new Set(groups.filter((g) => g.type === 'row').map((g) => g.index));
+  const posate = [];
+  for (let r = GRID_SIZE - 1 - gradiniPosati(grid); chiuse.has(r); r -= 1) posate.push(r);
+  return posate;
 }
 
 /**
  * Svuota un insieme qualsiasi di celle. Usato anche dalle esplosioni.
- * I massi restano dove sono e non compaiono fra le celle svuotate: non contano per
- * «Elimina N caselle», perche' non sono stati eliminati.
+ * La pietra resta dov'e' e non compare fra le celle svuotate: non conta per
+ * «Elimina N caselle», perche' non e' stata eliminata. Lo stesso vale per le righe in
+ * `posate`, che invece di svuotarsi diventano gradini.
  */
-export function svuotaCelle(grid, celle) {
+export function svuotaCelle(grid, celle, posate = []) {
   const next = grid.slice();
-  const elencate = [...new Set(celle)].filter((cella) => grid[cella] !== MASSO);
+  for (const r of posate) for (let c = 0; c < GRID_SIZE; c += 1) next[idx(r, c)] = GRADINO;
+  const elencate = [...new Set(celle)].filter((cella) => !eFisso(next[cella]));
   for (const cella of elencate) next[cella] = 0;
   return { grid: next, clearedCells: elencate };
 }
@@ -334,9 +393,9 @@ export function fillRatio(grid) {
   return filledCount(grid) / CELL_COUNT;
 }
 
-/** La griglia e' vuota? I massi non contano: «svuotata» vuol dire nessun pezzo rimasto. */
+/** La griglia e' vuota? La pietra non conta: «svuotata» vuol dire nessun pezzo rimasto. */
 export function isEmpty(grid) {
-  for (let i = 0; i < grid.length; i += 1) if (grid[i] !== 0 && grid[i] !== MASSO) return false;
+  for (let i = 0; i < grid.length; i += 1) if (grid[i] !== 0 && !eFisso(grid[i])) return false;
   return true;
 }
 
@@ -347,7 +406,7 @@ export function gridToString(grid) {
     let line = '';
     for (let c = 0; c < GRID_SIZE; c += 1) {
       const v = grid[idx(r, c)];
-      line += v === 0 ? '.' : v === MASSO ? 'M' : '#';
+      line += v === 0 ? '.' : v === MASSO ? 'M' : v === GRADINO ? 'G' : '#';
     }
     lines.push(line);
   }
@@ -356,7 +415,7 @@ export function gridToString(grid) {
 
 /**
  * Inverso di gridToString: comodo per costruire scenari nei test, ed e' anche il formato
- * delle griglie di partenza dei livelli. `.` vuota, `M` masso, qualunque altro carattere
+ * delle griglie di partenza dei livelli. `.` vuota, `M` masso, `G` gradino, qualunque altro carattere
  * una casella piena del colore indicato.
  */
 export function gridFromString(text, color = 1) {
@@ -365,6 +424,7 @@ export function gridFromString(text, color = 1) {
   lines.forEach((line, r) => {
     for (let c = 0; c < line.length; c += 1) {
       if (line[c] === 'M') grid[idx(r, c)] = MASSO;
+      else if (line[c] === 'G') grid[idx(r, c)] = GRADINO;
       else if (line[c] !== '.' && line[c] !== ' ') grid[idx(r, c)] = color;
     }
   });

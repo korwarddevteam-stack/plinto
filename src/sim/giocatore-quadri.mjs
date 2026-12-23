@@ -32,7 +32,7 @@
 
 import {
   allPlacements, placeShape, findCompletedGroups, clearGroups, fillRatio, idx,
-  quadrantCells, QUADRANT_COUNT,
+  quadrantCells, QUADRANT_COUNT, gradiniPosati,
 } from '../core/grid.js';
 import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
 import { accoglienza } from './accoglienza.mjs';
@@ -76,6 +76,24 @@ function vicinanza(grid) {
 }
 
 /**
+ * Quanto vale una griglia per chi costruisce la gradinata: i gradini gia' posati, piu'
+ * quanto e' avanti la riga di turno (e un poco quella sopra, che verra' dopo).
+ */
+function versoIlGradino(grid) {
+  const posati = gradiniPosati(grid);
+  const piene = (r) => {
+    let n = 0;
+    if (r >= 0) for (let c = 0; c < GRID_SIZE; c += 1) if (grid[idx(r, c)] !== 0) n += 1;
+    return n / GRID_SIZE;
+  };
+  const turno = GRID_SIZE - 1 - posati;
+  return posati * PESO_GRADINO + piene(turno) * PESO_RIGA_DI_TURNO + piene(turno - 1) * PESO_RIGA_DOPO;
+}
+export const PESO_GRADINO = 1500;
+export const PESO_RIGA_DI_TURNO = 600;
+export const PESO_RIGA_DOPO = 80;
+
+/**
  * Peso che il giocatore da' a ciascun tipo di gruppo, dato l'obiettivo del Quadro.
  *
  * `catena` merita una spiegazione. Chiudere gruppi in totale non basta: la Catena sale
@@ -86,11 +104,12 @@ function vicinanza(grid) {
  * metro che giocava per il punteggio invece che per l'obiettivo.
  */
 export function preferenze(quadro) {
-  const p = { row: 1, col: 1, quadrant: 1, svuotare: 0, mira: 6, nonSpezzare: 0, intreccio: 0 };
+  const p = { row: 1, col: 1, quadrant: 1, svuotare: 0, mira: 6, nonSpezzare: 0, intreccio: 0, gradini: 0 };
   for (const { tipo } of quadro.obiettivi) {
     if (tipo === 'righe') p.row = 6;
     else if (tipo === 'colonne') p.col = 6;
     else if (tipo === 'quadranti') p.quadrant = 6;
+    else if (tipo === 'gradini') p.gradini = 1;
     else if (tipo === 'pulizia') p.svuotare = 260;
     // Il punteggio dipende quasi tutto dalla Catena: chi punta ai punti, di fatto,
     // punta a non spezzarla mai.
@@ -140,6 +159,7 @@ function valuta(grigliaDopo, gruppi, pref, rumore = 0) {
   valore -= buchiIsolati(grigliaDopo) * 16;
   valore -= fillRatio(grigliaDopo) * (45 + pref.svuotare);
   valore += (vic.row * pref.row + vic.col * pref.col + vic.quadrant * pref.quadrant) * pref.mira;
+  if (pref.gradini > 0) valore += pref.gradini * versoIlGradino(grigliaDopo);
   return valore + rumore;
 }
 
@@ -178,7 +198,7 @@ function ramiDiRadice(grid, pezzi, pref, profondita, rng) {
     const candidate = case_.map(([row, col]) => {
       const { grid: posata } = placeShape(grid, pezzo.shape, row, col, 1, pezzo.bombe);
       const gruppi = findCompletedGroups(posata);
-      const { grid: dopo } = clearGroups(posata, gruppi);
+      const { grid: dopo } = clearGroups(posata, gruppi, pref.gradini > 0);
       return { row, col, dopo, valore: valuta(dopo, gruppi, pref, rng.float() * 45) };
     }).sort((a, b) => b.valore - a.valore).slice(0, AMPIEZZA);
 
@@ -216,7 +236,7 @@ export function scegliMossa(partita, pref, rng) {
     const candidate = dopo
       ? [...rami].sort((a, b) => b.valore - a.valore).slice(0, ALTERNATIVE_CON_ANTEPRIMA)
         .map((r) => {
-          const acc = accoglienza(r.griglia, dopo, (g, gruppi) => valuta(g, gruppi, pref));
+          const acc = accoglienza(r.griglia, dopo, (g, gruppi) => valuta(g, gruppi, pref), pref.gradini > 0);
           return { ...r, valore: r.valore + PESO_ANTEPRIMA * acc.valore - (acc.bloccato ? PENALITA_BLOCCO : 0) };
         })
       : rami;

@@ -261,6 +261,7 @@ export default {
     trionfoOpera: {
       ponte: 'Il Ponte è finito',
       torre: 'La Torre è finita',
+      arena: 'L\'Arena è finita',
     },
     tuttiILivelli: 'Tutti i {totale} livelli superati',
     mosseInTutto: '{mosse} mosse in tutto',
@@ -334,6 +335,7 @@ export default {
     titoli: {
       ponte: 'Il Ponte è finito.',
       torre: 'La Torre è finita.',
+      arena: 'L\'Arena è finita.',
     },
     sotto: '{totale} livelli, dal primo all\'ultimo.',
     livelli: 'livelli superati',
@@ -348,9 +350,11 @@ export default {
     // L'opera successiva, quando c'e' gia': si e' appena aperta, e il pulsante porta li'.
     aperta: {
       torre: 'È aperta: altri cento livelli e una regola nuova, i massi.',
+      arena: 'È aperta: altri cento livelli e una regola nuova, i gradini.',
     },
     vai: {
       torre: 'Entra nella Torre',
+      arena: 'Entra nell\'Arena',
     },
     libera: 'Gioca in partita libera',
   },
@@ -378,6 +382,7 @@ export default {
     picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi. Non costa una mossa.',
     picconeScegli: 'Quale casella svuoto?',
     picconeScegliMassi: 'Quale casella svuoto? I massi no: restano dove sono.',
+    picconeScegliGradini: 'Quale casella svuoto? I gradini no: restano dove sono.',
     mensola: 'La mensola',
     mensolaSpiega: 'Mette da parte un pezzo: lo riprendi quando vuoi.',
     mensolaScegli: 'Quale pezzo metto da parte?',
@@ -415,11 +420,20 @@ export default {
     loggia: 'La loggia',
     merli: 'I merli',
     vetta: 'La vetta',
+    // L'Arena: da quello che sta sotto al telo che la copre.
+    sotterranei: 'I sotterranei',
+    piano: 'Il piano',
+    podio: 'Il podio',
+    gradinate: 'Le gradinate',
+    arcate: 'Le arcate',
+    uscite: 'Le uscite',
+    velario: 'Il velario',
   },
 
   opere: {
     ponte: 'Il Ponte',
     torre: 'La Torre',
+    arena: 'L\'Arena',
   },
 
   salvataggio: {
@@ -465,6 +479,7 @@ export default {
     // Per opera e per intero, per la stessa ragione dei titoli del trionfo.
     operaChiusa: {
       torre: 'La Torre si apre quando hai superato tutti i livelli del Ponte, ognuno con la spunta.',
+      arena: 'L\'Arena si apre quando hai superato tutti i livelli della Torre, ognuno con la spunta.',
     },
     operaMancano: 'Te ne mancano {n}.',
     operaMancaUno: 'Te ne manca uno.',
@@ -473,6 +488,7 @@ export default {
     schedaMancano: 'mancano {n} livelli',
     schedaMancaUno: 'manca 1 livello',
     massiRegola: 'Le caselle grigie sono massi: contano come piene, ma non spariscono mai.',
+    gradiniRegola: 'I gradini contano come pieni e non spariscono mai. Un quadrante con dentro un gradino non si chiude più.',
     ultimoChiuso: 'Il livello {n} si apre quando hai superato tutti gli altri. Ti mancano: {elenco}.',
     ultimoChiusoUno: 'Il livello {n} si apre quando hai superato tutti gli altri. Ti manca il livello {m}.',
     eAltri: 'e altri {n}',
@@ -519,6 +535,13 @@ export default {
       loggia: 'Le caselle da eliminare: contano quelle che spariscono, e i massi non spariscono mai.',
       merli: 'Sedici livelli in cui il margine di mosse si fa sottile.',
       vetta: 'Gli ultimi otto livelli: sei in cima alla Torre.',
+      sotterranei: 'Dieci livelli per imparare i gradini: la riga in fondo diventa pietra e resta lì.',
+      piano: 'I primi livelli con tre gradini, uno sopra l\'altro.',
+      podio: 'Si arriva a quattro gradini: quasi metà della griglia è di pietra.',
+      gradinate: 'I primi livelli dell\'Arena che chiedono due obiettivi insieme.',
+      arcate: 'Quattro o cinque gradini in ogni livello.',
+      uscite: 'Sedici livelli in cui il margine di mosse si fa sottile.',
+      velario: 'Gli ultimi otto livelli, fino a sei gradini: l\'Arena è completa.',
     },
     attiChiusi: '{n} atti su {totale} completati.',
     // Le forme al singolare. "1 atti su 7 completati" e' il genere di dettaglio che fa
@@ -545,6 +568,7 @@ export default {
       intreccio: 'Una riga e una colonna chiuse con la stessa mossa.',
       intrecci: 'Due gruppi chiusi con la stessa mossa. Qui va fatto più volte.',
       pulizia: 'La griglia deve restare così: vuota.',
+      gradini: 'La riga in fondo diventa il primo gradino. Poi tocca a quella sopra.',
     },
     spiegazioni: {
       righe: 'Una riga sono nove caselle in fila da sinistra a destra. Riempila tutta e sparisce.',
@@ -558,6 +582,7 @@ export default {
       intrecci: 'Un Intreccio è chiudere due o più gruppi con UNA SOLA mossa. Qui non ne basta uno: devi rifarlo il numero di volte richiesto.',
       pulizia: 'Devi arrivare a lasciare la griglia completamente vuota.',
       sopravvivi: 'Non c\'è niente da chiudere: devi solo riuscire a piazzare pezzi per tutte le mosse richieste.',
+      gradini: 'Riempi tutta la riga più in basso: diventa un gradino di pietra e resta lì. Poi tocca alla riga sopra.',
     },
     consigli: {
       righe: 'Scegline una e finiscila, invece di riempirne tre a metà. E non lasciare buchi da una casella sola: poi serve esattamente il pezzo giusto.',
@@ -571,6 +596,7 @@ export default {
       intrecci: 'Non chiudere i gruppi appena sono pronti: lasciane due a una casella dalla fine e aspetta il pezzo che li tocca entrambi. Costa qualche mossa e ne vale la pena.',
       pulizia: 'Verso la fine conta ogni casella: non appoggiare niente che non serva a chiudere qualcosa.',
       sopravvivi: 'Non fare punti a tutti i costi: tieni la griglia sgombra, perché qui perdere significa restare senza spazio.',
+      gradini: 'Lavora sulla riga segnata. Attento alle colonne: se ne chiudi una, porta via anche la casella della riga che stai costruendo.',
     },
     obiettivi: {
       punteggio: 'Fai {n} punti',
@@ -583,6 +609,8 @@ export default {
       intreccio: 'Chiudi {n} gruppi in una mossa',
       intrecci: 'Fai {n} Intrecci',
       intrecciUno: 'Fai un Intreccio',
+      gradini: 'Costruisci {n} gradini',
+      gradiniUno: 'Costruisci un gradino',
       gruppiUno: 'Chiudi un gruppo',
       righeUno: 'Chiudi una riga',
       colonneUno: 'Chiudi una colonna',
@@ -621,7 +649,7 @@ export default {
     intreccioTitolo: 'L\'Intreccio',
     tintaTitolo: 'La Tinta',
     percorsoTitolo: 'Il percorso',
-    percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte e, quando li hai superati tutti, altri {torre} nella Torre. Ognuno ha il suo obiettivo e un numero di mosse per riuscirci, e prima di cominciare ti spiega che cosa devi fare. Più avanti qualche livello ne chiede due insieme — tre righe e quattrocento punti, per dire — e allora servono tutti e due, con le stesse mosse. Ogni {attrezziOgni} livelli superati guadagni 1 gettone: con un gettone usi un attrezzo a tua scelta fra la carriola, il gessetto, il piccone e la mensola.',
+    percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte e, quando li hai superati tutti, altri {torre} nella Torre e poi {arena} nell\'Arena. Ognuno ha il suo obiettivo e un numero di mosse per riuscirci, e prima di cominciare ti spiega che cosa devi fare. Più avanti qualche livello ne chiede due insieme — tre righe e quattrocento punti, per dire — e allora servono tutti e due, con le stesse mosse. Ogni {attrezziOgni} livelli superati guadagni 1 gettone: con un gettone usi un attrezzo a tua scelta fra la carriola, il gessetto, il piccone e la mensola.',
     altreModalita: 'Ci sono anche la partita libera, che va avanti finché entra un pezzo e serve solo a fare punti, e la Sfida del giorno: una al giorno, parte uguale per tutti.',
   },
   aiuto: {
@@ -637,12 +665,15 @@ export default {
     rimetti: 'Se lasci il pezzo dove non volevi, sotto la griglia compare "Rimetti a posto il pezzo": la partita torna esattamente com\'era. Funziona solo se quella mossa non ha eliminato niente e non ha chiuso la partita, e serve a correggere un tocco sbagliato, non a cambiare idea.',
     punteggioTitolo: 'Intreccio, Catena e Tinta',
     intreccio: 'Un Intreccio è chiudere due o più gruppi con una sola mossa, e moltiplica i punti di quella mossa: tre gruppi insieme valgono ×{n}. Il modo più semplice è il punto in cui una riga e una colonna si incrociano: un pezzo solo può chiuderle tutte e due.',
-    catena: 'Ogni volta che elimini qualcosa la Catena sale di un gradino, e ogni gradino alza il moltiplicatore che vedi sulla barra: si parte da ×{base} e si arriva a ×{max}. Quel moltiplicatore vale su tutti i punti della mossa. Se passi {n} mosse di fila senza eliminare niente la Catena scende, e la barra te lo dice prima che succeda.',
+    catena: 'Ogni volta che elimini qualcosa la Catena sale di uno, e a ogni aumento cresce il moltiplicatore che vedi sulla barra: si parte da ×{base} e si arriva a ×{max}. Quel moltiplicatore vale su tutti i punti della mossa. Se passi {n} mosse di fila senza eliminare niente la Catena scende, e la barra te lo dice prima che succeda.',
     tinta: 'Un gruppo è fatto di nove caselle. Quando almeno {soglia} di quelle nove hanno lo stesso colore, il gruppo vale di più; con tutte e nove uguali arriva a +{massimo}%. I colori dei pezzi non li scegli, ma scegli dove appoggiarli: la maggioranza si costruisce così.',
     bombeTitolo: 'Le bombe',
     massiTitolo: 'I massi',
     massi: 'Nei livelli della Torre la griglia parte con dei massi: le caselle grigie con i segni scolpiti. Un masso conta come pieno, quindi aiuta a chiudere la riga, la colonna e il quadrante in cui si trova, ma non sparisce mai: quando il gruppo si chiude, le altre caselle se ne vanno e il masso resta dov\'è.',
     massiEccezioni: 'Non ci si può appoggiare sopra, le bombe non lo portano via e il piccone non lo toglie. Non ha colore, quindi non conta per la Tinta. E se sulla griglia restano solo massi, la griglia conta come svuotata.',
+    gradiniTitolo: 'I gradini',
+    gradini: 'Nell\'Arena costruisci una gradinata, dal basso verso l\'alto. Quando chiudi la riga più in basso, quella riga non sparisce: diventa un gradino di pietra e resta lì. Poi tocca alla riga subito sopra, e così via. La riga da costruire è segnata. Vinci quando hai costruito tutti i gradini richiesti e raggiunto gli altri obiettivi, se ci sono.',
+    gradiniEccezioni: 'Le altre righe, se le chiudi, spariscono come sempre. Un gradino conta come pieno, quindi aiuta a chiudere le colonne, ma non sparisce mai: non ci si può appoggiare sopra, le bombe non lo portano via e il piccone non lo toglie. Un quadrante con dentro un gradino non si chiude più.',
     bombe: 'La bomba è una casella segnata dentro un pezzo, e capita ogni tanto. Appoggiata sulla griglia non fa niente: esplode quando viene eliminata insieme al suo gruppo, e allora porta via anche le otto caselle intorno.',
     bombeCatena: 'Due bombe che si toccano si innescano a vicenda: tre in fila portano via quindici caselle. Se fra l\'una e l\'altra c\'è una casella libera, non succede. Le caselle fatte saltare fanno punti e seguono la Catena.',
     bombeGrandi: 'Ogni casella fatta saltare vale {punti} punti. E le esplosioni grandi rendono di più: oltre le {soglia} caselle, ogni casella in più fa valere un {premio}% in più tutta l\'esplosione, non solo quella casella. Per questo a volte conviene aspettare il momento buono invece di usare la bomba appena arriva.',
@@ -671,6 +702,9 @@ export default {
     cellaLibera: 'libera',
     cellaOccupata: 'occupata',
     cellaMasso: 'masso',
+    cellaGradino: 'gradino',
+    gradinoPosato: 'un gradino costruito',
+    gradiniPosati: '{quanti} gradini costruiti',
     istruzioni: 'Usa Tab per scegliere un pezzo, Invio per prenderlo, le frecce per muoverti sulla griglia e Invio per appoggiarlo. Esc annulla.',
   },
   varie: {
@@ -719,8 +753,11 @@ export default {
   // e' il nome dell'opera (opere.torre); il pulsante e' quello della festa del Ponte
   // (trionfo.vai.torre). «cento» e' scritto in lettere come in trionfo.aperta.torre: lo
   // tiene allineato al numero vero dei livelli della Torre tests/avviso-torre.test.js.
-  avvisoTorre: {
-    testo: 'La Torre è aperta: altri cento livelli e una regola nuova, i massi.',
+  avvisoOpera: {
+    testi: {
+      torre: 'La Torre è aperta: altri cento livelli e una regola nuova, i massi.',
+      arena: 'L\'Arena è aperta: altri cento livelli e una regola nuova, i gradini.',
+    },
     nonOra: 'Non ora',
   },
   comune: {

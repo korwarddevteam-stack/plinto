@@ -144,6 +144,24 @@ export function quadroSbloccato(numero, progressi = caricaProgressi()) {
     || tentativiDi(numero - 1, progressi) >= TENTATIVI_PER_APRIRE;
 }
 
+/**
+ * Il campo delle impostazioni che ricorda l'avviso «quest'opera e' aperta» gia' mostrato.
+ * Per la Torre resta `avvisoTorre`, il nome gia' scritto sui telefoni.
+ */
+export function chiaveAvviso(id) {
+  return `avviso${id[0].toUpperCase()}${id.slice(1)}`;
+}
+
+/**
+ * L'opera da annunciare in home: aperta, mai cominciata, avviso non ancora mostrato. Mai
+ * la prima, che e' aperta da sempre. null se non c'e' niente da annunciare.
+ */
+export function operaDaAnnunciare(impostazioni, progressi = caricaProgressi()) {
+  return OPERE.slice(1).find((o) => !impostazioni[chiaveAvviso(o.id)]
+    && quadroSbloccato(o.da, progressi)
+    && superatiNellOpera(o, progressi) === 0) ?? null;
+}
+
 /** Il Quadro e' aperto SOLO perche' ci si e' provati tanto, senza averlo superato? */
 export function apertoPerInsistenza(numero, progressi = caricaProgressi()) {
   return numero > 1

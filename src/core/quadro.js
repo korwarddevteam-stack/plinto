@@ -23,7 +23,7 @@
  */
 
 import { createGame, placePiece } from './engine.js';
-import { gridFromString } from './grid.js';
+import { gridFromString, gradiniPosati } from './grid.js';
 import { seedFromString } from './rng.js';
 import { MODALITA } from '../config/rules.js';
 
@@ -68,7 +68,14 @@ export const OBIETTIVI = {
   intrecci:   { progresso: (s) => s.stats.intrecci ?? 0 },
   pulizia:    { progresso: (s) => s.stats.boardClears },
   sopravvivi: { progresso: (s) => s.stats.moves },
+  // L'Arena: quanto e' alta la gradinata, letto dalla griglia.
+  gradini:    { progresso: (s) => gradiniPosati(s.grid) },
 };
+
+/** Nel livello la riga in fondo diventa un gradino? Solo se lo chiede l'obiettivo. */
+export function haGradinata(quadro) {
+  return quadro.obiettivi.some(({ tipo }) => tipo === 'gradini');
+}
 
 /** Il seme di un Quadro dipende solo dal suo numero: stesso quadro, stesso problema. */
 export function semeDelQuadro(numero) {
@@ -88,6 +95,7 @@ export function iniziaQuadro(quadro, opzioni = {}) {
     seed: semeDelQuadro(quadro.numero),
     grigliaIniziale: quadro.griglia ? gridFromString(quadro.griglia, 3) : undefined,
     now: opzioni.now,
+    gradinata: haGradinata(quadro),
     modalita: opzioni.modalita ?? MODALITA_QUADRI,
   });
 }

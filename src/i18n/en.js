@@ -214,6 +214,7 @@ export default {
     trionfoOpera: {
       ponte: 'The Bridge is finished',
       torre: 'The Tower is finished',
+      arena: 'The Arena is finished',
     },
     tuttiILivelli: 'All {totale} levels cleared',
     mosseInTutto: '{mosse} moves in total',
@@ -282,6 +283,7 @@ export default {
     titoli: {
       ponte: 'The Bridge is finished.',
       torre: 'The Tower is finished.',
+      arena: 'The Arena is finished.',
     },
     sotto: '{totale} levels, from the first to the last.',
     livelli: 'levels cleared',
@@ -292,9 +294,11 @@ export default {
     prossimiTesto: 'More levels are in the works. There is no date yet: when they are ready, you will find them here.',
     aperta: {
       torre: 'It is open: a hundred more levels and a new rule, the boulders.',
+      arena: 'It is open: a hundred more levels and a new rule, the steps.',
     },
     vai: {
       torre: 'Enter the Tower',
+      arena: 'Enter the Arena',
     },
     libera: 'Play a free game',
   },
@@ -310,6 +314,7 @@ export default {
     piccone: 'The pickaxe',
     picconeSpiega: 'Empties one filled square on the grid, except boulders. It costs no move.',
     picconeScegliMassi: 'Which square do I empty? Not the boulders: they stay where they are.',
+    picconeScegliGradini: 'Which square do I empty? Not the steps: they stay where they are.',
     picconeScegli: 'Which square do I empty?',
     mensola: 'The shelf',
     mensolaSpiega: 'Sets a piece aside: take it back whenever you like.',
@@ -345,11 +350,19 @@ export default {
     loggia: 'The Loggia',
     merli: 'The Battlements',
     vetta: 'The Summit',
+    sotterranei: 'The Undercroft',
+    piano: 'The Arena Floor',
+    podio: 'The Podium',
+    gradinate: 'The Stands',
+    arcate: 'The Arcades',
+    uscite: 'The Exits',
+    velario: 'The Awning',
   },
 
   opere: {
     ponte: 'The Bridge',
     torre: 'The Tower',
+    arena: 'The Arena',
   },
 
   salvataggio: {
@@ -388,12 +401,14 @@ export default {
     operaChiusaBreve: 'locked',
     operaChiusa: {
       torre: 'The Tower opens once you have cleared every level of the Bridge, each one with a tick.',
+      arena: 'The Arena opens once you have cleared every level of the Tower, each one with a tick.',
     },
     operaMancano: '{n} to go.',
     operaMancaUno: 'One to go.',
     schedaMancano: '{n} levels to go',
     schedaMancaUno: '1 level to go',
     massiRegola: 'The grey squares are boulders: they count as filled, but they never disappear.',
+    gradiniRegola: 'Steps count as filled and never disappear. A quadrant with a step inside can no longer be cleared.',
     ultimoChiuso: 'Level {n} opens once you have cleared all the others. Still to clear: {elenco}.',
     ultimoChiusoUno: 'Level {n} opens once you have cleared all the others. Still to clear: level {m}.',
     eAltri: 'and {n} more',
@@ -430,6 +445,13 @@ export default {
       loggia: 'Squares to clear: only the ones that disappear count, and boulders never disappear.',
       merli: 'Sixteen levels where the margin of moves runs thin.',
       vetta: 'The last eight levels: you are at the top of the Tower.',
+      sotterranei: 'Ten levels to learn the steps: the bottom row turns to stone and stays there.',
+      piano: 'The first levels with three steps, one above the other.',
+      podio: 'Up to four steps: almost half of the grid is stone.',
+      gradinate: 'The first Arena levels that ask for two objectives at once.',
+      arcate: 'Four or five steps in every level.',
+      uscite: 'Sixteen levels where the margin of moves runs thin.',
+      velario: 'The last eight levels, with up to six steps: the Arena is complete.',
     },
     attiChiusi: '{n} of {totale} acts complete.',
     attiChiusiUno: '1 of {totale} acts complete.',
@@ -451,6 +473,7 @@ export default {
       intreccio: 'A row and a column cleared with the same move.',
       intrecci: 'Two groups cleared with the same move. Here you must do it several times.',
       pulizia: 'The grid must end up like this: empty.',
+      gradini: 'The bottom row becomes the first step. Then comes the row above it.',
     },
     spiegazioni: {
       righe: 'A row is nine squares side by side, left to right. Fill it completely and it clears.',
@@ -464,6 +487,7 @@ export default {
       intrecci: 'An Interlace is clearing two or more groups with ONE move. One is not enough here: you must do it as many times as asked.',
       pulizia: 'You must end up with a completely empty grid.',
       sopravvivi: 'Nothing to clear: you just have to keep placing pieces for the required number of moves.',
+      gradini: 'Fill the whole bottom row: it turns into a stone step and stays there. Then comes the row above it.',
     },
     consigli: {
       righe: 'Pick one and finish it, instead of half filling three. And do not leave single empty squares: then only one exact piece will do.',
@@ -477,6 +501,7 @@ export default {
       intrecci: 'Do not clear groups as soon as they are ready: leave two of them one square short and wait for the piece that touches both. It costs a few moves and it is worth it.',
       pulizia: 'Near the end every square counts: do not put anything down that does not help close something.',
       sopravvivi: 'Do not chase points: keep the grid clear, because here losing means running out of room.',
+      gradini: 'Work on the marked row. Watch the columns: clearing one also takes away the square of the row you are building.',
     },
     obiettivi: {
       punteggio: 'Score {n} points',
@@ -489,6 +514,8 @@ export default {
       intreccio: 'Clear {n} groups in one move',
       intrecci: 'Make {n} Interlaces',
       intrecciUno: 'Make one Interlace',
+      gradini: 'Build {n} steps',
+      gradiniUno: 'Build one step',
       gruppiUno: 'Clear one group',
       righeUno: 'Clear one row',
       colonneUno: 'Clear one column',
@@ -525,7 +552,7 @@ export default {
     intreccioTitolo: 'The Interlace',
     tintaTitolo: 'The Tint',
     percorsoTitolo: 'The path',
-    percorso: 'The real game is the levels: {ponte} in the Bridge and, once you have cleared them all, {torre} more in the Tower. Each has its own goal and a number of moves to reach it, and tells you what to do before you start. Later on some levels ask for two at once — three rows and four hundred points, say — and then you need both, with the same moves. Every {attrezziOgni} levels you clear you earn 1 token: with a token you use a tool of your choice among the wheelbarrow, the chalk, the pickaxe and the shelf.',
+    percorso: 'The real game is the levels: {ponte} in the Bridge and, once you have cleared them all, {torre} more in the Tower and then {arena} in the Arena. Each has its own goal and a number of moves to reach it, and tells you what to do before you start. Later on some levels ask for two at once — three rows and four hundred points, say — and then you need both, with the same moves. Every {attrezziOgni} levels you clear you earn 1 token: with a token you use a tool of your choice among the wheelbarrow, the chalk, the pickaxe and the shelf.',
     altreModalita: 'There is also free play, which goes on as long as a piece still fits and is only about scoring, and the Daily challenge: one a day, with the same start for everyone.',
   },
   aiuto: {
@@ -541,12 +568,15 @@ export default {
     rimetti: 'If you drop a piece where you did not mean to, "Put the piece back" appears under the grid and the game returns exactly as it was. It only works when that move cleared nothing and did not end the game: it is there to fix a wrong tap, not to change your mind.',
     punteggioTitolo: 'Interlace, Chain and Tint',
     intreccio: 'An Interlace is clearing two or more groups with a single move, and it multiplies that move: three groups at once are worth x{n}. The easiest place is where a row and a column cross: one piece can close both.',
-    catena: 'Every time you clear something the Chain goes up a step, and each step raises the multiplier you see on the bar: it starts at x{base} and reaches x{max}. That multiplier applies to every point of the move. If you go {n} moves in a row without clearing the Chain drops, and the bar tells you before that happens.',
+    catena: 'Every time you clear something the Chain goes up by one, and each increase raises the multiplier you see on the bar: it starts at x{base} and reaches x{max}. That multiplier applies to every point of the move. If you go {n} moves in a row without clearing the Chain drops, and the bar tells you before that happens.',
     tinta: 'A group is made of nine squares. When at least {soglia} of those nine share one colour, the group is worth more; with all nine the same it reaches +{massimo}%. You do not choose the colours of the pieces, but you choose where to drop them: that is how a majority is built.',
     bombeTitolo: 'Bombs',
     massiTitolo: 'Boulders',
     massi: 'In the Tower levels the grid starts with boulders: the grey squares with carved marks. A boulder counts as filled, so it helps close the row, column and quadrant it sits in, but it never disappears: when the group closes, the other squares go and the boulder stays where it is.',
     massiEccezioni: 'You cannot place a piece on it, bombs do not take it away and the pickaxe does not remove it. It has no colour, so it does not count for the Tint. And if only boulders are left on the grid, the grid counts as cleared.',
+    gradiniTitolo: 'Steps',
+    gradini: 'In the Arena you build a flight of steps, from the bottom up. When you close the bottom row, that row does not disappear: it turns into a stone step and stays there. Then comes the row just above it, and so on. The row to build is marked. You win when you have built all the steps asked for and reached the other objectives, if there are any.',
+    gradiniEccezioni: 'The other rows disappear as usual when you close them. A step counts as filled, so it helps close the columns, but it never disappears: you cannot place a piece on it, bombs do not take it away and the pickaxe does not remove it. A quadrant with a step inside can no longer be cleared.',
     bombe: 'A bomb is a marked square inside a piece, and one turns up now and then. Sitting on the grid it does nothing: it goes off when it is cleared along with its group, and then it takes the eight squares around it too.',
     bombeGrandi: 'Every square blown away pays {punti} points. And big blasts pay better: past {soglia} squares, each extra square makes the whole blast worth {premio}% more, not just that one square. That is why it is sometimes worth waiting for the right moment instead of using the bomb as soon as it turns up.',
     attrezzi: 'There are four tools: the wheelbarrow, the chalk, the pickaxe and the shelf. To use them you need tokens: you earn 1 every {ogni} levels cleared, and you can keep up to {massimo}. With each token you use one tool, whichever you choose. Opening the panel to look at them is free: a token is spent only when the tool actually does something.',
@@ -574,6 +604,9 @@ export default {
     cellaLibera: 'empty',
     cellaOccupata: 'filled',
     cellaMasso: 'boulder',
+    cellaGradino: 'step',
+    gradinoPosato: 'one step built',
+    gradiniPosati: '{quanti} steps built',
     istruzioni: 'Use Tab to choose a piece, Enter to pick it up, the arrow keys to move on the grid and Enter to drop it. Esc cancels.',
   },
   varie: {
@@ -613,8 +646,11 @@ export default {
     riprendiLibera: 'Resume game',
     nuovaLibera: 'New game',
   },
-  avvisoTorre: {
-    testo: 'The Tower is open: a hundred more levels and a new rule, the boulders.',
+  avvisoOpera: {
+    testi: {
+      torre: 'The Tower is open: a hundred more levels and a new rule, the boulders.',
+      arena: 'The Arena is open: a hundred more levels and a new rule, the steps.',
+    },
     nonOra: 'Not now',
   },
 

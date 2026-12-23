@@ -309,10 +309,14 @@ const ATTI_TORRE = [
  * livelli sono gia' nelle mani di chi gioca: riscriverli cambierebbe livelli gia' giocati
  * e superati, quindi lo strumento si rifiuta, a meno di chiederlo in modo esplicito con
  * QUADRI_RIGENERA_PUBBLICATA=1.
+ *
+ * SI ACCENDE NEL RILASCIO CHE PUBBLICA L'OPERA. La Torre e' uscita con la 1.22.0 e qui e'
+ * rimasto `false` fino al 22 dicembre 2026: un `QUADRI_OPERA=torre` lanciato per sbaglio
+ * avrebbe riscritto cento livelli gia' giocati. Lo controlla tests/opere.test.js.
  */
 const OPERE_DA_GENERARE = {
   ponte: { titolo: 'Il Ponte', da: 1, a: 100, atti: ATTI_PONTE, motivi: MOTIVI_PONTE, pubblicata: true },
-  torre: { titolo: 'La Torre', da: 101, a: 200, atti: ATTI_TORRE, motivi: MOTIVI_TORRE, pubblicata: false },
+  torre: { titolo: 'La Torre', da: 101, a: 200, atti: ATTI_TORRE, motivi: MOTIVI_TORRE, pubblicata: true },
 };
 const OPERA_ID = process.env.QUADRI_OPERA ?? 'ponte';
 const OPERA = OPERE_DA_GENERARE[OPERA_ID];

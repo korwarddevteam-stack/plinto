@@ -15,10 +15,11 @@ import { CampoParticelle } from '../feel/particelle.js';
 import { suonoPresa, suonoRifiuto, sbloccaAudio } from '../audio/suoni.js';
 import { vibraRifiuto } from '../feel/vibrazione.js';
 import {
-  canPlace, placeShape, findCompletedGroups, shapeCellsAt, rowOf, colOf, eMasso,
+  canPlace, placeShape, findCompletedGroups, shapeCellsAt, rowOf, colOf, eFisso, eMasso,
+  righeDaPosare, rowCells, gradiniPosati,
 } from '../core/grid.js';
 import { AnteprimaTerna } from './AnteprimaTerna.jsx';
-import { MODALITA , TINTA_SOGLIA } from '../config/rules.js';
+import { MODALITA , TINTA_SOGLIA, GRID_SIZE } from '../config/rules.js';
 import { giornoDiOggi } from '../core/sfida.js';
 import { dataDistesa, numero } from '../i18n/formato.js';
 
@@ -454,6 +455,7 @@ export function SchermoGioco({
     // qualcosa che si potrebbe indovinare, spiega la regola centrale del gioco. Averla
     // dietro un interruttore voleva dire lasciare a caso se un giocatore la capisse.
     let incandidate = null;
+    let inPietra = null;
     if (valida) {
       const { grid: dopo } = placeShape(
         partita.grid, pezzo.shape, destinazione.row, destinazione.col, pezzo.color,
@@ -461,14 +463,24 @@ export function SchermoGioco({
       const gruppi = findCompletedGroups(dopo);
       if (gruppi.length > 0) {
         incandidate = new Set();
-        // I massi della Torre restano: illuminarli come "sta per sparire" direbbe il
-        // contrario della loro regola.
-        gruppi.forEach((g) => g.cells.forEach((c) => { if (!eMasso(dopo[c])) incandidate.add(c); }));
+        // Nell'Arena la riga di turno non sparisce: diventa un gradino, e ha un segno suo.
+        if (partita.gradinata) {
+          inPietra = new Set(righeDaPosare(dopo, gruppi).flatMap((r) => rowCells(r)));
+        }
+        // La pietra resta: illuminarla come "sta per sparire" direbbe il contrario della
+        // sua regola.
+        gruppi.forEach((g) => g.cells.forEach((c) => {
+          if (!eFisso(dopo[c]) && !inPietra?.has(c)) incandidate.add(c);
+        }));
       }
     }
-    return { celle: new Set(celle), colore: pezzo.color, valida, incandidate };
+    return { celle: new Set(celle), colore: pezzo.color, valida, incandidate, inPietra };
   }, [drag.preso, drag.destinazione, drag.selezionato, tastiera.cursore,
-      partita.hand, partita.grid]);
+      partita.hand, partita.grid, partita.gradinata]);
+
+  // La riga da completare adesso: null fuori dall'Arena, o a griglia tutta di pietra.
+  const turno = partita.gradinata ? GRID_SIZE - 1 - gradiniPosati(partita.grid) : -1;
+  const rigaDiTurno = turno >= 0 ? turno : null;
 
   const pezzoTrascinato = drag.preso ? partita.hand[drag.preso.handIndex] : null;
 
@@ -528,6 +540,8 @@ export function SchermoGioco({
             <Plancia
               ref={plancia}
               grid={partita.grid}
+              rigaDiTurno={rigaDiTurno}
+              inPietra={anteprima?.inPietra}
               anteprima={anteprima?.celle}
               anteprimaColore={anteprima?.colore}
               anteprimaValida={anteprima?.valida ?? true}
@@ -683,6 +697,8 @@ export function SchermoGioco({
                     prima, invece di lasciare che un tocco su un masso sembri non preso. */}
                 {modoAttrezzo === 'piccone' && partita.grid.some(eMasso)
                   ? t('attrezzi.picconeScegliMassi')
+                  : modoAttrezzo === 'piccone' && rigaDiTurno !== null && rigaDiTurno < GRID_SIZE - 1
+                  ? t('attrezzi.picconeScegliGradini')
                   : t(`attrezzi.${modoAttrezzo}Scegli`)}
                 <button type="button" className="pl-attrezzi__annulla"
                         onClick={() => setModoAttrezzo('chiuso')}>

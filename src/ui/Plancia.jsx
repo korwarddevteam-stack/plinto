@@ -1,8 +1,9 @@
 import { forwardRef, useMemo } from 'react';
 import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
-import { idx, coloreDi, eBomba, eMasso } from '../core/grid.js';
+import { idx, coloreDi, eBomba, eMasso, eGradino } from '../core/grid.js';
 import { Bomba } from './Bomba.jsx';
 import { Masso } from './Masso.jsx';
+import { Gradino } from './Gradino.jsx';
 import { ritardoOnda } from '../feel/onda.js';
 
 /**
@@ -15,6 +16,19 @@ import { ritardoOnda } from '../feel/onda.js';
  * `cellRefs` viene riempito con i nodi delle celle: servono al trascinamento per
  * misurare con esattezza dove cade il dito, e alle particelle per sapere da dove partire.
  */
+/*
+ * GRIGLIA_SENZA_CLICK (collaudo dell'Arena, PO-049): il pezzo si appoggia al `pointerup`, ma
+ * dopo un tocco il browser manda ancora un `click`, e Chromium lo assegna al pulsante piu'
+ * vicino al dito, non per forza a quello sotto. Appoggiando un pezzo nella riga in fondo il
+ * click finiva su «Rimetti a posto il pezzo», 30 px piu' giu' e appena comparso: la mossa si
+ * annullava da sola. Misurato a 360x640, livello 286, terza mossa: 6 volte su 6. Nell'Arena
+ * la riga in fondo e' quella che si gioca di piu'. La griglia ascolta solo i `pointer`, quindi
+ * il click dopo un tocco sulla griglia non serve a nessuno: si annulla il `touchend`.
+ * Spento, torna il difetto: caso «tocco sulla riga in fondo» di `npm run annulla` rosso.
+ */
+export const GRIGLIA_SENZA_CLICK = true;
+const fermaIlClick = (e) => { if (e.cancelable) e.preventDefault(); };
+
 /** Dove sta la scia di un gruppo, in caselle: prima riga, prima colonna, quante. */
 function posizioneScia({ type, index }) {
   if (type === 'row') return { '--r': index, '--c': 0, '--nr': 1, '--nc': GRID_SIZE };
@@ -32,6 +46,10 @@ export const Plancia = forwardRef(function Plancia(
     appoggiate, esplosioni, celleEsplose, svuotata, intreccio, cursore, pezzoInMano,
     // Le caselle segnate col gesso: dove il gessetto dice di appoggiare.
     segnate,
+    // L'Arena: la riga che, completata, diventa un gradino. null fuori dall'Arena.
+    rigaDiTurno = null,
+    // Le caselle che con questa mossa diventerebbero un gradino.
+    inPietra,
     cellRefs, canvasRef, onCellPointerUp, t,
   },
   ref,
@@ -50,6 +68,7 @@ export const Plancia = forwardRef(function Plancia(
         const colore = coloreDi(valore);
         const bomba = eBomba(valore);
         const masso = eMasso(valore);
+        const gradino = eGradino(valore);
         const saltata = valore === 0 && celleEsplose?.has(i);
 
         const classi = ['pl-cella'];
@@ -57,6 +76,7 @@ export const Plancia = forwardRef(function Plancia(
         if (inAnteprima) classi.push('pl-cella--anteprima');
         if (inAnteprima && !anteprimaValida) classi.push('pl-cella--vietata');
         if (daEliminare) classi.push('pl-cella--incandidata');
+        if (inPietra?.has(i)) classi.push('pl-cella--in-pietra');
         if (segnate?.has(i)) classi.push('pl-cella--segnata');
 
         out.push(
@@ -69,7 +89,8 @@ export const Plancia = forwardRef(function Plancia(
             role="gridcell"
             aria-label={t
               ? `${t('a11y.cella').replace('{r}', r + 1).replace('{c}', c + 1)}, ${
-                valore === 0 ? t('a11y.cellaLibera') : (masso ? t('a11y.cellaMasso') : t('a11y.cellaOccupata'))}`
+                valore === 0 ? t('a11y.cellaLibera') : (masso ? t('a11y.cellaMasso')
+                  : (gradino ? t('a11y.cellaGradino') : t('a11y.cellaOccupata')))}`
               : undefined}
             onPointerUp={onCellPointerUp ? (e) => onCellPointerUp(e, r, c) : undefined}
           >
@@ -80,7 +101,10 @@ export const Plancia = forwardRef(function Plancia(
             {masso ? (
               <div className="pl-blocco pl-blocco--masso"><Masso /></div>
             ) : null}
-            {valore !== 0 && !masso ? (
+            {gradino ? (
+              <div className="pl-blocco pl-blocco--gradino"><Gradino /></div>
+            ) : null}
+            {valore !== 0 && !masso && !gradino ? (
               <div className={`pl-blocco pl-blocco--${colore} ${appenaPosata ? 'pl-blocco--posato' : ''}`}>
                 {bomba ? <Bomba /> : null}
               </div>
@@ -109,7 +133,7 @@ export const Plancia = forwardRef(function Plancia(
       }
     }
     return out;
-  }, [grid, segnate, anteprima, anteprimaColore, anteprimaValida, incandidate, appoggiate, esplosioni,
+  }, [grid, segnate, inPietra, anteprima, anteprimaColore, anteprimaValida, incandidate, appoggiate, esplosioni,
       celleEsplose, cursore, cellRefs, onCellPointerUp, t]);
 
   return (
@@ -119,6 +143,7 @@ export const Plancia = forwardRef(function Plancia(
       role="grid"
       aria-label="PLINTO"
       data-in-mano={pezzoInMano ? 'si' : 'no'}
+      onTouchEnd={GRIGLIA_SENZA_CLICK ? fermaIlClick : undefined}
     >
       {/* La scacchiera dei quadranti sta PRIMA delle celle, e non e' un dettaglio:
           le celle sono `position: relative`, quindi fra elementi posizionati decide
@@ -128,6 +153,9 @@ export const Plancia = forwardRef(function Plancia(
       <div className="pl-plancia__scacchi" aria-hidden="true" />
       {celle}
       <div className="pl-plancia__quadranti" />
+      {rigaDiTurno !== null ? (
+        <div className="pl-riga-di-turno" style={{ '--r': rigaDiTurno }} aria-hidden="true" />
+      ) : null}
       {/* Il lampo dello svuotamento. E' un elemento a se' e non uno sfondo della
           plancia perche' deve stare SOPRA le caselle e sotto le particelle, e perche'
           rimontandolo a ogni svuotamento l'animazione riparte davvero: una classe

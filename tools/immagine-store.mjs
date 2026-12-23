@@ -150,7 +150,7 @@ const pagina = `
   </div>
   <div class="claim">Riga, colonna, quadrante.</div>
   <div class="punti">
-    <div class="punto"><span class="pallino" style="background:${C.b[3]}"></span>200 livelli e una sfida ogni giorno</div>
+    <div class="punto"><span class="pallino" style="background:${C.b[3]}"></span>300 livelli e una sfida ogni giorno</div>
     <div class="punto"><span class="pallino" style="background:${C.b[1]}"></span>Nessuna pubblicità, nessun acquisto</div>
     <div class="punto"><span class="pallino" style="background:${C.b[5]}"></span>Funziona senza connessione</div>
   </div>

@@ -1,13 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   QUADRI, ATTI, OPERE, TOTALE_QUADRI, operaDelQuadro, operaSuccessiva, attiDellOpera,
   livelliDellOpera, attoDelQuadro,
 } from '../src/config/quadri.js';
 import * as ponte from '../src/config/opere/ponte.js';
+import * as torre from '../src/config/opere/torre.js';
+import * as arena from '../src/config/opere/arena.js';
 import {
   quadroSbloccato, apertoPerInsistenza, prossimoQuadro, riepilogoPercorso, riepilogoAtto,
-  operaCompletata, superatiNellOpera, TENTATIVI_PER_APRIRE,
+  operaCompletata, superatiNellOpera, operaDaAnnunciare, chiaveAvviso, TENTATIVI_PER_APRIRE,
 } from '../src/persistence/progressi.js';
 import { gridFromString, findCompletedGroups, MASSO } from '../src/core/grid.js';
 
@@ -44,15 +47,75 @@ describe('il Ponte non cambia', () => {
   });
 });
 
+describe('la Torre non cambia', () => {
+  it('i cento livelli della Torre sono identici a quelli pubblicati (1.22.0)', () => {
+    // Come per il Ponte: presa sui livelli della 1.22.2. Se cambia si rimette la Torre
+    // com'era, non si aggiorna il numero.
+    const impronta = createHash('sha256').update(JSON.stringify(torre.QUADRI)).digest('hex');
+    expect(torre.QUADRI).toHaveLength(100);
+    expect(impronta).toBe('22e69e3fdd813dcba1d7b4cb3462e9e79614e9379082176dbe763915895cabf9');
+  });
+
+  it('il generatore si rifiuta di riscrivere le opere gia\' pubblicate', () => {
+    // La Torre e' uscita con la 1.22.0 ma nel generatore era rimasta `pubblicata: false`
+    // fino al 22 dicembre 2026. Si legge il sorgente e non si lancia lo strumento: a
+    // protezione spenta, lanciarlo vorrebbe dire riscrivere i livelli.
+    const generatore = readFileSync(new URL('../tools/genera-quadri.mjs', import.meta.url), 'utf8');
+    for (const id of ['ponte', 'torre']) {
+      const riga = generatore.split('\n').find((r) => r.startsWith(`  ${id}: { titolo:`));
+      expect(riga, id).toContain('pubblicata: true');
+    }
+    expect(generatore).toContain('PROVA_A === 0 && OPERA.pubblicata &&');
+  });
+});
+
+describe('l Arena non cambia', () => {
+  it('i cento livelli dell Arena sono identici a quelli pubblicati (1.23.0)', () => {
+    const impronta = createHash('sha256').update(JSON.stringify(arena.QUADRI)).digest('hex');
+    expect(arena.QUADRI).toHaveLength(100);
+    expect(impronta).toBe('26a2e4cb4fd414ecdf44239ac37abacfa86d7300f7ca52eba49253bbcdf546fa');
+  });
+});
+
+describe('l opera appena aperta si annuncia una volta', () => {
+  const ponteFatto = superati(intervallo(1, 100));
+
+  it('la chiave della Torre resta quella gia\' scritta sui telefoni', () => {
+    expect(chiaveAvviso('torre')).toBe('avvisoTorre');
+  });
+
+  it('solo se e\' aperta, non cominciata e non gia\' annunciata', () => {
+    expect(operaDaAnnunciare({}, {})).toBeNull();
+    expect(operaDaAnnunciare({}, superati(intervallo(1, 99)))).toBeNull();
+    expect(operaDaAnnunciare({ avvisoTorre: false }, ponteFatto).id).toBe('torre');
+    expect(operaDaAnnunciare({ avvisoTorre: true }, ponteFatto)).toBeNull();
+    expect(operaDaAnnunciare({}, superati(intervallo(1, 101)))).toBeNull();
+  });
+
+  it('ogni opera dopo la prima ha i testi dell avviso e della festa, in due lingue', async () => {
+    for (const lingua of ['it', 'en']) {
+      const testi = (await import(`../src/i18n/${lingua}.js`)).default;
+      for (const { id } of OPERE.slice(1)) {
+        for (const [nome, testo] of Object.entries({
+          avviso: testi.avvisoOpera.testi[id], titolo: testi.trionfo.titoli[id],
+          aperta: testi.trionfo.aperta[id], vai: testi.trionfo.vai[id],
+          chiusa: testi.quadri.operaChiusa[id], nome: testi.opere[id],
+        })) expect(typeof testo, `${lingua}, ${id}: ${nome}`).toBe('string');
+      }
+    }
+  });
+});
+
 describe('le opere in fila', () => {
-  it('due opere, la Torre subito dopo il Ponte, numeri senza buchi', () => {
-    expect(OPERE.map((o) => o.id)).toEqual(['ponte', 'torre']);
+  it('la Torre subito dopo il Ponte, cento livelli per opera, numeri senza buchi', () => {
+    expect(OPERE.slice(0, 2).map((o) => o.id)).toEqual(['ponte', 'torre']);
     expect(OPERE[0]).toMatchObject({ da: 1, a: 100 });
     expect(OPERE[1]).toMatchObject({ da: 101, a: 200 });
-    expect(TOTALE_QUADRI).toBe(200);
+    for (const o of OPERE) expect(livelliDellOpera(o), o.id).toBe(100);
+    expect(TOTALE_QUADRI).toBe(OPERE.length * 100);
     QUADRI.forEach((q, i) => expect(q.numero).toBe(i + 1));
     expect(operaSuccessiva(OPERE[0]).id).toBe('torre');
-    expect(operaSuccessiva(OPERE[1])).toBeNull();
+    expect(operaSuccessiva(OPERE[OPERE.length - 1])).toBeNull();
   });
 
   it('ogni livello sta nell atto e nell opera giusti', () => {
@@ -72,7 +135,7 @@ describe('le opere in fila', () => {
   });
 
   it('ogni livello della Torre ha massi, e nessuna griglia parte con un gruppo chiuso o fatto solo di massi', () => {
-    for (const q of QUADRI.filter((x) => x.numero > 100)) {
+    for (const q of torre.QUADRI) {
       expect(q.griglia, `livello ${q.numero}`).toContain('M');
       const g = gridFromString(q.griglia, 3);
       expect(findCompletedGroups(g), `livello ${q.numero}`).toEqual([]);
@@ -156,15 +219,13 @@ describe('conteggi e feste, opera per opera', () => {
   });
 });
 
-describe('i massi si spiegano', () => {
-  it('la guida nomina tutte e due le opere, e le regole hanno la sezione dei massi', async () => {
-    const { readFileSync } = await import('node:fs');
+describe('massi e gradini si spiegano', () => {
+  it('la guida nomina tutte le opere, e le regole hanno le sezioni di massi e gradini', async () => {
     const testiIt = (await import('../src/i18n/it.js')).default;
     const testiEn = (await import('../src/i18n/en.js')).default;
     for (const [lingua, testi] of [['it', testiIt], ['en', testiEn]]) {
-      expect(testi.guida.percorso, lingua).toContain('{ponte}');
-      expect(testi.guida.percorso, lingua).toContain('{torre}');
-      for (const chiave of ['massiTitolo', 'massi', 'massiEccezioni']) {
+      for (const { id } of OPERE) expect(testi.guida.percorso, lingua).toContain(`{${id}}`);
+      for (const chiave of ['massiTitolo', 'massi', 'massiEccezioni', 'gradiniTitolo', 'gradini', 'gradiniEccezioni']) {
         expect(typeof testi.aiuto[chiave], `${lingua}: aiuto.${chiave}`).toBe('string');
       }
       expect(typeof testi.quadri.massiRegola, `${lingua}: quadri.massiRegola`).toBe('string');
@@ -172,6 +233,7 @@ describe('i massi si spiegano', () => {
     }
     const regole = readFileSync(new URL('../src/ui/schermate/ComeSiGioca.jsx', import.meta.url), 'utf8');
     expect(regole).toContain("t('aiuto.massi')");
+    expect(regole).toContain("t('aiuto.gradini')");
     const apertura = readFileSync(new URL('../src/ui/schermate/AperturaQuadro.jsx', import.meta.url), 'utf8');
     expect(apertura).toContain("t('quadri.massiRegola')");
   });

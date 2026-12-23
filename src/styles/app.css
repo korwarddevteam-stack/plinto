@@ -360,6 +360,50 @@ button {
   stroke-linejoin: round;
 }
 
+/* Il gradino dell'Arena: pietra chiara, larga quanto la casella e senza angoli tondi, cosi'
+   nove gradini vicini si leggono come una fila sola. */
+.pl-blocco--gradino {
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--pl-gradino) 0 35%, var(--pl-gradino-ombra) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.32);
+  animation: pl-gradino-posa var(--pl-t-atterraggio) ease-out;
+}
+@keyframes pl-gradino-posa {
+  from { transform: translateY(-28%); filter: brightness(1.5); }
+  to { transform: none; filter: none; }
+}
+.pl-gradino__segni {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--pl-gradino-segno);
+  stroke-width: 1.2;
+}
+/* La riga da completare adesso. */
+.pl-riga-di-turno {
+  position: absolute;
+  z-index: 2;
+  /* I 6 px sono il bordo interno di .pl-plancia. */
+  left: 4px;
+  right: 4px;
+  top: calc(6px + var(--r) * (100% - 12px) / 9);
+  height: calc((100% - 12px) / 9);
+  border: 2px dashed var(--pl-gradino);
+  border-radius: 6px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+/* Con questa mossa la casella diventa pietra, non sparisce. */
+.pl-cella--in-pietra::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--pl-gradino) 62%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .pl-blocco--gradino { animation: none; } }
+
 /* Anteprima del pezzo sotto il dito. */
 .pl-cella--anteprima .pl-blocco { opacity: 0.55; }
 .pl-cella--vietata { box-shadow: inset 0 0 0 2px var(--pl-danger); }
@@ -2255,6 +2299,11 @@ button {
 .pl-opere__nome { display: inline-flex; align-items: center; gap: 6px; }
 /* O2: quanti livelli mancano ad aprire l'opera, sotto il nome della scheda chiusa. */
 .pl-opere__scheda { flex-direction: column; gap: 0; line-height: 1.2; }
+/* Con tre opere e il testo al 200% la terza scheda usciva dalla fila (misurato con un'opera
+   finta: fino a 64 px a 320, 24 a 360). Senza la larghezza minima del contenuto le schede
+   restano uguali e il nome va a capo; con due opere, o al testo normale, non cambia niente. */
+.pl-opere__scheda { min-width: 0; }
+.pl-opere__nome { flex-wrap: wrap; justify-content: center; }
 .pl-opere__mancano {
   font-size: 11.5px;
   font-weight: 600;
@@ -2619,6 +2668,7 @@ button {
   gap: 12px;
   border-left-color: var(--pl-masso);
 }
+.pl-apertura__gradini { border-left-color: var(--pl-gradino); }
 .pl-apertura__masso { flex: none; position: relative; width: 30px; height: 30px; }
 .pl-apertura__masso .pl-blocco { position: absolute; inset: 0; }
 /* Con due obiettivi i consigli sono due, dentro lo stesso riquadro: separati da uno

@@ -7,6 +7,45 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [1.23.0] — 24 dicembre 2026 — L'Arena
+
+La terza opera: cento livelli nuovi, dal 201 al 300, che si aprono quando la Torre è finita.
+Rapporto `docs/sviluppo/RAPPORTO-PO-049.md`. Solo sito: il pacchetto Android resta il 11917.
+
+### Aggiunto
+
+- **I gradini** (scelta del PO del 22 dicembre: «Un gradino sopra l'altro»). La riga in fondo,
+  completata, non sparisce: diventa un gradino di pietra e resta. Poi tocca a quella sopra. Si
+  vince quando la gradinata è alta quanto richiesto, da uno a sei gradini. Un quadrante con
+  dentro un gradino non si chiude più: senza questa eccezione la gradinata si fermava a due
+  (al terzo gradino arrivavano 2 partite su 36; con l'eccezione 36 su 36).
+- **Cento livelli in sette capitoli**, dai sotterranei al velario, con la difficoltà che sale
+  piano (richiesta del PO del 23 dicembre). Niente massi (PO, 23 dicembre). Riuscite del
+  giocatore artificiale: 100% nel primo capitolo, 51% nell'ultimo.
+- Avviso «L'Arena è aperta», terza scheda nella mappa, festa finale, aiuto e testi in italiano
+  e inglese.
+
+### Corretto
+
+- **Il pezzo appoggiato nella riga in fondo tornava indietro da solo.** Giocando a tocchi, su
+  un telefono da 360x640, il browser assegnava il click che segue il tocco al pulsante più
+  vicino: «Rimetti a posto il pezzo», appena comparso sotto la griglia. C'era già nella 1.22.2;
+  l'ha trovato il collaudo da giocatore, livello 286, 6 volte su 6. Interruttore
+  `GRIGLIA_SENZA_CLICK` (`src/ui/Plancia.jsx`), caso 6 di `npm run annulla`. Misurato: acceso
+  uscita 0; spento uscita 1, 2 mosse contate su 3.
+
+### Cambiato
+
+- Nell'aiuto la Catena «sale di uno», non più «di un gradino»: i gradini adesso sono quelli
+  dell'Arena.
+
+### Prove
+
+- `npm run e2e-arena`, nuovo nel gate: avviso, tre schede in 8 formati, livelli vinti in
+  verticale e in orizzontale, attrezzi con la gradinata cominciata, aiuto.
+- `npm run collaudo-livelli`, fuori dal gate: partite intere, vinte e perse, con sei tipi di
+  giocatore; dopo ogni mossa lo schermo si confronta col motore. Numeri nel rapporto.
+
 ## Non pubblicato nel pacchetto — 15 dicembre 2026 — Il sito trasloca su Cloudflare
 
 Il gioco è lo stesso della 1.22.2 (stesso bundle `assets/index-EjU1cQwH.js`); cambia dove vive.
