@@ -214,5 +214,6 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-22 | figlia | PO-049 | Una riga completata prima del suo turno sparisce come sempre. Righe di turno chiuse insieme: un gradino ciascuna. Il gradino vale per le colonne, resiste a bombe e piccone, non ha colore. | Stesse regole del masso; non cambiano il gioco promesso |
 | 2026-12-22 | figlia | PO-049 | Livelli da 1 a 5 gradini. | Giocatore artificiale, 36 partite da griglia vuota: 5 gradini in 34, 6 in 31, 7 in 15, 8 in nessuna |
 | 2026-12-23 | PO | PO-049 | Il prototipo dei gradini piace: si fanno i 100 livelli (201-300), con la difficoltà che sale gradualmente. | «si mi diverte, sempre 100 livelli con difficoltà graduale» |
-| 2026-12-23 | figlia | PO-049 | Gradini da 1 a 6 (il 6 solo nell'ultimo capitolo); un secondo obiettivo in alcuni livelli, dal 244 in poi; mai più di 45 mosse. Niente massi: ipotesi, il PO non si è espresso. | 6 gradini riescono in 31 partite su 36, 7 in 15; il livello più lungo della Torre ha 40 mosse |
+| 2026-12-23 | figlia | PO-049 | Gradini da 1 a 6 (il 6 solo nell'ultimo capitolo); un secondo obiettivo in alcuni livelli, dal 244 in poi; mai più di 45 mosse. | 6 gradini riescono in 31 partite su 36, 7 in 15; il livello più lungo della Torre ha 40 mosse |
 | 2026-12-23 | figlia | PO-049 | Nell'aiuto la Catena «sale di uno», non più «di un gradino». | Adesso i gradini sono quelli dell'Arena: una parola per una cosa sola |
+| 2026-12-23 | PO | PO-049 | Nell'Arena non ci sono i massi della Torre. | «Allora non li mettere» |

@@ -95,7 +95,7 @@ artificiale non è una persona: quanto siano belli o difficili lo dice la prova 
   su 5, nessun errore di pagina.
 - Non girati: gate intero, telefoni veri, orizzontale e testo al 200% con i gradini.
 - Da fare con i 100: generatore, nomi dei capitoli (da confermare), aiuto, controllo nel gate.
-- Ipotesi in attesa del PO: si parte facile e poi si sale; niente massi.
+- Confermato dal PO il 23 dicembre: si parte facile e poi si sale; niente massi.
 
 # Terza parte: i cento livelli (23 dicembre 2026)
 
