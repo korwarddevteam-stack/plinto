@@ -7,6 +7,7 @@ import {
 } from '../src/config/quadri.js';
 import * as ponte from '../src/config/opere/ponte.js';
 import * as torre from '../src/config/opere/torre.js';
+import * as arena from '../src/config/opere/arena.js';
 import {
   quadroSbloccato, apertoPerInsistenza, prossimoQuadro, riepilogoPercorso, riepilogoAtto,
   operaCompletata, superatiNellOpera, operaDaAnnunciare, chiaveAvviso, TENTATIVI_PER_APRIRE,
@@ -65,6 +66,14 @@ describe('la Torre non cambia', () => {
       expect(riga, id).toContain('pubblicata: true');
     }
     expect(generatore).toContain('PROVA_A === 0 && OPERA.pubblicata &&');
+  });
+});
+
+describe('l Arena non cambia', () => {
+  it('i cento livelli dell Arena sono identici a quelli pubblicati (1.23.0)', () => {
+    const impronta = createHash('sha256').update(JSON.stringify(arena.QUADRI)).digest('hex');
+    expect(arena.QUADRI).toHaveLength(100);
+    expect(impronta).toBe('26a2e4cb4fd414ecdf44239ac37abacfa86d7300f7ca52eba49253bbcdf546fa');
   });
 });
 

@@ -183,6 +183,43 @@ if (mosseTornate !== mossePrima) {
   errori.push(`LIVELLO: le mosse restano "${mosseTornate}" invece di tornare a "${mossePrima}"`);
 }
 
+// ---------- 6. Il tocco sulla riga in fondo non preme «Rimetti a posto» ----------
+// Collaudo dell'Arena (PO-049): col dito, non col mouse. Chromium manda al pulsante piu'
+// vicino il click che segue il tocco sulla griglia, e la mossa appena fatta si annullava.
+{
+  const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, locale: 'it-IT' });
+  const dito = await contesto.newPage();
+  dito.on('pageerror', (e) => errori.push(`pageerror: ${e.message}`));
+  await dito.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await dito.evaluate(() => {
+    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', animazioni: false, avvisoTorre: true, avvisoArena: true }));
+    const livelli = {};
+    for (let i = 1; i <= 285; i += 1) livelli[i] = { mosse: 9, punteggio: 1, tentativi: 1 };
+    window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
+  });
+  await dito.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await dito.getByRole('button', { name: /^Livello 286/i }).click();
+  await dito.getByRole('button', { name: /^Gioca$/ }).click();
+  await dito.waitForSelector('.pl-plancia .pl-cella');
+  const rimaste = async () => Number(await dito.locator('.pl-obiettivo__mosse strong').innerText());
+  const inizio = await rimaste();
+  const tocca = async (selettore) => {
+    const b = await selettore.boundingBox();
+    await dito.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await dito.waitForTimeout(150);
+  };
+  // Pezzo e casella toccata: la terza mossa e' il pezzo da uno nella riga in fondo.
+  const mosseDaFare = [[0, 3, 3], [2, 8, 4], [1, 8, 1]];
+  for (const [posto, riga, colonna] of mosseDaFare) {
+    await tocca(dito.locator('.pl-tray__posto').nth(posto));
+    await tocca(dito.locator('.pl-plancia .pl-cella').nth(riga * 9 + colonna));
+  }
+  const fatte = inizio - await rimaste();
+  console.log(`6. tocco sulla riga in fondo: ${fatte} mosse contate su ${mosseDaFare.length}`);
+  if (fatte !== mosseDaFare.length) errori.push(`TOCCO: appoggiando nella riga in fondo la mossa si annulla da sola (${fatte} mosse contate su ${mosseDaFare.length})`);
+  await contesto.close();
+}
+
 await browser.close();
 if (server) server.kill();
 

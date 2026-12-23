@@ -31,8 +31,8 @@ import { createRng, seedFromString } from '../src/core/rng.js';
 import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 import { preferenze, scegliMossa } from '../src/sim/giocatore-quadri.mjs';
 
-/** Diventa `true` nel rilascio che pubblica l'Arena: da li' i livelli non si riscrivono. */
-const PUBBLICATA = false;
+/** Pubblicata con la 1.23.0: da li' i livelli non si riscrivono. */
+const PUBBLICATA = true;
 
 const DA = 201;
 const A = 300;

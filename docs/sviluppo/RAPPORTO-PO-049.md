@@ -130,7 +130,52 @@ I nomi dei capitoli sono una proposta, non confermata dal PO.
 - `tests/progressione.test.js` ha trovato il 207 con 5 mosse: ora il minimo è 8.
 - Non girati: gate intero, telefoni veri, CI.
 
-## Prima di pubblicare
+# Quarta parte: il collaudo da giocatore (23-24 dicembre 2026)
 
-Ok del PO sui livelli, gate intero, `PUBBLICATA = true` nel generatore e impronta dei cento
-livelli in `tests/opere.test.js`, versione e changelog, schede e immagini degli store.
+Richiesta del PO: «Fai collaudi massivi da player e pubblica». `npm run collaudo-livelli` gioca
+partite intere nell'app compilata, vinte e perse, livelli 201-300. Dopo ogni mossa confronta lo
+schermo col motore: 81 caselle, punteggio, mosse, obiettivi. Ogni tanto ricarica la pagina o esce
+e rientra; se perde riprova.
+
+Primo giro, sulla build di prima della correzione:
+
+| Giocatore | Schermo | Partite | Vinte | Mosse | Ricariche e uscite |
+|---|---|---|---|---|---|
+| A caso | 320x700, trascina, inglese | 200 | 0 | 3073 | 86 |
+| Animato | 390x844, trascina, animazioni | 162 | 56 | 3935 | 121 |
+| Computer | 1366x768, mouse, animazioni | 132 | 84 | 3151 | 108 |
+| Coricato | 800x360, tocca, inglese | 146 | 70 | 3447 | 101 |
+| Distratto (35% a caso) | 360x640, tocca | 184 | 20 | 3983 | 108 |
+| Esperto | 412x915, trascina | 126 | 95 | 2823 | 90 |
+| **Totale** |  | 950 | 325 | 20412 | 614 |
+
+**Un difetto trovato, vero.** Distratto, livello 286: il pezzo appoggiato nella riga in fondo
+tornava indietro da solo, 6 volte su 6. Dopo un tocco sulla griglia il browser manda un click, e
+Chromium lo assegna al pulsante più vicino: «Rimetti a posto il pezzo», appena comparso. Dal codice
+c'era già nella 1.22.2. Corretto con `GRIGLIA_SENZA_CLICK` (`src/ui/Plancia.jsx`); caso 6 di
+`npm run annulla`: acceso uscita 0, spento uscita 1.
+
+Secondo giro, coi due giocatori che usano il tocco, partite diverse, versione corretta:
+
+| Giocatore | Schermo | Partite | Vinte | Mosse | Ricariche e uscite |
+|---|---|---|---|---|---|
+| Coricato | 800x360, tocca, inglese | 149 | 71 | 3595 | 111 |
+| Distratto (35% a caso) | 360x640, tocca | 186 | 22 | 4176 | 116 |
+| **Totale** |  | 335 | 93 | 7771 | 227 |
+
+Nessun difetto.
+
+## La difficoltà per chi sbaglia
+
+Giocatore che fa a caso il 15% delle mosse, 10 partite a livello, riuscite per decina:
+
+| Decina | 1ª | 2ª | 3ª | 4ª | 5ª | 6ª | 7ª | 8ª | 9ª | 10ª |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Torre | 62 | 49 | 40 | 29 | 23 | 22 | 21 | 31 | 10 | 8 |
+| Arena | 95 | 60 | 54 | 32 | 37 | 27 | 20 | 14 | 16 | 19 |
+
+L'Arena parte più facile della Torre e non finisce più difficile.
+
+## Non provato
+
+Telefoni veri, iPhone, lettore di schermo vero. Il tocco è quello simulato di Chromium.

@@ -16,6 +16,19 @@ import { ritardoOnda } from '../feel/onda.js';
  * `cellRefs` viene riempito con i nodi delle celle: servono al trascinamento per
  * misurare con esattezza dove cade il dito, e alle particelle per sapere da dove partire.
  */
+/*
+ * GRIGLIA_SENZA_CLICK (collaudo dell'Arena, PO-049): il pezzo si appoggia al `pointerup`, ma
+ * dopo un tocco il browser manda ancora un `click`, e Chromium lo assegna al pulsante piu'
+ * vicino al dito, non per forza a quello sotto. Appoggiando un pezzo nella riga in fondo il
+ * click finiva su «Rimetti a posto il pezzo», 30 px piu' giu' e appena comparso: la mossa si
+ * annullava da sola. Misurato a 360x640, livello 286, terza mossa: 6 volte su 6. Nell'Arena
+ * la riga in fondo e' quella che si gioca di piu'. La griglia ascolta solo i `pointer`, quindi
+ * il click dopo un tocco sulla griglia non serve a nessuno: si annulla il `touchend`.
+ * Spento, torna il difetto: caso «tocco sulla riga in fondo» di `npm run annulla` rosso.
+ */
+export const GRIGLIA_SENZA_CLICK = true;
+const fermaIlClick = (e) => { if (e.cancelable) e.preventDefault(); };
+
 /** Dove sta la scia di un gruppo, in caselle: prima riga, prima colonna, quante. */
 function posizioneScia({ type, index }) {
   if (type === 'row') return { '--r': index, '--c': 0, '--nr': 1, '--nc': GRID_SIZE };
@@ -130,6 +143,7 @@ export const Plancia = forwardRef(function Plancia(
       role="grid"
       aria-label="PLINTO"
       data-in-mano={pezzoInMano ? 'si' : 'no'}
+      onTouchEnd={GRIGLIA_SENZA_CLICK ? fermaIlClick : undefined}
     >
       {/* La scacchiera dei quadranti sta PRIMA delle celle, e non e' un dettaglio:
           le celle sono `position: relative`, quindi fra elementi posizionati decide

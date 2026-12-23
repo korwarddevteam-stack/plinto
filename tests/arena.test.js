@@ -81,8 +81,9 @@ describe('i cento livelli dell Arena', () => {
     expect(primoDoppio.atto).toBe('gradinate');              // «I primi con due obiettivi»
   });
 
-  it('una volta pubblicata, il generatore si rifiuta di riscriverla', () => {
+  it('e\' pubblicata: il generatore si rifiuta di riscriverla', () => {
     const generatore = readFileSync(new URL('../tools/genera-arena.mjs', import.meta.url), 'utf8');
     expect(generatore).toMatch(/if \(!tratto && PUBBLICATA\) throw/);
+    expect(generatore).toContain('const PUBBLICATA = true;');
   });
 });

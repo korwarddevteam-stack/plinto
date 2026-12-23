@@ -8,6 +8,9 @@
  *  A3  Un livello si vince col mouse, in verticale e in orizzontale: ogni riga di turno
  *      diventa un gradino che si vede sulla plancia, tanti quanti ne dice il motore.
  *  A4  «Come si gioca» spiega i gradini.
+ *  A5  Con la gradinata cominciata gli attrezzi vanno: il piccone non toglie un gradino e
+ *      non costa niente, un blocco normale si'; gessetto, carriola e mensola funzionano, e
+ *      nessuno sposta la gradinata.
  *
  * Uso: npm run e2e-arena
  */
@@ -19,6 +22,7 @@ import { quadroNumero } from '../../src/config/quadri.js';
 import { traduttore } from '../../src/i18n/index.js';
 import { gradiniPosati } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
+import { serializeGame } from '../../src/core/engine.js';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
@@ -182,6 +186,66 @@ console.log('A4. «Come si gioca» spiega i gradini...');
   const titolo = page.getByRole('heading', { name: t('aiuto.gradiniTitolo'), exact: true });
   if (!(await titolo.count())) errori.push('A4: la sezione dei gradini non c\'e\'');
   else { await titolo.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/a4-aiuto.png` }); }
+  await contesto.close();
+}
+
+console.log('A5. Gli attrezzi con la gradinata cominciata...');
+{
+  const t = traduttore('it');
+  const quadro = quadroNumero(226);
+  const { contesto, page } = await apri({ fino: 225, w: 390, h: 844, impostazioni: { avvisoArena: true } });
+  // Si parte da una partita vera con un gradino gia' costruito, salvata come fa il gioco.
+  let partita = iniziaQuadro(quadro, { now: 0 });
+  for (const m of sequenzaVincente(quadro)) {
+    partita = giocaNelQuadro(quadro, partita, m.handIndex, m.row, m.col, 0);
+    if (gradiniPosati(partita.grid) >= 1 && partita.hand.filter(Boolean).length > 1) break;
+  }
+  await page.evaluate((v) => {
+    window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(v));
+    window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ versione: 1, disponibili: 3, riscossi: 45 }));
+  }, { numero: 226, partita: serializeGame(partita) });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /Livello 226$/i }).first().click();
+  await page.waitForSelector('.pl-plancia .pl-cella');
+  const gradini = () => page.locator('.pl-plancia .pl-blocco--gradino').count();
+  const blocchi = () => page.locator('.pl-plancia .pl-blocco:not(.pl-blocco--gradino)').count();
+  const gettoni = () => page.locator('.pl-attrezzi__posto--pieno').count();
+  const prendi = async (nome) => {
+    await page.locator('.pl-attrezzi__pastiglia').click();
+    await page.getByRole('button', { name: new RegExp(t(`attrezzi.${nome}`)) }).click();
+    await page.waitForTimeout(150);
+  };
+  const voluti = gradiniPosati(partita.grid) * 9;
+  const verifica = async (che, vero) => { if (!vero) errori.push(`A5: ${che}`); };
+  await verifica(`la partita ripresa mostra ${await gradini()} caselle di gradino, non ${voluti}: la prova non prova nulla`, voluti > 0 && await gradini() === voluti);
+  const prima = await blocchi();
+  await prendi('piccone');
+  if (!(await page.locator('body').innerText()).includes(t('attrezzi.picconeScegliGradini'))) errori.push('A5: il piccone non dice che i gradini non si toccano');
+  await page.locator('.pl-plancia .pl-cella').nth(80).click();
+  await page.waitForTimeout(150);
+  await verifica('il piccone ha tolto un gradino', await gradini() === voluti);
+  await page.screenshot({ path: `${OUT}/a5-piccone.png` });
+  await page.locator('.pl-plancia .pl-cella').filter({ has: page.locator('.pl-blocco:not(.pl-blocco--gradino)') }).first().click();
+  await page.waitForTimeout(200);
+  await verifica('il piccone non ha tolto un blocco normale', await blocchi() === prima - 1);
+  await verifica(`dopo il piccone restano ${await gettoni()} gettoni, non 2`, await gettoni() === 2);
+  await prendi('carriola');
+  await page.locator('.pl-tray .pl-pezzo-presa').first().click();
+  await page.waitForTimeout(200);
+  await verifica(`dopo la carriola restano ${await gettoni()} gettoni, non 1`, await gettoni() === 1);
+  const mano = await page.locator('.pl-tray .pl-pezzo-presa').count();
+  await prendi('mensola');
+  await page.locator('.pl-tray .pl-pezzo-presa').first().click();
+  await page.waitForTimeout(200);
+  await verifica('la mensola non ha preso il pezzo', await page.locator('.pl-mensola').count() === 1 && await page.locator('.pl-tray .pl-pezzo-presa').count() === mano - 1);
+  await page.locator('.pl-mensola').click();
+  await page.evaluate(() => window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ versione: 1, disponibili: 1, riscossi: 45 })));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.pl-plancia .pl-cella');
+  await prendi('gessetto');
+  await verifica(`dopo il gessetto restano ${await gettoni()} gettoni, non 0`, await gettoni() === 0);
+  await page.screenshot({ path: `${OUT}/a5-gessetto.png` });
+  await verifica('un attrezzo ha spostato la gradinata', await gradini() === voluti);
   await contesto.close();
 }
 
