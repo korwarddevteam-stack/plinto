@@ -179,3 +179,12 @@ L'Arena parte più facile della Torre e non finisce più difficile.
 ## Non provato
 
 Telefoni veri, iPhone, lettore di schermo vero. Il tocco è quello simulato di Chromium.
+
+## Gate del rilascio (commit `e3c757f`)
+
+Script di `CONSEGNE.md` § 4: 38 comandi, 35 verdi subito, tre no.
+- `installazione`: porta 4174 occupata da un mio server di prova. Spento, rifatta: verde.
+- `e2e-quadri` (2 px a 320x700) e `recensione` (a 360x640): il container sostituisce i caratteri
+  di sistema con Inter. Senza Inter, verdi tutti e due. Con Roboto, il carattere di Android:
+  `e2e-quadri` verde, `recensione` sfora di 1 px (PO-050).
+I 300 livelli vinti nell'app: uscita 0 in tre tratti.

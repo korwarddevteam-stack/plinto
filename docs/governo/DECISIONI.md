@@ -217,3 +217,6 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-23 | figlia | PO-049 | Gradini da 1 a 6 (il 6 solo nell'ultimo capitolo); un secondo obiettivo in alcuni livelli, dal 244 in poi; mai più di 45 mosse. | 6 gradini riescono in 31 partite su 36, 7 in 15; il livello più lungo della Torre ha 40 mosse |
 | 2026-12-23 | figlia | PO-049 | Nell'aiuto la Catena «sale di uno», non più «di un gradino». | Adesso i gradini sono quelli dell'Arena: una parola per una cosa sola |
 | 2026-12-23 | PO | PO-049 | Nell'Arena non ci sono i massi della Torre. | «Allora non li mettere» |
+| 2026-12-23 | PO | PO-049 | Collaudi massivi da giocatore, poi l'Arena si pubblica. | «Fai collaudi massivi da player e pubblica» |
+| 2026-12-24 | figlia | PO-049 | Dopo un tocco sulla griglia il click non parte più (`GRIGLIA_SENZA_CLICK`). | Il pezzo appoggiato in fondo tornava indietro da solo. `npm run annulla`: acceso 0, spento 1 |
+| 2026-12-24 | figlia | PO-049 | `e2e-quadri` e `recensione`: rossi nel container coi suoi caratteri, verdi senza il carattere Inter. Si tiene la seconda misura. | Il container sostituisce i caratteri di sistema con Inter (`/etc/fonts/conf.d/56-prefer-inter.conf`), che i telefoni non usano. Con Roboto `e2e-quadri` è verde; `recensione` sfora di 1 px a 360x640: voce PO-050 |
