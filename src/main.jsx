@@ -8,6 +8,7 @@ import './styles/app.css';
 import './styles/finiture.css';
 import './styles/animazioni.css';
 import './styles/mondi.css';
+import './styles/tre.css';
 
 /**
  * La rete di sicurezza sta FUORI da App e usa un traduttore proprio.

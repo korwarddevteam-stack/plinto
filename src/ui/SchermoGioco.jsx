@@ -3,6 +3,9 @@ import { Plancia } from './Plancia.jsx';
 import { Tray } from './Tray.jsx';
 import { Hud, BarraCatena } from './Hud.jsx';
 import { Pezzo } from './Pezzo.jsx';
+import { Tavolo } from './Tre.jsx';
+import { useGrafica3D } from './tre/supporto.js';
+import { operaDelQuadro } from '../config/quadri.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
 import { useTastiera } from './useTastiera.js';
 import { Annunci, frasePerMossa } from './Annunci.jsx';
@@ -228,6 +231,7 @@ export function SchermoGioco({
    * I primi tre esistevano gia': gli altri riusano lo stesso meccanismo invece di
    * inventarne uno nuovo, che e' una cosa in meno che puo' rompersi.
    */
+  const tre = useGrafica3D();
   const [modoAttrezzo, setModoAttrezzo] = useState('chiuso');
   // Se il piccone e' stato scelto dalla tastiera: decide se il cursore compare subito.
   const [scavoDaTastiera, setScavoDaTastiera] = useState(false);
@@ -513,7 +517,23 @@ export function SchermoGioco({
     : null;
 
   return (
-    <div className={`pl-screen pl-screen--gioco${GIOCO_IN_ORIZZONTALE ? ' pl-screen--orizzontale' : ''}${CORICATO_SENZA_TAGLI ? ' pl-screen--senza-tagli' : ''}`}>
+    <div className={`pl-screen pl-screen--gioco${GIOCO_IN_ORIZZONTALE ? ' pl-screen--orizzontale' : ''}${CORICATO_SENZA_TAGLI ? ' pl-screen--senza-tagli' : ''}${tre ? ' pl-screen--tre' : ''}`}>
+      {/* In 3D i blocchi li disegna lui, leggendo dove stanno le caselle qui sotto. Queste
+          restano, trasparenti, e fanno tutto il resto: tocchi, tastiera, lettori di schermo. */}
+      {tre ? (
+        <Tavolo
+          opera={quadro ? operaDelQuadro(quadro.numero).id : 'ponte'}
+          partita={partitaASchermo}
+          grid={partita.grid}
+          lastMove={partita.lastMove}
+          mano={partita.hand}
+          pezziMorti={pezziMorti}
+          selezionato={sceltaPezzo ? null : drag.selezionato}
+          preso={drag.preso}
+          anteprima={anteprima}
+          animazioni={animazioni}
+        />
+      ) : null}
       <Hud
         punteggio={partita.score}
         record={record.best}

@@ -1,6 +1,8 @@
 import { descriviObiettivi, descriviObiettivo } from './Quadri.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { Scena } from '../Scena.jsx';
+import { Citta } from '../Tre.jsx';
+import { useGrafica3D } from '../tre/supporto.js';
 import { AvanzamentoMappa } from '../AvanzamentoMappa.jsx';
 import { CondividiQuadro } from '../Condividi.jsx';
 import { quadroSbloccato } from '../../persistence/progressi.js';
@@ -104,6 +106,7 @@ export function SchermoFineQuadro({
   quadro, esito, ultimo, superatiTotali, atto = null, percorsoCompleto = false,
   opera = OPERE[0], animazioni = true, onRiprova, onProssimo, onElenco, t,
 }) {
+  const tre = useGrafica3D();
   const successiva = operaSuccessiva(opera);
   const vinto = esito.completato;
   const motivo = esito.motivo === 'mosse' ? t('quadri.persoMosse') : t('quadri.persoBloccato');
@@ -123,10 +126,12 @@ export function SchermoFineQuadro({
   const compattaLarga = FINE_COMPATTA_SU_SCHERMO_LARGO_BASSO && (vinto || !VITTORIA_SOLA_COMPATTA_SU_SCHERMO_LARGO);
 
   return (
-    <div className={`pl-screen pl-fine${affollata ? ' pl-fine--affollata' : ''}${ATTO_CHIUSO_COMPATTO && vinto && atto?.appenaChiuso ? ' pl-fine--atto-chiuso' : ''}${NUMERO_MISURA_LA_CORNICE ? ' pl-fine--misura-cornice' : ''}${compattaLarga ? ' pl-fine--compatta-larga' : ''}`}>
+    <div className={`pl-screen pl-fine${affollata ? ' pl-fine--affollata' : ''}${ATTO_CHIUSO_COMPATTO && vinto && atto?.appenaChiuso ? ' pl-fine--atto-chiuso' : ''}${NUMERO_MISURA_LA_CORNICE ? ' pl-fine--misura-cornice' : ''}${compattaLarga ? ' pl-fine--compatta-larga' : ''}${tre && vinto ? ' pl-fine--tre' : ''}`}>
       {/* Vinto un livello, l'opera con dentro il pezzetto appena messo. Cede tutto il suo
           spazio al resto se lo schermo e' basso: questa schermata non deve scorrere. */}
-      {vinto ? (
+      {vinto && tre ? (
+        <Citta opera={opera.id} vinto={Boolean(esito.primaVolta)} centro={0.5} animazioni={animazioni} className="pl-citta--fine" />
+      ) : vinto ? (
         <Scena opera={opera.id} superati={superatiTotali} totale={livelliDellOpera(opera)}
                animazioni={animazioni} className="pl-fine__scena" />
       ) : null}

@@ -1,18 +1,25 @@
 import { Plinto } from '../Plinto.jsx';
+/** Il titolo della pagina col ritorno: da solo serve alla mappa in 3D. */
+export function TestataPagina({ titolo, onIndietro, t }) {
+  return (
+    <header className="pl-pagina__testata">
+      <button type="button" className="pl-hud__menu" onClick={onIndietro} aria-label={t('comune.indietro')}>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <h1 className="pl-pagina__titolo">{titolo}</h1>
+      <span aria-hidden="true" />
+    </header>
+  );
+}
+
 /** Impalcatura comune delle pagine secondarie: testata con titolo e ritorno. */
 export function Pagina({ titolo, onIndietro, children, t }) {
   return (
     <div className="pl-screen">
-      <header className="pl-pagina__testata">
-        <button type="button" className="pl-hud__menu" onClick={onIndietro} aria-label={t('comune.indietro')}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" strokeWidth="2"
-                  strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-        <h1 className="pl-pagina__titolo">{titolo}</h1>
-        <span aria-hidden="true" />
-      </header>
+      <TestataPagina titolo={titolo} onIndietro={onIndietro} t={t} />
       <div className="pl-scroll">{children}</div>
     </div>
   );

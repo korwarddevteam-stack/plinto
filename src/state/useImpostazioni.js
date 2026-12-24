@@ -59,6 +59,8 @@ function leggiImpostazioni() {
       // Ponte, che lo dice gia'). Un campo nuovo con il suo predefinito: un documento
       // scritto da una versione precedente non ce l'ha e lo legge come «non ancora».
       avvisoTorre: false,
+      // PO-054: 'auto' (il 3D se il telefono lo regge), '3d' o 'leggera'.
+      grafica: 'auto',
     },
     migra,
   });
