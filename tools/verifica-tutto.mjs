@@ -62,6 +62,9 @@ const VERIFICHE = [
   // solo di festeggiare. Nessuna prova pura puo' vederle, perche' nascono da un campo
   // di `lastMove` e finiscono su un canvas.
   { nome: 'scenografie della mossa (onde, Tinta, bombe, svuotamento)', comando: 'npm', argomenti: ['run', 'e2e-scenografie'] },
+  // Le scene delle opere: un disegno dietro ai testi puo' renderli illeggibili, e nessun
+  // controllo che legge i colori dal CSS lo vedrebbe. Questo misura i pixel.
+  { nome: 'scene delle opere (crescono coi livelli, testi leggibili)', comando: 'npm', argomenti: ['run', 'e2e-scene'] },
   // La guida al primo avvio: e' l'unica schermata che ogni giocatore vede una volta
   // sola, quindi un suo difetto non lo segnala mai nessuno. Chi lo incontra e' nuovo,
   // non sa che sia un difetto, e non torna indietro a raccontarlo.

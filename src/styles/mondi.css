@@ -1,0 +1,152 @@
+/*
+ * I MONDI: ogni opera ha la sua ora del giorno (24 dicembre 2026, «spingi tanto sulla
+ * grafica!»). Ponte: notte sul fiume. Torre: crepuscolo sulla citta'. Arena: tramonto.
+ *
+ * Caricato per ultimo. Tutto sta sotto `.pl-mondo`, la classe che mette Telaio.jsx quando
+ * SCENE_DELLE_OPERE (src/ui/Scena.jsx) e' acceso: spento, il gioco torna com'era.
+ *
+ * LE REGOLE:
+ *  - si cambiano i FONDI. L'unico testo ritoccato e' il piu' tenue, schiarito per reggere
+ *    la scena che gli passa dietro: `npm run contrasti` misura ogni mondo;
+ *  - la scena dietro ai testi ha un tetto di luminosita', misurato sui pixel veri da
+ *    `npm run e2e-scene`;
+ *  - i sei colori dei blocchi e la cornice d'ottone non si toccano: sono PLINTO in ogni mondo.
+ */
+
+.pl-mondo--ponte {
+  --pl-ink: #0b1220;
+  --pl-ink-2: #101a2b;
+  --pl-surface: #142136;
+  --pl-surface-2: #1a2940;
+  --pl-line: #22344f;
+  --mondo: #58c4e0;
+  --mondo-cielo: #0d1f39;
+}
+.pl-mondo--torre {
+  --pl-ink: #110d1d;
+  --pl-ink-2: #181327;
+  --pl-surface: #1f1932;
+  --pl-surface-2: #2a2242;
+  --pl-line: #362c54;
+  --mondo: #b99cff;
+  --mondo-cielo: #241542;
+}
+.pl-mondo--arena {
+  --pl-ink: #160e13;
+  --pl-ink-2: #1e141a;
+  --pl-surface: #271a21;
+  --pl-surface-2: #34232a;
+  --pl-line: #463039;
+  --mondo: #ff9d66;
+  --mondo-cielo: #351421;
+}
+
+/* ----------------------------------------------------------- il fondale --- */
+.pl-mondo {
+  --pl-text-faint: #929bb1;
+  position: relative;
+  /* La scena sta a z-index -1: sopra il fondo di questo contenitore e sotto tutto il resto,
+     senza toccare lo z-index di nessuna schermata. */
+  isolation: isolate;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(180deg, var(--mondo-cielo) 0%, var(--pl-ink) 62%);
+}
+.pl-scena { pointer-events: none; overflow: hidden; }
+.pl-scena svg { display: block; width: 100%; height: 100%; }
+.pl-scena--fondale {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: min(52%, 440px);
+  opacity: 0.2;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+}
+/* La pietra chiara delle parti costruite e' il punto piu' luminoso dietro ai testi. */
+.pl-scena--fondale [data-parte] { opacity: 0.55; }
+.pl-scena__progetto {
+  fill: rgba(8, 12, 26, 0.28);
+  stroke: var(--pl-brand);
+  stroke-width: 2.4;
+  stroke-dasharray: 8 6;
+}
+
+/* --------------------------------------------------- la scena in primo piano --- */
+.pl-scena--eroe {
+  -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
+}
+/* Nella home prende SOLO lo spazio che avanza: dove non ce n'e' (telefoni bassi) non c'e',
+   perche' la home non deve scorrere (npm run impaginazione). */
+.pl-home__scena {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 300px;
+  margin: -16px -24px -6px;
+}
+@media (max-height: 719px) { .pl-home__scena { display: none; } }
+/* In cima alla mappa, da bordo a bordo sotto le schede. */
+.pl-mappa__scena { height: 190px; margin: -18px -20px 6px; }
+@media (orientation: landscape) and (max-height: 620px) { .pl-mappa__scena { height: 130px; } }
+/* A livello vinto: si restringe lei prima di qualunque altra cosa, e sotto i 780 px non c'e'. */
+.pl-fine__scena { flex: 0 9999 200px; min-height: 0; margin-bottom: 4px; }
+@media (max-height: 779px) { .pl-fine__scena { display: none; } }
+/* Nella festa finale l'opera intera, dietro a Plinto. */
+.pl-trionfo__scena { height: 210px; margin: 0 -20px -74px; }
+@media (max-height: 760px) { .pl-trionfo__scena { display: none; } }
+
+.pl-scena--viva .pl-scena__viva { animation: pl-scena-luce 3.4s ease-in-out infinite; }
+@keyframes pl-scena-luce { 50% { opacity: 0.35; } }
+.pl-scena--viva .pl-scena__bandiera {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: pl-scena-bandiera 1.9s ease-in-out infinite;
+}
+@keyframes pl-scena-bandiera { 50% { transform: skewY(7deg) scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-scena--viva .pl-scena__viva,
+  .pl-scena--viva .pl-scena__bandiera { animation: none; }
+}
+
+/* ------------------------------------------------- i colori di ogni mondo --- */
+/* Gli aloni d'ottone di plancia e pulsante arrivavano sulla riga di testo accanto (4,1:1 e
+   3,8:1 misurati): piu' stretti, la luce resta e la riga si legge. */
+.pl-mondo .pl-plancia {
+  box-shadow:
+    0 0 0 2px var(--pl-ottone),
+    0 0 0 6px color-mix(in srgb, var(--pl-brand) 10%, transparent),
+    0 0 36px color-mix(in srgb, var(--pl-brand) 17%, transparent),
+    0 26px 60px rgba(0, 0, 0, 0.6),
+    inset 0 0 30px rgba(0, 0, 0, 0.5);
+}
+.pl-mondo .pl-apertura__azioni .pl-btn--primario {
+  box-shadow: 0 0 0 2px rgba(255, 236, 170, 0.5), 0 0 14px color-mix(in srgb, var(--pl-brand) 40%, transparent),
+              inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+}
+.pl-mondo .pl-plancia,
+.pl-mondo .pl-mini {
+  background: linear-gradient(180deg, var(--pl-ink-2) 0%, var(--pl-ink) 100%);
+}
+.pl-mondo .pl-tappa--fatta {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mondo) 80%, white) 0%, var(--mondo) 55%,
+              color-mix(in srgb, var(--mondo) 82%, black) 100%);
+  color: #14101c;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.35),
+              inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 0 14px color-mix(in srgb, var(--mondo) 40%, transparent);
+}
+.pl-mondo .pl-mappa__riempimento { background: linear-gradient(90deg, var(--mondo), var(--pl-brand)); }
+.pl-mondo .pl-opere__scheda--scelta {
+  background: color-mix(in srgb, var(--mondo) 20%, var(--pl-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mondo) 60%, transparent);
+}
+.pl-mondo .pl-obiettivo {
+  /* La tinta era d'ottone al 26%: le scritte piccole ci stavano a 2,8:1 (misurato il 24
+     dicembre 2026 da `npm run e2e-scene`, e gia' cosi' dalla 1.21.0). Il carattere del
+     riquadro lo fa la cornice, il fondo torna scuro. */
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--pl-brand) 7%, transparent),
+                    color-mix(in srgb, var(--mondo) 7%, transparent)),
+    var(--pl-ink-2);
+}

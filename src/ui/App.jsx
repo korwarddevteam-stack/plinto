@@ -24,6 +24,7 @@ import { SchermoComeSiGioca } from './schermate/ComeSiGioca.jsx';
 import { SchermoFineQuadro } from './schermate/FineQuadro.jsx';
 import { SchermoTrionfo } from './schermate/Trionfo.jsx';
 import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
+import { Telaio } from './Telaio.jsx';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { useQuadro } from '../state/useQuadro.js';
@@ -252,6 +253,23 @@ export function App() {
   );
 
   const quadri = useQuadro();
+  // La scheda guardata nella mappa: il mondo dietro alla mappa e' quello, non quello in cui
+  // si sta giocando.
+  const [operaGuardata, setOperaGuardata] = useState(null);
+  const operaDelMondo = schermata === 'quadri' && operaGuardata ? operaGuardata
+    : operaDelQuadro((schermata === 'quadro' && quadri.quadro?.numero) || livelloCorrente);
+  // Si rilegge dal salvataggio quando un livello finisce o i progressi cambiano, non a ogni
+  // mossa: la scena non deve costare niente mentre si gioca.
+  const telaio = useMemo(
+    () => ({
+      opera: operaDelMondo.id,
+      superati: superatiNellOpera(operaDelMondo),
+      totale: livelliDellOpera(operaDelMondo),
+      conOpera: schermata === 'quadro' || schermata === 'gioco',
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [operaDelMondo, quadriFatti, quadri.esito, schermata],
+  );
   /**
    * La domanda prima di perdere una partita a meta' (PO-008): `{ titolo, testo,
    * etichettaTorna, etichettaContinua, onTorna, onContinua }`, oppure null. Una sola per
@@ -712,7 +730,7 @@ export function App() {
 
   if (schermata === 'gioco' && finita && !inPausa) {
     return (
-      <div className="pl-app">
+      <Telaio {...telaio}>
         <SchermoFine
           riepilogo={riepilogo}
           record={record}
@@ -731,7 +749,7 @@ export function App() {
           onHome={tornaAllaHome}
           t={t}
         />
-      </div>
+      </Telaio>
     );
   }
 
@@ -776,13 +794,13 @@ export function App() {
       setSchermata('home');
     };
     return (
-      <div className="pl-app">
+      <Telaio {...telaio}>
         <PrimoAvvio
           t={t}
           onInizia={() => esci(true)}
           onSaltaPerOra={() => esci(false)}
         />
-      </div>
+      </Telaio>
     );
   }
 
@@ -811,7 +829,7 @@ export function App() {
       // che il livello appena vinto fosse ancora da superare.
       if (percorso.completo && appenaVinto?.primaVolta) {
         return (
-          <div className="pl-app">
+          <Telaio {...telaio}>
             <SchermoTrionfo
               riepilogo={percorso}
               opera={opera}
@@ -830,12 +848,12 @@ export function App() {
               t={t}
             />
             {finestraConferma}
-          </div>
+          </Telaio>
         );
       }
 
       return (
-        <div className="pl-app">
+        <Telaio {...telaio}>
           <SchermoFineQuadro
             quadro={quadri.quadro}
             esito={quadri.esito}
@@ -854,13 +872,13 @@ export function App() {
             onElenco={tornaAiQuadri}
             t={t}
           />
-        </div>
+        </Telaio>
       );
     }
     // Prima di giocare, Plinto dice che cosa chiede questo Quadro e come ottenerlo.
     if (quadri.daPresentare) {
       return (
-        <div className="pl-app">
+        <Telaio {...telaio}>
           <AperturaQuadro
             quadro={quadri.quadro}
             onGioca={avviaQuadro}
@@ -868,12 +886,12 @@ export function App() {
             t={t}
           />
           {finestraConferma}
-        </div>
+        </Telaio>
       );
     }
 
     return (
-      <div className="pl-app">
+      <Telaio {...telaio}>
         <SchermoGioco
           partita={quadri.partita}
           siPuoAnnullare={quadri.siPuoAnnullare}
@@ -912,12 +930,12 @@ export function App() {
           </MenuPartita>
         ) : null}
         {finestraConferma}
-      </div>
+      </Telaio>
     );
   }
 
   return (
-    <div className="pl-app">
+    <Telaio {...telaio}>
       {schermata === 'gioco' && (inGioco || inPausa) ? (
         <SchermoGioco
           partita={partita}
@@ -949,6 +967,7 @@ export function App() {
           livelloCorrente={livelloCorrente}
           livelloInSospeso={livelloInSospeso}
           versione={__APP_VERSION__}
+          animazioni={impostazioni.animazioni}
           onQuadri={() => setSchermata('quadri')}
           onGiocaLivello={giocaLivelloCorrente}
           onGioca={iniziaNuova}
@@ -977,6 +996,8 @@ export function App() {
         <SchermoQuadri
           onApri={apriQuadro}
           operaIniziale={operaMappa}
+          onOpera={setOperaGuardata}
+          animazioni={impostazioni.animazioni}
           onIndietro={() => setSchermata('home')}
           // Dopo l'azzeramento il conteggio va riletto: la mappa si ridisegna da sola
           // perche' rilegge il salvataggio, ma la home mostrerebbe ancora il vecchio
@@ -1042,6 +1063,6 @@ export function App() {
         </MenuPartita>
       ) : null}
       {finestraConferma}
-    </div>
+    </Telaio>
   );
 }
