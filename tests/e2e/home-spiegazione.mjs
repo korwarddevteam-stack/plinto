@@ -48,10 +48,12 @@
  */
 
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
 import testiIt from '../../src/i18n/it.js';
 import testiEn from '../../src/i18n/en.js';
+import { quadroNumero } from '../../src/config/quadri.js';
 import { createGame, serializeGame, canPlaceHandPiece, placePiece } from '../../src/core/engine.js';
 import { giornoDiOggi } from '../../src/core/sfida.js';
 
@@ -105,7 +107,7 @@ const PARTITA_LIBERA_META = (() => {
 })();
 const PARTITA_SFIDA = serializeGame(createGame({ seed: giornoDiOggi(), now: 0 }));
 // Un livello lasciato a meta': il pulsante grande diventa «Riprendi il livello 11».
-const PARTITA_LIVELLO = { numero: 11, partita: serializeGame(createGame({ seed: 'po004-f1', now: 0 })) };
+const PARTITA_LIVELLO = voceDelLivello(quadroNumero(11), createGame({ seed: 'po004-f1', now: 0 }));
 
 /**
  * Gli stati della home (F1, PO-004: la promessa «la home non scorre» vale in tutti):

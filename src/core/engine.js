@@ -484,8 +484,13 @@ export function scavaCella(state, index) {
   // Con il blocco se ne va anche il suo spettatore: non si e' seduto, e non deve sedersi dopo.
   const novita = state.novita?.ospiti.includes(index)
     ? { ...state.novita, ospiti: state.novita.ospiti.filter((i) => i !== index) } : state.novita;
-  return { ...state, grid, novita };
+  // Sotto il pelo del fiume la casella liberata si riempie SUBITO: restava un buco asciutto che la
+  // mossa dopo si allagava, e chi l'aveva scavato ci contava (PO-067).
+  const bagnata = SCAVO_NEL_FIUME && novita?.livello ? conAcqua(grid, novita.livello).grid : grid;
+  return { ...state, grid: bagnata, novita };
 }
+/** Spento, lo scavo sotto l'acqua torna a lasciare il buco asciutto. */
+export const SCAVO_NEL_FIUME = true;
 
 /**
  * LA MENSOLA, primo tempo: appoggiare un pezzo della mano.

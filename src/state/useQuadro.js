@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAnnulla } from './useAnnulla.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../core/quadro.js';
-import { summarize, serializeGame, deserializeGame } from '../core/engine.js';
+import { summarize } from '../core/engine.js';
 import { registraTentativo, quantiSuperati, quadroSbloccato } from '../persistence/progressi.js';
 import { riscuoti, usaAttrezzo, quantiAttrezzi } from '../persistence/attrezzi.js';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../core/engine.js';
 import { suggerisciMossa } from '../core/suggerimento.js';
 import { read, write, remove, KEYS } from '../persistence/storage.js';
+import { voceDelLivello, partitaRiprendibile } from './livelloAMeta.js';
 import { segnaPosto, dimenticaPosto } from '../persistence/ripresa.js';
 import { quadroNumero } from '../config/quadri.js';
 
@@ -57,23 +58,13 @@ export const NON_COPRE_UN_ALTRO_LIVELLO = true;
  */
 export const RIPRENDI_SOLO_SE_APERTO = true;
 
-/**
- * LIVELLO_CAMBIATO (PO-058): i trecento livelli sono stati rifatti. Un livello lasciato a meta' con
- * la versione di prima ha la griglia vecchia e non ha le novita': «Fai passare 2 carri» non si
- * potrebbe mai vincere. Si riprende solo se la definizione e' ancora quella con cui e' cominciato.
- */
-const firmaDi = (q) => JSON.stringify([q.obiettivi, q.maxMosse, q.griglia ?? null, q.novita ?? null, q.mazzo ?? 0]);
-
 /** Il livello salvato, se si puo' ancora riprendere: `{ voce, quadro, partita }`, oppure null. */
 function leggiSalvato() {
   const voce = read(KEYS.CURRENT_LEVEL, null);
   if (!voce || !Number.isFinite(voce.numero) || !apertoAncora(voce.numero)) return null;
   const quadro = quadroNumero(voce.numero);
-  if (!quadro || (voce.firma && voce.firma !== firmaDi(quadro))) return null;
-  const partita = deserializeGame(voce.partita);
-  // Senza firma l'ha scritto una versione di prima: va bene solo se le regole sono le stesse.
-  if (!voce.firma && `${partita?.novita?.tipi ?? ''}` !== `${quadro.novita?.tipi ?? ''}`) return null;
-  return partita && partita.status === 'playing' ? { voce, quadro, partita } : null;
+  const partita = quadro && partitaRiprendibile(voce, quadro);
+  return partita ? { voce, quadro, partita } : null;
 }
 
 /** Il livello salvato si puo' ancora giocare? Spento l'interruttore, sempre si'. */
@@ -209,9 +200,7 @@ export function useQuadro() {
       const altro = leggiSalvato();
       if (altro && altro.quadro.numero !== quadro.numero && altro.voce.presentazione !== true) return;
     }
-    write(KEYS.CURRENT_LEVEL, {
-      numero: quadro.numero, firma: firmaDi(quadro), partita: serializeGame(partita), presentazione: daPresentare,
-    });
+    write(KEYS.CURRENT_LEVEL, voceDelLivello(quadro, partita, daPresentare));
     segnaPosto('quadro', quadro.numero);
   }, [quadro, partita, esito, daPresentare]);
 

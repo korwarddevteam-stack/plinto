@@ -237,3 +237,4 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | PO | PO-058 | La difficoltà la decide la figlia, equilibrata. | «Sulla difficoltà vedi tu, rendila equilibrata». Livelli tarati con 160 partite invece di 40: fuori misura da 16 a 2, salti fra vicini da 35 a 4 |
 | 2026-12-24 | PO | PO-058 | La 2.1.0 si pubblica: i progressi restano. | «Sì, pubblica», dopo la prova coi 300 livelli |
 | 2026-12-24 | PO | PO-058 | Le novità si spiegano con una frase e un esempio animato; esce come 2.1.1. | «più semplice e chiare le indicazioni», poi «Si perfetto» sulla prova |
+| 2026-12-24 | PO | PO-064 | La 2.1.2 si pubblica subito, prima delle altre correzioni del collaudo. | «Sì, fai il push e pubblica», sulla scheda |

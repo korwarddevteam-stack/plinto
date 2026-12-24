@@ -146,6 +146,13 @@ describe('l aiuto racconta il gioco di adesso', () => {
     }
   });
 
+  it('la guida al primo avvio nomina tutte le novita\' delle opere (PO-067)', () => {
+    for (const [testi, parole] of [
+      [testiIt, ['carri', 'fiume', 'crolli', 'vento', 'spettatori', 'sabbia']],
+      [testiEn, ['carts', 'river', 'collapses', 'wind', 'spectators', 'sand']],
+    ]) for (const p of parole) expect(testi.guida.percorso).toContain(p);
+  });
+
   it('la guida al primo avvio dice che gli attrezzi esistono', () => {
     // Non un passo in piu' -- la guida deve far cominciare a giocare in fretta -- ma una
     // riga nel passo che parla dei livelli, che e' dove gli attrezzi si guadagnano.

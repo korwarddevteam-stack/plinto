@@ -317,6 +317,7 @@ export default {
     piccone: 'The pickaxe',
     picconeSpiega: 'Empties one filled square on the grid, except boulders. It costs no move.',
     picconeScegliMassi: 'Which square do I empty? Not the boulders: they stay where they are.',
+    picconeScegliAcqua: 'Which square do I empty? Not the water: it stays where it is.',
     picconeScegliGradini: 'Which square do I empty? Not the steps: they stay where they are.',
     picconeScegli: 'Which square do I empty?',
     mensola: 'The shelf',
@@ -580,7 +581,7 @@ export default {
     intreccioTitolo: 'The Interlace',
     tintaTitolo: 'The Tint',
     percorsoTitolo: 'The path',
-    percorso: 'The real game is the levels: {ponte} in the Bridge and, once you have cleared them all, {torre} more in the Tower and then {arena} in the Arena. Each has its own goal and a number of moves to reach it, and tells you what to do before you start. Later on some levels ask for two at once — three rows and four hundred points, say — and then you need both, with the same moves. Every {attrezziOgni} levels you clear you earn 1 token: with a token you use a tool of your choice among the wheelbarrow, the chalk, the pickaxe and the shelf.',
+    percorso: 'The real game is the levels: {ponte} in the Bridge and, once you have cleared them all, {torre} more in the Tower and then {arena} in the Arena. Each has its own goal and a number of moves to reach it, and tells you what to do before you start. Some levels ask for two goals, and you need both: two at once. Each work has its own surprises: carts and a river in the Bridge, collapses and wind in the Tower, spectators and sand in the Arena. Every {attrezziOgni} levels you clear you earn 1 token: with a token you use a tool of your choice among the wheelbarrow, the chalk, the pickaxe and the shelf.',
     altreModalita: 'There is also free play, which goes on as long as a piece still fits and is only about scoring, and the Daily challenge: one a day, with the same start for everyone.',
   },
   aiuto: {

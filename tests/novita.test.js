@@ -125,3 +125,18 @@ describe('nel motore', () => {
     expect(ospiteDelPezzo({ ...p, uid: 'altro' })).toBe(ospiteDelPezzo(p));
   });
 });
+
+describe('il piccone nel fiume (PO-067)', () => {
+  const scava = (livello, riga) => {
+    const s = createGame({ seed: 7 });
+    const grid = griglia('#........', V, '#........');
+    return scavaCella({ ...s, grid, novita: { ...creaNovita({ tipi: ['fiume'], ogni: 5 }), livello } }, idx(riga, 0));
+  };
+  it('sotto il pelo dell\'acqua la casella scavata si riempie subito', () => {
+    expect(scava(2, 8).grid[idx(8, 0)]).toBe(ACQUA);
+  });
+  it('sopra l\'acqua, o senza acqua, resta vuota', () => {
+    expect(scava(2, 6).grid[idx(6, 0)]).toBe(0);
+    expect(scava(0, 8).grid[idx(8, 0)]).toBe(0);
+  });
+});

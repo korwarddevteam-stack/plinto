@@ -7,6 +7,48 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.1.3] — 24 dicembre 2026 — Tutto si vede, anche sui telefoni piccoli
+
+Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.
+
+### Cambiato
+
+- **La presentazione di un livello sta tutta sopra GIOCA** (PO-065). A 360x640 al livello 61 la regola
+  del fiume finiva nascosta per 87 px e niente lo faceva capire. Le mosse stanno nel fumetto, i due
+  pulsanti sono affiancati fino a 819 px di altezza, il consiglio viene per primo. A 320x568 si scorre
+  ancora.
+- **La griglia torna grande nei livelli con le novità** (PO-066): sui telefoni bassi la riga che dice
+  quando arriva il fiume sta insieme alla Catena. A 360x640 le caselle passano da 23,7 a 27,2 px.
+- **Esempi animati più grandi** dagli 800 px di altezza (PO-067): a 360x800 da 107 a 143 px in 3D. Sotto
+  restano com'erano, perché più grandi spingerebbero le frasi sotto GIOCA. Non seguono ancora la
+  dimensione dei caratteri scelta nel telefono.
+- **Chi non supera un livello legge subito un consiglio** (PO-067), nella schermata della sconfitta:
+  RIPROVA porta dritto alla griglia e quello della presentazione non lo vedeva quasi nessuno.
+- La guida al primo avvio nomina le novità delle tre opere (PO-067).
+
+### Corretto
+
+- Il piccone nei livelli col fiume dice che l'acqua non si toglie: prima il tocco sembrava non preso
+  (PO-067).
+- Una casella svuotata col piccone sotto il livello del fiume restava asciutta fino alla mossa dopo:
+  ora si riempie subito (PO-067).
+
+Trovato dal collaudo della 2.1.1. Controlli: N6, N7 e N8 di `npm run e2e-novita`,
+`tests/novita.test.js`, `tests/aiuto-aggiornato.test.js`; N6, N7, N8 e lo scavo sono rossi senza le
+correzioni.
+
+## [2.1.2] — 24 dicembre 2026 — Chi aggiorna non resta fermo
+
+Solo sito: il pacchetto Android resta il 11917. I livelli superati restano.
+
+### Corretto
+
+- **Un livello lasciato a metà prima della 2.1.0 poteva restare fermo a «Mosse 0»** (PO-064), senza
+  schermata di fine. Succedeva nei 58 livelli nuovi senza novità: la partita vecchia ripartiva dentro
+  il livello rifatto. Ora ricomincia da capo, e chi era già fermo si sblocca da solo aprendo il gioco.
+  Trovato dal collaudo della 2.1.0. Controlli: `tests/livello-a-meta.test.js` e N4 di
+  `npm run e2e-novita`, rossi senza la correzione.
+
 ## [2.1.1] — 24 dicembre 2026 — Istruzioni che si capiscono
 
 Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.
