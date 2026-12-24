@@ -60,7 +60,7 @@ describe('il giocatore dei livelli e uno solo', () => {
 
   it.each([
     ['tools/quadri.mjs'],
-    ['tools/genera-quadri.mjs'],
+    ['tools/genera-livelli.mjs'],
   ])('%s usa il modulo condiviso e non una copia propria', (file) => {
     const sorgente = leggi(file);
     expect(sorgente, `${file}: non importa src/sim/giocatore-quadri.mjs`)

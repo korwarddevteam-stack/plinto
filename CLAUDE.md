@@ -33,8 +33,8 @@ Gli altri script di `package.json` sono singoli controlli o strumenti (`schermat
 src/core/         motore PURO: niente DOM, niente React, niente timer. Riduttore
                   (stato, azione) -> stato; seed riproducibile; lastMove verso il feel
 src/config/       rules.js (costanti di regolamento), quadri.js (mette in fila le opere),
-                  opere/ (100 livelli l'una, GENERATI: ponte e torre da
-                  tools/genera-quadri.mjs, arena da tools/genera-arena.mjs), progetto.js (link e contatti)
+                  opere/ (100 livelli l'una, GENERATI da
+                  tools/genera-livelli.mjs), progetto.js (link e contatti)
 src/state/        hook che avvolgono motore e persistenza (usePartita, useQuadro...)
 src/persistence/  localStorage con prefisso `plinto:` (storage.js e' l'unico accesso)
 src/ui/           componenti e schermate (ui/schermate/), App.jsx e' la radice
@@ -163,14 +163,16 @@ I commenti nel codice e i rapporti scritti prima del 5 dicembre 2026 citano
   dentro un testo si prende dalle regole, non si scrive a mano. Prima di scrivere un
   testo nuovo chiediti: chi lo legge per la prima volta, senza sapere niente del codice,
   capisce che cosa fare?
-- **I cento livelli non si modificano a mano.** `src/config/quadri.js` e' generato: si
-  cambia la ricetta in `tools/genera-quadri.mjs` (atti, tipi, motivi, percentili, margini,
-  bande di riuscita) e si rigenera. Una generazione intera dura ore, quindi si prova prima
-  a vuoto su un tratto: `QUADRI_PROVA=41-58 node tools/genera-quadri.mjs 8` non scrive
-  niente. La difficolta' non e' una speranza: ogni atto ha una BANDA di riuscite del
-  giocatore artificiale (pavimento e soffitto), il generatore ce lo porta dentro togliendo
-  o restituendo mosse, e alla fine stampa la curva che e' uscita davvero. Se la curva
-  risale in un atto, il generatore lo dice: non pubblicare senza averlo guardato.
+- **I trecento livelli non si modificano a mano.** `src/config/opere/*.js` sono generati: si
+  cambia la ricetta in `tools/genera-livelli.mjs` (capitoli, novita', obiettivi, motivi, quota di
+  riuscite) e si rigenera. Un'opera dura una decina di minuti con quattro processori; a vuoto su un
+  tratto: `TRATTO=41-58 node tools/genera-livelli.mjs ponte` non scrive niente. La difficolta' non
+  e' una speranza: il tetto di mosse di ogni livello e' MISURATO, il piu' piccolo che da' al
+  giocatore artificiale la quota di riuscite di quel livello, e la quota scende in linea retta
+  lungo l'opera. Alla fine lo strumento stampa la verifica per capitolo: guardala.
+- **Le novita' delle opere** (PO-059, `src/core/novita.js`): due per opera, regole pure applicate
+  dopo la mossa; ogni livello dice quali ha in `novita.tipi`. Il FILM della mossa sono i passi da
+  far vedere, e lo leggono `src/feel/useFilm.js` (grafica leggera, scritte, suoni) e `tavolo.js` (3D).
   Rigenerare NON azzera l'avanzamento di chi gioca -- i progressi stanno in
   `localStorage` per numero di livello, non per contenuto -- ma i record di mosse gia'
   registrati si riferiscono a livelli diversi, e va scritto nel changelog.

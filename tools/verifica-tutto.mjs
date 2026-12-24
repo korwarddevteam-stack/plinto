@@ -189,7 +189,7 @@ const DECIDE_IL_GIOCO = [
   /^src\/ui\/(Plancia|Tray|Pezzo|Bomba|MiniGriglia|Salvagente|SchermoGioco)\.jsx$/,
   /^src\/ui\/use(Trascinamento|Tastiera)\.js$/,
   /^src\/ui\/schermate\/(AperturaQuadro|FineQuadro|Quadri)\.jsx$/,
-  /^tools\/genera-quadri\.mjs$/,
+  /^tools\/genera-livelli\.mjs$/,
   /^tests\/e2e\/tutti-i-livelli\.mjs$/,
   /^index\.html$/,
   /^vite\.config\.js$/,

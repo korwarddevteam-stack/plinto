@@ -22,7 +22,7 @@ function buchi(grid) {
 
 /** La sequenza che supera il Quadro, calcolata con il motore vero. */
 export function sequenzaVincente(quadro, tentativi = 40) {
-  const gradinata = haGradinata(quadro);
+  const mirata = haGradinata(quadro) || Boolean(quadro.novita);
   const pref = preferenze(quadro);
   for (let prova = 0; prova < tentativi; prova += 1) {
     const rng = createRng(1000 + prova);
@@ -32,9 +32,9 @@ export function sequenzaVincente(quadro, tentativi = 40) {
     while (guardia < (quadro.maxMosse ?? 60)) {
       if (statoQuadro(quadro, partita).finito) break;
       let migliore = null, valore = -1e9;
-      // I gradini vogliono la riga in fondo, non un gruppo qualunque: li' gioca il
-      // giocatore che ha misurato i livelli, che sa dove guardare.
-      if (gradinata) migliore = scegliMossa(partita, pref, rng);
+      // I gradini vogliono la riga in fondo, e i carri una strada: li' gioca il giocatore
+      // che ha misurato i livelli, che sa dove guardare.
+      if (mirata) migliore = scegliMossa(partita, pref, rng);
       else partita.hand.forEach((pezzo, i) => {
         if (!pezzo) return;
         for (const [r, c] of allPlacements(partita.grid, pezzo.shape)) {

@@ -64,7 +64,8 @@ export function testoCartello(partita, t) {
   const parti = [];
   if (haNovita(n, 'spettatori')) {
     const liberi = gradiniPosati(partita.grid) * POSTI_PER_GRADINO - n.seduti;
-    parti.push(liberi > 0 ? c('posti', { n: liberi }) : c('postiZero'));
+    // Con la sabbia la riga deve restare una: a 360 px la frase lunga andava a capo.
+    parti.push(liberi > 0 || n.tipi.length > 1 ? c('posti', { n: Math.max(0, liberi) }) : c('postiZero'));
   }
   if (haNovita(n, 'fiume')) parti.push(conta('fiume'));
   if (haNovita(n, 'vento')) parti.push(`${n.verso > 0 ? '→' : '←'} ${conta(n.verso > 0 ? 'ventoDestra' : 'ventoSinistra')}`);

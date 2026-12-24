@@ -518,7 +518,7 @@ export default {
     attoChiuso: '{nome}: completo',
     attoFatti: 'Tutti i livelli dal {da} al {a}, superati.',
     // Una frase per atto, nell'ordine del percorso. Dice che cosa ha chiesto DAVVERO
-    // quell'atto, e ogni riga viene da come l'atto e' costruito in tools/genera-quadri.mjs
+    // quell'atto, e ogni riga viene da come l'atto e' costruito in tools/genera-livelli.mjs
     // (tipi di obiettivo, motivi della griglia di partenza, mosse concesse, margine di
     // taratura). Non sono complimenti: sono il motivo per cui quei livelli erano diversi
     // dai precedenti, e per cui chiuderli vuol dire qualcosa.

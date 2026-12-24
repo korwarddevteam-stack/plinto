@@ -1,8 +1,8 @@
 /** Le novita' delle opere (PO-059, prototipo): regole pure, e spente se il livello non le chiede. */
 import { describe, it, expect } from 'vitest';
-import { gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, eBomba, coloreDi } from '../src/core/grid.js';
+import { findCompletedGroups, gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, eBomba, coloreDi } from '../src/core/grid.js';
 import { creaNovita, dopoLaMossa, strada, ospiteDelPezzo } from '../src/core/novita.js';
-import { createGame, placePiece, serializeGame, deserializeGame } from '../src/core/engine.js';
+import { createGame, placePiece, scavaCella, serializeGame, deserializeGame } from '../src/core/engine.js';
 import { allPlacements } from '../src/core/grid.js';
 
 const V = '.........';
@@ -67,6 +67,43 @@ describe('gli imprevisti', () => {
     const d = dopoLaMossa(creaNovita({ tipi: ['sabbia'], ogni: 1 }), mossa(griglia(V)));
     expect([...d.grid].filter((v) => v === SABBIA)).toHaveLength(2);
     expect(eBomba(SABBIA)).toBe(false); expect(coloreDi(SABBIA)).toBe(0);
+  });
+});
+
+describe('due novita\' insieme', () => {
+  it('sull\'acqua il carro non passa, e dove c\'e\' acqua non si chiude niente', () => {
+    const g = griglia('####.####'); g[idx(8, 4)] = ACQUA;
+    expect(strada(g, [8, 8])).toBe(null);
+    expect(findCompletedGroups(g)).toEqual([]);
+  });
+  it('quando passa un carro il fiume scende', () => {
+    const n = creaNovita({ tipi: ['carro', 'fiume'], rampe: [[7, 7]], ogni: 5, livello: 1 });
+    const d = dopoLaMossa(n, mossa(griglia('#########', V)));
+    expect(d.novita).toMatchObject({ carri: 1, livello: 0 });
+    expect(d.film.map((p) => p.tipo)).toEqual(['carro', 'sparisce', 'acqua']);
+  });
+  it('se il vento chiude una colonna, la Torre crolla', () => {
+    // Otto caselle della seconda colonna sono piene, la nona ci arriva col vento; il blocco sopra il vuoto cade.
+    const g = griglia(...Array(9).fill(V));
+    for (let r = 0; r < 9; r += 1) g[idx(r, r === 4 ? 0 : 1)] = 2;
+    for (let r = 0; r < 9; r += 1) if (r !== 4) g[idx(r, 2)] = MASSO;
+    g[idx(2, 5)] = 3;
+    const d = dopoLaMossa(creaNovita({ tipi: ['crollo', 'vento'], ogni: 1 }), mossa(g));
+    expect(d.film.map((p) => p.tipo)).toEqual(['vento', 'chiude', 'cade']);
+    expect(d.grid[idx(8, 6)]).toBe(3);
+  });
+  it('lo spettatore del blocco coperto dalla sabbia si siede lo stesso', () => {
+    const n = creaNovita({ tipi: ['spettatori', 'sabbia'], ospiti: [0], ogni: 1 });
+    const prima = griglia('GGGGGGGGG'); const m = mossa(prima);
+    for (let k = 1; k < 40; k += 1) {
+      const d = dopoLaMossa(n, { ...m, mosse: k });
+      expect(d.novita).toMatchObject({ seduti: 1, ospiti: [] });
+    }
+  });
+  it('il piccone porta via anche lo spettatore, e non lo fa sedere', () => {
+    const s = createGame({ seed: 5, now: 0, novita: { tipi: ['spettatori'], ospiti: [40] }, grigliaIniziale: griglia('#........', V, V, V, V) });
+    s.grid[40] = 3;
+    expect(scavaCella(s, 40).novita.ospiti).toEqual([]);
   });
 });
 

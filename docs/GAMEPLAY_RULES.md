@@ -548,7 +548,7 @@ più basso sarebbe la cosa sbagliata.
 
 Perché una soglia bassa non basta: con poche prove non si distingue un livello che si supera
 il 10% delle volte da uno al 40%, e una soglia bassa lascia passare le macine per puro caso.
-La tabella completa delle probabilità è nel commento di `tools/genera-quadri.mjs`.
+La tabella completa delle probabilità era nel commento di `tools/genera-quadri.mjs` (tolto con la PO-059, resta nella storia di git).
 
 ### La banda di difficoltà di ogni atto
 
