@@ -1,6 +1,6 @@
 # PO-054: la nuova era di PLINTO
 
-Valutazione del 24 dicembre 2026. Nessun file del gioco è cambiato.
+Valutazione e sviluppo del 24 dicembre 2026. Il PO ha scelto «Subito tutto in 3D». Non pubblicato.
 
 ## I salvataggi e il cambio di indirizzo
 
@@ -34,3 +34,35 @@ Pagina privata con tre scene Three.js 0.160; le due con la griglia usano il moto
   in 52-154 mosse. Troppo lungo per un livello: servono disegni più piccoli.
 - Fluidità su telefoni veri: Non posso confermarlo. Qui non c'è scheda grafica; la pagina mostra
   le immagini al secondo del telefono che la apre.
+
+## Il gioco in 3D (dopo la scelta)
+
+- Interruttore: `TRE_DIMENSIONI` in `src/ui/tre/supporto.js`. Spento, il gioco è la 1.24.0.
+- `palcoscenico.js`: una tela sola che passa da una schermata all'altra; disegna solo quando
+  qualcosa si muove; se è lento cala i pixel, poi le ombre, poi passa alla grafica leggera.
+- `tavolo.js`: legge dove stanno le caselle vere e ci disegna sotto i blocchi. La camera è
+  decentrata, quindi il piano della griglia non si deforma.
+- `citta.js`: Ponte, Torre e Arena in un posto solo, costruiti coi progressi salvati; una casa
+  ogni tre livelli. È la mappa, lo sfondo della home e della fine del livello.
+- Aiuto aggiornato («Il percorso»), italiano e inglese. Regole e livelli non toccati.
+
+### Controlli
+
+- `npm test`: 741 prove passate, più le 3 nuove di `tests/tre.test.js`.
+- `npm run e2e-tre` (nuovo, nel gate): verde. Rosso con `TRE_DIMENSIONI` spento; rosso con i
+  blocchi spostati di mezza casella (60 problemi); rosso senza i fondi dei testi (15 problemi).
+- Verdi, sulla grafica leggera e senza il carattere Inter: scene, impaginazione, precisione,
+  contrasti, trionfo, quadri, partita, recensione, ripresa, po008, salvataggio, attrezzi,
+  scenografie, home-spiegazione, torre-aperta, arena, po041, geometria, sicurezza,
+  installazione, schermi (tablet, PC, coricato).
+- La build di produzione con la sua politica di sicurezza fa girare il 3D.
+
+### Da sapere
+
+- Un browser senza scheda grafica prende la grafica leggera, quindi il gate prova soprattutto
+  quella; il 3D lo prova solo `e2e-tre`.
+- In Chromium senza scheda `failIfMajorPerformanceCaveat` non basta: si guarda anche il nome
+  della scheda.
+- Fluidità e batteria su telefoni veri: Non posso confermarlo.
+- Il gate completo non è stato eseguito. Mancano numero di versione e voce nel changelog: si
+  fanno al rilascio, dopo il parere del PO.
