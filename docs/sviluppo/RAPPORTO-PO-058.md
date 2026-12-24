@@ -47,9 +47,9 @@ le mosse concesse, livelli 1, 2 e 3 di ogni novità:
 
 - Sono livelli di prova, non tarati: la salita non è regolare (vento e fiume, terzo livello).
 - Tutti si possono vincere. Che siano divertenti: Non posso confermarlo, lo dice chi li prova.
-- Giocato in Chromium il primo livello di ogni novità, 390x844 (il crollo anche a 360x640): vinti
+- Giocato in Chromium il primo livello di ogni novità, 390x844 (il crollo a 360x640): vinti
   tutti, nessun errore. Fluidità su telefoni veri: Non posso confermarlo.
-- `npm test`: 756 prove verdi, 12 nuove in `tests/novita.test.js`. Il gate non è stato eseguito.
+- `npm test`: 756 prove verdi, 11 nuove in `tests/novita.test.js`. Il gate non è stato eseguito.
 
 ## Se si sceglie, che cosa manca
 
