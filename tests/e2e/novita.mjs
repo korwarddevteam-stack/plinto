@@ -62,8 +62,9 @@ async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', p
   const contesto = await browser.newContext({ viewport: { width: w, height: h }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  // I dati si scrivono da una pagina SENZA gioco: dal gioco, sotto carico, il suo primo salvataggio
+  // arrivava dopo e li cancellava, e si apriva la guida al primo avvio invece della home.
+  await page.goto(new URL('privacy.html', INDIRIZZO).href, { waitUntil: 'domcontentloaded' });
   await page.evaluate(({ n: num, l, g, p, tent, anim }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
@@ -75,6 +76,8 @@ async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', p
     window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
     if (p) window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(p));
   }, { n, l: lingua, g: grafica, p: partita, tent: tentativi, anim: animazioni });
+  // Da qui, perche' la pagina della privacy cerca una /favicon.ico che non c'e': non e' del gioco.
+  page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.pl-home__menu');
   await page.getByRole('button', { name: new RegExp(`(Livello|Level) ${n}\\b`) }).first().click();
@@ -473,7 +476,7 @@ console.log('N9. Ogni passo della guida si legge senza scorrere...');
 await Promise.all(['3d', 'leggera'].flatMap((grafica) => ['it', 'en'].map(async (lingua) => {
   const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await page.goto(new URL('privacy.html', INDIRIZZO).href, { waitUntil: 'domcontentloaded' });
   await page.evaluate(({ g, l }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: false, lingua: l, animazioni: false, grafica: g }));

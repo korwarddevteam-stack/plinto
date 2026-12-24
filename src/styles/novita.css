@@ -149,9 +149,10 @@
 /* Riaprendo un livello perso il consiglio spingeva le regole sotto GIOCA (PO-068). Dove lo spazio
    manca si legge nella schermata della sconfitta, che c'e' appena stata. */
 @media (max-height: 819px) { .pl-apertura__consiglio { display: none; } }
-/* Schermo basso: la sconfitta con Plinto piu' piccolo, e la guida con Plinto accanto al nome (PO-068). */
+/* Telefono basso: la sconfitta con Plinto piu' piccolo. Sul PC resta di 92: e2e-schermi lo controlla. */
+@media (max-height: 719px) and (max-width: 599px) { .pl-fine__plinto .pl-plinto { width: 60px; height: auto; } }
+/* Schermo basso: la guida con Plinto accanto al nome (PO-068). */
 @media (max-height: 719px) {
-  .pl-fine__plinto .pl-plinto { width: 60px; height: auto; }
   .pl-guida .pl-intro__testata, .pl-tre .pl-guida .pl-intro__testata { grid-auto-flow: column; justify-content: center; gap: 10px; margin-bottom: 10px; }
   .pl-guida .pl-intro__testata .pl-plinto { width: 46px; height: auto; }
   .pl-guida .pl-intro__regole, .pl-tre .pl-guida .pl-intro__regole { gap: 10px; margin-bottom: 12px; }
