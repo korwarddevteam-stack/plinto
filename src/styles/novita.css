@@ -1,4 +1,4 @@
-/* Le novita' delle opere (PO-059): i segni nella grafica leggera, la riga sopra la griglia e la
+/* Le novita' delle opere (PO-058): i segni nella grafica leggera, la riga sopra la griglia e la
    scritta grande. In 3D i segni li disegna la tela (src/ui/tre/tavolo.js). */
 
 .pl-blocco--acqua, .pl-blocco--sabbia { box-shadow: none; }

@@ -402,7 +402,7 @@ export function caccia(partite, seme) {
       giocate += 1;
     }
   }
-  // Le novita' delle opere (PO-059), sole e a coppie, su una griglia vuota e su una con i massi.
+  // Le novita' delle opere (PO-058), sole e a coppie, su una griglia vuota e su una con i massi.
   const gradini = [{ tipo: 'gradini', quanti: 9 }]; const gruppi = [{ tipo: 'gruppi', quanti: 40 }];
   const prove = [
     [{ tipi: ['carro'], rampe: [[4, 4], [6, 2]] }, gruppi], [{ tipi: ['fiume'], ogni: 2, livello: 1 }, gruppi],

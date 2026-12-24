@@ -1,4 +1,4 @@
-/** La prova giocabile delle novita' (PO-059): si sceglie una novita', si giocano tre livelli. */
+/** La prova giocabile delle novita' (PO-058): si sceglie una novita', si giocano tre livelli. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/styles/app.css';

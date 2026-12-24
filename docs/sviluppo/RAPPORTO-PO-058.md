@@ -1,4 +1,4 @@
-# PO-059: una novità di gioco per ogni opera
+# PO-058: una novità di gioco per ogni opera
 
 24 dicembre 2026. Il PO ha scelto **«A+B»**: tutte e due le novità in ogni opera. I 300 livelli
 sono rifatti sul ramo; **niente è pubblicato**: aspetta la prova del PO, poi il gate intero.

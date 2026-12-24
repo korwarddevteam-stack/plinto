@@ -1,5 +1,5 @@
 /**
- * Le due novita' di ogni opera (PO-059) nel gioco vero.
+ * Le due novita' di ogni opera (PO-058) nel gioco vero.
  *
  *  N1  Un livello per opera con tutte e due le novita', vinto col mouse nella grafica leggera e
  *      in 3D: dopo ogni mossa la griglia che il giocatore vede e' quella del motore, casella per

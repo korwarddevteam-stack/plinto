@@ -34,7 +34,7 @@ const intervallo = (da, a) => Array.from({ length: a - da + 1 }, (_, i) => da + 
 describe('i livelli pubblicati non cambiano', () => {
   // Fino alla 2.0.1 qui c'erano le impronte dei livelli della 1.19.4, 1.22.0 e 1.23.0. Con le novita'
   // delle opere i trecento livelli si sono rifatti: scelta del proprietario, «A+B», 24 dicembre 2026
-  // (PO-059). Da qui in avanti vale la regola di sempre: se un'impronta cambia, si rimettono i
+  // (PO-058). Da qui in avanti vale la regola di sempre: se un'impronta cambia, si rimettono i
   // livelli com'erano, non si aggiorna il numero.
   it.each([
     ['ponte', ponte, '4a77d80271d0b6499f1448ea59b38d4fb5c6d2b5777aa090acd4ea218208ab4a'],
@@ -55,7 +55,7 @@ describe('i livelli pubblicati non cambiano', () => {
   });
 });
 
-describe('le novita\' delle opere (PO-059)', () => {
+describe('le novita\' delle opere (PO-058)', () => {
   const SUE = { ponte: ['carro', 'fiume'], torre: ['crollo', 'vento'], arena: ['spettatori', 'sabbia'] };
   const opere = Object.entries({ ponte, torre, arena });
   const di = (q) => q.novita?.tipi ?? [];
@@ -147,7 +147,7 @@ describe('le opere in fila', () => {
 
   it('nella Torre ogni livello senza crollo ha massi, e nessuna griglia parte con un gruppo chiuso o fatto solo di massi', () => {
     for (const q of torre.QUADRI) {
-      // Dove c'e' il crollo la Torre parte dalle macerie: i massi ci sono solo in alcune (PO-059).
+      // Dove c'e' il crollo la Torre parte dalle macerie: i massi ci sono solo in alcune (PO-058).
       if (!q.novita?.tipi.includes('crollo')) expect(q.griglia, `livello ${q.numero}`).toContain('M');
       const g = gridFromString(q.griglia, 3);
       expect(findCompletedGroups(g), `livello ${q.numero}`).toEqual([]);

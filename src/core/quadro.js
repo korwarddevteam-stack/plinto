@@ -70,7 +70,7 @@ export const OBIETTIVI = {
   sopravvivi: { progresso: (s) => s.stats.moves },
   // L'Arena: quanto e' alta la gradinata, letto dalla griglia.
   gradini:    { progresso: (s) => gradiniPosati(s.grid) },
-  // Le novita' delle opere (PO-059).
+  // Le novita' delle opere (PO-058).
   carri:      { progresso: (s) => s.novita?.carri ?? 0 },
   crolli:     { progresso: (s) => s.novita?.crolli ?? 0 },
   spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },
@@ -84,7 +84,7 @@ export function haGradinata(quadro) {
 /**
  * Il seme di un Quadro dipende solo dal livello: stesso quadro, stesso problema. `mazzo` e' un altro
  * ordine dei pezzi per lo stesso numero: lo sceglie il generatore quando con quello di prima il
- * livello viene impossibile (PO-059: nell'Arena capitava a trenta livelli su cento).
+ * livello viene impossibile (PO-058: nell'Arena capitava a trenta livelli su cento).
  */
 export function semeDelQuadro(numero, mazzo = 0) {
   return seedFromString(`plinto-quadro-${numero}${mazzo ? `-${mazzo}` : ''}`);

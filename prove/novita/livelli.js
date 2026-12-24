@@ -1,4 +1,4 @@
-/** I livelli della prova giocabile (PO-059). Le mosse vengono da `node prove/novita/misura.mjs`. */
+/** I livelli della prova giocabile (PO-058). Le mosse vengono da `node prove/novita/misura.mjs`. */
 import { OBIETTIVI } from '../../src/core/quadro.js';
 
 Object.assign(OBIETTIVI, {

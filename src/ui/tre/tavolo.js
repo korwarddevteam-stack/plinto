@@ -26,7 +26,7 @@ const SCHEGGE = 620;
 const CADUTA = 0.28;
 const BIANCO = new Color('#fff');
 const ROSSO = new Color('#ff2d46');
-/** Prototipo PO-059: il fiume sotto il Ponte, le teste degli spettatori. */
+/** Prototipo PO-058: il fiume sotto il Ponte, le teste degli spettatori. */
 const FIUME = { chiaro: '#7fd0f5', scuro: '#66c0ec', fondo: '#3f9bd6', rampa: '#ffb84d' };
 const PELLE = ['#ffd8b0', '#f0b27e', '#a86f48', '#ffe0c4'].map((x) => new Color(x));
 const CAPELLI = ['#5a3216', '#1d1a22', '#c9502a', '#e8b93a', '#7a4a9a'].map((x) => new Color(x));

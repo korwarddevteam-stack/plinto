@@ -1,5 +1,5 @@
 /**
- * Le novita' delle opere (PO-059): due regole in piu' per ogni opera, applicate DOPO la mossa di
+ * Le novita' delle opere (PO-058): due regole in piu' per ogni opera, applicate DOPO la mossa di
  * sempre. Le accende il livello (`quadro.novita`): senza, il motore non passa mai di qui.
  *
  * In uno stesso livello ne possono stare due insieme (`tipi`). L'ordine e' fisso, e a schermo si

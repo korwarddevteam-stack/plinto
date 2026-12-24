@@ -170,7 +170,7 @@ I commenti nel codice e i rapporti scritti prima del 5 dicembre 2026 citano
   e' una speranza: il tetto di mosse di ogni livello e' MISURATO, il piu' piccolo che da' al
   giocatore artificiale la quota di riuscite di quel livello, e la quota scende in linea retta
   lungo l'opera. Alla fine lo strumento stampa la verifica per capitolo: guardala.
-- **Le novita' delle opere** (PO-059, `src/core/novita.js`): due per opera, regole pure applicate
+- **Le novita' delle opere** (PO-058, `src/core/novita.js`): due per opera, regole pure applicate
   dopo la mossa; ogni livello dice quali ha in `novita.tipi`. Il FILM della mossa sono i passi da
   far vedere, e lo leggono `src/feel/useFilm.js` (grafica leggera, scritte, suoni) e `tavolo.js` (3D).
   Rigenerare NON azzera l'avanzamento di chi gioca -- i progressi stanno in
