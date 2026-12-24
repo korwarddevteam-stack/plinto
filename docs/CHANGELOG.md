@@ -18,6 +18,8 @@ Solo sito: il pacchetto Android resta il 11917. I progressi restano tutti.
   elenco dei livelli e risultati erano rimasti col disegno di prima: ora hanno fogli crema col bordo
   blu, pulsanti spessi e disegni a colori. Plinto porta sempre il casco, i gettoni sono monete, e su
   tablet e PC anche lo sfondo attorno è del cantiere. La grafica leggera è rimasta com'era.
+- L'immagine che appare quando si condivide il link del sito mostra il gioco in 3D (PO-060): diceva
+  ancora «200 livelli».
 
 ### Corretto
 
