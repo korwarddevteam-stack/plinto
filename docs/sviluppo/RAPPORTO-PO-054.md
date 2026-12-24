@@ -94,4 +94,7 @@ Gemme; il codice degli altri due è nel commit 411f17a) e ha scelto **Cantiere**
 - `npm run e2e-tre` verde; rosso con Plinto sempre in moto e obiettivi doppi grandi (2 problemi),
   blocchi spostati di mezza casella (97), carte trasparenti (67).
 - Verdi anche: test (746), e2e, quadri, scene, trionfo, arena, attrezzi, salvataggio, contrasti,
-  impaginazione. **Il gate intero non è ancora girato.** La fluidità sul telefono va riconfermata.
+  impaginazione. Gate intero
+  sul commit 0a0841c: 40 comandi su 40 verdi, compresi i 300 livelli giocati nell'app.
+- Simboli da cantiere sui blocchi, su richiesta del PO: cono, martello, ingranaggio, casco, mattoni,
+  chiave inglese.

@@ -50,8 +50,12 @@ const CACHE = `plinto-${VERSIONE}`;
  * il gioco e provava ad aprirlo in aereo trovava una pagina bianca. Trovato da questo
  * scenario, non a mente: e' esattamente il genere di dettaglio che sembra funzionare
  * finche' non si stacca davvero la rete.
+ *
+ * Il documento sta sotto './' e non sotto './index.html': Cloudflare Pages rimanda il secondo
+ * al primo, e una risposta passata da un rimando il browser la rifiuta come pagina. Chi apriva
+ * il gioco una volta sola con la rete, poi senza rete non lo apriva piu'.
  */
-const GUSCIO = ['./', './index.html', './manifest.webmanifest', './icon.svg', /* PRECARICA */];
+const GUSCIO = ['./', './manifest.webmanifest', './icon.svg', /* PRECARICA */];
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil((async () => {
@@ -83,11 +87,14 @@ self.addEventListener('fetch', (evento) => {
     evento.respondWith((async () => {
       try {
         const risposta = await fetch(richiesta);
-        const cache = await caches.open(CACHE);
-        cache.put('./index.html', risposta.clone());
+        // Si tiene solo il gioco: non una pagina d'errore, un rimando o la pagina della privacy.
+        if (risposta.ok && !risposta.redirected && new URL(richiesta.url).pathname === new URL('./', self.location.href).pathname) {
+          const cache = await caches.open(CACHE);
+          cache.put('./', risposta.clone());
+        }
         return risposta;
       } catch {
-        return (await caches.match('./index.html')) ?? Response.error();
+        return (await caches.match('./')) ?? Response.error();
       }
     })());
     return;
