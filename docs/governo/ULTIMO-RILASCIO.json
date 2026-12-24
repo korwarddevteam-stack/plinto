@@ -1,19 +1,19 @@
 {
-  "versione": "1.24.0",
+  "versione": "1.24.1",
   "data": "2026-12-24",
-  "commit_su_main": "85793f7",
-  "bundle_servito": "assets/index-DODNBG8k.js",
+  "commit_su_main": "71c96d8",
+  "bundle_servito": "assets/index-CyDW4DwN.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "1.24.0",
+    "versionName_nel_repo": "1.24.1",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-24T10:55Z",
+  "verificato_il": "2026-12-24T11:37Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages, API: ultimo deployment di produzione 55dee140, stato success, commit 85793f7",
-    "https://plinto-ccl.pages.dev/ letta da fuori: serve assets/index-DODNBG8k.js, identico alla build locale, con dentro \"1.24.0\"; aperto col browser: scena presente, nessun errore",
-    "Controlli del gate eseguiti a pezzi, vedi docs/sviluppo/RAPPORTO-PO-051.md",
-    "CI del merge: run 51569738005, in corso al momento della scrittura"
+    "Cloudflare Pages, API: ultimo deployment di produzione d7af4f45, stato success, commit 71c96d8",
+    "https://plinto-ccl.pages.dev/ letta da fuori: serve assets/index-CyDW4DwN.js, identico alla build locale, con dentro \"1.24.1\"; e2e-scene verde contro il sito",
+    "Controlli del gate eseguiti a pezzi con Liberation Sans, il carattere della CI; i 300 livelli li rigioca la CI",
+    "CI del merge: run 51576742464, verde; quella della 1.24.0, run 51569738005, verde"
   ],
-  "prossima_versione": "si decide al rilascio: 1.24.1 per sole correzioni, 1.25.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
+  "prossima_versione": "si decide al rilascio: 1.24.2 per sole correzioni, 1.25.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
 }
