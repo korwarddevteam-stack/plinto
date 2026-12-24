@@ -12,6 +12,9 @@
  * perche' due grammatiche grafiche nella stessa app si notano subito e non aggiungono
  * niente.
  */
+import { useGrafica3D } from './tre/supporto.js';
+import { IconaCantiere } from './IconeCantiere.jsx';
+
 const COMUNI = {
   width: 20,
   height: 20,
@@ -25,7 +28,7 @@ const COMUNI = {
 };
 
 /** Come si gioca: un libretto aperto. */
-export function IconaAiuto() {
+function IconaAiutoAFilo() {
   return (
     <svg {...COMUNI}>
       <path d="M3.5 5.5h6a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2h-6.5z" />
@@ -35,7 +38,7 @@ export function IconaAiuto() {
 }
 
 /** Statistiche: tre colonne di altezza diversa. */
-export function IconaStatistiche() {
+function IconaStatisticheAFilo() {
   return (
     <svg {...COMUNI}>
       <path d="M5 19.5v-6" />
@@ -46,7 +49,7 @@ export function IconaStatistiche() {
 }
 
 /** Profilo di gioco: la mappa degli appoggi, cioe' una griglia con una casella accesa. */
-export function IconaProfilo() {
+function IconaProfiloAFilo() {
   return (
     <svg {...COMUNI}>
       <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -57,7 +60,7 @@ export function IconaProfilo() {
 }
 
 /** Impostazioni: due cursori. */
-export function IconaImpostazioni() {
+function IconaImpostazioniAFilo() {
   return (
     <svg {...COMUNI}>
       <path d="M4 8.5h16M4 15.5h16" />
@@ -68,7 +71,7 @@ export function IconaImpostazioni() {
 }
 
 /** Info: la i nel cerchio. */
-export function IconaInfo() {
+function IconaInfoAFilo() {
   return (
     <svg {...COMUNI}>
       <circle cx="12" cy="12" r="8.2" />
@@ -79,7 +82,7 @@ export function IconaInfo() {
 }
 
 /** Recensisci: un cuore (scelto dal proprietario al posto della stella). */
-export function IconaCuore() {
+function IconaCuoreAFilo() {
   return (
     <svg {...COMUNI}>
       <path d="M12 19.5s-7.2-4.4-7.2-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.2 2.3c0 5.2-7.2 9.6-7.2 9.6z" />
@@ -88,7 +91,7 @@ export function IconaCuore() {
 }
 
 /** Scarica l'app: la freccia verso il basso sul vassoio. */
-export function IconaScarica() {
+function IconaScaricaAFilo() {
   return (
     <svg {...COMUNI}>
       <path d="M12 4.5v10" />
@@ -97,3 +100,17 @@ export function IconaScarica() {
     </svg>
   );
 }
+
+/** In 3D le stesse voci hanno il disegno a colori: qui si sceglie quale dei due. */
+function colorata(nome, AFilo) {
+  return function IconaDelMenu() {
+    return useGrafica3D() ? <IconaCantiere nome={nome} /> : <AFilo />;
+  };
+}
+export const IconaAiuto = colorata('aiuto', IconaAiutoAFilo);
+export const IconaStatistiche = colorata('statistiche', IconaStatisticheAFilo);
+export const IconaProfilo = colorata('profilo', IconaProfiloAFilo);
+export const IconaImpostazioni = colorata('impostazioni', IconaImpostazioniAFilo);
+export const IconaInfo = colorata('info', IconaInfoAFilo);
+export const IconaCuore = colorata('cuore', IconaCuoreAFilo);
+export const IconaScarica = colorata('scarica', IconaScaricaAFilo);

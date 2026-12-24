@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Pagina } from './Pagina.jsx';
+import { Foglio, Pagina } from './Pagina.jsx';
 import { numero } from '../../i18n/formato.js';
 import {
   PRIMA_SFIDA, giornoDiOggi, meseDi, mesePiu, settimaneDelMese, tipoDiGiorno, meseHaSfide,
@@ -98,8 +98,11 @@ export function SchermoArchivio({ onIndietro, onApri, t }) {
 
   return (
     <Pagina titolo={t('archivio.titolo')} onIndietro={onIndietro} t={t}>
-      <p className="pl-testo">{t('archivio.spiegazione')}</p>
+      <Foglio>
+        <p className="pl-testo">{t('archivio.spiegazione')}</p>
+      </Foglio>
 
+      <Foglio className="pl-foglio--calendario">
       <div className="pl-archivio__navigazione">
         <button
           type="button"
@@ -207,6 +210,8 @@ export function SchermoArchivio({ onIndietro, onApri, t }) {
           ))}
         </tbody>
       </table>
+      </Foglio>
+      <Foglio>
 
       <p className="pl-nota">
         {t('archivio.riepilogo')
@@ -215,6 +220,7 @@ export function SchermoArchivio({ onIndietro, onApri, t }) {
       </p>
       <p className="pl-nota">{t('archivio.orologio')}</p>
       <p className="pl-nota">{t('archivio.daQuando').replace('{giorno}', PRIMA_SFIDA)}</p>
+      </Foglio>
     </Pagina>
   );
 }

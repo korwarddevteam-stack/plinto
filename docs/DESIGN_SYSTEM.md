@@ -474,6 +474,22 @@ divergere in silenzio. I PNG in `public/icone/` si rigenerano dall'SVG con `npm 
 `--pl-ink`, e `index.html` ripete lo stesso valore nel meta `theme-color`. Nessuno dei tre
 cambia quando il giocatore sceglie il tema chiaro.
 
+### Lo stile Cantiere (grafica in 3D)
+
+Con la grafica in 3D (`.pl-tre`) ogni schermata, non solo la partita, usa quattro pezzi e basta
+(PO-061, `src/styles/cantiere.css` e `src/styles/cantiere-pagine.css`):
+
+| Pezzo | Com'è fatto | Dove |
+| --- | --- | --- |
+| Foglio | carta crema, bordo blu di 3 px, spessore sotto (`--foglio`) | finestre, elenchi, testi, risultati |
+| Lama | titolo bianco sulla striscia blu, in cima al foglio (`--lama-fondo`) | ogni titolo di foglio |
+| Pulsante | verde per andare avanti o restare al sicuro, blu per il resto, crema per tornare, rosso se cancella | tutti i pulsanti |
+| Segno | disegno a colori col contorno blu (`src/ui/IconeCantiere.jsx`), mai icone a filo | attrezzi, menu, premi |
+
+`npm run e2e-omogenea` apre 52 schermate e fallisce se un riquadro non ha il bordo, un pulsante è
+liscio, un'icona è a filo o un testo non si legge. Una schermata nuova va aggiunta lì. La grafica
+leggera non cambia: niente di tutto questo vale senza `.pl-tre`.
+
 ## 8. Regole del sistema
 
 Da rispettare quando si aggiunge interfaccia.
