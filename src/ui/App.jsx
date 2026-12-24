@@ -25,6 +25,8 @@ import { SchermoFineQuadro } from './schermate/FineQuadro.jsx';
 import { SchermoTrionfo } from './schermate/Trionfo.jsx';
 import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
+import { vuole3D, ricordaLenta } from './tre/supporto.js';
+import { alGuasto } from './Tre.jsx';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { useQuadro } from '../state/useQuadro.js';
@@ -253,6 +255,21 @@ export function App() {
   );
 
   const quadri = useQuadro();
+  // Il 3D (PO-054). Se si rompe o non sta dietro si passa alla grafica leggera senza fermare
+  // la partita: la griglia vera e' sempre rimasta li' sotto. Solo la lentezza si ricorda.
+  const [senza3D, setSenza3D] = useState(false);
+  useEffect(() => {
+    alGuasto((perche) => {
+      if (perche === 'lento') {
+        // Chi ha scelto «3D» di persona se lo tiene anche lento.
+        if (impostazioni.grafica === '3d') return;
+        ricordaLenta();
+      }
+      setSenza3D(true);
+    });
+  }, [impostazioni.grafica]);
+  useEffect(() => { setSenza3D(false); }, [impostazioni.grafica]);
+  const tre = useMemo(() => !senza3D && vuole3D(impostazioni.grafica), [senza3D, impostazioni.grafica]);
   // La scheda guardata nella mappa: il mondo dietro alla mappa e' quello, non quello in cui
   // si sta giocando.
   const [operaGuardata, setOperaGuardata] = useState(null);
@@ -266,9 +283,10 @@ export function App() {
       superati: superatiNellOpera(operaDelMondo),
       totale: livelliDellOpera(operaDelMondo),
       conOpera: schermata === 'quadro' || schermata === 'gioco',
+      tre,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [operaDelMondo, quadriFatti, quadri.esito, schermata],
+    [operaDelMondo, quadriFatti, quadri.esito, schermata, tre],
   );
   /**
    * La domanda prima di perdere una partita a meta' (PO-008): `{ titolo, testo,

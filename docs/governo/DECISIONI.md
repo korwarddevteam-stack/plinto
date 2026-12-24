@@ -220,6 +220,14 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-23 | PO | PO-049 | Collaudi massivi da giocatore, poi l'Arena si pubblica. | «Fai collaudi massivi da player e pubblica» |
 | 2026-12-24 | figlia | PO-049 | Dopo un tocco sulla griglia il click non parte più (`GRIGLIA_SENZA_CLICK`). | Il pezzo appoggiato in fondo tornava indietro da solo. `npm run annulla`: acceso 0, spento 1 |
 | 2026-12-24 | figlia | PO-049 | `e2e-quadri` e `recensione`: rossi nel container coi suoi caratteri, verdi senza il carattere Inter. Si tiene la seconda misura. | Il container sostituisce i caratteri di sistema con Inter (`/etc/fonts/conf.d/56-prefer-inter.conf`), che i telefoni non usano. Con Roboto `e2e-quadri` è verde; `recensione` sfora di 1 px a 360x640: voce PO-050 |
+| 2026-12-24 | PO | PO-054 | Griglia e città in 3D escono insieme. I progressi restano. Il mosaico non è in questa scelta. | Scelta sulla scheda: «Subito tutto in 3D» |
+| 2026-12-24 | figlia | PO-054 | La griglia HTML resta, trasparente, e sente il dito; il 3D disegna soltanto. | Precisione, tastiera e lettori di schermo restano quelli di sempre: niente da ritarare |
+| 2026-12-24 | figlia | PO-054 | Dipendenza nuova `three` 0.187.0, scaricata solo da chi usa il 3D. | Dichiarata al PO dopo la scelta; 154 kB compressi, in un file a parte |
+| 2026-12-24 | PO | PO-054 | Stile «Cantiere» per la nuova era: pieno giorno, un simbolo per colore, testata con Plinto vivo. | Scelto sulla scheda dopo averne provati tre (Cantiere, Plinti, Gemme) |
+| 2026-12-24 | PO | PO-054 | I simboli sui blocchi vengono dal cantiere: cono, martello, ingranaggio, casco, mattoni, chiave inglese. | «I simboli devono essere correlati ai cantieri» |
+| 2026-12-24 | PO | PO-054 | «Sì, pubblica», alle 13:45. | Scelta sulla scheda «Prova il gioco intero in stile Cantiere: lo pubblico?» |
+| 2026-12-24 | figlia | PO-054 | Nel 3D i prossimi tre pezzi hanno il loro colore: prima erano sagome grigie. La grafica leggera resta com'era. | «La grafica dei pezzi in coda non è molto carina»; il colore c'è davvero, conta per la Tinta |
+| 2026-12-24 | figlia | PO-054 | Senza scheda grafica, o se il 3D va lento, il gioco passa da solo alla grafica leggera (quella della 1.24.0). Nelle impostazioni: Automatica, 3D, Leggera. | Un telefono lento deve poter giocare come prima |
 | 2026-12-24 | PO | PO-051 | Grafica nuova in tutto il gioco. | «spingi tanto sulla grafica!», poi «tutto il gioco intendo» |
 | 2026-12-24 | PO | PO-051 | «Pubblica (1.24.0)», alle 10:55. | Scelta sulla scheda «Pubblico la grafica nuova con i tre mondi?» |
 | 2026-12-24 | figlia | PO-053 | La correzione della scheda dell'Arena entra nella 1.24.0, non in una versione a parte. | Il rosso della CI della 1.23.0 si ripeteva uguale sul ramo con Liberation Sans |

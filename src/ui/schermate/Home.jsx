@@ -1,5 +1,7 @@
 import { Logo } from '../Logo.jsx';
 import { Scena, SCENE_DELLE_OPERE } from '../Scena.jsx';
+import { Citta } from '../Tre.jsx';
+import { useGrafica3D } from '../tre/supporto.js';
 import { numero } from '../../i18n/formato.js';
 import {
   IconaAiuto, IconaStatistiche, IconaProfilo, IconaImpostazioni, IconaInfo,
@@ -160,6 +162,7 @@ export function SchermoHome({
   livelloCorrente, operaCorrente = 'ponte', livelloInSospeso = null, versione, animazioni = true,
   onGioca, onRiprendi, onSfida, onArchivio, onQuadri, onGiocaLivello, onVai, onSostieni, t,
 }) {
+  const tre = useGrafica3D();
   // Con piu' di un'opera il numero da solo non dice di che cosa: "12 di 100" puo' essere
   // il Ponte o la Torre. Il nome dell'opera viene prima.
   const progressoTesto = `${t(`opere.${operaCorrente}`)}: ${t('quadri.avanzamento')
@@ -185,10 +188,12 @@ export function SchermoHome({
       : (sfidaDaFare && NOME_SFIDA_CON_GIOCA ? `${etichettaSfida}, ${t('home.giocaSfida')}` : etichettaSfida);
 
   return (
-    <div className={`pl-screen pl-home${HOME_BASSA_COMPATTA ? ' pl-home--compatta' : ''}${PILLOLE_STESSA_MISURA ? ' pl-home--pillole-uguali' : ''}`}>
+    <div className={`pl-screen pl-home${HOME_BASSA_COMPATTA ? ' pl-home--compatta' : ''}${PILLOLE_STESSA_MISURA ? ' pl-home--pillole-uguali' : ''}${tre ? ' pl-home--tre' : ''}`}>
       {/* L'opera che si sta costruendo, con dentro il proprio avanzamento. Prende solo lo
           spazio che avanza sopra il marchio: sui telefoni bassi non c'e'. */}
-      {SCENE_DELLE_OPERE ? (
+      {tre ? (
+        <Citta opera={operaCorrente} centro={0.62} animazioni={animazioni} className="pl-citta--home" />
+      ) : SCENE_DELLE_OPERE ? (
         <Scena opera={operaCorrente} superati={quadriFatti} totale={quadriTotali}
                animazioni={animazioni} className="pl-home__scena" />
       ) : null}

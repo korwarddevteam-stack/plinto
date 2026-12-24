@@ -12,7 +12,8 @@ una **Trusted Web Activity** senza codice nativo. E' **pubblico su Google Play d
 ## Stack
 - React 18 + Vite 5, JSX puro, ESM (`"type": "module"`). **Niente TypeScript.**
 - Nessun router, nessuna libreria di stato, nessun CSS framework, **nessun linter**.
-- Dipendenze di produzione: solo `react` e `react-dom`. Non aggiungerne senza discuterne.
+- Dipendenze di produzione: solo `react`, `react-dom` e `three` (dal 24 dicembre 2026, PO-054:
+  si carica con `import()` solo se la grafica e' in 3D). Non aggiungerne senza discuterne.
 - Test: Vitest (unitari) e Playwright con Chromium (browser). Node 20+; la CI usa 22.
 
 ## Comandi
@@ -37,6 +38,9 @@ src/config/       rules.js (costanti di regolamento), quadri.js (mette in fila l
 src/state/        hook che avvolgono motore e persistenza (usePartita, useQuadro...)
 src/persistence/  localStorage con prefisso `plinto:` (storage.js e' l'unico accesso)
 src/ui/           componenti e schermate (ui/schermate/), App.jsx e' la radice
+src/ui/tre/       il 3D: supporto.js (interruttore), palcoscenico.js (la tela), tavolo.js (la
+                  griglia), citta.js (la mappa). DISEGNA SOLTANTO: tocchi, tastiera e lettori
+                  di schermo restano della griglia HTML, trasparente, che sta sopra
 src/feel/ audio/  effetti, particelle, vibrazione, audio sintetizzato (nessun file audio)
 src/i18n/         it.js, en.js: parita' di chiavi sotto test
 src/styles/       tokens.css (design system, contrasti misurati) + app.css

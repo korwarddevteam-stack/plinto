@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Plinto } from '../Plinto.jsx';
 import { Scena } from '../Scena.jsx';
+import { Citta } from '../Tre.jsx';
+import { useGrafica3D } from '../tre/supporto.js';
 import { OPERE } from '../../config/quadri.js';
 import { CondividiTrionfo } from '../Condividi.jsx';
 import { InvitoRecensione } from '../Recensisci.jsx';
@@ -70,10 +72,14 @@ export function SchermoTrionfo({
   riepilogo, opera = OPERE[0], successiva = null, animazioni = true,
   onElenco, onLibera, onSuccessiva, onMostrata, t,
 }) {
+  const tre = useGrafica3D();
   // Chi la vede ha gia' saputo che l'opera dopo e' aperta (App.jsx, AVVISO_TORRE).
   useEffect(() => { onMostrata?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className={`pl-screen pl-trionfo${TRIONFO_CORICATO ? ' pl-trionfo--coricabile' : ''}`}>
+    <div className={`pl-screen pl-trionfo${TRIONFO_CORICATO ? ' pl-trionfo--coricabile' : ''}${tre ? ' pl-trionfo--tre' : ''}`}>
+      {tre ? (
+        <Citta opera={opera.id} vinto centro={0.45} animazioni={animazioni} className="pl-citta--fine" />
+      ) : null}
       {animazioni ? (
         <div className="pl-pioggia" aria-hidden="true">
           {PIOGGIA.map((b, i) => (
@@ -94,8 +100,10 @@ export function SchermoTrionfo({
       ) : null}
 
       <div className="pl-scroll pl-trionfo__dentro">
-        <Scena opera={opera.id} superati={riepilogo.totale} totale={riepilogo.totale}
-               animazioni={animazioni} className="pl-trionfo__scena" />
+        {tre ? null : (
+          <Scena opera={opera.id} superati={riepilogo.totale} totale={riepilogo.totale}
+                 animazioni={animazioni} className="pl-trionfo__scena" />
+        )}
         <div className={`pl-trionfo__plinto ${animazioni ? 'pl-festa' : ''}`}>
           <Plinto espressione="contento" dimensione={112} className="pl-plinto--vivo" />
         </div>

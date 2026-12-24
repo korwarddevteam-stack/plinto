@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pagina, Interruttore } from './Pagina.jsx';
 import { LINGUE } from '../../i18n/index.js';
+import { GRAFICHE, TRE_DIMENSIONI } from '../tre/supporto.js';
 import { Salvataggio } from './Salvataggio.jsx';
 import { quantiSuperati } from '../../persistence/progressi.js';
 import { loadRecords, loadStats } from '../../persistence/records.js';
@@ -59,6 +60,22 @@ export function SchermoImpostazioni({ impostazioni, cambia, inverti, onAzzera, o
           ))}
         </div>
       </div>
+
+      {TRE_DIMENSIONI ? (
+        <div className="pl-gruppo">
+          <span className="pl-hud__etichetta">{t('impostazioni.grafica')}</span>
+          <div className="pl-segmenti">
+            {GRAFICHE.map((g) => (
+              <button key={g} type="button"
+                      className={`pl-segmento ${impostazioni.grafica === g ? 'pl-segmento--attivo' : ''}`}
+                      onClick={() => cambia('grafica', g)} aria-pressed={impostazioni.grafica === g}>
+                {t(`impostazioni.grafiche.${g}`)}
+              </button>
+            ))}
+          </div>
+          <p className="pl-nota">{t('impostazioni.graficaSpiega')}</p>
+        </div>
+      ) : null}
 
       <Salvataggio t={t} onApplicato={onImportato} />
 

@@ -1,0 +1,97 @@
+/*
+ * IL GIOCO IN 3D (PO-054). Caricato per ultimo, e tutto sotto `.pl-tre`: la classe che
+ * Telaio.jsx mette quando la grafica e' in 3D. Senza, il gioco e' quello della 1.24.0.
+ *
+ * In partita i blocchi li disegna la tela dietro. Qui le caselle, i pezzi e il vassoio
+ * diventano trasparenti ma restano al loro posto: sono loro a sentire il dito. Restano
+ * visibili sopra il 3D solo i segni che spiegano la mossa.
+ */
+.pl-citta, .pl-tavolo-tre { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pl-tela { display: block; width: 100%; height: 100%; animation: pl-tela-arriva 500ms ease-out both; }
+@keyframes pl-tela-arriva { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pl-tela { animation: none; } }
+
+/* ------------------------------------------------------------- la griglia --- */
+/* Finche' la tela non c'e' (`data-pronta`) resta il disegno di sempre: niente griglia vuota. */
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia,
+.pl-tavolo-tre[data-pronta] ~ * .pl-cella,
+.pl-tavolo-tre[data-pronta] ~ * .pl-tray__posto { background: none; box-shadow: none; }
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia::before,
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia::after,
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia__scacchi,
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia__quadranti,
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia__particelle { display: none; }
+.pl-tavolo-tre[data-pronta] ~ * .pl-plancia .pl-blocco,
+.pl-tavolo-tre[data-pronta] ~ * .pl-tray .pl-pezzo,
+.pl-tavolo-tre[data-pronta] ~ .pl-trascinato { visibility: hidden; }
+.pl-tavolo-tre[data-pronta] ~ * .pl-cella--vietata { box-shadow: none; }
+.pl-tavolo-tre[data-pronta] ~ * .pl-tray__posto--morto { opacity: 1; filter: none; }
+
+/* ----------------------------------------------------- la citta' in primo piano --- */
+.pl-citta::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.pl-citta--home::after {
+  background: linear-gradient(180deg, transparent 16%, color-mix(in srgb, var(--pl-ink) 78%, transparent) 38%, var(--pl-ink) 70%);
+}
+.pl-citta--fine::after {
+  background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--pl-ink) 80%, transparent) 44%, var(--pl-ink) 68%);
+}
+.pl-citta--mappa::after {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pl-ink) 72%, transparent) 0%, transparent 26%);
+}
+.pl-citta--viva { pointer-events: auto; touch-action: none; cursor: grab; z-index: 0; }
+
+.pl-screen--tre .pl-hud { background: linear-gradient(180deg, color-mix(in srgb, var(--pl-ink) 78%, transparent) 60%, transparent); }
+/* Le righe di testo che in partita passano sopra la citta' hanno un fondo loro. */
+.pl-screen--tre .pl-catena,
+.pl-screen--tre .pl-modalita,
+.pl-screen--tre .pl-suggerimento__testo:not(:empty):not(:has(button)) {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pl-ink) 72%, transparent);
+}
+.pl-screen--tre .pl-suggerimento__testo:not(:empty):not(:has(button)) { padding-inline: 10px; }
+.pl-screen--tre #pl-anteprima { background: color-mix(in srgb, var(--pl-ink) 80%, transparent); }
+.pl-home--tre .pl-home__testata {
+  padding: 14px 0 4px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pl-ink) 94%, transparent) 55%, transparent);
+}
+
+.pl-home--tre .pl-home__claim { color: var(--pl-text); }
+/* Sui telefoni bassi il marchio sta in cima, sopra la citta': si scurisce prima. */
+@media (max-height: 719px) {
+  .pl-citta--home::after {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pl-ink) 55%, transparent), color-mix(in srgb, var(--pl-ink) 82%, transparent) 30%, var(--pl-ink) 70%);
+  }
+}
+
+/* La home si appoggia in basso: sopra si vede la citta'. */
+.pl-home--tre { justify-content: flex-end; justify-content: safe flex-end; }
+
+/* La mappa: titolo e schede in cima, il pannello in fondo, la citta' in mezzo. */
+.pl-mappa-tre > :not(.pl-citta) { position: relative; z-index: 1; }
+.pl-mappa-tre .pl-opere-fila { margin: 0; padding: 0 16px; background: none; }
+.pl-mappa-tre__aria { flex: 1; pointer-events: none; }
+.pl-mappa-tre__pannello {
+  margin: 0 12px 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  border-radius: var(--pl-radius-lg);
+  background: color-mix(in srgb, var(--pl-ink) 90%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mondo) 40%, transparent), 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.pl-mappa-tre__pannello p { margin: 0; }
+.pl-mappa-tre__obiettivo { color: var(--pl-text); font-size: 15px; line-height: 1.4; }
+
+/* A livello vinto: la citta' in alto, le parole in un pannello loro in basso. Il Plinto
+   disegnato non serve: c'e' quello in 3D, in cima all'opera che sta crescendo. */
+.pl-fine--tre { justify-content: flex-end; justify-content: safe flex-end; }
+.pl-fine--tre .pl-fine__plinto,
+.pl-trionfo--tre .pl-trionfo__plinto { display: none; }
+.pl-fine--tre .pl-scroll {
+  flex: 0 1 auto;
+  margin: 0 10px;
+  padding: 14px 12px 12px;
+  border-radius: var(--pl-radius-lg);
+  background: color-mix(in srgb, var(--pl-ink) 88%, transparent);
+}
+@media (orientation: portrait) { .pl-trionfo--tre .pl-trionfo__dentro { flex: 0 1 auto; margin-top: auto; } }

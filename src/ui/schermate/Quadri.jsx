@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Pagina } from './Pagina.jsx';
+import { Pagina, TestataPagina } from './Pagina.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { Scena } from '../Scena.jsx';
+import { Citta } from '../Tre.jsx';
+import { useGrafica3D } from '../tre/supporto.js';
 import {
   QUADRI, OPERE, TOTALE_QUADRI, operaDelQuadro, operaPrecedente, livelliDellOpera, attiDellOpera,
 } from '../../config/quadri.js';
@@ -92,6 +94,8 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
   const [operaVista, setOperaVista] = useState(
     () => (OPERE.some((o) => o.id === operaIniziale) ? operaIniziale : operaDelQuadro(corrente).id),
   );
+  const tre = useGrafica3D();
+  const [elenco, setElenco] = useState(false);
   const schede = useRef([]);
   /** Le frecce spostano la scelta e il fuoco fra le schede (modello ARIA delle schede). */
   const frecceSchede = (e, i) => {
@@ -127,7 +131,7 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
     const scorre = tappa.closest('.pl-scroll');
     if (scorre && tappa.getBoundingClientRect().bottom < scorre.getBoundingClientRect().bottom - 24) return;
     tappa.scrollIntoView({ block: 'center' });
-  }, []);
+  }, [elenco]);
 
   // CAMBIANDO SCHEDA si riparte dal posto giusto dell'altra opera. Con le schede ferme in
   // cima (SCHEDE_FISSE) la scheda si tocca anche dal fondo della mappa, e la nuova opera
@@ -145,56 +149,97 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
     }
   }, [operaVista]);
 
+  const fila = OPERE.length > 1 ? (
+    <div className={SCHEDE_FISSE ? 'pl-opere-fila' : undefined}>
+      <div className="pl-opere" role="tablist" aria-label={t('quadri.opere')}>
+        {OPERE.map((o, i) => {
+          const scelta = o.id === opera.id;
+          const aperta = quadroSbloccato(o.da, progressi);
+          // Quanti livelli dell'opera prima mancano per aprire questa (O2): lo stesso
+          // conto del riquadro sotto le schede, qui per ogni scheda chiusa.
+          const precedente = operaPrecedente(o);
+          const mancano = !aperta && precedente
+            ? livelliDellOpera(precedente) - superatiNellOpera(precedente, progressi) : 0;
+          const testoMancano = SCHEDE_FISSE && mancano > 0
+            ? (mancano === 1 ? t('quadri.schedaMancaUno')
+              : t('quadri.schedaMancano').replace('{n}', numero(mancano)))
+            : '';
+          return (
+            <button
+              key={o.id}
+              ref={(el) => { schede.current[i] = el; }}
+              type="button"
+              role="tab"
+              aria-selected={scelta}
+              tabIndex={SCHEDE_FISSE && !scelta ? -1 : 0}
+              onKeyDown={SCHEDE_FISSE ? (e) => frecceSchede(e, i) : undefined}
+              className={`pl-opere__scheda${scelta ? ' pl-opere__scheda--scelta' : ''}${aperta ? '' : ' pl-opere__scheda--chiusa'}`}
+              onClick={() => setOperaVista(o.id)}
+            >
+              <span className="pl-opere__nome">
+                {t(`opere.${o.id}`)}
+                {aperta ? null : (
+                  <svg className="pl-opere__lucchetto" viewBox="0 0 16 16" role="img" aria-label={t('quadri.operaChiusaBreve')}>
+                    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+                    <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                )}
+              </span>
+              {testoMancano ? <span className="pl-opere__mancano">{testoMancano}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  ) : null;
+
+  /*
+   * IN 3D LA MAPPA E' LA CITTA' (PO-054): si gira col dito, si tocca un'opera, si gioca.
+   * L'elenco dei livelli resta a un tocco, uguale a quello della grafica leggera: serve a
+   * rigiocare un livello, a condividere, a ricominciare, e a chi usa un lettore di schermo.
+   */
+  if (tre && !elenco) {
+    const quadroCorrente = QUADRI.find((q) => q.numero === corrente);
+    const daGiocare = operaDelQuadro(corrente).id === opera.id && operaAperta;
+    return (
+      <div className="pl-screen pl-mappa-tre">
+        <Citta opera={opera.id} centro={0.12} animazioni={animazioni} onOpera={setOperaVista} className="pl-citta--mappa" />
+        <TestataPagina titolo={t(`opere.${opera.id}`)} onIndietro={onIndietro} t={t} />
+        {fila}
+        <div className="pl-mappa-tre__aria" />
+        <section className="pl-mappa-tre__pannello">
+          <p className="pl-mappa__conteggio">
+            {t('quadri.avanzamento').replace('{fatti}', numero(superatiOpera)).replace('{totale}', numero(totaleOpera))}
+          </p>
+          <div className="pl-mappa__barra">
+            <div className="pl-mappa__riempimento" style={{ width: `${(superatiOpera / totaleOpera) * 100}%` }} />
+          </div>
+          {daGiocare ? (
+            <>
+              <p className="pl-mappa-tre__obiettivo">{descriviObiettivi(quadroCorrente, t)}</p>
+              <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={() => onApri(quadroCorrente)}>
+                {t('quadri.quadro').replace('{n}', corrente)}
+              </button>
+            </>
+          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo">{testoChiusa}</p> : null}
+          <button type="button" className="pl-btn pl-btn--largo" onClick={() => setElenco(true)}>
+            {t('quadri.tuttiLivelli')}
+          </button>
+        </section>
+      </div>
+    );
+  }
+
   // Il titolo e' il nome dell'opera che si sta guardando, non la parola "Livelli": i
   // cento livelli del Ponte sono UNA cosa, e i cento della Torre un'altra.
   return (
-    <Pagina titolo={t(`opere.${opera.id}`)} onIndietro={onIndietro} t={t}>
-      {OPERE.length > 1 ? (
-        <div className={SCHEDE_FISSE ? 'pl-opere-fila' : undefined}>
-          <div className="pl-opere" role="tablist" aria-label={t('quadri.opere')}>
-            {OPERE.map((o, i) => {
-              const scelta = o.id === opera.id;
-              const aperta = quadroSbloccato(o.da, progressi);
-              // Quanti livelli dell'opera prima mancano per aprire questa (O2): lo stesso
-              // conto del riquadro sotto le schede, qui per ogni scheda chiusa.
-              const precedente = operaPrecedente(o);
-              const mancano = !aperta && precedente
-                ? livelliDellOpera(precedente) - superatiNellOpera(precedente, progressi) : 0;
-              const testoMancano = SCHEDE_FISSE && mancano > 0
-                ? (mancano === 1 ? t('quadri.schedaMancaUno')
-                  : t('quadri.schedaMancano').replace('{n}', numero(mancano)))
-                : '';
-              return (
-                <button
-                  key={o.id}
-                  ref={(el) => { schede.current[i] = el; }}
-                  type="button"
-                  role="tab"
-                  aria-selected={scelta}
-                  tabIndex={SCHEDE_FISSE && !scelta ? -1 : 0}
-                  onKeyDown={SCHEDE_FISSE ? (e) => frecceSchede(e, i) : undefined}
-                  className={`pl-opere__scheda${scelta ? ' pl-opere__scheda--scelta' : ''}${aperta ? '' : ' pl-opere__scheda--chiusa'}`}
-                  onClick={() => setOperaVista(o.id)}
-                >
-                  <span className="pl-opere__nome">
-                    {t(`opere.${o.id}`)}
-                    {aperta ? null : (
-                      <svg className="pl-opere__lucchetto" viewBox="0 0 16 16" role="img" aria-label={t('quadri.operaChiusaBreve')}>
-                        <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
-                        <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                      </svg>
-                    )}
-                  </span>
-                  {testoMancano ? <span className="pl-opere__mancano">{testoMancano}</span> : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+    <Pagina titolo={t(`opere.${opera.id}`)} onIndietro={tre ? () => setElenco(false) : onIndietro} t={t}>
+      {fila}
 
-      <Scena opera={opera.id} superati={superatiOpera} totale={totaleOpera}
-             animazioni={animazioni} className="pl-mappa__scena" />
+      {tre ? null : (
+        <Scena opera={opera.id} superati={superatiOpera} totale={totaleOpera}
+               animazioni={animazioni} className="pl-mappa__scena" />
+      )}
 
       <div className="pl-mappa__testata">
         <Plinto espressione={superatiOpera >= totaleOpera ? 'contento' : 'normale'} dimensione={56} className="pl-plinto--vivo" />

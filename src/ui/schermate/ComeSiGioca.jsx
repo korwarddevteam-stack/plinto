@@ -4,6 +4,7 @@ import { Bomba } from '../Bomba.jsx';
 import { Masso } from '../Masso.jsx';
 import { Gradino } from '../Gradino.jsx';
 import { Plinto } from '../Plinto.jsx';
+import { TRE_DIMENSIONI } from '../tre/supporto.js';
 import { getShape } from '../../core/shapes.js';
 import { REGOLE_INTRO } from '../../config/intro.js';
 import { conLivelliDelleOpere } from '../../config/quadri.js';
@@ -99,6 +100,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       <h2 className="pl-sezione">{t('guida.percorsoTitolo')}</h2>
       <p className="pl-testo">{conLivelliDelleOpere(t('guida.percorso')).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
       <p className="pl-testo">{t('aiuto.operaCresce')}</p>
+      {TRE_DIMENSIONI ? <p className="pl-testo">{t('aiuto.citta')}</p> : null}
       <p className="pl-testo">{t('guida.altreModalita')}</p>
 
       <h2 className="pl-sezione">{t('aiuto.baseTitolo')}</h2>

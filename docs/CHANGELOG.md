@@ -7,6 +7,35 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.0.0] — 24 dicembre 2026 — La nuova era
+
+Richiesta del PO: «deve essere la nuova ERA di PLINTO!» (PO-054). Il gioco è in 3D, nello stile
+«Cantiere» che ha scelto fra tre provati sul telefono. Rapporto `docs/sviluppo/RAPPORTO-PO-054.md`.
+Solo sito: il pacchetto Android resta il 11917. **I progressi restano tutti.**
+
+### Aggiunto
+
+- **La griglia in rilievo, di giorno**: blocchi lucidi con un simbolo del cantiere per ogni colore
+  (cono, martello, ingranaggio, casco, mattoni, chiave inglese), che si distinguono anche senza
+  vedere i colori. Righe e colonne chiuse lasciano una scia d'oro, i blocchi vanno in pezzi.
+- **Plinto è vivo**, in alto fra l'obiettivo e le mosse: segue il dito, esulta, si preoccupa quando
+  restano tre mosse. Toccandolo si apre il menu.
+- **I prossimi tre pezzi** sono in 3D e a colori, su un carretto. Prima erano sagome grigie.
+- **La mappa dei livelli è una città** da girare col dito: ogni 3 livelli superati nasce una casa.
+- Tutte le schermate hanno la veste nuova. L'aiuto spiega la città, i simboli e il menu.
+- Impostazioni, «Grafica»: Automatica, 3D, Leggera. Senza scheda grafica, o se il gioco va a
+  scatti, si passa da soli alla Leggera, che è la grafica della 1.24.1. Interruttore
+  `TRE_DIMENSIONI`.
+- `npm run e2e-tre`, nel gate: i blocchi stanno sotto il dito, i testi si leggono, ogni obiettivo
+  sta nella testata, a gioco fermo non si consuma batteria, senza 3D si gioca lo stesso. Rosso con
+  ciascuno di questi difetti messo apposta.
+
+### Cambiato
+
+- Dipendenza nuova `three` (154 kB compressi), scaricata solo da chi usa il 3D e tenuta da parte
+  per giocare senza rete.
+- Con il 3D le tre opere sono tutte di giorno; notte, crepuscolo e tramonto restano nella Leggera.
+
 ## [1.24.1] — 24 dicembre 2026 — L'opera si vede intera
 
 Quattro difetti di aspetto nati con la 1.24.0, trovati dal collaudo (PO-055). Solo sito: il

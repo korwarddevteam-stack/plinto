@@ -32,3 +32,4 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | 1.23.0 | 2026-12-24 | L'Arena: livelli 201-300 con i gradini; il pezzo appoggiato in fondo non torna più indietro da solo | PO-049 | pubblicata (`807837d`): Cloudflare `f3edbba0`, `assets/index-BdXZVguw.js`; CI non partita (pagamenti di GitHub); solo sito, AAB resta 11917 |
 | 1.24.0 | 2026-12-24 | Un mondo disegnato per ogni opera, che si costruisce livello per livello; griglia intera a telefono coricato | PO-050, PO-051, PO-053 | pubblicata (`85793f7`): Cloudflare `55dee140`, `assets/index-DODNBG8k.js`; CI 51569738005 verde |
 | 1.24.1 | 2026-12-24 | L'opera si vede intera in home e nella mappa; «Condividi il traguardo» sempre in vista nella festa finale | PO-055 | pubblicata (`71c96d8`): Cloudflare `d7af4f45`, `assets/index-CyDW4DwN.js`; CI 51576742464 verde |
+| 2.0.0 | 2026-12-24 | La nuova era: gioco in 3D, stile Cantiere, Plinto vivo, la mappa è una città | PO-054 | in rilascio |
