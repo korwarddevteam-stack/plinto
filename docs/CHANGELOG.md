@@ -7,6 +7,27 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [1.24.0] — 24 dicembre 2026 — Tre mondi
+
+Richiesta del PO: «spingi tanto sulla grafica!», «tutto il gioco intendo». Rapporto
+`docs/sviluppo/RAPPORTO-PO-051.md`. Solo sito: il pacchetto Android resta il 11917.
+
+### Aggiunto
+
+- **Ogni opera ha il suo mondo**: il Ponte di notte sul fiume, la Torre al crepuscolo sulla
+  città, l'Arena al tramonto. Prima erano tre nomi sullo stesso fondo.
+- **L'opera si costruisce livello per livello**, con il resto tratteggiato e Plinto al lavoro:
+  nella home, in cima alla mappa, a livello vinto e nella festa finale. Interruttore
+  `SCENE_DELLE_OPERE`. L'aiuto lo spiega.
+- `npm run e2e-scene`, nel gate: misura sui pixel il contrasto dei testi sopra i disegni.
+
+### Corretto
+
+- Le scritte piccole nel riquadro dell'obiettivo stavano a 2,8:1; ora sopra 4,5:1.
+- A telefono coricato (640x360) la griglia usciva dal fondo di 4-27 px in 28 livelli e la
+  frase con due obiettivi era tagliata. Interruttore `CORICATO_SENZA_TAGLI`.
+- PO-050: a 360x640 l'invito a recensire finiva sotto la barra dei pulsanti.
+
 ## [1.23.0] — 24 dicembre 2026 — L'Arena
 
 La terza opera: cento livelli nuovi, dal 201 al 300, che si aprono quando la Torre è finita.

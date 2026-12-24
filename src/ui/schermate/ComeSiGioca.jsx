@@ -98,6 +98,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
           questa pagina dice gia' meglio. */}
       <h2 className="pl-sezione">{t('guida.percorsoTitolo')}</h2>
       <p className="pl-testo">{conLivelliDelleOpere(t('guida.percorso')).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
+      <p className="pl-testo">{t('aiuto.operaCresce')}</p>
       <p className="pl-testo">{t('guida.altreModalita')}</p>
 
       <h2 className="pl-sezione">{t('aiuto.baseTitolo')}</h2>

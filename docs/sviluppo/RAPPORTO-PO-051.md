@@ -51,7 +51,8 @@ e2e-ripresa, e2e-po008, e2e-salvataggio, e2e-sicurezza, e2e-attrezzi, e2e-scenog
 annulla, incitamenti, archivio, condivisione, recensione, correzioni, anteprima, indietro,
 impaginazione, home-spiegazione, geometria, precisione, prova-pages, installazione,
 prova-desktop, comunicazioni, e2e-scene, soak (120 e 150 mosse, non le 400 del gate).
-`e2e-schermi` a pezzi: tablet, PC, coricati, testo al 200%.
+`e2e-schermi` a pezzi: tablet, PC, coricati, testo al 200%, lanci. I 300 livelli, giocati nell'app
+con la grafica nuova, si vincono tutti.
 
 Rosso: `e2e-quadri`, fine del livello a 320x700 che scorre di 2 px. È il rosso già noto con il
 carattere Inter di questo container (RAPPORTO-PO-049, collaudo 1.23.0); qui non l'ho rifatto con Roboto.
@@ -61,5 +62,5 @@ file fermi, i formati coricati sono verdi.
 
 ## Non girato
 
-`versione-servita`; `e2e-schermi` nella parte dei lanci; telefoni veri (colori e fluidità su
+Telefoni veri (colori e fluidità su
 schermi e processori reali: Non posso confermarlo). CI: ferma per pagamenti o limite di spesa.
