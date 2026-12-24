@@ -7,6 +7,34 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.1.0] — 24 dicembre 2026 — Ogni opera ha le sue regole
+
+Solo sito: il pacchetto Android resta il 11917.
+
+### Aggiunto
+
+- **Due novità per ogni opera** (PO-058), nei trecento livelli: nel Ponte il carro da far passare e
+  il fiume che sale; nella Torre i crolli e il vento; nell'Arena gli spettatori da far sedere e la
+  sabbia. L'aiuto e la presentazione di ogni livello le spiegano. Misure e regole in
+  `docs/sviluppo/RAPPORTO-PO-058.md`.
+
+### Cambiato
+
+- **La stessa grafica in tutte le schermate** (PO-061). Il PO: «La grafica deve essere omogenea in
+  tutte le schermate». Attrezzi, menu, domande, impostazioni, aiuto, guida, statistiche, archivio,
+  elenco dei livelli e risultati erano rimasti col disegno di prima: ora hanno fogli crema col bordo
+  blu, pulsanti spessi e disegni a colori. La grafica leggera è rimasta com'era.
+- **I trecento livelli sono rifatti con la difficoltà che sale gradualmente** («Sulla difficoltà vedi
+  tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima.
+
+### Corretto
+
+- Nella guida, sugli schermi piccoli, la cima di un passo lungo spariva e non ci si arrivava nemmeno
+  scorrendo.
+
+Controlli nuovi nel gate: `npm run e2e-omogenea` (52 schermate; senza lo stile, 44 problemi in due
+soli giri) e le prove delle novità.
+
 ## [2.0.1] — 24 dicembre 2026 — Senza rete si gioca davvero
 
 Solo sito: il pacchetto Android resta il 11917.
