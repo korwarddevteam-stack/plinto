@@ -179,6 +179,9 @@ const scene = {
     await page.locator('.pl-home__azioni .pl-btn--primario').click();
     await page.waitForSelector('.pl-apertura');
     await avanti(1500);
+    // Il blocco dell'esempio arriva con un'animazione CSS, che l'orologio finto non governa:
+    // senza questa attesa lo scatto lo prende a mezz'aria, fuori dal suo riquadro.
+    await page.waitForTimeout(700);
     await scatta(page, nome);
     await chiudi();
   },
