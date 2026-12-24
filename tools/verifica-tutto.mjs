@@ -51,6 +51,7 @@ const VERIFICHE = [
   // ferme in cima in tutti i formati, opera chiusa senza la riga sotto gli atti.
   { nome: 'la Torre per chi ci e arrivato: avviso, schede in vista, opera chiusa', comando: 'npm', argomenti: ['run', 'e2e-torre-aperta'] },
   { nome: 'l Arena: avviso, tre schede, livelli vinti nel browser, aiuto', comando: 'npm', argomenti: ['run', 'e2e-arena'] },
+  { nome: 'le novita\' delle opere: griglia uguale al motore, spiegate, annullate, partite vecchie', comando: 'npm', argomenti: ['run', 'e2e-novita'] },
   { nome: 'il pulsante della home porta al livello corrente, non a uno gia superato o chiuso; la domanda sul livello a meta (PO-041, PO-042, PO-043)', comando: 'npm', argomenti: ['run', 'e2e-po041'] },
   { nome: 'ripresa dopo l interruzione (partita e livello)', comando: 'npm', argomenti: ['run', 'e2e-ripresa'] },
   { nome: 'un livello lasciato a meta non riparte da zero (PO-008)', comando: 'npm', argomenti: ['run', 'e2e-po008'] },

@@ -122,7 +122,7 @@ const OPERE = {
     { id: 'feritoie', n: 18, motivi: ['maceriePietra', 'crolloBasso', 'macerieAlte'], classici: ['feritoie', 'cuori', 'torrette', 'pilastrini'], passi: ['CV:crolli', 'V:gruppi', 'C:crolli+righe', ':intrecci', 'CV:gruppi', 'V:punteggio', 'C:crolli'] },
     { id: 'loggia', n: 18, motivi: ['macerieMassi', 'maceriePietra', 'macerie'], classici: ['colonnato', 'torrette', 'croceMassi'], passi: ['CV:crolli', 'V:celle', 'CV:crolli+gruppi', ':catena+gruppi', 'CV:righe', 'C:crolli+punteggio', 'V:gruppi+colonne'] },
     { id: 'merli', n: 16, motivi: ['crolloBasso', 'maceriePietra', 'macerieAlte'], classici: ['merlatura', 'feritoie', 'colonnato'], passi: ['CV:crolli+righe', 'CV:crolli', 'V:punteggio+quadranti', 'CV:crolli+gruppi', ':intrecci+celle', 'CV:crolli'] },
-    { id: 'vetta', n: 8, motivi: ['maceriePietra', 'macerieAlte', 'macerieMassi'], classici: ['pinnacolo'], passi: ['CV:crolli+gruppi', 'V:punteggio+gruppi', 'CV:crolli', 'CV:crolli+righe'] },
+    { id: 'vetta', n: 8, motivi: ['maceriePietra', 'macerieAlte', 'macerieMassi'], classici: ['pinnacolo', 'merlatura', 'colonnato'], passi: ['CV:crolli+gruppi', 'V:punteggio+gruppi', 'CV:crolli', 'CV:crolli+righe'] },
   ] },
   // Nell'Arena si costruisce sempre: i gradini ci sono in ogni livello, senza massi (scelta del proprietario).
   arena: { da: 201, quota: [1, 0.45], tipi: { P: 'spettatori', S: 'sabbia' }, ogni: [6, 4], atti: [
