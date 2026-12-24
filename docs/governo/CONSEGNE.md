@@ -65,7 +65,7 @@ Mai «fatto» senza una misura; le stime si dicono come stime.
 
 ## 3. Sicurezza
 
-- Repository privato (korwarddevteam-stack/plinto dal 15/12/2026): comunque niente credenziali, niente email personali, niente `.env`, nessun nome
+- Repository **pubblico** (korwarddevteam-stack/plinto, dal 24/12/2026, PO-052): chiunque legge file, storia e log della CI. Niente credenziali, niente email personali, niente `.env`, nessun nome
   o identificativo di modello nei file e nei commit.
 - Se un controllo automatico blocca un commit o un push, non lo si aggira riformulando il
   comando: si chiede al PO di scrivere «fai il commit e il push» nel thread.
