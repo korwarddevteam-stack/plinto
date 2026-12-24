@@ -5,6 +5,8 @@ import { Hud, BarraCatena } from './Hud.jsx';
 import { Pezzo } from './Pezzo.jsx';
 import { Tavolo } from './Tre.jsx';
 import { useGrafica3D } from './tre/supporto.js';
+import { useStile } from './tre/stili.js';
+import { Testata } from './Testata.jsx';
 import { operaDelQuadro } from '../config/quadri.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
 import { useTastiera } from './useTastiera.js';
@@ -232,6 +234,7 @@ export function SchermoGioco({
    * inventarne uno nuovo, che e' una cosa in meno che puo' rompersi.
    */
   const tre = useGrafica3D();
+  const conTestata = Boolean(useStile() && tre && quadro && statoQuadro);
   const [modoAttrezzo, setModoAttrezzo] = useState('chiuso');
   // Se il piccone e' stato scelto dalla tastiera: decide se il cursore compare subito.
   const [scavoDaTastiera, setScavoDaTastiera] = useState(false);
@@ -532,15 +535,21 @@ export function SchermoGioco({
           preso={drag.preso}
           anteprima={anteprima}
           animazioni={animazioni}
+          coda={partita.manoSuccessiva}
+          mosse={statoQuadro?.mosseRimaste ?? null}
         />
       ) : null}
-      <Hud
-        punteggio={partita.score}
-        record={record.best}
-        onMenu={onMenu}
-        scatta={Boolean(puntiVolanti)}
-        t={t}
-      />
+      {conTestata ? (
+        <Testata quadro={quadro} stato={statoQuadro} punteggio={partita.score} onMenu={onMenu} t={t} />
+      ) : (
+        <Hud
+          punteggio={partita.score}
+          record={record.best}
+          onMenu={onMenu}
+          scatta={Boolean(puntiVolanti)}
+          t={t}
+        />
+      )}
 
       {/* Nei livelli l'obiettivo sta sopra la plancia: e' l'unica informazione che
           serve PRIMA di muovere, mentre il punteggio si guarda dopo.
@@ -551,7 +560,7 @@ export function SchermoGioco({
           ha creduto di essere al livello 1 mentre era in partita libera, concludendo
           che il livello 1 non avesse obiettivo. Un'assenza non si nota; un'etichetta
           si legge. */}
-      {quadro && statoQuadro ? (
+      {conTestata ? null : quadro && statoQuadro ? (
         <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />
       ) : modalita === 'sfida' ? (
         <IntestazioneSfida giorno={partita.seedLabel} t={t} />

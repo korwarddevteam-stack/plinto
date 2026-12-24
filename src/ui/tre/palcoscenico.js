@@ -16,6 +16,8 @@ import { WebGLRenderer, PCFShadowMap, NeutralToneMapping } from 'three';
 import { riflessi } from './materia.js';
 import { creaCitta } from './citta.js';
 import { creaTavolo } from './tavolo.js';
+import { creaTavoloStile } from './tavolo-stili.js';
+import { PROVA_STILI } from './stili.js';
 
 const LENTO_MS = 30;
 const DI_FILA = 45;
@@ -33,7 +35,7 @@ function costruisci() {
   const ambiente = riflessi(renderer);
   const citta = creaCitta(ambiente);
   const p = {
-    renderer, tela, citta, tavolo: creaTavolo(ambiente, citta),
+    renderer, tela, citta, tavolo: (PROVA_STILI ? creaTavoloStile : creaTavolo)(ambiente, citta),
     pila: [], giro: 0, prima: 0, densita: 2, lenti: 0, colto: 0, w: 0, h: 0, dpr: 0,
   };
   // Il telefono puo' riprendersi la scheda grafica quando il gioco va in secondo piano: si

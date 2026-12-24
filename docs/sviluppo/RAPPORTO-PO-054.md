@@ -71,3 +71,20 @@ Pagina privata con tre scene Three.js 0.160; le due con la griglia usano il moto
   (la home non è comparsa in 30 s) con quattro prove insieme subito dopo `npm ci`; poi verde
   due volte. Causa probabile, non dimostrata: il server di sviluppo che scopre `three` tardi.
   Ora è dichiarato in `vite.config.js`.
+
+## Seconda prova: tre stili (24 dicembre 2026)
+
+Il PO sulla prima prova: «Va fluido, ma non vedo una nuova era. La grafica dei pezzi in coda non
+è molto carina». Riferimento di gusto confermato da lui: Royal Match, solo come livello di qualità:
+disegni e personaggi restano di PLINTO.
+
+- Tre stili sulla stessa partita, in `src/ui/tre/tavolo-stili.js` e `src/styles/stili.css`:
+  **cantiere** (pieno giorno, un simbolo in rilievo per colore), **plinti** (ogni blocco è un
+  personaggio che guarda il dito), **gemme** (pietre sfaccettate, un taglio per colore).
+- Nuova parte alta nei livelli (`src/ui/Testata.jsx`): obiettivo, Plinto vivo, mosse.
+- I prossimi tre pezzi hanno il loro colore e la loro forma: cambia la regola precedente, che li
+  voleva grigi. Si tiene o si toglie con la scelta dello stile.
+- Interruttore `PROVA_STILI` in `src/ui/tre/stili.js`: spento nel gioco, acceso solo nella copia
+  di prova. Scelto uno stile, gli altri due e il selettore si tolgono.
+- Mancano, dopo la scelta: controllo automatico dello stile, contrasti misurati, partita libera e
+  sfida con la parte alta nuova, consumo di batteria con le animazioni da fermo.

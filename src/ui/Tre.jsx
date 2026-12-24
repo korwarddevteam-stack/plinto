@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useStile } from './tre/stili.js';
 import { superatiNellOpera } from '../persistence/progressi.js';
 import { OPERE } from '../config/quadri.js';
 
@@ -46,7 +47,9 @@ function useTela(quale, stato, onPronta) {
  * un'opera la si sceglie. Senza, e' uno sfondo che si muove piano.
  */
 export function Citta({ opera, vinto = false, centro = 0, distanza = 1, animazioni = true, className = '', onOpera = null }) {
+  const stile = useStile();
   const [host, palco] = useTela('citta', {
+    stile,
     opera, avanzamento: avanzamentoCitta(), sguardo: 'opera', centro, distanza, vinto, animazioni, interattiva: Boolean(onOpera),
   });
   const dita = useRef(new Map());
@@ -91,7 +94,7 @@ export function Citta({ opera, vinto = false, centro = 0, distanza = 1, animazio
 export function Tavolo(props) {
   // I progressi si leggono una volta: durante la partita la citta' dietro non cambia.
   const [avanzamento] = useState(avanzamentoCitta);
-  const [host, palco] = useTela('tavolo', { ...props, avanzamento });
+  const [host, palco] = useTela('tavolo', { ...props, avanzamento, stile: useStile() });
   // La pagina puo' muoversi senza che cambi niente nella partita: un font che arriva, la
   // barra del browser che si ritira, il pezzo nuovo che entra con la sua animazione.
   useEffect(() => {
