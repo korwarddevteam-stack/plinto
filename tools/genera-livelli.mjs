@@ -28,8 +28,14 @@ import { preferenze, scegliMossa } from '../src/sim/giocatore-quadri.mjs';
 /** Le opere i cui livelli sono gia' usciti: si accende nel rilascio, e da li' non si riscrivono. */
 const PUBBLICATE = { ponte: false, torre: false, arena: false };
 
-const TARATURA = 40;
-const VERIFICA = 20;
+/**
+ * Quante partite per tarare e quante, con semi diversi, per ricontrollare. Con 40 e 20 una quota
+ * poteva sbagliare di quindici punti: livelli vicini saltavano da facili a difficili. Le prime
+ * SCELTA partite bastano a scartare una griglia sbagliata.
+ */
+const TARATURA = 160;
+const SCELTA = 40;
+const VERIFICA = 100;
 /** Oltre, il livello stanca: il piu' lungo di prima ne aveva 45. */
 const TETTO_LARGO = 42;
 /** Sotto le otto mosse un livello finisce prima di cominciare (tests/progressione.test.js). */
@@ -37,7 +43,7 @@ const MOSSE_MINIME = 8;
 /** Nel primo capitolo si impara: due mosse in piu' di quelle misurate. */
 const AGIO_PRIMO_ATTO = 2;
 /** Quanto ci si puo' scostare dalla quota prima di provare un'altra griglia. */
-const SCARTO = 0.06;
+const SCARTO = 0.04;
 
 const V = '.........';
 const MOTIVI = {
@@ -125,9 +131,7 @@ const OPERE = {
     { id: 'vetta', n: 8, motivi: ['maceriePietra', 'macerieAlte', 'macerieMassi'], classici: ['pinnacolo', 'merlatura', 'colonnato'], passi: ['CV:crolli+gruppi', 'V:punteggio+gruppi', 'CV:crolli', 'CV:crolli+righe'] },
   ] },
   // Nell'Arena si costruisce sempre: i gradini ci sono in ogni livello, senza massi (scelta del proprietario).
-  // Con `mazzi`, se nessuna griglia del capitolo basta si cambia l'ordine dei pezzi PRIMA di
-  // abbassare l'obiettivo: senza, trenta livelli su cento chiedevano meno di quelli prima di loro.
-  arena: { da: 201, mazzi: 5, quota: [1, 0.45], tipi: { P: 'spettatori', S: 'sabbia' }, ogni: [6, 4], atti: [
+  arena: { da: 201, quota: [1, 0.45], tipi: { P: 'spettatori', S: 'sabbia' }, ogni: [6, 4], atti: [
     { id: 'sotterranei', n: 10, motivi: ['vuota', 'vuota', 'pilastri'], passi: [':gradini', 'P:gradini+spettatori', ':gradini', 'P:gradini+spettatori', 'P:gradini+spettatori'] },
     { id: 'piano', n: 14, motivi: ['transenne', 'vuota', 'palchi', 'corridoi'], passi: ['P:gradini+spettatori', ':gradini', 'P:gradini+spettatori', 'P:gradini+spettatori', ':gradini+gruppi'] },
     { id: 'podio', n: 16, motivi: ['vuota', 'pilastri', 'gradoni', 'ali', 'botola'], inizio: ['S:gradini', 'S:gradini', 'S:gradini', 'S:gradini+gruppi'], passi: ['P:gradini+spettatori', 'S:gradini', ':gradini+colonne', 'P:gradini+spettatori', 'S:gradini+gruppi'] },
@@ -144,6 +148,11 @@ const QUANTI = {
   punteggio: [150, 700], celle: [36, 108],
 };
 const DOPPIO = 0.7;
+/**
+ * Se nessuna griglia del capitolo basta si cambia l'ordine dei pezzi, PRIMA di abbassare
+ * l'obiettivo: senza, trenta livelli dell'Arena su cento chiedevano meno di quelli prima di loro.
+ */
+const MAZZI = 5;
 const PASSO = { punteggio: 25, celle: 9 };
 
 const lineare = ([a, b], t) => a + (b - a) * t;
@@ -202,10 +211,10 @@ function gioca(quadro, seme) {
 
 function misura(opera, n) {
   const p = progetto(opera, n); const servono = Math.ceil(p.quota * TARATURA - 1e-9);
-  // Due partite su quaranta possono andare storte anche quando si impara: inseguirle tutte vorrebbe
+  // Una partita su venti puo' andare storte anche quando si impara: inseguirle tutte vorrebbe
   // dire regalare mosse a chi non ne ha bisogno.
-  const minime = Math.min(servono, TARATURA - 2);
-  const prove = Array.from({ length: OPERE[opera].mazzi ?? 1 }, (_, mazzo) => p.motivi.map((_m, j) => [mazzo, p.motivi[(p.i + j) % p.motivi.length]])).flat();
+  const minime = Math.min(servono, Math.floor(TARATURA * 0.95));
+  const prove = Array.from({ length: MAZZI }, (_, mazzo) => p.motivi.map((_m, j) => [mazzo, p.motivi[(p.i + j) % p.motivi.length]])).flat();
   let meglio = null;
   for (let ob = p.obiettivi, giro = 0; ob && giro < 8 && !meglio; ob = abbassa(ob, giro), giro += 1) {
     for (const [mazzo, motivo] of prove) {
@@ -213,19 +222,20 @@ function misura(opera, n) {
       const quadro = { numero: n, obiettivi: ob, maxMosse: TETTO_LARGO, griglia: MOTIVI[opera][motivo]?.join('\n') ?? null, novita: p.novita ?? undefined, mazzo: mazzo || undefined };
       const mosse = []; let perse = 0;
       for (let k = 0; k < TARATURA && perse <= TARATURA - minime; k += 1) {
+        if (k === SCELTA && perse > SCELTA * (1 - minime / TARATURA + 0.08)) break;
         const m = gioca(quadro, `${n}-${motivo}-tara-${k}`);
         if (m === null) perse += 1; else mosse.push(m);
       }
       if (mosse.length < minime) continue;
       mosse.sort((a, b) => a - b);
-      const tetto = mosse[minime - 1];
+      const tetto = Math.max(MOSSE_MINIME, mosse[minime - 1]);
       const ottenuta = mosse.filter((m) => m <= tetto).length / TARATURA;
       // Un livello che si vince con meno mosse del minimo resta troppo facile: conta come scarto.
-      const scarto = Math.max(ottenuta - p.quota, tetto < MOSSE_MINIME && n % 100 > 10 ? 0.5 : 0,
+      const scarto = Math.max(ottenuta - p.quota,
         // Il triplo delle mosse di meta' delle partite vuol dire che ogni tanto ci si pianta: meglio un'altra griglia.
         tetto > 3 * mosse[mosse.length >> 1] ? 0.3 : 0);
       if (!meglio || scarto < meglio.scarto) {
-        quadro.maxMosse = Math.max(MOSSE_MINIME, tetto + (p.atto === OPERE[opera].atti[0] ? AGIO_PRIMO_ATTO : 0));
+        quadro.maxMosse = tetto + (p.atto === OPERE[opera].atti[0] ? AGIO_PRIMO_ATTO : 0);
         meglio = { quadro, motivo, scarto, quota: p.quota, ottenuta, giro };
       }
       if (scarto <= SCARTO) break;
