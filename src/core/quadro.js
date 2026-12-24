@@ -70,7 +70,7 @@ export const OBIETTIVI = {
   sopravvivi: { progresso: (s) => s.stats.moves },
   // L'Arena: quanto e' alta la gradinata, letto dalla griglia.
   gradini:    { progresso: (s) => gradiniPosati(s.grid) },
-  // Le novita' delle opere (PO-058).
+  // Le novita' delle opere (PO-059).
   carri:      { progresso: (s) => s.novita?.carri ?? 0 },
   crolli:     { progresso: (s) => s.novita?.crolli ?? 0 },
   spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },

@@ -1,4 +1,4 @@
-/** Le parole della prova (PO-058). Se una novita' viene scelta, passano in src/i18n nelle due lingue. */
+/** Le parole della prova (PO-059). Se una novita' viene scelta, passano in src/i18n nelle due lingue. */
 export const OPERE = { ponte: 'Il Ponte', torre: 'La Torre', arena: "L'Arena" };
 
 export const OBIETTIVI = {

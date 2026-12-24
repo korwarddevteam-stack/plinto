@@ -323,7 +323,7 @@ export function SchermoGioco({
     animazioni,
   });
 
-  // Le novita' dell'opera (PO-058): la scritta grande, e nella grafica leggera i passi del film.
+  // Le novita' dell'opera (PO-059): la scritta grande, e nella grafica leggera i passi del film.
   const film = useFilm({ partita, animazioni, t });
   const cartello = testoCartello(partita, t);
   const conSpettatori = haNovita(partita.novita, 'spettatori');

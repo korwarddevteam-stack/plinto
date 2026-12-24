@@ -1,4 +1,4 @@
-/** Le novita' delle opere (PO-058, prototipo): regole pure, e spente se il livello non le chiede. */
+/** Le novita' delle opere (PO-059, prototipo): regole pure, e spente se il livello non le chiede. */
 import { describe, it, expect } from 'vitest';
 import { gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, eBomba, coloreDi } from '../src/core/grid.js';
 import { creaNovita, dopoLaMossa, strada, ospiteDelPezzo } from '../src/core/novita.js';

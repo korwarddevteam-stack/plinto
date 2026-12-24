@@ -7,6 +7,21 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.0.1] — 24 dicembre 2026 — Senza rete si gioca davvero
+
+Solo sito: il pacchetto Android resta il 11917.
+
+### Corretto
+
+- **Senza rete il gioco non si apriva dopo la prima visita** (PO-057). C'era da quando il sito è su
+  Cloudflare Pages (15 dicembre): lì `index.html` rimanda all'indirizzo senza, e una pagina messa da
+  parte passando da un rimando il browser la rifiuta. Chi tornava una seconda volta con la rete non
+  se ne accorgeva. Trovato provando la 2.0.0 sul sito vero.
+- Una pagina d'errore o quella della privacy non prendono più il posto del gioco senza rete.
+
+`npm run installazione` ora risponde come Cloudflare: rosso con il service worker di prima, verde
+con questo.
+
 ## [2.0.0] — 24 dicembre 2026 — La nuova era
 
 Richiesta del PO: «deve essere la nuova ERA di PLINTO!» (PO-054). Il gioco è in 3D, nello stile

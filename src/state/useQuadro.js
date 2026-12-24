@@ -58,7 +58,7 @@ export const NON_COPRE_UN_ALTRO_LIVELLO = true;
 export const RIPRENDI_SOLO_SE_APERTO = true;
 
 /**
- * LIVELLO_CAMBIATO (PO-058): i trecento livelli sono stati rifatti. Un livello lasciato a meta' con
+ * LIVELLO_CAMBIATO (PO-059): i trecento livelli sono stati rifatti. Un livello lasciato a meta' con
  * la versione di prima ha la griglia vecchia e non ha le novita': «Fai passare 2 carri» non si
  * potrebbe mai vincere. Si riprende solo se la definizione e' ancora quella con cui e' cominciato.
  */

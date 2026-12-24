@@ -1,5 +1,5 @@
 /**
- * I disegni delle novita' delle opere (PO-058) nella grafica leggera, nella presentazione dei
+ * I disegni delle novita' delle opere (PO-059) nella grafica leggera, nella presentazione dei
  * livelli e nell'aiuto. Lo stesso disegno in tutti e tre i posti, come per il masso e il gradino.
  */
 import { useEffect, useRef } from 'react';

@@ -286,7 +286,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
   const cleared = groups.length > 0
     ? svuotaCelle(placed.grid, detonazione.tutte, posate)
     : { grid: placed.grid, clearedCells: [] };
-  // La novita' dell'opera, se il livello ne ha una (PO-058): agisce dopo.
+  // La novita' dell'opera, se il livello ne ha una (PO-059): agisce dopo.
   const ospite = haNovita(state.novita, 'spettatori') ? ospiteDelPezzo(piece) : -1;
   const extra = state.novita ? dopoLaMossa(state.novita, {
     posata: placed.grid, svuotata: cleared.grid, gruppi: groups, posate, gradinata: state.gradinata,

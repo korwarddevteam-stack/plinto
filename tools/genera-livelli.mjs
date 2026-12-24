@@ -1,5 +1,5 @@
 /**
- * Genera i trecento livelli delle opere (PO-058): `src/config/opere/{ponte,torre,arena}.js`.
+ * Genera i trecento livelli delle opere (PO-059): `src/config/opere/{ponte,torre,arena}.js`.
  *
  * Prende il posto di genera-quadri.mjs (Ponte e Torre) e genera-arena.mjs. Il metodo e' quello
  * dell'Arena: la RICETTA decide che cosa chiede il livello, il tetto di mosse si MISURA. Il

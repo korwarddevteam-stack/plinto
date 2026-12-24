@@ -61,7 +61,7 @@ export function eGradino(valore) {
 }
 
 /**
- * Le novita' delle opere (PO-058). L'ACQUA del fiume va e viene da sola: non ci si appoggia sopra e
+ * Le novita' delle opere (PO-059). L'ACQUA del fiume va e viene da sola: non ci si appoggia sopra e
  * dove c'e' lei non si chiude niente (`gruppoChiuso`). Contarla come piena regalava una riga a ogni
  * salita, perche' riempiva da sola tutti i buchi accanto ai blocchi. La SABBIA e' un blocco senza colore.
  */

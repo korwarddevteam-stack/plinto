@@ -29,7 +29,7 @@
  * nove caselle piene e `vicinanza` lo salta, come salta i gruppi gia' chiusi.
  * Lo controlla tests/giocatore-massi.test.js.
  *
- * LE NOVITA' DELLE OPERE (PO-058) INVECE SI', perche' cambiano la griglia DOPO la mossa: un crollo o
+ * LE NOVITA' DELLE OPERE (PO-059) INVECE SI', perche' cambiano la griglia DOPO la mossa: un crollo o
  * un carro non si vedono contando le caselle. Per quei livelli `scegliMossa` passa da
  * `scegliConNovita`, in fondo, che prova ogni mossa con la regola vera (`dopoLaMossa`). I livelli
  * senza novita' restano giocati come sempre.

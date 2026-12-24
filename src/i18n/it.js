@@ -635,7 +635,7 @@ export default {
       sopravvivi: 'Resisti {n} mosse',
     },
   },
-  // Le novita' delle opere (PO-058): due per opera, src/core/novita.js.
+  // Le novita' delle opere (PO-059): due per opera, src/core/novita.js.
   novita: {
     nomi: { carro: 'Il carro', fiume: 'Il fiume', crollo: 'Il crollo', vento: 'Il vento', spettatori: 'Gli spettatori', sabbia: 'La sabbia' },
     // Prima del livello, una frase per novita'. Il carro e gli spettatori li spiega gia' l'obiettivo.

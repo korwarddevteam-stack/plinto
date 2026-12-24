@@ -188,7 +188,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       </div>
       <p className="pl-testo">{t('aiuto.gradiniEccezioni')}</p>
 
-      {/* LE NOVITA' DELLE OPERE (PO-058): l'elenco viene dal motore, cosi' una novita' in piu'
+      {/* LE NOVITA' DELLE OPERE (PO-059): l'elenco viene dal motore, cosi' una novita' in piu'
           senza la sua spiegazione si vede subito. */}
       <h2 className="pl-sezione">{t('aiuto.novitaTitolo')}</h2>
       <p className="pl-testo">{t('aiuto.novita')}</p>

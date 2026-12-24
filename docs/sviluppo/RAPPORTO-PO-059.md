@@ -1,4 +1,4 @@
-# PO-058: una novità di gioco per ogni opera
+# PO-059: una novità di gioco per ogni opera
 
 Proposte e prova giocabile, 24 dicembre 2026. **Niente è nel gioco pubblicato**: si sviluppa la
 proposta che sceglie il PO, dopo l'uscita della 2.0.0. Ramo di partenza: `0a0841c` (2.0.0).

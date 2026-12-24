@@ -61,6 +61,10 @@ const BASE = '/plinto/';
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (!url.pathname.startsWith(BASE)) { res.writeHead(404); res.end(); return; }
+  // Come Cloudflare Pages, dove vive il sito dal 15 dicembre 2026: l'indirizzo con
+  // `index.html` rimanda a quello senza. Una pagina messa da parte passando da un rimando
+  // il browser la rifiuta, e senza rete il gioco non si apriva (trovato sul sito vero).
+  if (url.pathname === `${BASE}index.html`) { res.writeHead(308, { Location: BASE }); res.end(); return; }
   let relativo = url.pathname.slice(BASE.length) || 'index.html';
   if (relativo.endsWith('/')) relativo += 'index.html';
   const file = join(SERVITA, normalize(relativo).replace(/^(\.\.[/\\])+/, ''));
