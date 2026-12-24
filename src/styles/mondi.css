@@ -81,6 +81,20 @@
   -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
 }
+/* L'OPERA SI VEDE INTERA O NON SI VEDE. Il disegno (1200x400) riempie il suo spazio
+   tagliando in alto: in uno spazio piu' largo di tre volte la sua altezza alla Torre
+   mancava la cima, e a 360x740 nella home ne restava la base (collaudo 1.24.0). Li' il
+   disegno si stringe, coi lati sfumati; sotto i 90 px sparisce. Lo prova `e2e-scene`. */
+.pl-scena--eroe { container-type: size; }
+@container (min-aspect-ratio: 3/1) {
+  .pl-scena--eroe svg {
+    width: 300cqh;
+    margin: 0 auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  }
+}
+@container (max-height: 89px) { .pl-scena--eroe svg { display: none; } }
 /* Nella home prende SOLO lo spazio che avanza: dove non ce n'e' (telefoni bassi) non c'e',
    perche' la home non deve scorrere (npm run impaginazione). */
 .pl-home__scena {
@@ -96,9 +110,15 @@
 /* A livello vinto: si restringe lei prima di qualunque altra cosa, e sotto i 780 px non c'e'. */
 .pl-fine__scena { flex: 0 9999 200px; min-height: 0; margin-bottom: 4px; }
 @media (max-height: 779px) { .pl-fine__scena { display: none; } }
-/* Nella festa finale l'opera intera, dietro a Plinto. */
-.pl-trionfo__scena { height: 210px; margin: 0 -20px -74px; }
-@media (max-height: 760px) { .pl-trionfo__scena { display: none; } }
+/* Nella festa finale l'opera intera, dietro a Plinto, che ne copre 74 px. Cede lei lo
+   spazio che manca: alta fissa spingeva «Condividi il traguardo» sotto i pulsanti, di 120
+   px a 1366x768 (collaudo 1.24.0). A 74 px non occupa piu' niente; sotto i 150 non si
+   disegna, perche' dietro a Plinto non se ne vedrebbe abbastanza. */
+.pl-mondo .pl-trionfo__dentro { display: flex; flex-direction: column; }
+.pl-mondo .pl-trionfo__dentro > * { flex-shrink: 0; }
+.pl-mondo .pl-trionfo__dentro > .pl-trionfo__scena { flex: 0 1 210px; min-height: 74px; margin: 0 -20px -74px; }
+@container (max-height: 149px) { .pl-trionfo__scena svg { display: none; } }
+@media (max-height: 760px) { .pl-mondo .pl-trionfo__dentro > .pl-trionfo__scena { display: none; } }
 
 .pl-scena--viva .pl-scena__viva { animation: pl-scena-luce 3.4s ease-in-out infinite; }
 @keyframes pl-scena-luce { 50% { opacity: 0.35; } }

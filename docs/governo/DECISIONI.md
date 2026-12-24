@@ -220,3 +220,6 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-23 | PO | PO-049 | Collaudi massivi da giocatore, poi l'Arena si pubblica. | «Fai collaudi massivi da player e pubblica» |
 | 2026-12-24 | figlia | PO-049 | Dopo un tocco sulla griglia il click non parte più (`GRIGLIA_SENZA_CLICK`). | Il pezzo appoggiato in fondo tornava indietro da solo. `npm run annulla`: acceso 0, spento 1 |
 | 2026-12-24 | figlia | PO-049 | `e2e-quadri` e `recensione`: rossi nel container coi suoi caratteri, verdi senza il carattere Inter. Si tiene la seconda misura. | Il container sostituisce i caratteri di sistema con Inter (`/etc/fonts/conf.d/56-prefer-inter.conf`), che i telefoni non usano. Con Roboto `e2e-quadri` è verde; `recensione` sfora di 1 px a 360x640: voce PO-050 |
+| 2026-12-24 | PO | PO-051 | Grafica nuova in tutto il gioco. | «spingi tanto sulla grafica!», poi «tutto il gioco intendo» |
+| 2026-12-24 | PO | PO-051 | «Pubblica (1.24.0)», alle 10:55. | Scelta sulla scheda «Pubblico la grafica nuova con i tre mondi?» |
+| 2026-12-24 | figlia | PO-053 | La correzione della scheda dell'Arena entra nella 1.24.0, non in una versione a parte. | Il rosso della CI della 1.23.0 si ripeteva uguale sul ramo con Liberation Sans |

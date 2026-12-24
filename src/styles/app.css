@@ -2315,7 +2315,7 @@ button {
    spazio d'avanzo. Ogni scheda parte uguale e non scende sotto la sua parola piu' lunga; i
    margini stretti fanno stare le tre parole anche a 320. Gli angoli sono fissi perche' con
    il testo su cinque righe una pastiglia tonda diventava un uovo; su due righe e' uguale. */
-.pl-opere { gap: 2px; border-radius: 28px; }
+.pl-opere { gap: 2px; padding: 4px 2px; border-radius: 28px; }
 .pl-opere__scheda { min-width: min-content; padding: 0 2px; border-radius: 24px; }
 .pl-opere__nome { flex-wrap: wrap; justify-content: center; }
 .pl-opere__mancano {
@@ -2339,6 +2339,10 @@ button {
   backdrop-filter: blur(10px);
 }
 .pl-opere-fila .pl-opere { margin-bottom: 0; }
+/* Due schede chiuse, 320 px e testo al 200%: le parole sono piu' larghe della fila, e
+   l'Arena ne usciva (collaudo 1.24.0). La fila si allarga nei margini, uguale sui due lati. */
+.pl-opere-fila { display: flex; justify-content: center; }
+.pl-opere-fila .pl-opere { flex: 1 0 100%; min-width: min-content; }
 
 /* Perche' l'opera e' chiusa e quanto manca ad aprirla. */
 .pl-opera-chiusa {

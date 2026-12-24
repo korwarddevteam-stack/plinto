@@ -1,19 +1,19 @@
 {
-  "versione": "1.23.0",
+  "versione": "1.24.0",
   "data": "2026-12-24",
-  "commit_su_main": "807837d",
-  "bundle_servito": "assets/index-BdXZVguw.js",
+  "commit_su_main": "85793f7",
+  "bundle_servito": "assets/index-DODNBG8k.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "1.23.0",
+    "versionName_nel_repo": "1.24.0",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-23T23:15Z",
+  "verificato_il": "2026-12-24T10:55Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages, API: ultimo deployment di produzione f3edbba0, stato success, commit 807837d",
-    "https://plinto-ccl.pages.dev/ letta da fuori: l'anteprima dice «300 livelli», e il sito serve assets/index-BdXZVguw.js (la copia locale contiene \"1.23.0\")",
-    "Gate a pezzi su e3c757f, stesso codice del merge: 38 comandi; tre rifatti, vedi docs/sviluppo/RAPPORTO-PO-049.md",
-    "CI NON eseguita: GitHub Actions non avvia il lavoro per pagamenti falliti o limite di spesa (run 51460802853). Il verdetto della CI manca"
+    "Cloudflare Pages, API: ultimo deployment di produzione 55dee140, stato success, commit 85793f7",
+    "https://plinto-ccl.pages.dev/ letta da fuori: serve assets/index-DODNBG8k.js, identico alla build locale, con dentro \"1.24.0\"; aperto col browser: scena presente, nessun errore",
+    "Controlli del gate eseguiti a pezzi, vedi docs/sviluppo/RAPPORTO-PO-051.md",
+    "CI del merge: run 51569738005, in corso al momento della scrittura"
   ],
-  "prossima_versione": "si decide al rilascio: 1.22.3 per sole correzioni, 1.23.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
+  "prossima_versione": "si decide al rilascio: 1.24.1 per sole correzioni, 1.25.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
 }
