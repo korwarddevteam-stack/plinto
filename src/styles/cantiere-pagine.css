@@ -27,6 +27,15 @@
     linear-gradient(180deg, #7cc4ff, #dff1ff 70%);
 }
 
+/* Attorno al gioco, su tablet e PC: il foglio blu di un progetto, non piu' la notte. */
+body:has(.pl-app.pl-tre) {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(90% 90% at 50% 40%, #2f74d6, #123a86);
+}
+@media (min-width: 600px) { #root:has(.pl-app.pl-tre) { box-shadow: 0 0 0 4px #123a86, 0 24px 60px rgba(6, 22, 60, 0.5); } }
+
 /* ------------------------------------------------------------- i blocchi --- */
 /* Anche disegnati in piano i blocchi portano il loro simbolo: aiuto, guida, pezzi d'esempio. */
 .pl-tre .pl-blocco--1 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M21 79 79 79 79 70 21 70zM29 65 71 65 66 51 34 51zM37 44 63 44 56 21 44 21z'/%3E%3C/svg%3E"); } /* cono */
@@ -64,7 +73,8 @@
 /* Nelle finestre la strada che non perde niente e' la prima, ed e' verde come «Gioca». */
 .pl-tre .pl-menu > .pl-btn.pl-btn--largo:first-of-type:not(.pl-btn--primario),
 .pl-tre .pl-attrezzi__pannello > .pl-btn.pl-btn--largo:not(.pl-btn--primario),
-.pl-tre .pl-azzera__scelte > .pl-btn:first-child:not(.pl-btn--primario) {
+.pl-tre .pl-azzera .pl-azzera__scelte > .pl-btn:first-child:not(.pl-btn--primario),
+.pl-tre .pl-azzera > .pl-segmenti > .pl-btn:first-child:not(.pl-btn--primario):not(.pl-btn--fantasma) {
   min-height: 54px; background: linear-gradient(180deg, var(--tasto-a), var(--tasto-b)); color: #fff; font-weight: 900; font-size: 18px;
   -webkit-text-stroke: 4px var(--tasto-o); paint-order: stroke fill;
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -5px 0 rgba(0, 0, 0, 0.16), 0 0 0 2px var(--tasto-o), 0 4px 0 2px #0f4a14;
