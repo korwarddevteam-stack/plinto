@@ -13,8 +13,9 @@
  *  N5  La presentazione fa vedere UN esempio animato e una frase; il consiglio compare solo dopo un
  *      tentativo andato male; con le animazioni spente l'esempio resta fermo.
  *  N8  Il piccone dice che l'acqua resta; chi perde legge il consiglio per l'obiettivo che manca.
+ *  N9  A 360x640 ogni passo della guida al primo avvio si legge senza scorrere, in tutte e due le lingue.
  *  N7  La riga delle novita' non rimpicciolisce la griglia sui telefoni bassi, e sta su una riga sola.
- *  N6  A 360x640 la presentazione sta tutta sopra GIOCA, e dopo un tentativo fallito il consiglio si vede.
+ *  N6  A 360x640 la presentazione sta tutta sopra GIOCA, anche riaprendo un livello perso; coi caratteri al 200% gli esempi crescono.
  *
  * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
  */
@@ -26,9 +27,11 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { QUADRI, OPERE, quadroNumero } from '../../src/config/quadri.js';
 import { traduttore } from '../../src/i18n/index.js';
-import { ACQUA, SABBIA, eMasso, eGradino } from '../../src/core/grid.js';
+import { ACQUA, SABBIA, eMasso, eGradino, idx } from '../../src/core/grid.js';
 import { tempiDelFilm, conAcqua } from '../../src/core/novita.js';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
+import { PASSI_GUIDA } from '../../src/config/intro.js';
+import { allPlacements } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
 
 const ESEGUIBILE = [process.env.PLINTO_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
@@ -187,6 +190,20 @@ console.log('N7. Coi telefoni bassi la riga delle novita\' non rimpicciolisce la
     await contesto.close();
     return lato;
   };
+  // Dove l'obiettivo e' la Catena, la barra deve dire come si chiama (PO-068).
+  for (const [n, w, h] of [[34, 360, 640], [134, 360, 640], [134, 320, 568]]) for (const grafica of ['3d', 'leggera']) for (const lingua of ['it', 'en']) {
+    await casella(n, { grafica, lingua, w, h }, async (page) => {
+      const tl = traduttore(lingua);
+      const m = await page.locator('.pl-catena__cartello').evaluate((c, x) => {
+        c.textContent = x;
+        const nome = c.parentElement.querySelector('.pl-hud__etichetta'); const barra = c.parentElement.querySelector('.pl-catena__barra');
+        const a = c.getBoundingClientRect(); const b = nome.getBoundingClientRect(); const k = barra.getBoundingClientRect();
+        return { nome: b.width, tagliato: c.scrollWidth - c.clientWidth, sopra: a.right - b.left, barra: k.height, sotto: Math.abs(k.left - b.left) + Math.abs(k.right - b.right) };
+      }, tl(n < 100 ? 'novita.cartello.fiumeUno' : 'novita.cartello.ventoSinistraUno').replace(/^/, n < 100 ? '' : '← '));
+      if (!m.nome || m.tagliato > 0 || m.sopra > 1 || m.barra < 5 || m.sotto > 4) errori.push(`N7: livello ${n}, ${w}x${h}, ${grafica}, ${lingua}: la Catena non ha il suo nome (${JSON.stringify(m)})`);
+      if (w === 360) await page.screenshot({ path: `${OUT}/n7-catena-${n}-${grafica}.png` });
+    });
+  }
   // La riga piu' lunga che il gioco sa dire, con la Catena accesa accanto.
   const piuLunga = async (page) => {
     if (!(await page.locator('.pl-catena__cartello').count())) { errori.push('N7: 320 px, la riga delle novita\' non sta con la Catena'); return; }
@@ -355,9 +372,30 @@ console.log('N6. La presentazione sta tutta sopra GIOCA...');
       if (n === 241) await page.screenshot({ path: `${OUT}/n6-${grafica}-${w}.png` });
       await contesto.close();
     }
-    const { contesto, page } = await apri(3, { grafica, tentativi: 1 });
-    const manca = await page.locator('.pl-apertura__consiglio').evaluate((c) => c.getBoundingClientRect().bottom - c.closest('.pl-scroll').getBoundingClientRect().bottom);
-    if (manca > 0) errori.push(`N6: ${grafica}: dopo un tentativo fallito il consiglio finisce ${Math.round(manca)} px sotto GIOCA`);
+    // Riaprendo un livello perso il consiglio non deve spingere giu' le regole (PO-068).
+    for (const n of [3, 61, 200]) {
+      const { contesto, page } = await apri(n, { grafica, tentativi: 1 });
+      const sotto = await page.locator('.pl-apertura .pl-scroll').evaluate((s) => s.scrollHeight - s.clientHeight);
+      if (sotto > 1) errori.push(`N6: livello ${n} gia' perso, ${grafica}: ${sotto} px della presentazione sotto GIOCA`);
+      await contesto.close();
+    }
+    // Caratteri al 200%, come in tre.mjs: l'esempio cresce e niente esce di lato (PO-068).
+    const { contesto, page } = await apri(61, { grafica });
+    const largo = () => page.locator('.pl-esempio').first().evaluate((e) => e.getBoundingClientRect().width);
+    const prima = await largo();
+    await page.evaluate(() => {
+      const giro = (regole) => [...regole].forEach((x) => {
+        if (x.style?.fontSize) x.style.fontSize = x.style.fontSize.replace(/(\d*\.?\d+)px/g, (_, v) => `${v * 2}px`);
+        if (x.cssRules) giro(x.cssRules);
+      });
+      [...document.styleSheets].forEach((s) => giro(s.cssRules));
+    });
+    const dopo = await largo();
+    const fuori = await page.locator('.pl-apertura .pl-scroll').evaluate((s) => s.scrollWidth - s.clientWidth);
+    console.log(`   ${grafica}, caratteri al 200%: l'esempio passa da ${Math.round(prima)} a ${Math.round(dopo)} px`);
+    if (dopo < prima * 1.5) errori.push(`N6: ${grafica}, caratteri al 200%: l'esempio passa solo da ${Math.round(prima)} a ${Math.round(dopo)} px`);
+    if (fuori > 1) errori.push(`N6: ${grafica}, caratteri al 200%: la presentazione esce di ${fuori} px`);
+    await page.screenshot({ path: `${OUT}/n6-200-${grafica}.png` });
     await contesto.close();
   }));
 }
@@ -368,7 +406,8 @@ await Promise.all(['3d', 'leggera'].map(async (grafica) => {
   const fiume = QUADRI.find((q) => q.novita?.tipi.join() === 'fiume');
   // L'acqua all'inizio non c'e': si riprende una partita dove e' gia' salita di due righe.
   const base = iniziaQuadro(fiume, { now: Date.now() });
-  const allagata = { ...base, grid: conAcqua(base.grid, 2).grid, novita: { ...base.novita, livello: 2 }, stats: { ...base.stats, moves: 1 } };
+  const conBlocchi = Uint8Array.from(base.grid); conBlocchi[idx(8, 0)] = 3; conBlocchi[idx(4, 0)] = 3;
+  const allagata = { ...base, grid: conAcqua(conBlocchi, 2).grid, novita: { ...base.novita, livello: 2 }, stats: { ...base.stats, moves: 1 } };
   const g = await apri(fiume.numero, { grafica, partita: voceDelLivello(fiume, allagata) });
   await g.page.evaluate(() => window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ versione: 1, disponibili: 2, riscossi: 60 })));
   await g.page.reload({ waitUntil: 'networkidle' });
@@ -379,6 +418,14 @@ await Promise.all(['3d', 'leggera'].map(async (grafica) => {
   await g.page.getByRole('button', { name: /piccone/i }).click();
   const riga = await g.page.locator('.pl-attrezzi__invito').innerText();
   if (!riga.includes(t('attrezzi.picconeScegliAcqua'))) errori.push(`N8 ${grafica}: col piccone nel fiume si legge «${riga}»`);
+  // Un blocco nelle righe dell'acqua non si scava e non costa; uno sopra si' (PO-068).
+  const gettoni = () => g.page.evaluate(() => JSON.parse(window.localStorage.getItem('plinto:attrezzi')).disponibili);
+  const tocca = async (r) => { await g.page.locator('.pl-plancia .pl-cella').nth(idx(r, 0)).click({ force: true }); await g.page.waitForTimeout(200); };
+  await tocca(8);
+  const label = await g.page.locator('.pl-plancia .pl-cella').nth(idx(8, 0)).getAttribute('aria-label');
+  if (await gettoni() !== 2 || !label.includes(t('a11y.cellaOccupata'))) errori.push(`N8 ${grafica}: il piccone sott'acqua spende un gettone (${label})`);
+  await tocca(4);
+  if (await gettoni() !== 1) errori.push(`N8 ${grafica}: il piccone sopra l'acqua non scava`);
   await g.contesto.close();
 
   // Il livello 3 con una mossa sola rimasta e nessuna riga da chiudere: si perde.
@@ -393,7 +440,55 @@ await Promise.all(['3d', 'leggera'].map(async (grafica) => {
   const testo = await p.page.locator('.pl-fine').innerText();
   if (!testo.includes(t('quadri.consigli.carri'))) errori.push(`N8 ${grafica}: chi perde non legge il consiglio`);
   await p.contesto.close();
+
+  // Dall'ottava sconfitta si apre il livello dopo, e si deve LEGGERE; chi ripete un livello gia'
+  // vinto e lo perde non deve sentirsi dire che resta da superare (PO-068).
+  for (const [n, vinto] of [[3, false], [58, false], [241, false], [3, true]]) {
+    const ql = quadroNumero(n); const inizio = iniziaQuadro(ql, { now: Date.now() });
+    const x = await apri(n, { grafica, tentativi: 9,
+      partita: voceDelLivello(ql, { ...inizio, stats: { ...inizio.stats, moves: ql.maxMosse - 1 } }) });
+    // Dalla home non si arriva a un livello gia' vinto con un tocco: lo si segna vinto adesso.
+    if (vinto) await x.page.evaluate((k) => {
+      const p = JSON.parse(window.localStorage.getItem('plinto:quadri'));
+      p.livelli[k] = { mosse: 5, punteggio: 100, tentativi: 9 };
+      window.localStorage.setItem('plinto:quadri', JSON.stringify(p));
+    }, n);
+    const mossa = allPlacements(inizio.grid, inizio.hand[0].shape)[0];
+    await gioca(x.page, { handIndex: 0, row: mossa[0], col: mossa[1] });
+    await x.page.waitForSelector('.pl-fine', { timeout: 8000 });
+    await x.page.waitForTimeout(300);
+    const m = await x.page.locator('.pl-fine .pl-scroll').evaluate((s) => {
+      const u = s.querySelector('.pl-fine__uscita');
+      return { c: Boolean(s.querySelector('.pl-fine__consiglio')), u: u && Math.round(u.getBoundingClientRect().bottom - s.getBoundingClientRect().bottom) };
+    });
+    if (vinto && (m.u !== null || !m.c)) errori.push(`N8 ${grafica}: perso un livello gia' vinto, si legge che resta da superare`);
+    if (!vinto && (m.u === null || m.u > 0)) errori.push(`N8 ${grafica}: livello ${n}, «il livello successivo si e' aperto» finisce ${m.u} px sotto RIPROVA`);
+    await x.page.screenshot({ path: `${OUT}/n8-uscita-${n}${vinto ? '-vinto' : ''}-${grafica}.png` });
+    await x.contesto.close();
+  }
 }));
+
+// ---------- N9. La guida al primo avvio (PO-068) ----------
+console.log('N9. Ogni passo della guida si legge senza scorrere...');
+await Promise.all(['3d', 'leggera'].flatMap((grafica) => ['it', 'en'].map(async (lingua) => {
+  const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
+  const page = await contesto.newPage();
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(({ g, l }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: false, lingua: l, animazioni: false, grafica: g }));
+  }, { g: grafica, l: lingua });
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  for (let i = 1; i <= PASSI_GUIDA.length; i += 1) {
+    await page.waitForSelector('.pl-guida .pl-scroll', { timeout: 8000 });
+    await page.waitForTimeout(150);
+    const sotto = await page.locator('.pl-guida .pl-scroll').evaluate((s) => s.scrollHeight - s.clientHeight);
+    if (sotto > 1) errori.push(`N9 ${grafica} ${lingua}: passo ${i}, ${sotto} px nascosti`);
+    if (i === 1) await page.screenshot({ path: `${OUT}/n9-${grafica}-${lingua}.png` });
+    await page.locator('.pl-intro__azioni .pl-btn--primario').click();
+  }
+  await contesto.close();
+})));
 
 await browser.close();
 if (errori.length) {

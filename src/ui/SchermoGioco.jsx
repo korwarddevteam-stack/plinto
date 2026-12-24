@@ -22,7 +22,7 @@ import { CampoParticelle } from '../feel/particelle.js';
 import { suonoPresa, suonoRifiuto, sbloccaAudio } from '../audio/suoni.js';
 import { vibraRifiuto } from '../feel/vibrazione.js';
 import {
-  canPlace, placeShape, findCompletedGroups, shapeCellsAt, rowOf, colOf, eFisso, eMasso, ACQUA,
+  canPlace, placeShape, findCompletedGroups, shapeCellsAt, rowOf, colOf, eFisso, eMasso,
   righeDaPosare, rowCells, gradiniPosati,
 } from '../core/grid.js';
 import { AnteprimaTerna } from './AnteprimaTerna.jsx';
@@ -586,7 +586,8 @@ export function SchermoGioco({
           tre buchi scollegati fra elementi che parlano della stessa cosa. */}
       <div className="pl-plancia-area">
         <div className="pl-tavolo">
-          <BarraCatena livello={partita.chain} digiuno={partita.chainDigiuno ?? 0} cartello={cartello} t={t} />
+          <BarraCatena livello={partita.chain} digiuno={partita.chainDigiuno ?? 0} cartello={cartello} t={t}
+                       colNome={quadro?.obiettivi.some((o) => o.tipo === 'catena')} />
 
           <div className={`pl-plancia-involucro ${modoAttrezzo === 'piccone' ? 'pl-plancia-scavo' : ''}`}>
             <Plancia
@@ -758,7 +759,7 @@ export function SchermoGioco({
                   ? t('attrezzi.picconeScegliMassi')
                   : modoAttrezzo === 'piccone' && rigaDiTurno !== null && rigaDiTurno < GRID_SIZE - 1
                   ? t('attrezzi.picconeScegliGradini')
-                  : modoAttrezzo === 'piccone' && partita.grid.includes(ACQUA)
+                  : modoAttrezzo === 'piccone' && partita.novita?.livello > 0
                   ? t('attrezzi.picconeScegliAcqua')
                   : t(`attrezzi.${modoAttrezzo}Scegli`)}
                 <button type="button" className="pl-attrezzi__annulla"
