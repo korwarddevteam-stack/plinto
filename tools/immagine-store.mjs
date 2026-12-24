@@ -221,7 +221,9 @@ if (width !== 1024 || height !== 500) throw new Error(`Misura sbagliata: ${width
 // immagine tenute allineate da qualcuno che se ne ricorda restano allineate finche'
 // qualcuno se ne ricorda.
 const { copyFile } = await import('node:fs/promises');
-await copyFile(`${USCITA}immagine-in-evidenza.png`, `${RADICE}public/anteprima-social.png`);
+// PO-060: public/anteprima-social.png ora mostra il 3D (immagine in evidenza della 2.0): questa riga
+// ci rimetterebbe il disegno di prima, quindi e' spenta.
+// await copyFile(`${USCITA}immagine-in-evidenza.png`, `${RADICE}public/anteprima-social.png`);
 
 console.log('store/immagine-in-evidenza.png — 1024x500');
-console.log('public/anteprima-social.png — la stessa, per l\'anteprima dei collegamenti');
+// console.log('public/anteprima-social.png — la stessa, per l\'anteprima dei collegamenti');

@@ -20,20 +20,32 @@ Solo sito: il pacchetto Android resta il 11917.
 
 ### Cambiato
 
+- **I trecento livelli sono rifatti con la difficoltà che sale gradualmente** («Sulla difficoltà vedi
+  tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima.
+
+## [2.0.2] — 24 dicembre 2026 — La stessa grafica dappertutto
+
+Solo sito: il pacchetto Android resta il 11917. I progressi restano tutti.
+
+### Cambiato
+
 - **La stessa grafica in tutte le schermate** (PO-061). Il PO: «La grafica deve essere omogenea in
   tutte le schermate». Attrezzi, menu, domande, impostazioni, aiuto, guida, statistiche, archivio,
   elenco dei livelli e risultati erano rimasti col disegno di prima: ora hanno fogli crema col bordo
-  blu, pulsanti spessi e disegni a colori. La grafica leggera è rimasta com'era.
-- **I trecento livelli sono rifatti con la difficoltà che sale gradualmente** («Sulla difficoltà vedi
-  tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima.
+  blu, pulsanti spessi e disegni a colori. Plinto porta sempre il casco, i gettoni sono monete, e su
+  tablet e PC anche lo sfondo attorno è del cantiere. La grafica leggera è rimasta com'era.
+- L'immagine che appare quando si condivide il link del sito mostra il gioco in 3D (PO-060): diceva
+  ancora «200 livelli».
 
 ### Corretto
 
 - Nella guida, sugli schermi piccoli, la cima di un passo lungo spariva e non ci si arrivava nemmeno
   scorrendo.
+- «Come fare», prima di un livello, si legge meglio anche nella grafica leggera: sopra l'Arena quasi
+  finita il contrasto scendeva a 4,36:1.
 
-Controlli nuovi nel gate: `npm run e2e-omogenea` (52 schermate; senza lo stile, 44 problemi in due
-soli giri) e le prove delle novità.
+Controllo nuovo nel gate, `npm run e2e-omogenea`: 52 schermate; senza lo stile, 44 problemi in due
+soli giri. Rapporto `docs/sviluppo/RAPPORTO-PO-061.md`.
 
 ## [2.0.1] — 24 dicembre 2026 — Senza rete si gioca davvero
 

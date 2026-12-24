@@ -1,19 +1,19 @@
 {
-  "versione": "2.0.1",
+  "versione": "2.0.2",
   "data": "2026-12-24",
-  "commit_su_main": "9c5593c",
-  "bundle_servito": "assets/index-BRYgLKGy.js",
+  "commit_su_main": "f7b7d92",
+  "bundle_servito": "assets/index-q-YJ8G_S.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.0.1",
+    "versionName_nel_repo": "2.0.2",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-24T14:45Z",
+  "verificato_il": "2026-12-24T16:12Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment cc979e60, commit 9c5593c (la 2.0.0 era 33231cd3, commit 06f38a1)",
-    "https://plinto-ccl.pages.dev/ aperto col browser: 2.0.1, livello 58 da un salvataggio con 57 livelli, partita in 3D; dopo una sola visita si apre e si gioca senza rete",
-    "Gate intero verde sul commit 0a0841c (2.0.0), 300 livelli compresi; rifatto senza i livelli sul commit c93be75 (2.0.1), che cambia solo il service worker e la sua prova",
-    "CI del merge: run 51595083129, verde alle 14:38Z"
+    "Cloudflare Pages: deployment 238cdbf2, commit f7b7d92, stato success",
+    "https://plinto-ccl.pages.dev/ aperto col browser: 2.0.2, livello 58 da un salvataggio con 57 livelli, partita in 3D anche senza rete, attrezzi nello stile nuovo",
+    "Gate: 38 controlli verdi, 300 livelli compresi, su b570842 e 5257c81 (cambia solo l'anteprima dei collegamenti e il changelog)",
+    "CI del merge: run 51621755914, in corso al momento della scrittura"
   ],
   "prossima_versione": "si decide al rilascio: 2.0.2 per sole correzioni, 2.1.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
 }
