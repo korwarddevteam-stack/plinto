@@ -235,3 +235,4 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | figlia | PO-058 | Dove c'è l'acqua non si chiude niente. | Contandola come piena, ogni salita del fiume riempiva da sola i buchi e regalava una riga |
 | 2026-12-24 | figlia | PO-058 | I 300 livelli si rifanno, con la difficoltà misurata: la quota di riuscite del giocatore artificiale scende in linea retta dal primo all'ultimo livello di ogni opera. | «A+B» cambia le regole di tutti i livelli; «sempre 100 livelli con difficoltà graduale» (PO, 23 dicembre) |
 | 2026-12-24 | PO | PO-058 | La difficoltà la decide la figlia, equilibrata. | «Sulla difficoltà vedi tu, rendila equilibrata». Livelli tarati con 160 partite invece di 40: fuori misura da 16 a 2, salti fra vicini da 35 a 4 |
+| 2026-12-24 | PO | PO-058 | La 2.1.0 si pubblica: i progressi restano. | «Sì, pubblica», dopo la prova coi 300 livelli |
