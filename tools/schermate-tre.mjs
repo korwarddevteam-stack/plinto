@@ -173,7 +173,7 @@ const scene = {
     await scatta(page, nome);
     await chiudi();
   },
-  '4-gradini-arena': (nome) => livello(nome, 227, 24),
+  '4-gradini-arena': (nome) => livello(nome, 271, 12),
   '5-obiettivo': async (nome) => {
     const { page, avanti, chiudi } = await apri({ superati: 218 });
     await page.locator('.pl-home__azioni .pl-btn--primario').click();
