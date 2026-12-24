@@ -37,6 +37,21 @@
 .pl-cartello { padding: 4px 12px; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--pl-text); font-variant-numeric: tabular-nums; }
 .pl-tre .pl-screen--tre .pl-cartello { width: calc(100% - 22px); margin: 0 auto 5px; font-size: min(14px, 4.4vw); color: var(--carta-testo); }
 
+/* Telefoni bassi: una riga sola con la Catena, che diventa la sottolineatura (PO-066). */
+.pl-catena__cartello { display: none; }
+@media (orientation: portrait) and (max-height: 759px) {
+  .pl-cartello { display: none; }
+  .pl-catena--con-cartello { position: relative; flex-wrap: nowrap; justify-content: center; padding-bottom: 7px; }
+  .pl-catena--con-cartello .pl-catena__cartello { display: block; flex: 1; min-width: 0; font-size: min(13px, 3.45vw); font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; color: var(--pl-text); font-variant-numeric: tabular-nums; }
+  .pl-tre .pl-catena--con-cartello .pl-catena__cartello { color: var(--carta-testo); }
+  .pl-catena--con-cartello .pl-hud__etichetta, .pl-catena--con-cartello .pl-catena__spunto,
+  .pl-catena--con-cartello.pl-catena--riposo .pl-catena__valore { display: none; }
+  .pl-catena--con-cartello .pl-catena__valore { min-width: 0; font-size: 13px; }
+  .pl-app .pl-catena--con-cartello { gap: 4px; padding-inline: 8px !important; }
+  @media (max-width: 350px) { .pl-catena--con-cartello .pl-catena__valore { display: none; } }
+  .pl-catena--con-cartello .pl-catena__barra { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; }
+}
+
 /* La scritta grande: una per volta, sopra la griglia. */
 .pl-colpo-novita {
   position: absolute; left: -8px; right: -8px; top: 38%; z-index: 8; margin: 0; text-align: center; pointer-events: none;

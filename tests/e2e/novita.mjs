@@ -12,6 +12,7 @@
  *      ricomincia da capo coi pezzi giusti. Quella del livello di adesso invece si riprende.
  *  N5  La presentazione fa vedere UN esempio animato e una frase; il consiglio compare solo dopo un
  *      tentativo andato male; con le animazioni spente l'esempio resta fermo.
+ *  N7  La riga delle novita' non rimpicciolisce la griglia sui telefoni bassi, e sta su una riga sola.
  *  N6  A 360x640 la presentazione sta tutta sopra GIOCA, e dopo un tentativo fallito il consiglio si vede.
  *
  * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
@@ -165,7 +166,7 @@ for (const lingua of ['it', 'en']) {
     }
     await page.screenshot({ path: `${OUT}/n2-${q.numero}-${lingua}.png`, fullPage: true });
     await comincia(page);
-    const m = await page.locator('.pl-cartello').evaluate((n) => ({
+    const m = await page.locator('.pl-cartello:visible, .pl-catena__cartello:visible').evaluate((n) => ({
       // Le righe vere del testo: `line-height: normal` non e' un numero, e dividere per quello dava NaN.
       righe: (() => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].map((x) => Math.round(x.top / 6))).size; })(),
       taglio: n.scrollWidth - n.clientWidth, testo: n.innerText, sporge: document.documentElement.scrollWidth - window.innerWidth,
@@ -173,6 +174,40 @@ for (const lingua of ['it', 'en']) {
     if (m.righe > 1 || m.taglio > 1 || m.sporge > 0) errori.push(`${dove}: la riga «${m.testo}» prende ${m.righe} righe, tagliata di ${m.taglio} px, pagina fuori di ${m.sporge}`);
     await contesto.close();
   }
+}
+
+console.log('N7. Coi telefoni bassi la riga delle novita\' non rimpicciolisce la griglia...');
+{
+  const casella = async (n, opzioni, dopo = null) => {
+    const { contesto, page } = await apri(n, opzioni);
+    await comincia(page);
+    const lato = (await page.locator('.pl-plancia .pl-cella').first().boundingBox()).width;
+    if (dopo) await dopo(page);
+    await contesto.close();
+    return lato;
+  };
+  // La riga piu' lunga che il gioco sa dire, con la Catena accesa accanto.
+  const piuLunga = async (page) => {
+    if (!(await page.locator('.pl-catena__cartello').count())) { errori.push('N7: 320 px, la riga delle novita\' non sta con la Catena'); return; }
+    for (const lingua of ['it', 'en']) {
+      const tl = traduttore(lingua);
+      const testo = `${tl('novita.cartello.posti', { n: 12 })} · ${tl('novita.cartello.sabbiaUno')}`;
+      const m = await page.locator('.pl-catena__cartello').evaluate((n, x) => {
+        n.textContent = x; n.closest('.pl-catena').classList.remove('pl-catena--riposo');
+        return n.scrollWidth - n.clientWidth;
+      }, testo);
+      if (m > 1) errori.push(`N7: ${page.viewportSize().width} px, «${testo}» tagliata di ${m} px con la Catena accesa`);
+    }
+  };
+  await Promise.all(['3d', 'leggera'].map(async (grafica) => {
+    const senza = await casella(1, { grafica });
+    for (const n of [3, 61, 241]) {
+      const con = await casella(n, { grafica });
+      if (con < senza - 1.5) /* un obiettivo su due righe ne costa 1,1; la riga in piu' da 3,3 a 5 */ errori.push(`N7: 360x640 ${grafica}, livello ${n}: caselle da ${con.toFixed(1)} px, al livello 1 sono ${senza.toFixed(1)}`);
+    }
+    await casella(241, { grafica, w: 320, h: 568 }, piuLunga);
+    await casella(241, { grafica, w: 360, h: 640 }, piuLunga);
+  }));
 }
 
 console.log('N3. Rimettere a posto il pezzo torna indietro di tutto...');
