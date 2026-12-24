@@ -1,5 +1,5 @@
 /*
- * LO STILE CANTIERE FUORI DALLA PARTITA (PO-060). Il proprietario, 24 dicembre 2026: «La grafica
+ * LO STILE CANTIERE FUORI DALLA PARTITA (PO-061). Il proprietario, 24 dicembre 2026: «La grafica
  * deve essere omogenea in tutte le schermate», con la foto degli attrezzi bianchi e lisci.
  *
  * Quattro pezzi soli, gli stessi della partita, usati ovunque:
@@ -64,12 +64,15 @@
 /* Nelle finestre la strada che non perde niente e' la prima, ed e' verde come «Gioca». */
 .pl-tre .pl-menu > .pl-btn.pl-btn--largo:first-of-type:not(.pl-btn--primario),
 .pl-tre .pl-attrezzi__pannello > .pl-btn.pl-btn--largo:not(.pl-btn--primario),
-.pl-tre .pl-azzera__scelte > .pl-btn.pl-btn--largo:first-child:not(.pl-btn--primario) {
+.pl-tre .pl-azzera__scelte > .pl-btn:first-child:not(.pl-btn--primario) {
   min-height: 54px; background: linear-gradient(180deg, var(--tasto-a), var(--tasto-b)); color: #fff; font-weight: 900; font-size: 18px;
   -webkit-text-stroke: 4px var(--tasto-o); paint-order: stroke fill;
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -5px 0 rgba(0, 0, 0, 0.16), 0 4px 0 color-mix(in srgb, var(--tasto-b) 62%, black);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -5px 0 rgba(0, 0, 0, 0.16), 0 0 0 2px var(--tasto-o), 0 4px 0 2px #0f4a14;
 }
 .pl-tre .pl-segmenti { gap: 10px; }
+
+/* Il pulsante spesso sporge di 7 px: quello sotto si allontana di altrettanto. */
+.pl-tre .pl-btn--primario + .pl-btn--fantasma, .pl-tre .pl-btn--largo + .pl-btn--largo { margin-top: 5px; }
 
 /* Le etichette piccole: parole normali, non maiuscolo spaziato. */
 .pl-tre .pl-hud__etichetta, .pl-tre .pl-modalita { color: var(--carta-testo); font-size: 13px; font-weight: 800; letter-spacing: 0; text-transform: none; }
@@ -172,7 +175,7 @@
 .pl-tre .pl-atto__obiettivo { color: var(--carta-testo); font-weight: 600; }
 .pl-tre .pl-tappe { justify-content: center; }
 .pl-tre .pl-tappa { background: #fff; color: var(--carta-testo); font-weight: 900; box-shadow: var(--foglio-piccolo), inset 0 -3px 0 rgba(18, 58, 134, 0.1); }
-.pl-tre .pl-tappa--fatta { color: #fff; background: linear-gradient(180deg, #4d9dff, #1558cc); box-shadow: var(--foglio-piccolo), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.pl-tre .pl-tappa--fatta { color: #fff; background: linear-gradient(180deg, #2a74dd, #1450bd); box-shadow: var(--foglio-piccolo), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
 .pl-tre .pl-tappa--chiusa { background: #dbe4f5; color: #4d5f86; box-shadow: inset 0 0 0 2px #a9b9d8; }
 .pl-tre .pl-tappa--qui { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; box-shadow: 0 0 0 3px var(--contorno), 0 4px 0 3px rgba(9, 34, 84, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
 .pl-tre .pl-ricomincia { border: 0; padding: 0 0 6px; }
@@ -190,7 +193,7 @@
 .pl-tre .pl-apertura__consiglio > .pl-hud__etichetta { margin: -12px -14px 9px; padding: 5px 14px 6px; border-radius: 15px 15px 0 0; background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-size: 14px; font-weight: 900; letter-spacing: 0; text-transform: none; }
 .pl-tre .pl-apertura__azioni { gap: 13px; }
 .pl-tre .pl-apertura__mosse { width: fit-content; margin-inline: auto; padding: 6px 14px; border-radius: 14px; background: var(--carta); color: var(--carta-testo); font-weight: 600; box-shadow: var(--foglio-piccolo); }
-.pl-tre .pl-apertura__didascalia { padding: 4px 12px; border-radius: 12px; background: var(--carta); color: var(--carta-testo); font-weight: 600; }
+.pl-tre .pl-apertura__didascalia { padding: 4px 12px; border-radius: 12px; background: var(--carta); color: var(--carta-testo); font-weight: 600; box-shadow: var(--foglio-piccolo); }
 .pl-tre .pl-icona-novita { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 0 0 2px var(--contorno), inset 0 2px 0 rgba(255, 255, 255, 0.4); }
 /* La griglietta: la cornice arancione e le caselle celesti del tavolo vero. */
 .pl-tre .pl-mini { --pl-line-strong: #7f9de0; border: 4px solid #f59a1b; border-radius: 13px; background: #a9c0ee; box-shadow: 0 0 0 2px var(--contorno), 0 4px 0 2px rgba(9, 34, 84, 0.28); }
@@ -241,7 +244,7 @@
 .pl-tre .pl-avanza__atto { color: var(--carta-testo); font-weight: 800; letter-spacing: 0.02em; text-transform: none; font-size: 14px; }
 .pl-tre .pl-avanza__strada::before { height: 5px; margin-top: -1px; background: #c9d6ee; box-shadow: 0 0 0 1.5px var(--contorno); }
 .pl-tre .pl-avanza__tappa { border: 0; border-radius: 11px; background: #fff; color: var(--carta-testo); font-weight: 900; box-shadow: var(--foglio-piccolo); }
-.pl-tre .pl-avanza__tappa--fatta { background: linear-gradient(180deg, #4d9dff, #1558cc); color: #fff; }
+.pl-tre .pl-avanza__tappa--fatta { background: linear-gradient(180deg, #2a74dd, #1450bd); color: #fff; }
 .pl-tre .pl-avanza__tappa--qui { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; }
 .pl-tre .pl-avanza__conteggio { color: var(--carta-testo); font-weight: 700; }
 .pl-tre .pl-fine .pl-condividi { margin: 16px 0 0; }
@@ -273,6 +276,23 @@
 .pl-tre .pl-home__voce--recensisci .pl-home__voce-icona, .pl-tre .pl-home__voce--scarica .pl-home__voce-icona { background: none; }
 .pl-tre .pl-sfida-avvio__esito--evidenza { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-weight: 900; box-shadow: 0 0 0 1.5px var(--contorno); }
 .pl-tre .pl-sfida-avvio__esito--gioca { background: linear-gradient(180deg, var(--tasto-a), #5fcf3f); color: #0d3d0d; }
-.pl-tre .pl-sfida-avvio__esito--evidenza.pl-sfida-avvio__esito--allineata { box-shadow: inset 0 0 0 1.5px var(--contorno); }
-.pl-tre .pl-sfida-avvio__nuova { background: #fff; color: var(--carta-testo); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-sfida-avvio__esito--evidenza.pl-sfida-avvio__esito--allineata { box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-sfida-avvio__nuova { background: #fff; color: var(--carta-testo); font-weight: 800; box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-sfida-avvio__esito, .pl-tre .pl-sfida-avvio__nuova { -webkit-text-stroke: 0; }
 .pl-tre .pl-home__pie, .pl-tre .pl-home__sostieni { color: var(--carta-testo); font-weight: 600; }
+
+/* ------------------------------------------------------ schermi stretti e bassi --- */
+@media (max-width: 350px) {
+  .pl-tre .pl-home__menu .pl-home__voce { padding: 0 7px 0 5px; gap: 5px; font-size: 13.5px; letter-spacing: 0; }
+  .pl-tre .pl-segmenti { gap: 7px; }
+  .pl-tre .pl-segmento { padding-inline: 4px; font-size: 13px; }
+  .pl-tre .pl-testata__carta:has(.pl-testata__quote > span + span) .pl-testata__frase { font-size: 11px; line-height: 1.08; -webkit-line-clamp: 4; }
+}
+@media (max-height: 760px) {
+  .pl-tre .pl-menu, .pl-tre .pl-attrezzi__pannello, .pl-tre .pl-velo .pl-azzera { padding-bottom: 16px; gap: 10px; }
+  .pl-gettone { width: 28px; height: 28px; }
+  .pl-tre .pl-attrezzi__scelte { gap: 9px; }
+  .pl-tre .pl-attrezzi__scelta, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__scelta { gap: 10px; padding: 4px 9px 6px 7px; }
+  .pl-tre .pl-attrezzi__icona, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__icona { width: 46px; height: 46px; }
+  .pl-tre .pl-attrezzi__icona svg { width: 38px; height: 38px; }
+}
