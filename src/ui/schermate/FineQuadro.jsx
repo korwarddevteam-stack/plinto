@@ -130,7 +130,7 @@ export function SchermoFineQuadro({
       {/* Vinto un livello, l'opera con dentro il pezzetto appena messo. Cede tutto il suo
           spazio al resto se lo schermo e' basso: questa schermata non deve scorrere. */}
       {vinto && tre ? (
-        <Citta opera={opera.id} vinto={Boolean(esito.primaVolta)} centro={0.5} animazioni={animazioni} className="pl-citta--fine" />
+        <Citta opera={opera.id} vinto={Boolean(esito.primaVolta)} centro={0.62} animazioni={animazioni} className="pl-citta--fine" />
       ) : vinto ? (
         <Scena opera={opera.id} superati={superatiTotali} totale={livelliDellOpera(opera)}
                animazioni={animazioni} className="pl-fine__scena" />

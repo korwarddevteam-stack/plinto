@@ -25,6 +25,8 @@ export const useGrafica3D = () => useContext(Grafica3D);
 
 const LENTA = 'grafica-lenta';
 
+const COL_PROCESSORE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
 let esitoProva = null;
 /** C'e' una scheda grafica capace? Si prova una volta sola: il contesto costa. */
 function schedaCapace(anchePiano) {
@@ -34,7 +36,9 @@ function schedaCapace(anchePiano) {
     try {
       const gl = document.createElement('canvas')
         .getContext('webgl2', { failIfMajorPerformanceCaveat: !anchePiano });
-      esitoProva[quale] = Boolean(gl);
+      // Alcuni browser non ammettono il disegno col processore: lo tradisce il nome.
+      const chi = gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER) ?? '';
+      esitoProva[quale] = Boolean(gl) && (anchePiano || !COL_PROCESSORE.test(chi));
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     } catch {
       esitoProva[quale] = false;
