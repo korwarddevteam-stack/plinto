@@ -160,7 +160,8 @@ for (const lingua of ['it', 'en']) {
     await page.screenshot({ path: `${OUT}/n2-${q.numero}-${lingua}.png`, fullPage: true });
     await comincia(page);
     const m = await page.locator('.pl-cartello').evaluate((n) => ({
-      righe: Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight || 20)),
+      // Le righe vere del testo: `line-height: normal` non e' un numero, e dividere per quello dava NaN.
+      righe: (() => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].map((x) => Math.round(x.top / 6))).size; })(),
       taglio: n.scrollWidth - n.clientWidth, testo: n.innerText, sporge: document.documentElement.scrollWidth - window.innerWidth,
     }));
     if (m.righe > 1 || m.taglio > 1 || m.sporge > 0) errori.push(`${dove}: la riga «${m.testo}» prende ${m.righe} righe, tagliata di ${m.taglio} px, pagina fuori di ${m.sporge}`);
