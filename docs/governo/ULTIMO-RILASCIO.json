@@ -8,12 +8,12 @@
     "versionName_nel_repo": "2.0.1",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-24T14:00Z",
+  "verificato_il": "2026-12-24T14:45Z",
   "come_e_stato_verificato": [
     "Cloudflare Pages: deployment cc979e60, commit 9c5593c (la 2.0.0 era 33231cd3, commit 06f38a1)",
     "https://plinto-ccl.pages.dev/ aperto col browser: 2.0.1, livello 58 da un salvataggio con 57 livelli, partita in 3D; dopo una sola visita si apre e si gioca senza rete",
     "Gate intero verde sul commit 0a0841c (2.0.0), 300 livelli compresi; rifatto senza i livelli sul commit c93be75 (2.0.1), che cambia solo il service worker e la sua prova",
-    "CI del merge: run 51595083129, in corso al momento della scrittura"
+    "CI del merge: run 51595083129, verde alle 14:38Z"
   ],
   "prossima_versione": "si decide al rilascio: 2.0.2 per sole correzioni, 2.1.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
 }

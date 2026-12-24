@@ -33,4 +33,4 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | 1.24.0 | 2026-12-24 | Un mondo disegnato per ogni opera, che si costruisce livello per livello; griglia intera a telefono coricato | PO-050, PO-051, PO-053 | pubblicata (`85793f7`): Cloudflare `55dee140`, `assets/index-DODNBG8k.js`; CI 51569738005 verde |
 | 1.24.1 | 2026-12-24 | L'opera si vede intera in home e nella mappa; «Condividi il traguardo» sempre in vista nella festa finale | PO-055 | pubblicata (`71c96d8`): Cloudflare `d7af4f45`, `assets/index-CyDW4DwN.js`; CI 51576742464 verde |
 | 2.0.0 | 2026-12-24 | La nuova era: gioco in 3D, stile Cantiere, Plinto vivo, la mappa è una città | PO-054 | pubblicata (`06f38a1`): Cloudflare `33231cd3`, `assets/index-JPgJ04az.js`; superata in giornata dalla 2.0.1 |
-| 2.0.1 | 2026-12-24 | Senza rete il gioco si apre anche dopo una sola visita | PO-057 | online (`9c5593c`): Cloudflare `cc979e60`, `assets/index-BRYgLKGy.js`; CI 51595083129 in corso |
+| 2.0.1 | 2026-12-24 | Senza rete il gioco si apre anche dopo una sola visita | PO-057 | pubblicata (`9c5593c`): Cloudflare `cc979e60`, `assets/index-BRYgLKGy.js`; CI 51595083129 verde |
