@@ -315,6 +315,39 @@ async function bassi() {
   }
 }
 
+/**
+ * La frase di TUTTI i livelli con due obiettivi sta nella testata: la si scrive al posto di quella del
+ * livello aperto, cosi' trecento livelli si misurano in un secondo e un livello rigenerato non sfugge.
+ */
+async function frasi() {
+  for (const viewport of [{ width: 320, height: 700 }, { width: 360, height: 640 }, { width: 390, height: 844 }]) {
+    const { page, chiudi } = await apri(240, viewport);
+    await entraNelLivello(page);
+    const { quante, fuori } = await page.evaluate(async () => {
+      const [{ QUADRI }, { descriviObiettivi }, { traduttore }] = await Promise.all([
+        import('/src/config/quadri.js'), import('/src/ui/schermate/Quadri.jsx'), import('/src/i18n/index.js')]);
+      const nodo = document.querySelector('.pl-testata__frase');
+      const carta = nodo.closest('.pl-testata__carta');
+      const viste = new Set(); const male = [];
+      for (const lingua of ['it', 'en']) {
+        const t = traduttore(lingua);
+        for (const q of QUADRI.filter((x) => x.obiettivi.length > 1)) {
+          const testo = descriviObiettivi(q, t);
+          if (viste.has(testo)) continue;
+          viste.add(testo);
+          nodo.textContent = testo;
+          const r = nodo.getBoundingClientRect(); const c = carta.getBoundingClientRect();
+          if (nodo.scrollHeight > nodo.clientHeight + 1 || nodo.scrollWidth > nodo.clientWidth + 1 || r.bottom > c.bottom + 1) male.push(`${q.numero} ${testo}`);
+        }
+      }
+      return { quante: viste.size, fuori: male };
+    });
+    controlla(`${viewport.width}x${viewport.height}: frasi con due obiettivi misurate ${quante}`, quante > 20);
+    controlla(`${viewport.width}x${viewport.height}: ${fuori.length} frasi non stanno nella testata: ${fuori.slice(0, 3).join(' | ')}`, fuori.length === 0);
+    await chiudi();
+  }
+}
+
 /** Vincendo un livello la citta' si vede dietro al risultato, e il risultato si legge. */
 async function vittoria(superati) {
   const { page, chiudi } = await apri(superati, { width: 390, height: 844 }, '3d', true);
@@ -336,7 +369,7 @@ async function vittoria(superati) {
 }
 
 await Promise.all([
-  bassi(),
+  bassi().then(frasi),
   giro('ponte', 57, { width: 390, height: 844 }).then(() => giro('torre', 140, { width: 844, height: 390 })),
   giro('torre', 157, { width: 390, height: 700 }).then(leggera),
   giro('arena', 257, { width: 360, height: 640 }).then(() => vittoria(12)),
