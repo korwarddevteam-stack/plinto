@@ -196,8 +196,7 @@ body:has(.pl-app.pl-tre) {
 .pl-tre .pl-foglio--targa .pl-apertura__atto { color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.02em; text-transform: none; }
 .pl-tre .pl-foglio--targa .pl-fine__titolo { color: #fff; font-size: 22px; font-weight: 900; letter-spacing: 0; text-transform: none; line-height: 1.15; }
 .pl-tre .pl-apertura__fumetto { border: 0; background: var(--carta); box-shadow: var(--foglio); }
-.pl-tre .pl-apertura__fumetto::before { left: -14px; top: 26px; border-width: 11px; border-left: 0; border-right-color: var(--contorno); }
-.pl-tre .pl-apertura__fumetto::after { left: -9px; top: 28px; border-right-color: var(--carta); }
+.pl-tre .pl-apertura__fumetto::before { left: -10px; top: calc(50% - 9px); width: 18px; height: 18px; background: var(--carta); border-color: var(--contorno); border-width: 0 0 3px 3px; }
 .pl-tre .pl-apertura__obiettivo { font-size: 18px; font-weight: 900; }
 .pl-tre .pl-apertura__consiglio { margin-bottom: 14px; border: 0; border-radius: 16px; background: #fff; color: var(--carta-testo); box-shadow: var(--foglio-piccolo); }
 .pl-tre .pl-apertura__consiglio > .pl-hud__etichetta { margin: -12px -14px 9px; padding: 5px 14px 6px; border-radius: 15px 15px 0 0; background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-size: 14px; font-weight: 900; letter-spacing: 0; text-transform: none; }

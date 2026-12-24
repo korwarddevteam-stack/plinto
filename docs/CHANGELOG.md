@@ -19,6 +19,8 @@ Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non camb
 
 ### Corretto
 
+- La punta del fumetto di Plinto, prima di un livello, si vedeva staccata quando la frase stava su una
+  riga sola: ora è a metà del fumetto, a ogni altezza e in tutte e due le grafiche.
 - In inglese il record nella home era scritto col punto italiano, «18.740»: ora è «18,740» (PO-063).
 
 ## [2.1.0] — 24 dicembre 2026 — Ogni opera ha le sue regole
