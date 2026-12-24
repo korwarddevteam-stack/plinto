@@ -27,6 +27,7 @@ import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
 import { vuole3D, ricordaLenta } from './tre/supporto.js';
 import { alGuasto } from './Tre.jsx';
+import { durataDelFilm } from '../feel/useFilm.js';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { useQuadro } from '../state/useQuadro.js';
@@ -36,7 +37,7 @@ import {
 } from '../config/quadri.js';
 import {
   quantiSuperati, prossimoQuadro, quadroDopo, riepilogoPercorso, riepilogoAtto, quadroSbloccato,
-  superatiNellOpera, quadroSuperato, operaDaAnnunciare, chiaveAvviso,
+  superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
 import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
@@ -229,10 +230,14 @@ export function App() {
 
   // Le preferenze audio e vibrazione vivono in moduli senza React: qui le si tiene
   // allineate, cosi' i componenti non devono passarsele di mano in mano.
-  useEffect(() => { impostaLingua(impostazioni.lingua); }, [impostazioni.lingua]);
   useEffect(() => { impostaAudio(impostazioni.audio); }, [impostazioni.audio]);
   useEffect(() => { impostaVibrazione(impostazioni.vibrazione); }, [impostazioni.vibrazione]);
-  const t = useMemo(() => traduttore(impostazioni.lingua), [impostazioni.lingua]);
+  // La lingua dei numeri si imposta PRIMA di disegnare, insieme ai testi: in un effetto arrivava
+  // dopo, e in inglese la home diceva «Best 18.740» col punto italiano (PO-063).
+  const t = useMemo(() => {
+    impostaLingua(impostazioni.lingua);
+    return traduttore(impostazioni.lingua);
+  }, [impostazioni.lingua]);
 
   const {
     partita, modalita, esitoSfida, record, recordLibera, nuoviRecord, pezziMorti, riepilogo,
@@ -337,6 +342,8 @@ export function App() {
       : null;
   const inPausa = PAUSA_SULLA_PLANCIA && fineInCorso !== null && fineMostrata !== fineInCorso;
   const vaiAlRisultato = useCallback(() => setFineMostrata(fineInCorso), [fineInCorso]);
+  // Se l'ultima mossa ha fatto passare un carro o crollare la Torre, prima lo si vede.
+  const filmFinale = schermata === 'quadro' ? durataDelFilm(quadri.partita?.lastMove) : 0;
   // La sfida finita non lascia l'ancora: ricaricando aprirebbe una sfida nuova (PO-039).
   const sfidaFinita = schermata === 'gioco' && modalita === 'sfida' && Boolean(finita);
   useEffect(() => {
@@ -344,9 +351,9 @@ export function App() {
   }, [sfidaFinita]);
   useEffect(() => {
     if (!inPausa) return undefined;
-    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE);
+    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale);
     return () => window.clearTimeout(timer);
-  }, [inPausa, vaiAlRisultato]);
+  }, [inPausa, vaiAlRisultato, filmFinale]);
 
   /**
    * Un collegamento del tipo `#/sfida/2026-09-12` apre quella sfida all'avvio.
@@ -901,6 +908,8 @@ export function App() {
             quadro={quadri.quadro}
             onGioca={avviaQuadro}
             onElenco={tornaAiQuadri}
+            animazioni={impostazioni.animazioni}
+            consiglio={tentativiDi(quadri.quadro.numero) > 0 && !quadroSuperato(quadri.quadro.numero)}
             t={t}
           />
           {finestraConferma}

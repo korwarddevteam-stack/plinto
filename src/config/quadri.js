@@ -2,7 +2,7 @@
  * I Quadri di PLINTO, opera per opera.
  *
  * QUESTO FILE NON E' GENERATO. I livelli stanno in src/config/opere/, un file per opera,
- * scritto da tools/genera-quadri.mjs; qui si mettono in fila e si risponde alle domande
+ * scritto da tools/genera-livelli.mjs; qui si mettono in fila e si risponde alle domande
  * che il resto del gioco fa sui livelli (quale opera, quale atto, quanti sono).
  *
  * PERCHE' UN FILE PER OPERA. Il seme di ogni livello dipende solo dal suo numero e i

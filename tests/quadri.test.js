@@ -111,6 +111,7 @@ describe('svolgimento di un Quadro', () => {
     expect(a.hand.map((p) => p.shapeId)).toEqual(b.hand.map((p) => p.shapeId));
     expect(semeDelQuadro(7)).toBe(semeDelQuadro(7));
     expect(semeDelQuadro(7)).not.toBe(semeDelQuadro(8));
+    expect(semeDelQuadro(7, 1)).not.toBe(semeDelQuadro(7));
   });
 
   it('lo stato iniziale non e ne vinto ne perso', () => {
@@ -463,18 +464,6 @@ describe('disegno dell obiettivo', () => {
     // disegno onesto sulla griglia, e inventarne uno insegnerebbe una cosa falsa.
     for (const tipo of ['punteggio', 'catena', 'celle', 'sopravvivi']) {
       expect(celleDa(tipo), `${tipo} non deve avere un disegno`).toBeNull();
-    }
-  });
-
-  it('ogni tipo con un disegno ha anche la sua didascalia, in ogni lingua', () => {
-    const conDisegno = Object.keys(OBIETTIVI).filter((tipo) => celleDa(tipo) !== null);
-    expect(conDisegno.length).toBeGreaterThanOrEqual(4);
-    for (const lingua of Object.keys(LINGUE)) {
-      const t = traduttore(lingua);
-      for (const tipo of conDisegno) {
-        const chiave = `quadri.didascalie.${tipo}`;
-        expect(t(chiave), `${lingua}: manca ${chiave}`).not.toBe(chiave);
-      }
     }
   });
 

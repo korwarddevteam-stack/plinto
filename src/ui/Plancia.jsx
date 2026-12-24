@@ -1,9 +1,11 @@
 import { forwardRef, useMemo } from 'react';
 import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
-import { idx, coloreDi, eBomba, eMasso, eGradino } from '../core/grid.js';
+import { idx, coloreDi, eBomba, eMasso, eGradino, ACQUA, SABBIA } from '../core/grid.js';
 import { Bomba } from './Bomba.jsx';
 import { Masso } from './Masso.jsx';
 import { Gradino } from './Gradino.jsx';
+import { NovitaSullaGriglia, Spettatore } from './Novita.jsx';
+import { haNovita, rampa } from '../core/novita.js';
 import { ritardoOnda } from '../feel/onda.js';
 
 /**
@@ -50,16 +52,25 @@ export const Plancia = forwardRef(function Plancia(
     rigaDiTurno = null,
     // Le caselle che con questa mossa diventerebbero un gradino.
     inPietra,
+    // Le novita' dell'opera, e il passo del loro film che si sta vedendo (solo grafica leggera).
+    novita = null, vista = null, disegnaNovita = false,
     cellRefs, canvasRef, onCellPointerUp, t,
   },
   ref,
 ) {
   const celle = useMemo(() => {
     const out = [];
+    const cadute = new Map(vista?.cadute?.map(([da, a]) => [a, da]));
+    const ospiti = haNovita(novita, 'spettatori') ? new Set(vista?.ospiti ?? novita.ospiti) : null;
+    const [da, a] = haNovita(novita, 'carro') ? rampa(novita) : [];
     for (let r = 0; r < GRID_SIZE; r += 1) {
       for (let c = 0; c < GRID_SIZE; c += 1) {
         const i = idx(r, c);
-        const valore = grid[i];
+        // Chi ascolta sente la griglia vera, chi guarda vede il passo del film.
+        const vero = grid[i];
+        const valore = vista ? vista.grid[i] : vero;
+        const speciale = valore === ACQUA ? 'acqua' : valore === SABBIA ? 'sabbia' : null;
+        const caduta = cadute.get(i);
         const inAnteprima = anteprima?.has(i);
         const daEliminare = incandidate?.has(i);
         const appenaPosata = appoggiate?.has(i);
@@ -89,8 +100,11 @@ export const Plancia = forwardRef(function Plancia(
             role="gridcell"
             aria-label={t
               ? `${t('a11y.cella').replace('{r}', r + 1).replace('{c}', c + 1)}, ${
-                valore === 0 ? t('a11y.cellaLibera') : (masso ? t('a11y.cellaMasso')
-                  : (gradino ? t('a11y.cellaGradino') : t('a11y.cellaOccupata')))}`
+                vero === 0 ? t('a11y.cellaLibera') : (eMasso(vero) ? t('a11y.cellaMasso')
+                  : (eGradino(vero) ? t('a11y.cellaGradino') : vero === ACQUA ? t('a11y.cellaAcqua')
+                    : vero === SABBIA ? t('a11y.cellaSabbia') : novita?.ospiti?.includes(i) ? t('a11y.cellaSpettatore')
+                      : t('a11y.cellaOccupata')))}${
+                c === 0 && r === da ? `, ${t('a11y.partenza')}` : c === GRID_SIZE - 1 && r === a ? `, ${t('a11y.arrivo')}` : ''}`
               : undefined}
             onPointerUp={onCellPointerUp ? (e) => onCellPointerUp(e, r, c) : undefined}
           >
@@ -104,9 +118,14 @@ export const Plancia = forwardRef(function Plancia(
             {gradino ? (
               <div className="pl-blocco pl-blocco--gradino"><Gradino /></div>
             ) : null}
-            {valore !== 0 && !masso && !gradino ? (
-              <div className={`pl-blocco pl-blocco--${colore} ${appenaPosata ? 'pl-blocco--posato' : ''}`}>
+            {speciale ? <div className={`pl-blocco pl-blocco--${speciale}`} /> : null}
+            {valore !== 0 && !masso && !gradino && !speciale ? (
+              <div
+                className={`pl-blocco pl-blocco--${colore} ${appenaPosata ? 'pl-blocco--posato' : ''}${caduta !== undefined ? ' pl-blocco--caduto' : ''}`}
+                style={caduta !== undefined ? { '--dx': (caduta % GRID_SIZE) - c, '--dy': Math.floor(caduta / GRID_SIZE) - r } : undefined}
+              >
                 {bomba ? <Bomba /> : null}
+                {disegnaNovita && ospiti?.has(i) ? <Spettatore /> : null}
               </div>
             ) : null}
             {valore === 0 && inAnteprima ? (
@@ -134,7 +153,7 @@ export const Plancia = forwardRef(function Plancia(
     }
     return out;
   }, [grid, segnate, inPietra, anteprima, anteprimaColore, anteprimaValida, incandidate, appoggiate, esplosioni,
-      celleEsplose, cursore, cellRefs, onCellPointerUp, t]);
+      celleEsplose, cursore, cellRefs, onCellPointerUp, t, novita, vista, disegnaNovita]);
 
   return (
     <div
@@ -153,6 +172,7 @@ export const Plancia = forwardRef(function Plancia(
       <div className="pl-plancia__scacchi" aria-hidden="true" />
       {celle}
       <div className="pl-plancia__quadranti" />
+      {novita && disegnaNovita ? <NovitaSullaGriglia novita={novita} vista={vista} /> : null}
       {rigaDiTurno !== null ? (
         <div className="pl-riga-di-turno" style={{ '--r': rigaDiTurno }} aria-hidden="true" />
       ) : null}

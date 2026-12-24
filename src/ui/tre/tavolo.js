@@ -15,7 +15,8 @@ import {
   MeshStandardMaterial, MeshBasicMaterial, DataTexture, Color, Vector3, LinearFilter, WebGLRenderTarget,
   HalfFloatType,
 } from 'three';
-import { coloreDi, eBomba, eMasso, eGradino } from '../../core/grid.js';
+import { coloreDi, eBomba, eMasso, eGradino, ACQUA, SABBIA } from '../../core/grid.js';
+import { haNovita, tempiDelFilm, ospiteDelPezzo, rampa } from '../../core/novita.js';
 import { ritardoOnda } from '../../feel/onda.js';
 import { cubo, lastra, cornice, fisso, opaco, posa, aggiornato } from './materia.js';
 
@@ -25,6 +26,11 @@ const SCHEGGE = 620;
 const CADUTA = 0.28;
 const BIANCO = new Color('#fff');
 const ROSSO = new Color('#ff2d46');
+/** Prototipo PO-058: il fiume sotto il Ponte, le teste degli spettatori. */
+const FIUME = { chiaro: '#7fd0f5', scuro: '#66c0ec', fondo: '#3f9bd6', rampa: '#ffb84d' };
+const PELLE = ['#ffd8b0', '#f0b27e', '#a86f48', '#ffe0c4'].map((x) => new Color(x));
+const CAPELLI = ['#5a3216', '#1d1a22', '#c9502a', '#e8b93a', '#7a4a9a'].map((x) => new Color(x));
+const NERO = new Color('#241a10');
 const ASSE = new Vector3(0.5, 0.7, 0.5).normalize();
 
 /** Gli stessi colori di `--pl-block-*` in src/styles/cantiere.css: li confronta tests/tre.test.js. */
@@ -129,6 +135,9 @@ export function creaTavolo(ambiente, citta) {
   const schegge = nuovo(cubo(0.12, 1), new MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.8, envMapIntensity: 0.6 }), SCHEGGE);
   const scintille = nuovo(piatto(), luce(punta, { depthTest: false }), 320, false);
   const fasci = nuovo(piatto(), luce(nebbia, { depthTest: false }), 40, false);
+  const acque = nuovo(cubo(0.05, 2), new MeshPhysicalMaterial({ transparent: true, opacity: 0.86, roughness: 0.08, clearcoat: 1, envMapIntensity: 1 }), 81, false);
+  const sabbie = nuovo(cubo(0.2, 3), opaco('#fff', { roughness: 0.95 }), 81);
+  const teste = nuovo(new SphereGeometry(0.5, 20, 14), new MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.6, envMapIntensity: 0.5 }), 900);
   fasci.renderOrder = 5; scintille.renderOrder = 6;
 
   const mat = {
@@ -170,10 +179,34 @@ export function creaTavolo(ambiente, citta) {
     scena.add(plinto);
   }
 
+  /* --- Il carro del Ponte: assi, ruote, e un piccolo Plinto alla guida. Guarda a destra. --- */
+  const carro = new Group(); const bandiera = new Group();
+  {
+    const legno = new MeshPhysicalMaterial({ color: '#c47a35', roughness: 0.5, clearcoat: 0.5 });
+    const scuro = new MeshStandardMaterial({ color: '#3b2b2b', roughness: 0.6 });
+    const giallo = new MeshPhysicalMaterial({ color: '#ffc21f', roughness: 0.28, clearcoat: 1 });
+    const elmo = new MeshPhysicalMaterial({ color: '#ff7414', roughness: 0.25, clearcoat: 1 });
+    const occhio = new MeshBasicMaterial({ color: '#241a10' });
+    const pezzo = (dove, g, m, x, y, z, sx, sy, sz) => { const o = new Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; dove.add(o); return o; };
+    pezzo(carro, cubo(0.1, 2), legno, 0, 0.3, 0, 1.1, 0.22, 0.72);
+    for (const x of [-0.32, 0.32]) for (const z of [-0.42, 0.42]) { const o = pezzo(carro, new CylinderGeometry(0.2, 0.2, 0.13, 18), scuro, x, 0.2, z, 1, 1, 1); o.rotation.x = Math.PI / 2; }
+    for (const [x, z] of [[-0.38, -0.17], [-0.38, 0.17], [-0.12, -0.17], [-0.12, 0.17]]) pezzo(carro, cubo(0.12, 2), new MeshPhysicalMaterial({ color: '#e8543a', roughness: 0.6 }), x, 0.5, z, 0.23, 0.2, 0.29);
+    pezzo(carro, cubo(0.2, 3), giallo, 0.27, 0.6, 0.02, 0.46, 0.44, 0.44);
+    pezzo(carro, cubo(0.2, 3), elmo, 0.27, 0.78, -0.17, 0.52, 0.2, 0.2);
+    for (const x of [0.18, 0.36]) pezzo(carro, new SphereGeometry(0.5, 12, 10), occhio, x, 0.83, 0.05, 0.08, 0.04, 0.11);
+    pezzo(bandiera, new CylinderGeometry(0.06, 0.06, 1, 10), legno, 0, 0.3, 0.05, 1, 1, 1).rotation.x = Math.PI / 2;
+    pezzo(bandiera, cubo(0.1, 2), elmo, 0.24, 0.34, -0.24, 0.5, 0.12, 0.36);
+    carro.visible = bandiera.visible = false;
+    scena.add(carro, bandiera);
+  }
+
   let radice = null; let W = 1; let H = 1; let D = 1; let occhioZ = 0;
   let st = null; let host = null; let geo = null; let firmaGeo = ''; let foto = null; let firmaFoto = '';
   let griglia = null; let mossa = 0; let partita = null; let nati = new Map(); let morenti = []; let frammenti = []; let strisce = []; let volano = [];
   let inclina = [0, 0]; let ultimaPresa = null; let gioia = 0; let ditoX = 0; let ditoZ = 0; let sguardo = [0, 0];
+  // Il film di una novita': i passi ancora da mostrare, chi sta scivolando, il carro in viaggio.
+  let coda = []; let vista = null; let discese = new Map(); let viaggio = null; let carriVisti = 0;
+  let ospiti = []; let seduti = 0; let siedono = [];
   let vita = 0; let attivoFino = 0; let dormeDa = 0;
   const c = new Color(); const c2 = new Color();
   const q = [0, 0, 1];
@@ -199,14 +232,16 @@ export function creaTavolo(ambiente, citta) {
 
   function arreda() {
     const arr = (p) => (p ? `${p.x.toFixed(0)},${p.y.toFixed(0)},${p.w.toFixed(0)},${p.h.toFixed(0)}` : '-');
-    const firma = `${arr(geo.g)}|${geo.posti.map(arr)}|${arr(geo.testata)}|${arr(geo.plinto)}|${arr(geo.coda)}`;
+    const firma = `${arr(geo.g)}|${geo.posti.map(arr)}|${arr(geo.testata)}|${arr(geo.plinto)}|${arr(geo.coda)}|${st.novita?.tipi}|${st.novita?.rampe ? [rampa({ ...st.novita, carri: carriVisti })] : ''}`;
     if (firma === firmaGeo) return;
     firmaGeo = firma;
     mobili.children.forEach((m) => m.geometry.dispose());
     mobili.clear();
     const { g, cella } = geo;
+    const fiume = haNovita(st.novita, 'carro') || haNovita(st.novita, 'fiume') ? FIUME : null;
+    const ora = st.novita?.rampe ? rampa({ ...st.novita, carri: carriVisti }) : null;
     const piano = -cella * ALTO / 2;
-    mat.fondo.color.set(S.fondo); mat.bordo.color.set(S.bordo); mat.posto.color.set(S.posto); mat.testata.color.set(S.testata); mat.nicchia.color.set(S.nicchia); mat.carro.color.set(S.carro);
+    mat.fondo.color.set(fiume?.fondo ?? S.fondo); mat.bordo.color.set(S.bordo); mat.posto.color.set(S.posto); mat.testata.color.set(S.testata); mat.nicchia.color.set(S.nicchia); mat.carro.color.set(S.carro);
     mat.nicchia.emissive.set(S.nicchia); mat.nicchia.emissiveIntensity = 0.35;
     const metti = (forma, m0, px, py, y) => {
       const m = new Mesh(forma, m0); sotto(px, py, y);
@@ -223,7 +258,7 @@ export function creaTavolo(ambiente, citta) {
       sotto(px, py, piano);
       const s = cella * k;
       posa(caselle, i, q[0], piano - cella * 0.06, q[1], s, cella * 0.12, s);
-      caselle.setColorAt(i, c.set(chiara ? S.chiaro : S.scuro));
+      caselle.setColorAt(i, c.set(ora && (i === ora[0] * 9 || i === ora[1] * 9 + 8) ? FIUME.rampa : chiara ? (fiume ?? S).chiaro : (fiume ?? S).scuro));
     }
     aggiornato(caselle, 81);
     const h = cella * 0.4;
@@ -270,13 +305,50 @@ export function creaTavolo(ambiente, citta) {
     scena.background = foto.texture;
   }
 
+  /** Un passo del film di una novita' (core/novita.js): la griglia di quel momento e chi si muove. */
+  function gira(p, t) {
+    griglia = p.grid;
+    p.cadute?.forEach(([da, a]) => discese.set(a, { da, t0: t, piano: p.tipo === 'vento' }));
+    p.nate?.forEach((i, k) => nati.set(i, t + (p.tipo === 'acqua' ? 0 : k * 0.04)));
+    if (p.tipo === 'carro') viaggio = { via: p.via, t0: t };
+    if (p.tipo === 'sparisce') { carriVisti += 1; gioia = t + 1.6; }
+    if (p.morti && p.prima) morenti.push(...p.morti.map((i) => ({ i, colore: coloreDi(p.prima[i]) || 4, quando: t + 0.1 + (p.tipo === 'sparisce' ? p.morti.indexOf(i) * 0.02 : 0), forza: 1.2 + (p.volta ?? 0) * 0.25 })));
+    p.gruppi?.forEach((g, n) => {
+      const righe = new Set(g.cells.map((i) => Math.floor(i / 9))); const col = new Set(g.cells.map((i) => i % 9));
+      strisce.push({ a: Math.min(...g.cells), z: Math.max(...g.cells), tipo: righe.size === 1 ? 'riga' : col.size === 1 ? 'colonna' : 'quadro', t0: t + n * 0.07 });
+      gioia = t + 1.4;
+    });
+    if (p.tipo === 'vento') for (const r of [1, 4, 7]) strisce.push({ a: r * 9, z: r * 9 + 8, tipo: 'riga', t0: t + r * 0.03, vento: true });
+    if (p.tipo === 'siedono') {
+      p.siedono.forEach((i, k) => siedono.push({ da: i, posto: p.da + k, t0: t + k * 0.06, chi: i }));
+      p.persi.forEach((i) => siedono.push({ da: i, posto: -1, t0: t, chi: i }));
+      ospiti = st.novita.ospiti; if (p.siedono.length) gioia = t + 1.5;
+    }
+  }
+
   function mossaNuova(s, t) {
     const m = s.lastMove;
-    if (s.partita !== partita) { partita = s.partita; mossa = m?.moveNumber ?? 0; griglia = s.grid; nati = new Map(); morenti = []; return; }
-    if (griglia === s.grid) return;
-    const prima = griglia;
-    griglia = s.grid;
-    if (!m || m.moveNumber <= mossa || !s.animazioni) { mossa = m?.moveNumber ?? 0; nati = new Map(); morenti = []; return; }
+    const pronta = () => { coda = []; discese = new Map(); viaggio = null; siedono = []; nati = new Map(); morenti = []; carriVisti = s.novita?.carri ?? 0; ospiti = s.novita?.ospiti ?? []; seduti = s.novita?.seduti ?? 0; griglia = vista = s.grid; };
+    if (s.partita !== partita) { partita = s.partita; mossa = m?.moveNumber ?? 0; pronta(); return; }
+    if (vista === s.grid) return;
+    const prima = coda.length ? vista : griglia;
+    if (!m || m.moveNumber <= mossa || !s.animazioni) { mossa = m?.moveNumber ?? 0; pronta(); return; }
+    // Chi muove prima della fine del film lo salta: la griglia torna subito quella vera.
+    coda = []; discese = new Map(); viaggio = null; siedono = [];
+    griglia = vista = s.grid;
+    if (s.novita) {
+      const film = m.film ?? [];
+      const chi = film.find((p) => p.tipo === 'siedono');
+      ospiti = [...s.novita.ospiti, ...(chi ? [...chi.siedono, ...chi.persi] : [])];
+      seduti = chi ? chi.da : s.novita.seduti;
+      carriVisti = s.novita.carri - (film.some((p) => p.tipo === 'carro') ? 1 : 0);
+      if (film.length) {
+        // Finche' il carro deve passare la strada resta, anche se la mossa ha chiuso una sua riga.
+        griglia = film[0].tipo === 'carro' ? film[0].grid : m.dopoEliminazione;
+        const { quando } = tempiDelFilm(film, m.groups.length > 0);
+        coda = film.map((p, k) => ({ p, quando: t + quando[k] / 1000 }));
+      }
+    }
     mossa = m.moveNumber;
     const posate = new Set(m.placedCells);
     m.placedCells.forEach((i, k) => nati.set(i, t + k * 0.025));
@@ -312,7 +384,7 @@ export function creaTavolo(ambiente, citta) {
   }
 
   return {
-    entra(h) { host = h; radice = h.parentElement; firmaGeo = ''; partita = null; frammenti = []; strisce = []; volano = []; },
+    entra(h) { host = h; radice = h.parentElement; firmaGeo = ''; partita = null; frammenti = []; strisce = []; volano = []; coda = []; },
     misura(l, h) {
       W = l; H = h; firmaGeo = '';
       const coricato = W > H;
@@ -324,15 +396,17 @@ export function creaTavolo(ambiente, citta) {
     },
     stato(s) { st = s; const t = performance.now() / 1000; mossaNuova(s, t); attivoFino = t + 2; },
     /** Quando si muove solo Plinto bastano trenta immagini al secondo. */
-    calma: () => !st?.preso && !morenti.length && !frammenti.length && !strisce.length && !volano.length && !nati.size,
+    calma: () => !st?.preso && !coda.length && !discese.size && !siedono.length && !viaggio && !morenti.length && !frammenti.length && !strisce.length && !volano.length && !nati.size,
     passo(dt, t, renderer) {
       if (!st || !geometria()) return true;
       // Un fotogramma chiesto dopo il riposo: Plinto respira un momento, poi si torna a dormire.
       if (dormeDa && t - dormeDa > RIPOSO_MS / 1000 - 0.3) attivoFino = Math.max(attivoFino, t + RESPIRO);
       dormeDa = 0;
+      while (coda.length && t >= coda[0].quando) gira(coda.shift().p, t);
       if (st.animazioni) vita += dt;
       arreda(); sfondo(renderer);
       const { cella } = geo; const h = cella * ALTO;
+      let ac = 0; let sa = 0; let te = 0;
       let b = 0; let bo = 0; let gr = 0; let ma = 0; const se = [0, 0, 0, 0, 0, 0];
 
       // Dove guardano tutti: il dito, se c'e'; altrimenti in giro, piano.
@@ -341,6 +415,17 @@ export function creaTavolo(ambiente, citta) {
       const festa = t < gioia;
 
       const metteBomba = (x, y, z, s) => { posa(bombe, bo, x, y + s * 0.4, z, s, s, s); posa(micce, bo, x + s * 0.13, y + s * 0.68, z - s * 0.05, s, s, s); bo += 1; };
+      // Uno spettatore visto dall'alto, con la faccia verso di noi: testa, capelli, occhi, bocca.
+      const metteOspite = (x, y, z, s, chi) => {
+        if (te > 880) return;
+        const parte = (dx, dy, dz, w, h1, d, col) => { posa(teste, te, x + dx * s, y + dy * s, z + dz * s, s * w, s * h1, s * d); teste.setColorAt(te, col); te += 1; };
+        parte(0, 0.05, 0.02, 0.76, 0.5, 0.76, PELLE[chi % PELLE.length]);
+        parte(0, 0.03, -0.14, 0.82, 0.5, 0.6, CAPELLI[(chi * 7 + 3) % CAPELLI.length]);
+        for (const l of [-1, 1]) parte(l * 0.14, 0.26, 0.05, 0.12, 0.08, 0.15, NERO);
+        parte(0, 0.24, 0.23, 0.22, 0.06, 0.08, c2.set('#8e2b22'));
+      };
+      const conOspiti = haNovita(st.novita, 'spettatori');
+      const sede = (n) => (8 - Math.floor(n / 9)) * 9 + (n % 9);
       const metteBlocco = (x, y, z, s, sy, k, o = {}) => {
         if (b >= TANTI) return;
         c.copy(colori[k] ?? BIANCO);
@@ -349,6 +434,7 @@ export function creaTavolo(ambiente, citta) {
         posa(blocchi, b, x, y, z, s, sy, s, o.giro ?? 0); blocchi.setColorAt(b, c); b += 1;
         const cima = y + sy / 2;
         if (o.bomba) { metteBomba(x, y, z, s); return; }
+        if (o.ospite) { metteOspite(x, cima, z, s, o.chi ?? 0); return; }
         if (k >= 0) { posa(segni[k], se[k], x, cima - s * 0.012, z, s * 1.14, s, s * 1.14); segni[k].setColorAt(se[k], c.lerp(BIANCO, k === 3 ? 0.62 : 0.35)); se[k] += 1; }
       };
 
@@ -356,7 +442,17 @@ export function creaTavolo(ambiente, citta) {
       for (let i = 0; i < 81; i += 1) {
         const valore = griglia[i];
         if (!valore) continue;
-        const [px, py] = centro(i);
+        let [px, py] = centro(i);
+        const d = discese.get(i); let salto = 0;
+        if (d) {
+          const u = (t - d.t0) / 0.36; const [ax, ay] = centro(d.da);
+          if (u >= 1.25) discese.delete(i);
+          // Cadendo accelera e in fondo rimbalza appena; col vento scivola e rallenta.
+          const e = d.piano ? 1 - (1 - Math.min(1, u)) ** 3 : Math.min(1, u * u);
+          px = ax + (px - ax) * e; py = ay + (py - ay) * e;
+          if (u > 1 && u < 1.25 && !d.piano) py -= Math.sin((u - 1) * 4 * Math.PI) * cella * 0.09;
+          salto = d.piano ? 0 : Math.sin(Math.min(1, u) * Math.PI) * cella * 0.25;
+        }
         const eta = nati.has(i) ? (t - nati.get(i)) / CADUTA : 1;
         if (eta >= 1) nati.delete(i);
         const e = Math.max(0, Math.min(1, eta));
@@ -367,13 +463,22 @@ export function creaTavolo(ambiente, citta) {
           posa(massi, ma, px, -h * 0.05, py, cella * 0.92, cella * 0.8, cella * 0.92, i * 1.7);
           massi.setColorAt(ma, c.set('#8b93a3')); ma += 1; continue;
         }
+        if (valore === ACQUA) {
+          posa(acque, ac, px, -h * 0.12 + Math.sin(vita * 2 + i * 0.9) * h * 0.05, py, geo.passo, h * 0.6 * Math.max(0.1, e), geo.passo);
+          acque.setColorAt(ac, c.set(i % 2 ? '#1458b8' : '#1c66c8')); ac += 1; continue;
+        }
+        if (valore === SABBIA) {
+          sotto(px, py, alto * 2);
+          posa(sabbie, sa, q[0], alto * 2 - h * 0.05, q[1], cella * 0.96, h * 0.8, cella * 0.96); sabbie.setColorAt(sa, c.set('#eccb7a').multiplyScalar(0.92 + fisso(i) * 0.12)); sa += 1; continue;
+        }
         if (eGradino(valore)) {
           if (eta < 0) continue;
           posa(gradini, gr, px, alto * 1.6, py, geo.passo, h * 1.05, cella * 0.98); gradini.setColorAt(gr, c.set('#e9d3a6').multiplyScalar(0.94 + fisso(i) * 0.1)); gr += 1; continue;
         }
         const trema = prossimi?.has(i);
-        sotto(px, py, alto + (trema ? cella * (0.1 + 0.05 * Math.sin(t * 14 + i)) : 0));
-        metteBlocco(q[0], alto + (trema ? cella * 0.1 : 0), q[1], cella / molla ** 0.5, h * molla, coloreDi(valore) - 1, { bomba: eBomba(valore), acceso: trema ? 0.18 + 0.12 * Math.sin(t * 10) : 0 });
+        const inViaggio = viaggio?.via.includes(i);
+        sotto(px, py, alto + salto + (trema ? cella * (0.1 + 0.05 * Math.sin(t * 14 + i)) : 0));
+        metteBlocco(q[0], alto + salto + (trema ? cella * 0.1 : 0), q[1], cella / molla ** 0.5, h * molla, coloreDi(valore) - 1, { bomba: eBomba(valore), ospite: conOspiti && ospiti.includes(i), chi: i, acceso: trema ? 0.18 + 0.12 * Math.sin(t * 10) : inViaggio ? 0.35 : 0 });
       }
       morenti = morenti.filter((x) => {
         if (t >= x.quando) { rompi(x); return false; }
@@ -386,7 +491,7 @@ export function creaTavolo(ambiente, citta) {
         p.shape.cells.forEach(([rr, cc], k) => {
           const su = o.su + (o.onda ? Math.sin(vita * 2.2 + i * 1.3) * lato * 0.12 : 0);
           sotto(r.x + (cc + 0.5) * lato, r.y + (rr + 0.5) * (r.h / p.shape.height), su);
-          metteBlocco(q[0], su, q[1], lato * 0.98, lato * ALTO, p.color - 1, { morto: o.morto, bomba: p.bombe?.includes(k) });
+          metteBlocco(q[0], su, q[1], lato * 0.98, lato * ALTO, p.color - 1, { morto: o.morto, bomba: p.bombe?.includes(k), ospite: conOspiti && ospiteDelPezzo(p) === k, chi: p.color + k });
         });
       };
       st.mano.forEach((p, i) => {
@@ -405,9 +510,40 @@ export function creaTavolo(ambiente, citta) {
           const dx = cc - (p.shape.width - 1) / 2; const dz = rr - (p.shape.height - 1) / 2;
           const su = cella * 1.05 + (st.animazioni ? -(inclina[0] * dx + inclina[1] * dz) * lato * 0.18 : 0);
           sotto(st.preso.x - base.left + cc * passo + lato / 2, st.preso.y - base.top + rr * passo + lato / 2, su);
-          metteBlocco(q[0], su, q[1], lato * q[2], lato * ALTO, p.color - 1, { bomba: p.bombe?.includes(k) });
+          metteBlocco(q[0], su, q[1], lato * q[2], lato * ALTO, p.color - 1, { bomba: p.bombe?.includes(k), ospite: conOspiti && ospiteDelPezzo(p) === k, chi: p.color + k });
         });
       } else { ultimaPresa = null; inclina = [0, 0]; }
+      if (conOspiti) {
+        for (let n = 0; n < seduti; n += 1) { const [px, py] = centro(sede(n)); metteOspite(px, h * 0.5 + (festa ? Math.abs(Math.sin(t * 9 + n)) * cella * 0.25 : 0), py, cella * 0.95, n * 3 + 1); }
+        siedono = siedono.filter((x) => {
+          const u = (t - x.t0) / 0.65;
+          if (u >= 1) { if (x.posto >= 0) seduti = Math.max(seduti, x.posto + 1); return false; }
+          const [ax, ay] = centro(x.da); const e = Math.max(0, u);
+          const [zx, zy] = x.posto >= 0 ? centro(sede(x.posto)) : [ax + (ax < W / 2 ? -W : W) * 0.6, ay - cella];
+          const su = h * 0.6 + Math.sin(e * Math.PI) * cella * 2.2;
+          sotto(ax + (zx - ax) * e, ay + (zy - ay) * e, su); metteOspite(q[0], su, q[1], cella * (1 + Math.sin(e * Math.PI) * 0.25), x.posto >= 0 ? x.posto * 3 + 1 : x.chi);
+          return true;
+        });
+      }
+      /* Il carro: aspetta alla rampa, e quando la strada c'e' la percorre tutta. */
+      carro.visible = bandiera.visible = haNovita(st.novita, 'carro');
+      if (carro.visible) {
+        const [da, a] = rampa({ ...st.novita, carri: carriVisti });
+        const s = cella * 0.95; let [x, z] = centro(da * 9); x -= cella * 0.62; let su = h * 0.45; let giro = 0; let grande = 0.8;
+        if (viaggio) {
+          const u = Math.min(1, (t - viaggio.t0) / 1.15); const passi = viaggio.via.map(centro);
+          const [p0, p1] = [passi[0], passi[passi.length - 1]];
+          const tutti = [[p0[0] - geo.passo, p0[1]], ...passi, [p1[0] + geo.passo * 2, p1[1]]];
+          const f = u * (tutti.length - 1); const k = Math.min(tutti.length - 2, Math.floor(f)); const [m0, m1] = [tutti[k], tutti[k + 1]];
+          x = m0[0] + (m1[0] - m0[0]) * (f - k); z = m0[1] + (m1[1] - m0[1]) * (f - k);
+          giro = -Math.atan2(m1[1] - m0[1], m1[0] - m0[0]); su = h * 0.6 + Math.abs(Math.sin(f * Math.PI)) * cella * 0.12; grande = 1.15;
+          if (u >= 1) viaggio = null;
+        } else su += st.animazioni ? Math.abs(Math.sin(vita * 3)) * cella * 0.05 : 0;
+        sotto(x, z, su); carro.position.set(q[0], su, q[1]); carro.scale.setScalar(s * grande); carro.rotation.y = giro;
+        const [fx, fz] = centro(a * 9 + 8); sotto(fx + cella * 0.42, fz, h * 0.6);
+        bandiera.position.set(q[0], h * 0.6, q[1]); bandiera.scale.setScalar(cella * 0.9);
+      }
+      aggiornato(acque, ac); aggiornato(sabbie, sa); aggiornato(teste, te);
       aggiornato(blocchi, b); aggiornato(bombe, bo); aggiornato(micce, bo); aggiornato(massi, ma); aggiornato(gradini, gr);
       segni.forEach((m, k) => aggiornato(m, se[k]));
 
@@ -440,7 +576,7 @@ export function creaTavolo(ambiente, citta) {
         const [mx, my] = [(ax + zx) / 2, (ay + zy) / 2]; const cresce = 1 - (1 - Math.min(1, u * 3)) ** 3; const via = 1 - Math.max(0, (u - 0.35) / 0.65);
         const L = geo.passo * 13 * cresce; const l = geo.passo * (f.tipo === 'quadro' ? 5.5 * cresce : 2.1 * via);
         const w = f.tipo === 'colonna' ? l : f.tipo === 'quadro' ? l : L; const d = f.tipo === 'riga' ? l : f.tipo === 'quadro' ? l : L;
-        for (const [k, cc] of [[1, c.set('#ffb000')], [0.42, c2.set('#fff6d8')]]) {
+        for (const [k, cc] of [[1, c.set(f.vento ? '#cfe9ff' : '#ffb000')], [0.42, c2.set('#fff6d8')]]) {
           posa(fasci, fs, mx, cella * 1.2, my, f.tipo === 'colonna' ? w * k : w, 1, f.tipo === 'riga' ? d * k : f.tipo === 'quadro' ? d * k : d); fasci.setColorAt(fs, cc); fs += 1;
         }
         for (let k = 0; k < 10 && sc < 300; k += 1) {
@@ -487,7 +623,7 @@ export function creaTavolo(ambiente, citta) {
         }
         pl.o.visible = festa; pl.bocca.visible = !festa; pl.bocca.rotation.z = paura ? 0 : Math.PI; pl.bocca.position.y = paura ? -0.25 : -0.16;
       }
-      const siMuove = st.preso || morenti.length || frammenti.length || strisce.length || volano.length || nati.size || prossimi || festa;
+      const siMuove = st.preso || coda.length || discese.size || siedono.length || viaggio || morenti.length || frammenti.length || strisce.length || volano.length || nati.size || prossimi || festa;
       if (siMuove || (st.animazioni && t < attivoFino)) return true;
       if (!st.animazioni) return false;
       dormeDa = t;

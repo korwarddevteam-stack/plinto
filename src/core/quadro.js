@@ -23,9 +23,9 @@
  */
 
 import { createGame, placePiece } from './engine.js';
-import { gridFromString, gradiniPosati } from './grid.js';
+import { gridFromString, gradiniPosati, rowOf, colOf } from './grid.js';
 import { seedFromString } from './rng.js';
-import { MODALITA } from '../config/rules.js';
+import { MODALITA, COLOR_COUNT } from '../config/rules.js';
 
 /**
  * I Quadri si giocano VEDENDO la terna successiva.
@@ -70,6 +70,10 @@ export const OBIETTIVI = {
   sopravvivi: { progresso: (s) => s.stats.moves },
   // L'Arena: quanto e' alta la gradinata, letto dalla griglia.
   gradini:    { progresso: (s) => gradiniPosati(s.grid) },
+  // Le novita' delle opere (PO-058).
+  carri:      { progresso: (s) => s.novita?.carri ?? 0 },
+  crolli:     { progresso: (s) => s.novita?.crolli ?? 0 },
+  spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },
 };
 
 /** Nel livello la riga in fondo diventa un gradino? Solo se lo chiede l'obiettivo. */
@@ -77,9 +81,23 @@ export function haGradinata(quadro) {
   return quadro.obiettivi.some(({ tipo }) => tipo === 'gradini');
 }
 
-/** Il seme di un Quadro dipende solo dal suo numero: stesso quadro, stesso problema. */
-export function semeDelQuadro(numero) {
-  return seedFromString(`plinto-quadro-${numero}`);
+/**
+ * Il seme di un Quadro dipende solo dal livello: stesso quadro, stesso problema. `mazzo` e' un altro
+ * ordine dei pezzi per lo stesso numero: lo sceglie il generatore quando con quello di prima il
+ * livello viene impossibile (PO-058: nell'Arena capitava a trenta livelli su cento).
+ */
+export function semeDelQuadro(numero, mazzo = 0) {
+  return seedFromString(`plinto-quadro-${numero}${mazzo ? `-${mazzo}` : ''}`);
+}
+
+/**
+ * I blocchi gia' sulla griglia all'inizio, a colori misti: due caselle vicine lo stesso colore,
+ * poi si cambia. Con un colore solo sembravano un muro, e regalavano la Tinta a ogni gruppo.
+ * Dipende solo dalla casella: lo stesso livello parte uguale per tutti.
+ */
+function coloriMisti(grid) {
+  return grid.map((v, i) => (v >= 1 && v <= COLOR_COUNT
+    ? 1 + ((rowOf(i) * 2 + Math.floor(colOf(i) / 2) * 5) % COLOR_COUNT) : v));
 }
 
 /**
@@ -92,10 +110,11 @@ export function semeDelQuadro(numero) {
  */
 export function iniziaQuadro(quadro, opzioni = {}) {
   return createGame({
-    seed: semeDelQuadro(quadro.numero),
-    grigliaIniziale: quadro.griglia ? gridFromString(quadro.griglia, 3) : undefined,
+    seed: semeDelQuadro(quadro.numero, quadro.mazzo),
+    grigliaIniziale: quadro.griglia ? coloriMisti(gridFromString(quadro.griglia, 3)) : undefined,
     now: opzioni.now,
     gradinata: haGradinata(quadro),
+    novita: quadro.novita,
     modalita: opzioni.modalita ?? MODALITA_QUADRI,
   });
 }

@@ -231,3 +231,9 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | PO | PO-051 | Grafica nuova in tutto il gioco. | «spingi tanto sulla grafica!», poi «tutto il gioco intendo» |
 | 2026-12-24 | PO | PO-051 | «Pubblica (1.24.0)», alle 10:55. | Scelta sulla scheda «Pubblico la grafica nuova con i tre mondi?» |
 | 2026-12-24 | figlia | PO-053 | La correzione della scheda dell'Arena entra nella 1.24.0, non in una versione a parte. | Il rosso della CI della 1.23.0 si ripeteva uguale sul ramo con Liberation Sans |
+| 2026-12-24 | PO | PO-058 | Ogni opera ha due novità di gioco, tutte e due: il carro e il fiume nel Ponte, il crollo e il vento nella Torre, gli spettatori e la sabbia nell'Arena. | «A+B», dopo la scheda con le tre proposte da provare |
+| 2026-12-24 | figlia | PO-058 | Dove c'è l'acqua non si chiude niente. | Contandola come piena, ogni salita del fiume riempiva da sola i buchi e regalava una riga |
+| 2026-12-24 | figlia | PO-058 | I 300 livelli si rifanno, con la difficoltà misurata: la quota di riuscite del giocatore artificiale scende in linea retta dal primo all'ultimo livello di ogni opera. | «A+B» cambia le regole di tutti i livelli; «sempre 100 livelli con difficoltà graduale» (PO, 23 dicembre) |
+| 2026-12-24 | PO | PO-058 | La difficoltà la decide la figlia, equilibrata. | «Sulla difficoltà vedi tu, rendila equilibrata». Livelli tarati con 160 partite invece di 40: fuori misura da 16 a 2, salti fra vicini da 35 a 4 |
+| 2026-12-24 | PO | PO-058 | La 2.1.0 si pubblica: i progressi restano. | «Sì, pubblica», dopo la prova coi 300 livelli |
+| 2026-12-24 | PO | PO-058 | Le novità si spiegano con una frase e un esempio animato; esce come 2.1.1. | «più semplice e chiare le indicazioni», poi «Si perfetto» sulla prova |
