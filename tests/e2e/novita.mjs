@@ -175,24 +175,34 @@ console.log('N3. Rimettere a posto il pezzo torna indietro di tutto...');
   let partita = iniziaQuadro(q, { now: 0 });
   const { contesto, page } = await apri(q.numero, { w: 390, h: 844 });
   await comincia(page);
-  let provato = false;
+  // Due casi: si annulla la mossa che ha il film (acqua e conto tornano), e si annulla quella DOPO
+  // (torna `lastMove` di prima, col suo film: non deve ripartire). Il secondo mancava, e la prova
+  // passava anche senza la guardia di `useFilm.js`.
+  const provati = new Set();
   for (const m of mosse) {
     const prima = partita;
     partita = giocaNelQuadro(q, partita, m.handIndex, m.row, m.col, 0);
-    await gioca(page, m);
     const film = partita.lastMove.film ?? [];
-    await page.waitForTimeout(tempiDelFilm(film, partita.lastMove.groups.length > 0).fine + 150);
+    const attesa = tempiDelFilm(film, partita.lastMove.groups.length > 0).fine + 150;
+    await gioca(page, m);
+    await page.waitForTimeout(attesa);
+    const caso = film.length ? 'con film' : prima.lastMove?.film?.length ? 'dopo un film' : null;
     const indietro = page.getByRole('button', { name: t('gioca.annulla') });
-    if (!film.length || !(await indietro.count())) continue;
+    if (!caso || provati.has(caso) || !(await indietro.count())) continue;
     await indietro.click();
     await page.waitForTimeout(80);
-    if (await page.locator('.pl-carro-in-viaggio, .pl-colpo-novita').count()) errori.push('N3: rimettendo a posto il pezzo riparte il film');
+    for (let k = 0; k < 6; k += 1) {
+      if (await page.locator('.pl-colpo-novita').count()) { errori.push(`N3 (${caso}): rimettendo a posto il pezzo riparte il film`); break; }
+      await page.waitForTimeout(150);
+    }
     const male = differenze(await vista(page), prima, t);
-    if (male.length) errori.push(`N3: la griglia non torna com'era: ${male.slice(0, 3).join('; ')}`);
-    provato = true;
-    break;
+    if (male.length) errori.push(`N3 (${caso}): la griglia non torna com'era: ${male.slice(0, 3).join('; ')}`);
+    provati.add(caso);
+    if (provati.size === 2) break;
+    await gioca(page, m);
+    await page.waitForTimeout(attesa);
   }
-  if (!provato) errori.push('N3: nessuna mossa con un film da annullare: la prova non prova nulla');
+  if (provati.size < 2) errori.push(`N3: provati solo i casi «${[...provati].join(', ')}»: la prova non prova tutto`);
   await contesto.close();
 }
 
