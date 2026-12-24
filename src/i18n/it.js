@@ -657,7 +657,7 @@ export default {
     altreModalita: 'Ci sono anche la partita libera, che va avanti finché entra un pezzo e serve solo a fare punti, e la Sfida del giorno: una al giorno, parte uguale per tutti.',
   },
   aiuto: {
-    citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
+    citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
     operaCresce: 'Il Ponte, la Torre e l\'Arena si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',
     titolo: 'Come si gioca',
     intro: 'Le regole stanno tutte qui. Non ce ne sono altre nascoste: quello che leggi è tutto quello che succede.',

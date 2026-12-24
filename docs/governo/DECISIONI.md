@@ -224,6 +224,7 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | figlia | PO-054 | La griglia HTML resta, trasparente, e sente il dito; il 3D disegna soltanto. | Precisione, tastiera e lettori di schermo restano quelli di sempre: niente da ritarare |
 | 2026-12-24 | figlia | PO-054 | Dipendenza nuova `three` 0.187.0, scaricata solo da chi usa il 3D. | Dichiarata al PO dopo la scelta; 154 kB compressi, in un file a parte |
 | 2026-12-24 | PO | PO-054 | Stile «Cantiere» per la nuova era: pieno giorno, un simbolo per colore, testata con Plinto vivo. | Scelto sulla scheda dopo averne provati tre (Cantiere, Plinti, Gemme) |
+| 2026-12-24 | PO | PO-054 | I simboli sui blocchi vengono dal cantiere: cono, martello, ingranaggio, casco, mattoni, chiave inglese. | «I simboli devono essere correlati ai cantieri» |
 | 2026-12-24 | figlia | PO-054 | Nel 3D i prossimi tre pezzi hanno il loro colore: prima erano sagome grigie. La grafica leggera resta com'era. | «La grafica dei pezzi in coda non è molto carina»; il colore c'è davvero, conta per la Tinta |
 | 2026-12-24 | figlia | PO-054 | Senza scheda grafica, o se il 3D va lento, il gioco passa da solo alla grafica leggera (quella della 1.24.0). Nelle impostazioni: Automatica, 3D, Leggera. | Un telefono lento deve poter giocare come prima |
 | 2026-12-24 | PO | PO-051 | Grafica nuova in tutto il gioco. | «spingi tanto sulla grafica!», poi «tutto il gioco intendo» |

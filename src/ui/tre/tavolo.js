@@ -11,7 +11,7 @@
  */
 import {
   Scene, Camera, HemisphereLight, DirectionalLight, Group, Mesh, InstancedMesh, SphereGeometry, CylinderGeometry,
-  DodecahedronGeometry, PlaneGeometry, TorusGeometry, ExtrudeGeometry, Shape, MeshPhysicalMaterial,
+  DodecahedronGeometry, PlaneGeometry, TorusGeometry, ExtrudeGeometry, Shape, Path, MeshPhysicalMaterial,
   MeshStandardMaterial, MeshBasicMaterial, DataTexture, Color, Vector3, LinearFilter, WebGLRenderTarget,
   HalfFloatType,
 } from 'three';
@@ -39,17 +39,49 @@ const RIPOSO_MS = 3200;
 const RESPIRO = 1.1;
 
 /* --------------------------------------------------------------- le forme --- */
-/** Un simbolo per colore: si distinguono anche senza vedere i colori. */
+/**
+ * Un simbolo per colore, tutti presi dal cantiere (PO, 24 dicembre 2026: «I simboli devono essere
+ * correlati ai cantieri»): cono, martello, ingranaggio, casco, mattoni, chiave inglese. Si
+ * distinguono anche senza vedere i colori. Niente piccone: quello e' un attrezzo del gioco.
+ */
 function simboli() {
-  const giro = (n, r) => { const s = new Shape(); for (let i = 0; i < n; i += 1) { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; const [x, y] = [Math.cos(a) * r(i), -Math.sin(a) * r(i)]; if (i) s.lineTo(x, y); else s.moveTo(x, y); } return s; };
-  const casa = new Shape(); casa.moveTo(-0.27, 0.02); casa.lineTo(0, 0.28); casa.lineTo(0.27, 0.02); casa.lineTo(0.18, 0.02); casa.lineTo(0.18, -0.24); casa.lineTo(-0.18, -0.24); casa.lineTo(-0.18, 0.02);
-  const foglia = new Shape(); foglia.moveTo(-0.22, -0.24); foglia.quadraticCurveTo(-0.32, 0.24, 0.26, 0.26); foglia.quadraticCurveTo(0.28, -0.3, -0.22, -0.24);
-  const arco = new Shape(); arco.moveTo(-0.27, -0.24); arco.lineTo(-0.27, 0.02); arco.absarc(0, 0.02, 0.27, Math.PI, 0, true); arco.lineTo(0.27, -0.24); arco.lineTo(0.12, -0.24); arco.lineTo(0.12, 0.02); arco.absarc(0, 0.02, 0.12, 0, Math.PI, false); arco.lineTo(-0.12, -0.24);
-  const stella = giro(10, (i) => (i % 2 ? 0.135 : 0.3));
-  const cuore = new Shape(); cuore.moveTo(0, -0.26); cuore.bezierCurveTo(-0.42, 0.02, -0.28, 0.32, 0, 0.13); cuore.bezierCurveTo(0.28, 0.32, 0.42, 0.02, 0, -0.26);
-  const goccia = new Shape(); goccia.moveTo(0, 0.3); goccia.quadraticCurveTo(0.24, 0.02, 0.2, -0.08); goccia.absarc(0, -0.08, 0.2, 0, Math.PI, true); goccia.quadraticCurveTo(-0.24, 0.02, 0, 0.3);
-  return [casa, foglia, arco, stella, cuore, goccia].map((s) => {
-    const g = new ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 2, curveSegments: 8 });
+  const forma = (punti) => { const s = new Shape(); punti.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return s; };
+  const riquadro = (x, y, w, h) => forma([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  const buco = (r) => { const p = new Path(); p.absarc(0, 0, r, 0, Math.PI * 2, true); return p; };
+  const girato = (punti, a) => punti.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]);
+
+  const cono = [
+    riquadro(-0.29, -0.29, 0.58, 0.09),
+    forma([[-0.21, -0.15], [0.21, -0.15], [0.155, -0.01], [-0.155, -0.01]]),
+    forma([[-0.13, 0.06], [0.13, 0.06], [0.055, 0.29], [-0.055, 0.29]]),
+  ];
+  const martello = [
+    girato([[-0.045, -0.33], [0.045, -0.33], [0.045, 0.1], [-0.045, 0.1]], -0.6),
+    girato([[-0.25, 0.1], [0.17, 0.1], [0.29, 0.17], [0.2, 0.28], [-0.25, 0.28]], -0.6),
+  ].map(forma);
+  const denti = 8;
+  const ruota = forma(Array.from({ length: denti * 4 }, (_, i) => {
+    const a = ((i - 0.5) / (denti * 4)) * Math.PI * 2; const r = i % 4 < 2 ? 0.3 : 0.215;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }));
+  ruota.holes.push(buco(0.095));
+  // La calotta in tre pezzi, con la costola alta in mezzo: intera sembrava una campana.
+  const fianco = (v) => {
+    const p = Array.from({ length: 9 }, (_, k) => { const a = (k / 8) * 1.21; return [v * Math.cos(a) * 0.26, -0.1 + Math.sin(a) * 0.3]; });
+    return forma(v > 0 ? [[0.092, -0.1], ...p] : [[-0.092, -0.1], ...p].reverse());
+  };
+  const casco = [fianco(-1), forma([[-0.052, -0.1], [0.052, -0.1], [0.052, 0.27], [-0.052, 0.27]]), fianco(1), riquadro(-0.33, -0.23, 0.66, 0.085)];
+  const mattoni = [
+    riquadro(-0.29, 0.1, 0.33, 0.14), riquadro(0.11, 0.1, 0.18, 0.14),
+    riquadro(-0.29, -0.09, 0.14, 0.13), riquadro(-0.08, -0.09, 0.37, 0.13),
+    riquadro(-0.29, -0.28, 0.33, 0.13), riquadro(0.11, -0.28, 0.18, 0.13),
+  ];
+  const chiave = [forma(girato([
+    [-0.055, -0.1], [-0.055, 0.08], [-0.15, 0.15], [-0.15, 0.29], [-0.07, 0.34], [-0.07, 0.2], [0.07, 0.2], [0.07, 0.34], [0.15, 0.29], [0.15, 0.15], [0.055, 0.08],
+    [0.055, -0.1], [0.15, -0.17], [0.15, -0.31], [0.07, -0.36], [0.07, -0.22], [-0.07, -0.22], [-0.07, -0.36], [-0.15, -0.31], [-0.15, -0.17],
+  ].reverse(), -0.7))];
+  return [cono, martello, [ruota], casco, mattoni, chiave].map((s) => {
+    const g = new ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.012, bevelSegments: 2, curveSegments: 10 });
     g.rotateX(-Math.PI / 2);
     return g;
   });
@@ -317,7 +349,7 @@ export function creaTavolo(ambiente, citta) {
         posa(blocchi, b, x, y, z, s, sy, s, o.giro ?? 0); blocchi.setColorAt(b, c); b += 1;
         const cima = y + sy / 2;
         if (o.bomba) { metteBomba(x, y, z, s); return; }
-        if (k >= 0) { posa(segni[k], se[k], x, cima - s * 0.012, z, s, s, s); segni[k].setColorAt(se[k], c.lerp(BIANCO, 0.27)); se[k] += 1; }
+        if (k >= 0) { posa(segni[k], se[k], x, cima - s * 0.012, z, s * 1.14, s, s * 1.14); segni[k].setColorAt(se[k], c.lerp(BIANCO, k === 3 ? 0.62 : 0.35)); se[k] += 1; }
       };
 
       const prossimi = st.anteprima?.incandidate;

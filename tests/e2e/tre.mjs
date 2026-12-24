@@ -126,7 +126,7 @@ async function combacia(dove, page) {
     if (c.piena && /pl-blocco--[1-6]/.test(c.tipo) && /^#/.test(c.attesa)) {
       piene += 1;
       const voluta = tinta(daEsa(c.attesa)).h;
-      const fuori = c.punti.filter((p) => { const t = tinta(p); const d = Math.abs(t.h - voluta); return Math.min(d, 360 - d) > 26 || t.v < 90 || t.s < 0.25; });
+      const fuori = c.punti.filter((p) => { const t = tinta(p); const d = Math.abs(t.h - voluta); return Math.min(d, 360 - d) > 26 || t.v < 90 || t.s < 0.2; });
       // La bomba e' una palla scura sopra il blocco: copre fino a due punti.
       if (fuori.length > (c.bomba ? 2 : 0)) errori.push(`${dove}: casella ${i} (${c.attesa}), ${fuori.length} punti su 5 hanno un altro colore: ${JSON.stringify(fuori[0])}`);
     } else if (!c.piena && tinta(c.punti[0]).s > 0.45) {
