@@ -1891,7 +1891,7 @@ button {
   .pl-screen--senza-tagli .pl-anteprima { padding-top: 3px; padding-bottom: 3px; row-gap: 1px; }
   .pl-screen--senza-tagli .pl-plancia-involucro { max-height: calc(100vh - 12px); }
   .pl-screen--senza-tagli .pl-obiettivo { padding-top: 4px; padding-bottom: 4px; }
-  .pl-screen--senza-tagli .pl-obiettivo__frase { -webkit-line-clamp: 3; line-clamp: 3; }
+  .pl-screen--senza-tagli .pl-obiettivo__frase { -webkit-line-clamp: 4; line-clamp: 4; font-size: 12px; line-height: 1.2; }
 }
 
 /* Schermi molto piccoli: si stringe tutto invece di far sparire pezzi di plancia. */

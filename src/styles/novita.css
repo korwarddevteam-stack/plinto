@@ -35,7 +35,7 @@
 
 /* La riga che dice quando arriva l'imprevisto. */
 .pl-cartello { padding: 4px 12px; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--pl-text); font-variant-numeric: tabular-nums; }
-.pl-tre .pl-screen--tre .pl-cartello { width: calc(100% - 22px); margin: 0 auto 5px; font-size: 14px; color: var(--carta-testo); }
+.pl-tre .pl-screen--tre .pl-cartello { width: calc(100% - 22px); margin: 0 auto 5px; font-size: min(14px, 4.4vw); color: var(--carta-testo); }
 
 /* La scritta grande: una per volta, sopra la griglia. */
 .pl-colpo-novita {

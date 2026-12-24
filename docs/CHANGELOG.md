@@ -23,6 +23,13 @@ Solo sito: il pacchetto Android resta il 11917.
 - **I trecento livelli sono rifatti con la difficoltà che sale gradualmente** («Sulla difficoltà vedi
   tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima.
 
+### Corretto (PO-062)
+
+- In 3D, sui telefoni stretti e bassi, la griglia è più grande: a 320x700 le caselle passano da 25,8 a
+  32,1 px.
+- Coi caratteri del telefono molto ingranditi l'obiettivo e le mosse si leggono interi. Prima
+  l'obiettivo spariva.
+
 ## [2.0.2] — 24 dicembre 2026 — La stessa grafica dappertutto
 
 Solo sito: il pacchetto Android resta il 11917. I progressi restano tutti.

@@ -292,7 +292,7 @@ body:has(.pl-app.pl-tre) {
 .pl-tre .pl-home__pie, .pl-tre .pl-home__sostieni { color: var(--carta-testo); font-weight: 600; }
 
 /* Due obiettivi nella testata: la frase e' lunga il doppio (PO-058). */
-.pl-tre .pl-testata__carta:has(.pl-testata__quote > span + span) .pl-testata__frase { font-size: 11px; line-height: 1.08; -webkit-line-clamp: 4; }
+.pl-tre .pl-testata__carta:has(.pl-testata__quote > span + span) .pl-testata__frase { font-size: min(11px, 3.7vw); line-height: 1.08; -webkit-line-clamp: 6; }
 
 /* ------------------------------------------------------ schermi stretti e bassi --- */
 @media (max-width: 350px) {

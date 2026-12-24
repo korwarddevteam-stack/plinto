@@ -284,6 +284,37 @@ async function leggera() {
   await scelta.chiudi();
 }
 
+/**
+ * Telefoni bassi e caratteri grandi (PO-062). A 320x700 le caselle in 3D erano da 25,8 px contro le
+ * 31,6 della grafica leggera; coi caratteri al 200% l'obiettivo spariva dalla testata.
+ */
+async function bassi() {
+  const { page, chiudi } = await apri(57, { width: 320, height: 700 });
+  await entraNelLivello(page);
+  const lato = (await page.locator('.pl-plancia .pl-cella').first().boundingBox()).width;
+  controlla(`320x700: caselle da ${lato.toFixed(1)} px, ne servono almeno 30`, lato >= 30);
+  await chiudi();
+  for (const superati of [57, 240]) {
+    const g = await apri(superati, { width: 360, height: 800 });
+    await entraNelLivello(g.page);
+    // Come in schermi.mjs: ogni `font-size` dei fogli di stile per due.
+    await g.page.evaluate(() => {
+      const giro = (regole) => [...regole].forEach((r) => {
+        if (r.style?.fontSize) r.style.fontSize = r.style.fontSize.replace(/(\d*\.?\d+)px/g, (_, n) => `${n * 2}px`);
+        if (r.cssRules) giro(r.cssRules);
+      });
+      [...document.styleSheets].forEach((s) => giro(s.cssRules));
+    });
+    await g.page.waitForTimeout(300);
+    const fuori = await g.page.evaluate(() => [...document.querySelectorAll('.pl-testata__frase, .pl-testata__quote, .pl-testata__mosse, .pl-testata h2')].filter((n) => {
+      const r = n.getBoundingClientRect(); const c = n.closest('.pl-testata__carta').getBoundingClientRect();
+      return r.height < 8 || r.top < c.top - 1 || r.bottom > c.bottom + 1 || r.left < c.left - 1 || r.right > c.right + 1 || n.scrollHeight > n.clientHeight + 4;
+    }).map((n) => n.textContent));
+    controlla(`livello ${superati + 1}, caratteri al 200%: nella testata non si legge ${fuori.join(' | ')}`, fuori.length === 0);
+    await g.chiudi();
+  }
+}
+
 /** Vincendo un livello la citta' si vede dietro al risultato, e il risultato si legge. */
 async function vittoria(superati) {
   const { page, chiudi } = await apri(superati, { width: 390, height: 844 }, '3d', true);
@@ -305,6 +336,7 @@ async function vittoria(superati) {
 }
 
 await Promise.all([
+  bassi(),
   giro('ponte', 57, { width: 390, height: 844 }).then(() => giro('torre', 140, { width: 844, height: 390 })),
   giro('torre', 157, { width: 390, height: 700 }).then(leggera),
   giro('arena', 257, { width: 360, height: 640 }).then(() => vittoria(12)),
