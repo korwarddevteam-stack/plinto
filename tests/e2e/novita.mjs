@@ -57,14 +57,24 @@ const browser = await chromium.launch({
   executablePath: ESEGUIBILE, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
 });
 
+/**
+ * Una pagina del sito SENZA il gioco, da cui scrivere i dati della prova. Dal gioco, sotto carico, il
+ * suo primo salvataggio arrivava dopo e li cancellava: si apriva la guida invece della home. L'icona
+ * vuota evita la richiesta di /favicon.ico, che non c'e' e veniva contata come errore del gioco.
+ */
+async function paginaVuota(page) {
+  const url = new URL('vuota-di-prova', INDIRIZZO).href;
+  await page.route(url, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }));
+  await page.goto(url);
+}
+
 /** Un livello aperto dalla home, fermo sulla sua presentazione. */
 async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', partita = null, tentativi = 0, animazioni = false } = {}) {
   const contesto = await browser.newContext({ viewport: { width: w, height: h }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-  // I dati si scrivono da una pagina SENZA gioco: dal gioco, sotto carico, il suo primo salvataggio
-  // arrivava dopo e li cancellava, e si apriva la guida al primo avvio invece della home.
-  await page.goto(new URL('privacy.html', INDIRIZZO).href, { waitUntil: 'domcontentloaded' });
+  page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
+  await paginaVuota(page);
   await page.evaluate(({ n: num, l, g, p, tent, anim }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
@@ -76,8 +86,6 @@ async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', p
     window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
     if (p) window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(p));
   }, { n, l: lingua, g: grafica, p: partita, tent: tentativi, anim: animazioni });
-  // Da qui, perche' la pagina della privacy cerca una /favicon.ico che non c'e': non e' del gioco.
-  page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.pl-home__menu');
   await page.getByRole('button', { name: new RegExp(`(Livello|Level) ${n}\\b`) }).first().click();
@@ -476,7 +484,7 @@ console.log('N9. Ogni passo della guida si legge senza scorrere...');
 await Promise.all(['3d', 'leggera'].flatMap((grafica) => ['it', 'en'].map(async (lingua) => {
   const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
-  await page.goto(new URL('privacy.html', INDIRIZZO).href, { waitUntil: 'domcontentloaded' });
+  await paginaVuota(page);
   await page.evaluate(({ g, l }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: false, lingua: l, animazioni: false, grafica: g }));
