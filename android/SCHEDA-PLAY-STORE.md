@@ -219,7 +219,8 @@ caricamento. Quelle di `npm run schermate`, in `store/`, mostrano la grafica leg
 | 8 | `8-impostazioni.png` | Lingua, grafica, progressi su file: niente account |
 
 **Dopo la versione con lo stile Cantiere in tutte le schermate (PO-060)** vanno rifatte quelle con
-menu, finestre e mappa (2, 5, 6, 7, 8); quelle della partita (1, 3, 4) restano valide.
+menu, finestre e mappa (2, 5, 6, 7, 8); quelle dei livelli
+(1, 4) si rifanno quando cambiano i livelli, con le novita' per opera.
 
 ### Il video (link YouTube)
 
