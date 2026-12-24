@@ -224,3 +224,6 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | figlia | PO-054 | La griglia HTML resta, trasparente, e sente il dito; il 3D disegna soltanto. | Precisione, tastiera e lettori di schermo restano quelli di sempre: niente da ritarare |
 | 2026-12-24 | figlia | PO-054 | Dipendenza nuova `three` 0.187.0, scaricata solo da chi usa il 3D. | Dichiarata al PO dopo la scelta; 154 kB compressi, in un file a parte |
 | 2026-12-24 | figlia | PO-054 | Senza scheda grafica, o se il 3D va lento, il gioco passa da solo alla grafica leggera (quella della 1.24.0). Nelle impostazioni: Automatica, 3D, Leggera. | Un telefono lento deve poter giocare come prima |
+| 2026-12-24 | PO | PO-051 | Grafica nuova in tutto il gioco. | «spingi tanto sulla grafica!», poi «tutto il gioco intendo» |
+| 2026-12-24 | PO | PO-051 | «Pubblica (1.24.0)», alle 10:55. | Scelta sulla scheda «Pubblico la grafica nuova con i tre mondi?» |
+| 2026-12-24 | figlia | PO-053 | La correzione della scheda dell'Arena entra nella 1.24.0, non in una versione a parte. | Il rosso della CI della 1.23.0 si ripeteva uguale sul ramo con Liberation Sans |

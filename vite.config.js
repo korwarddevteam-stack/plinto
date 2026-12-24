@@ -101,6 +101,9 @@ export default defineConfig({
   // https://utente.github.io/plinto/. Con i percorsi assoluti la pagina si aprirebbe
   // bianca su GitHub Pages, cercando /assets/... alla radice del dominio.
   base: './',
+  // three si carica con import() solo col 3D acceso: senza questa riga il server di sviluppo lo
+  // scopre a meta' strada e ricarica tutte le pagine aperte, anche quelle delle altre prove.
+  optimizeDeps: { include: ['three'] },
   plugins: [react(), politicaDiSicurezza(), precaricaNelServiceWorker()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),

@@ -66,3 +66,8 @@ Pagina privata con tre scene Three.js 0.160; le due con la griglia usano il moto
 - Fluidità e batteria su telefoni veri: Non posso confermarlo.
 - Il gate completo non è stato eseguito. Mancano numero di versione e voce nel changelog: si
   fanno al rilascio, dopo il parere del PO.
+- Unita la 1.24.1 di main. Rifatti senza Inter: test (744), tre, scene, trionfo, arena,
+  impaginazione, torre-aperta, quadri, contrasti: verdi. `e2e-arena` è stato rosso una volta
+  (la home non è comparsa in 30 s) con quattro prove insieme subito dopo `npm ci`; poi verde
+  due volte. Causa probabile, non dimostrata: il server di sviluppo che scopre `three` tardi.
+  Ora è dichiarato in `vite.config.js`.

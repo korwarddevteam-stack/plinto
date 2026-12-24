@@ -107,9 +107,9 @@ function testoDoppio() {
 }
 
 console.log('A2. Tre schede nella mappa, in ogni formato...');
-for (const [w, h, doppio] of [[320, 700], [360, 640], [412, 915], [640, 360], [915, 412], [768, 1024], [1366, 768], [360, 800, true], [320, 700, true]]) {
+for (const [w, h, doppio, fino = 157] of [[320, 700], [360, 640], [412, 915], [640, 360], [915, 412], [768, 1024], [1366, 768], [360, 800, true], [320, 700, true], [320, 700, true, 47], [320, 700, true, 100]]) {
   for (const lingua of ['it', 'en']) {
-    const { contesto, page } = await apri({ fino: 157, lingua, w, h });
+    const { contesto, page } = await apri({ fino, lingua, w, h });
     if (doppio) await page.evaluate(testoDoppio);
     await page.getByRole('button', { name: lingua === 'it' ? /^Mappa dei livelli/ : /^Level map/ }).click();
     await page.waitForSelector('.pl-tappe');
@@ -119,15 +119,19 @@ for (const [w, h, doppio] of [[320, 700], [360, 640], [412, 915], [640, 360], [9
       return {
         quante: schede.length,
         sporge: document.documentElement.scrollWidth - window.innerWidth,
-        fuori: schede.filter((s) => { const r = s.getBoundingClientRect(); return r.left < 0 || r.right > window.innerWidth + 1; }).length,
+        fuori: schede.filter((s) => {
+          const r = s.getBoundingClientRect();
+          const fila = s.parentElement.getBoundingClientRect();
+          return r.left < 0 || r.right > window.innerWidth || r.left < fila.left - 0.5 || r.right > fila.right + 0.5;
+        }).length,
         tagliate: schede.filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.innerText.replace(/\s+/g, ' ')),
       };
     });
-    const dove = `A2 ${w}x${h}${doppio ? ' testo x2' : ''} (${lingua})`;
-    await page.screenshot({ path: `${OUT}/a2-${w}x${h}${doppio ? '-x2' : ''}-${lingua}.png` });
+    const dove = `A2 ${w}x${h}${doppio ? ' testo x2' : ''}${fino === 157 ? '' : `, ${fino} superati`} (${lingua})`;
+    await page.screenshot({ path: `${OUT}/a2-${w}x${h}${doppio ? '-x2' : ''}${fino === 157 ? '' : `-${fino}`}-${lingua}.png` });
     if (m.quante !== 3) errori.push(`${dove}: le schede sono ${m.quante}, non 3`);
     if (m.sporge > 0) errori.push(`${dove}: la pagina sporge di ${m.sporge} px`);
-    if (m.fuori) errori.push(`${dove}: ${m.fuori} schede fuori dallo schermo`);
+    if (m.fuori) errori.push(`${dove}: ${m.fuori} schede fuori dallo schermo o dalla loro fila`);
     if (m.tagliate.length) errori.push(`${dove}: testo tagliato in ${m.tagliate.join(' / ')}`);
     await contesto.close();
   }
