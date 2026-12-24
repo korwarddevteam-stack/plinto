@@ -11,7 +11,7 @@
  *  N4  Una partita lasciata a meta' su una versione PRECEDENTE del livello non si riprende: si
  *      ricomincia da capo coi pezzi giusti. Quella del livello di adesso invece si riprende.
  *
- * Uso: npm run e2e-novita
+ * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
  */
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { chromium } from 'playwright';
@@ -108,6 +108,7 @@ const t = traduttore('it');
 
 for (const opera of OPERE) {
   const q = conDue(opera)[0];
+  if (process.argv[2] && process.argv[2] !== opera.id) continue;
   if (!q) { errori.push(`N1: ${opera.id} non ha livelli con due novita'`); continue; }
   const mosse = sequenzaVincente(q, 80);
   if (!mosse) { errori.push(`N1: il motore non supera il ${q.numero}: la prova non prova nulla`); continue; }

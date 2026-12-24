@@ -164,17 +164,6 @@ const MOTIVI = {
     '.........',
     '.M.....M.',
   ].join('\n'),
-  pinnacolo: [
-    'M...M...M',
-    '.##...##.',
-    '.#.....#.',
-    '...M.M...',
-    'M.......M',
-    '...M.M...',
-    '.#.....#.',
-    '.##...##.',
-    'M...M...M',
-  ].join('\n'),
 };
 
 /** La modalita' di gioco in cui i livelli sono stati misurati. */
@@ -274,11 +263,11 @@ export const QUADRI = [
   { numero: 191, nome: 'punteggio191', atto: 'merli', obiettivi: [{ tipo: 'punteggio', quanti: 450 }, { tipo: 'quadranti', quanti: 4 }], maxMosse: 25, griglia: MOTIVI.feritoie, novita: { tipi: ['vento'], ogni: 3 }, },
   { numero: 192, nome: 'crolli192', atto: 'merli', obiettivi: [{ tipo: 'crolli', quanti: 5 }, { tipo: 'gruppi', quanti: 9 }], maxMosse: 41, griglia: MOTIVI.maceriePietra, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
   { numero: 193, nome: 'crolli193', atto: 'vetta', obiettivi: [{ tipo: 'crolli', quanti: 4 }, { tipo: 'gruppi', quanti: 7 }], maxMosse: 38, griglia: MOTIVI.maceriePietra, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
-  { numero: 194, nome: 'punteggio194', atto: 'vetta', obiettivi: [{ tipo: 'punteggio', quanti: 475 }, { tipo: 'gruppi', quanti: 9 }], maxMosse: 27, griglia: MOTIVI.pinnacolo, novita: { tipi: ['vento'], ogni: 3 }, },
+  { numero: 194, nome: 'punteggio194', atto: 'vetta', obiettivi: [{ tipo: 'punteggio', quanti: 475 }, { tipo: 'gruppi', quanti: 9 }], maxMosse: 24, griglia: MOTIVI.merlatura, novita: { tipi: ['vento'], ogni: 3 }, },
   { numero: 195, nome: 'crolli195', atto: 'vetta', obiettivi: [{ tipo: 'crolli', quanti: 4 }], maxMosse: 39, griglia: MOTIVI.macerieMassi, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
   { numero: 196, nome: 'crolli196', atto: 'vetta', obiettivi: [{ tipo: 'crolli', quanti: 4 }, { tipo: 'righe', quanti: 4 }], maxMosse: 41, griglia: MOTIVI.macerieAlte, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
   { numero: 197, nome: 'crolli197', atto: 'vetta', obiettivi: [{ tipo: 'crolli', quanti: 4 }, { tipo: 'gruppi', quanti: 7 }], maxMosse: 31, griglia: MOTIVI.macerieAlte, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
-  { numero: 198, nome: 'punteggio198', atto: 'vetta', obiettivi: [{ tipo: 'punteggio', quanti: 150 }, { tipo: 'gruppi', quanti: 3 }], maxMosse: 10, griglia: MOTIVI.pinnacolo, novita: { tipi: ['vento'], ogni: 3 }, },
+  { numero: 198, nome: 'punteggio198', atto: 'vetta', obiettivi: [{ tipo: 'punteggio', quanti: 475 }, { tipo: 'gruppi', quanti: 9 }], maxMosse: 25, griglia: MOTIVI.merlatura, novita: { tipi: ['vento'], ogni: 3 }, },
   { numero: 199, nome: 'crolli199', atto: 'vetta', obiettivi: [{ tipo: 'crolli', quanti: 5 }], maxMosse: 36, griglia: MOTIVI.maceriePietra, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
   { numero: 200, nome: 'crolli200', atto: 'vetta', obiettivi: [{ tipo: 'crolli', quanti: 5 }, { tipo: 'righe', quanti: 5 }], maxMosse: 41, griglia: MOTIVI.maceriePietra, novita: { tipi: ['crollo', 'vento'], ogni: 3 }, },
 ];
