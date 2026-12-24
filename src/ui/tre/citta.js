@@ -15,6 +15,7 @@ import {
   SphereGeometry, ConeGeometry, IcosahedronGeometry, TorusGeometry, BufferGeometry, Float32BufferAttribute,
   MeshBasicMaterial, MeshStandardMaterial, MeshPhysicalMaterial, Points, PointsMaterial, Color, Vector3,
   DataTexture, SRGBColorSpace, LinearFilter,
+  CylinderGeometry,
 } from 'three';
 import { cubo, fisso, opaco, posa, aggiornato } from './materia.js';
 
@@ -196,6 +197,13 @@ export function creaCitta(ambiente) {
     const bocca = new Mesh(new TorusGeometry(0.2, 0.045, 6, 14, Math.PI), nero);
     bocca.rotation.z = Math.PI; bocca.position.set(0, 0.86, 0.76);
     plinto.add(bocca);
+    // Il casco, lo stesso della partita: e' un muratore anche quando sta sull'opera.
+    const casco = new MeshPhysicalMaterial({ color: '#ff7414', roughness: 0.25, clearcoat: 1 });
+    const calotta = new Mesh(new SphereGeometry(0.55, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), casco);
+    calotta.position.y = 0.32; calotta.scale.y = 0.8;
+    const tesa = new Mesh(new CylinderGeometry(0.64, 0.66, 0.08, 24), casco);
+    tesa.position.y = 0.32;
+    corpo.add(calotta, tesa); // figli del corpo: quando lui saltella, il casco lo segue
     isola.add(plinto);
   }
 

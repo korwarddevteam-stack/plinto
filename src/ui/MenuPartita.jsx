@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CLASSE_VELO } from './velo.js';
+import { useGrafica3D } from './tre/supporto.js';
 
 /*
  * MENU_COME_LE_DOMANDE (collaudo 1.21.20, O2; decisione PO-024): il menu della partita non
@@ -54,6 +55,7 @@ export function MenuPartita({ etichetta, etichettaTorna, onChiudi, coperto, chil
     return () => window.removeEventListener('keydown', esci);
   }, [coperto, onChiudi]);
 
+  const tre = useGrafica3D();
   const finestra = MENU_COME_LE_DOMANDE
     ? { role: 'dialog', 'aria-modal': 'true', 'aria-label': etichetta }
     : {};
@@ -68,6 +70,7 @@ export function MenuPartita({ etichetta, etichettaTorna, onChiudi, coperto, chil
           if (b && b !== torna.current) scelto.current = true;
         }}
       >
+        {tre ? <p className="pl-menu__titolo" aria-hidden="true">{etichetta}</p> : null}
         <button ref={torna} type="button" className="pl-btn pl-btn--largo" onClick={onChiudi}>
           {etichettaTorna}
         </button>

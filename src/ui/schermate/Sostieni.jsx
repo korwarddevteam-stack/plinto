@@ -1,4 +1,4 @@
-import { Pagina } from './Pagina.jsx';
+import { Foglio, Pagina } from './Pagina.jsx';
 import { PAYPAL_URL } from '../../config/progetto.js';
 
 /**
@@ -13,7 +13,9 @@ import { PAYPAL_URL } from '../../config/progetto.js';
 export function SchermoSostieni({ onIndietro, t }) {
   return (
     <Pagina titolo={t('sostieni.titolo')} onIndietro={onIndietro} t={t}>
-      <p className="pl-testo">{t('sostieni.testo')}</p>
+      <Foglio>
+        <p className="pl-testo">{t('sostieni.testo')}</p>
+      </Foglio>
 
       {PAYPAL_URL ? (
         <a className="pl-btn pl-btn--primario pl-btn--largo" href={PAYPAL_URL}

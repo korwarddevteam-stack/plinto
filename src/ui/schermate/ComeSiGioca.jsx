@@ -1,10 +1,11 @@
-import { Pagina } from './Pagina.jsx';
+import { Fogli, Pagina } from './Pagina.jsx';
 import { Pezzo } from '../Pezzo.jsx';
 import { Bomba } from '../Bomba.jsx';
 import { Masso } from '../Masso.jsx';
 import { Gradino } from '../Gradino.jsx';
 import { Plinto } from '../Plinto.jsx';
-import { TRE_DIMENSIONI } from '../tre/supporto.js';
+import { IconaCantiere } from '../IconeCantiere.jsx';
+import { TRE_DIMENSIONI, useGrafica3D } from '../tre/supporto.js';
 import { getShape } from '../../core/shapes.js';
 import { REGOLE_INTRO } from '../../config/intro.js';
 import { conLivelliDelleOpere } from '../../config/quadri.js';
@@ -36,6 +37,7 @@ import { ATTREZZI, OGNI_LIVELLI, MASSIMO as ATTREZZI_MASSIMO } from '../../persi
  * che descrive regole diverse da quelle del gioco e' peggio di nessun aiuto.
  */
 export function SchermoComeSiGioca({ onIndietro, t }) {
+  const tre = useGrafica3D();
   // Due decimali come nella barra della Catena in partita: il numero scritto qui deve
   // essere scritto ESATTAMENTE come quello che il giocatore vede sullo schermo.
   // I due estremi della Catena, chiesti alla funzione che li calcola davvero e scritti
@@ -83,6 +85,8 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
         <Plinto espressione="contento" dimensione={64} className="pl-plinto--vivo" />
         <p className="pl-testo">{t('aiuto.intro')}</p>
       </div>
+
+      <Fogli>
 
       {/* COM'E' FATTO IL GIOCO, e sta in cima di proposito.
 
@@ -196,7 +200,8 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       <ul className="pl-aiuto__elenco">
         {ATTREZZI.map((nome) => (
           <li key={nome} className="pl-testo">
-            <strong>{t(`attrezzi.${nome}`)}</strong>{' — '}{t(`attrezzi.${nome}Spiega`)}
+            {tre ? <IconaCantiere nome={nome} misura={44} /> : null}
+            <span><strong>{t(`attrezzi.${nome}`)}</strong>{' — '}{t(`attrezzi.${nome}Spiega`)}</span>
           </li>
         ))}
       </ul>
@@ -207,11 +212,10 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       {/* L'anteprima non e' una modalita' da scegliere: e' parte di come funzionano i
           livelli, e chi legge le regole deve trovarci il perche' della differenza fra
           il percorso e la partita libera. */}
-      <section className="pl-regole__blocco">
-        <h2 className="pl-regole__titolo">{t('anteprima.titolo')}</h2>
-        <p className="pl-testo">{t('anteprima.spiegazione')}</p>
-        <p className="pl-nota">{t('anteprima.tasto')}</p>
-      </section>
+      <h2 className="pl-sezione">{t('anteprima.titolo')}</h2>
+      <p className="pl-testo">{t('anteprima.spiegazione')}</p>
+      <p className="pl-nota">{t('anteprima.tasto')}</p>
+      </Fogli>
 
     </Pagina>
   );

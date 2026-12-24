@@ -126,7 +126,8 @@ async function combacia(dove, page) {
     if (c.piena && /pl-blocco--[1-6]/.test(c.tipo) && /^#/.test(c.attesa)) {
       piene += 1;
       const voluta = tinta(daEsa(c.attesa)).h;
-      const fuori = c.punti.filter((p) => { const t = tinta(p); const d = Math.abs(t.h - voluta); return Math.min(d, 360 - d) > 26 || t.v < 90 || t.s < 0.2; });
+      // Il casco bianco sul giallo scende a 0,18 di saturazione: resta giallo, e' il simbolo.
+      const fuori = c.punti.filter((p) => { const t = tinta(p); const d = Math.abs(t.h - voluta); return Math.min(d, 360 - d) > 26 || t.v < 90 || t.s < 0.15; });
       // La bomba e' una palla scura sopra il blocco: copre fino a due punti.
       if (fuori.length > (c.bomba ? 2 : 0)) errori.push(`${dove}: casella ${i} (${c.attesa}), ${fuori.length} punti su 5 hanno un altro colore: ${JSON.stringify(fuori[0])}`);
     } else if (!c.piena && tinta(c.punti[0]).s > 0.45) {
@@ -256,7 +257,8 @@ async function leggera() {
   controlla('automatica senza scheda grafica: manca la scena leggera', await auto.page.locator('.pl-home__scena').count() === 1);
   await auto.chiudi();
 
-  const { page, chiudi } = await apri(57, { width: 390, height: 844 });
+  // Il livello 41: comincia con dei blocchi gia' posati, e qui serve vederli restare.
+  const { page, chiudi } = await apri(40, { width: 390, height: 844 });
   await attendiTela(page, '.pl-citta--home');
   await entraNelLivello(page);
   await attendiTela(page, '.pl-tavolo-tre');
