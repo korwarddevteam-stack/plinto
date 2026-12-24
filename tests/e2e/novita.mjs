@@ -12,11 +12,14 @@
  *      ricomincia da capo coi pezzi giusti. Quella del livello di adesso invece si riprende.
  *  N5  La presentazione fa vedere UN esempio animato e una frase; il consiglio compare solo dopo un
  *      tentativo andato male; con le animazioni spente l'esempio resta fermo.
+ *  N8  Il piccone dice che l'acqua resta; chi perde legge il consiglio per l'obiettivo che manca.
+ *  N7  La riga delle novita' non rimpicciolisce la griglia sui telefoni bassi, e sta su una riga sola.
+ *  N6  A 360x640 la presentazione sta tutta sopra GIOCA, e dopo un tentativo fallito il consiglio si vede.
  *
  * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
  */
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
-import { firmaDi } from '../../src/state/livelloAMeta.js';
+import { firmaDi, voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { serializeGame } from '../../src/core/engine.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
@@ -24,7 +27,7 @@ import { mkdir } from 'node:fs/promises';
 import { QUADRI, OPERE, quadroNumero } from '../../src/config/quadri.js';
 import { traduttore } from '../../src/i18n/index.js';
 import { ACQUA, SABBIA, eMasso, eGradino } from '../../src/core/grid.js';
-import { tempiDelFilm } from '../../src/core/novita.js';
+import { tempiDelFilm, conAcqua } from '../../src/core/novita.js';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
 
@@ -164,7 +167,7 @@ for (const lingua of ['it', 'en']) {
     }
     await page.screenshot({ path: `${OUT}/n2-${q.numero}-${lingua}.png`, fullPage: true });
     await comincia(page);
-    const m = await page.locator('.pl-cartello').evaluate((n) => ({
+    const m = await page.locator('.pl-cartello:visible, .pl-catena__cartello:visible').evaluate((n) => ({
       // Le righe vere del testo: `line-height: normal` non e' un numero, e dividere per quello dava NaN.
       righe: (() => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].map((x) => Math.round(x.top / 6))).size; })(),
       taglio: n.scrollWidth - n.clientWidth, testo: n.innerText, sporge: document.documentElement.scrollWidth - window.innerWidth,
@@ -172,6 +175,40 @@ for (const lingua of ['it', 'en']) {
     if (m.righe > 1 || m.taglio > 1 || m.sporge > 0) errori.push(`${dove}: la riga «${m.testo}» prende ${m.righe} righe, tagliata di ${m.taglio} px, pagina fuori di ${m.sporge}`);
     await contesto.close();
   }
+}
+
+console.log('N7. Coi telefoni bassi la riga delle novita\' non rimpicciolisce la griglia...');
+{
+  const casella = async (n, opzioni, dopo = null) => {
+    const { contesto, page } = await apri(n, opzioni);
+    await comincia(page);
+    const lato = (await page.locator('.pl-plancia .pl-cella').first().boundingBox()).width;
+    if (dopo) await dopo(page);
+    await contesto.close();
+    return lato;
+  };
+  // La riga piu' lunga che il gioco sa dire, con la Catena accesa accanto.
+  const piuLunga = async (page) => {
+    if (!(await page.locator('.pl-catena__cartello').count())) { errori.push('N7: 320 px, la riga delle novita\' non sta con la Catena'); return; }
+    for (const lingua of ['it', 'en']) {
+      const tl = traduttore(lingua);
+      const testo = `${tl('novita.cartello.posti', { n: 12 })} · ${tl('novita.cartello.sabbiaUno')}`;
+      const m = await page.locator('.pl-catena__cartello').evaluate((n, x) => {
+        n.textContent = x; n.closest('.pl-catena').classList.remove('pl-catena--riposo');
+        return n.scrollWidth - n.clientWidth;
+      }, testo);
+      if (m > 1) errori.push(`N7: ${page.viewportSize().width} px, «${testo}» tagliata di ${m} px con la Catena accesa`);
+    }
+  };
+  await Promise.all(['3d', 'leggera'].map(async (grafica) => {
+    const senza = await casella(1, { grafica });
+    for (const n of [3, 61, 241]) {
+      const con = await casella(n, { grafica });
+      if (con < senza - 1.5) /* un obiettivo su due righe ne costa 1,1; la riga in piu' da 3,3 a 5 */ errori.push(`N7: 360x640 ${grafica}, livello ${n}: caselle da ${con.toFixed(1)} px, al livello 1 sono ${senza.toFixed(1)}`);
+    }
+    await casella(241, { grafica, w: 320, h: 568 }, piuLunga);
+    await casella(241, { grafica, w: 360, h: 640 }, piuLunga);
+  }));
 }
 
 console.log('N3. Rimettere a posto il pezzo torna indietro di tutto...');
@@ -288,6 +325,75 @@ console.log('N4. La partita a meta\' di un livello rifatto non si riprende...');
     await contesto.close();
   }
 }
+
+// ---------- N6. A 360x640 si legge tutto senza scorrere (PO-065) ----------
+console.log('N6. La presentazione sta tutta sopra GIOCA...');
+{
+  // Per ogni combinazione di cose da sapere, il livello con la frase dell'obiettivo piu' lunga.
+  const casi = new Map();
+  for (const q of QUADRI.filter((x) => x.novita?.tipi.length)) {
+    const chiave = [q.obiettivi.map((o) => o.tipo), q.novita.tipi, q.griglia?.includes('M')].join('|');
+    casi.set(chiave, q.numero);
+  }
+  const numeri = [3, 61, 125, 172, 193, 241, ...[...casi.values()].filter((_, i) => i % 6 === 0)];
+  await Promise.all(['3d', 'leggera'].map(async (grafica) => {
+    for (const n of new Set(numeri)) {
+      const { contesto, page } = await apri(n, { grafica, lingua: n % 2 ? 'it' : 'en' });
+      const sotto = await page.locator('.pl-apertura .pl-scroll').evaluate((s) => s.scrollHeight - s.clientHeight);
+      if (sotto > 1) errori.push(`N6: livello ${n}, ${grafica}: ${sotto} px della presentazione sotto GIOCA`);
+      await contesto.close();
+    }
+    // Su uno schermo alto gli esempi crescono, e la presentazione ci sta lo stesso (PO-067).
+    for (const [n, w, h] of [[61, 360, 740], [125, 360, 740], [193, 360, 740], [241, 360, 740], [61, 360, 800], [193, 360, 800], [241, 360, 800], [193, 412, 915], [241, 412, 915]]) {
+      const { contesto, page } = await apri(n, { grafica, w, h });
+      const m = await page.locator('.pl-apertura .pl-scroll').evaluate((s) => ({
+        sotto: s.scrollHeight - s.clientHeight, esempi: [...s.querySelectorAll('.pl-esempio')].map((e) => Math.round(e.getBoundingClientRect().width)),
+      }));
+      console.log(`   ${grafica} livello ${n} a ${w}x${h}: esempi ${m.esempi.join(', ')} px`);
+      if (m.sotto > 1) errori.push(`N6: livello ${n} a ${w}x${h}, ${grafica}: ${m.sotto} px sotto GIOCA`);
+      if (h >= 800 && m.esempi.some((x) => x < 130)) errori.push(`N6: livello ${n} a ${w}x${h}, ${grafica}: un esempio e' largo ${Math.min(...m.esempi)} px`);
+      if (n === 241) await page.screenshot({ path: `${OUT}/n6-${grafica}-${w}.png` });
+      await contesto.close();
+    }
+    const { contesto, page } = await apri(3, { grafica, tentativi: 1 });
+    const manca = await page.locator('.pl-apertura__consiglio').evaluate((c) => c.getBoundingClientRect().bottom - c.closest('.pl-scroll').getBoundingClientRect().bottom);
+    if (manca > 0) errori.push(`N6: ${grafica}: dopo un tentativo fallito il consiglio finisce ${Math.round(manca)} px sotto GIOCA`);
+    await contesto.close();
+  }));
+}
+
+// ---------- N8. Il piccone sull'acqua, e il consiglio dopo una sconfitta (PO-067) ----------
+console.log('N8. Il piccone dice dell\'acqua; chi perde legge un consiglio...');
+await Promise.all(['3d', 'leggera'].map(async (grafica) => {
+  const fiume = QUADRI.find((q) => q.novita?.tipi.join() === 'fiume');
+  // L'acqua all'inizio non c'e': si riprende una partita dove e' gia' salita di due righe.
+  const base = iniziaQuadro(fiume, { now: Date.now() });
+  const allagata = { ...base, grid: conAcqua(base.grid, 2).grid, novita: { ...base.novita, livello: 2 }, stats: { ...base.stats, moves: 1 } };
+  const g = await apri(fiume.numero, { grafica, partita: voceDelLivello(fiume, allagata) });
+  await g.page.evaluate(() => window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ versione: 1, disponibili: 2, riscossi: 60 })));
+  await g.page.reload({ waitUntil: 'networkidle' });
+  if (await g.page.locator('.pl-home__azioni').count()) await g.page.locator('.pl-home__azioni .pl-btn--primario').click();
+  await g.page.waitForSelector('.pl-cella', { timeout: 8000 });
+  if (!(await g.page.locator('.pl-cella').count())) errori.push('N8: il livello del fiume non si apre');
+  await g.page.locator('.pl-attrezzi__pastiglia').click();
+  await g.page.getByRole('button', { name: /piccone/i }).click();
+  const riga = await g.page.locator('.pl-attrezzi__invito').innerText();
+  if (!riga.includes(t('attrezzi.picconeScegliAcqua'))) errori.push(`N8 ${grafica}: col piccone nel fiume si legge «${riga}»`);
+  await g.contesto.close();
+
+  // Il livello 3 con una mossa sola rimasta e nessuna riga da chiudere: si perde.
+  const q = quadroNumero(3);
+  const quasi = iniziaQuadro(q, { now: Date.now() });
+  const voce = voceDelLivello(q, { ...quasi, stats: { ...quasi.stats, moves: q.maxMosse - 1 } });
+  const p = await apri(3, { grafica, partita: voce });
+  if (await p.page.locator('.pl-apertura__azioni').count()) errori.push('N8: la partita quasi persa non si riprende');
+  await gioca(p.page, { handIndex: 0, row: 0, col: 3 });
+  await p.page.waitForSelector('.pl-fine', { timeout: 8000 });
+  await p.page.screenshot({ path: `${OUT}/n8-${grafica}.png` });
+  const testo = await p.page.locator('.pl-fine').innerText();
+  if (!testo.includes(t('quadri.consigli.carri'))) errori.push(`N8 ${grafica}: chi perde non legge il consiglio`);
+  await p.contesto.close();
+}));
 
 await browser.close();
 if (errori.length) {

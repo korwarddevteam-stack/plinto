@@ -47,8 +47,24 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t, animazioni = true
           <Plinto espressione="normale" dimensione={84} className="pl-plinto--vivo" />
           <div className="pl-apertura__fumetto">
             <p className="pl-apertura__obiettivo">{descriviObiettivi(quadro, t)}</p>
+            {/* Le mosse stanno qui e non in fondo: a 360x640 finivano sotto GIOCA (PO-065). */}
+            <p className="pl-apertura__mosse">
+              {quadro.maxMosse != null
+                ? t('quadri.hai').replace('{n}', quadro.maxMosse)
+                : t('quadri.senzaLimite')}
+            </p>
           </div>
         </div>
+
+        {/* Dopo un tentativo andato male il consiglio viene PRIMA: il resto si e' gia' letto (PO-065). */}
+        {consiglio ? (
+          <div className="pl-apertura__consiglio">
+            <span className="pl-hud__etichetta">{t('quadri.consiglio')}</span>
+            {quadro.obiettivi.map(({ tipo }) => (
+              <p className="pl-apertura__consiglio-riga" key={tipo}>{t(`quadri.consigli.${tipo}`)}</p>
+            ))}
+          </div>
+        ) : null}
 
         {/* Una cosa sola da sapere: figura grande. Di piu': una riga per cosa, figura a sinistra. */}
         <div className={`pl-apertura__passi${passi.length + (massi ? 1 : 0) === 1 ? ' pl-apertura__passi--uno' : ''}`}>
@@ -69,21 +85,6 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t, animazioni = true
             </div>
           ) : null}
         </div>
-
-        {consiglio ? (
-          <div className="pl-apertura__consiglio">
-            <span className="pl-hud__etichetta">{t('quadri.consiglio')}</span>
-            {quadro.obiettivi.map(({ tipo }) => (
-              <p className="pl-apertura__consiglio-riga" key={tipo}>{t(`quadri.consigli.${tipo}`)}</p>
-            ))}
-          </div>
-        ) : null}
-
-        <p className="pl-apertura__mosse">
-          {quadro.maxMosse != null
-            ? t('quadri.hai').replace('{n}', quadro.maxMosse)
-            : t('quadri.senzaLimite')}
-        </p>
       </div>
 
       <div className="pl-apertura__azioni">

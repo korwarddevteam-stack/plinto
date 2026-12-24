@@ -385,6 +385,7 @@ export default {
     picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi. Non costa una mossa.',
     picconeScegli: 'Quale casella svuoto?',
     picconeScegliMassi: 'Quale casella svuoto? I massi no: restano dove sono.',
+    picconeScegliAcqua: 'Quale casella svuoto? L\'acqua no: resta dov\'è.',
     picconeScegliGradini: 'Quale casella svuoto? I gradini no: restano dove sono.',
     mensola: 'La mensola',
     mensolaSpiega: 'Mette da parte un pezzo: lo riprendi quando vuoi.',
@@ -681,7 +682,7 @@ export default {
     intreccioTitolo: 'L\'Intreccio',
     tintaTitolo: 'La Tinta',
     percorsoTitolo: 'Il percorso',
-    percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte e, quando li hai superati tutti, altri {torre} nella Torre e poi {arena} nell\'Arena. Ognuno ha il suo obiettivo e un numero di mosse per riuscirci, e prima di cominciare ti spiega che cosa devi fare. Più avanti qualche livello ne chiede due insieme — tre righe e quattrocento punti, per dire — e allora servono tutti e due, con le stesse mosse. Ogni {attrezziOgni} livelli superati guadagni 1 gettone: con un gettone usi un attrezzo a tua scelta fra la carriola, il gessetto, il piccone e la mensola.',
+    percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte e, quando li hai superati tutti, altri {torre} nella Torre e poi {arena} nell\'Arena. Ognuno ha il suo obiettivo e un numero di mosse per riuscirci, e prima di cominciare ti spiega che cosa devi fare. Qualche livello ti dà due obiettivi: servono tutti e due insieme. Ogni opera ha le sue sorprese: carri e fiume nel Ponte, crolli e vento nella Torre, spettatori e sabbia nell\'Arena. Ogni {attrezziOgni} livelli superati guadagni 1 gettone: con un gettone usi un attrezzo a tua scelta fra la carriola, il gessetto, il piccone e la mensola.',
     altreModalita: 'Ci sono anche la partita libera, che va avanti finché entra un pezzo e serve solo a fare punti, e la Sfida del giorno: una al giorno, parte uguale per tutti.',
   },
   aiuto: {
