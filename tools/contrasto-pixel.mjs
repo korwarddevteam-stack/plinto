@@ -52,7 +52,9 @@ export async function contrasti(page) {
     const lin = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
     const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
     return testi.map(({ testo, r: [x, y, w, h], colore, grande }) => {
-      const { data } = c.getImageData(x, y, Math.max(1, w), Math.max(1, h));
+      // Un pixel dentro: quando un pulsante cade a mezzo pixel, la prima riga del riquadro e'
+      // il suo bordo sfumato e non ha testo sopra (misurato: «Gioca» nero su ottone a 1,02:1).
+      const { data } = c.getImageData(Math.ceil(x) + 1, Math.ceil(y) + 1, Math.max(1, Math.floor(w) - 2), Math.max(1, Math.floor(h) - 2));
       const sotto = [];
       for (let i = 0; i < data.length; i += 4) sotto.push(lum(data[i], data[i + 1], data[i + 2]));
       sotto.sort((a, b) => a - b);
