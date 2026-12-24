@@ -147,7 +147,7 @@ export function preferenze(quadro) {
  * la percentuale torna a dire qualcosa. La stessa lezione era gia' scritta in
  * tools/taratura.mjs: qui non era mai stata applicata.
  */
-function valuta(grigliaDopo, gruppi, pref, rumore = 0) {
+export function valuta(grigliaDopo, gruppi, pref, rumore = 0) {
   const vic = vicinanza(grigliaDopo);
   let valore = 0;
   // Non spezzare la Catena vale piu' di qualunque singolo gruppo in piu'.

@@ -60,9 +60,13 @@ export function eGradino(valore) {
   return valore === GRADINO;
 }
 
-/** Pietra che non se ne va piu': masso o gradino. */
+/** Prototipo PO-058: l'acqua del fiume (non si elimina, va e viene da sola) e la sabbia. */
+export const ACQUA = 40;
+export const SABBIA = 41;
+
+/** Quello che non si elimina: masso, gradino, o l'acqua del prototipo. */
 export function eFisso(valore) {
-  return valore === MASSO || valore === GRADINO;
+  return valore === MASSO || valore === GRADINO || valore === ACQUA;
 }
 
 if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
@@ -71,13 +75,13 @@ if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
 
 /** Colore di una cella, bomba o no. 0 se vuota, e 0 anche per la pietra: non ha colore. */
 export function coloreDi(valore) {
-  if (valore === 0 || eFisso(valore)) return 0;
+  if (valore === 0 || eFisso(valore) || valore === SABBIA) return 0;
   return ((valore - 1) % VALORE_BOMBA) + 1;
 }
 
 /** La cella contiene una bomba? */
 export function eBomba(valore) {
-  return valore > VALORE_BOMBA && !eFisso(valore);
+  return valore > VALORE_BOMBA && !eFisso(valore) && valore !== SABBIA;
 }
 
 /** Valore di cella per un blocco-bomba del colore dato. */

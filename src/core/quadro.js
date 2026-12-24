@@ -96,6 +96,7 @@ export function iniziaQuadro(quadro, opzioni = {}) {
     grigliaIniziale: quadro.griglia ? gridFromString(quadro.griglia, 3) : undefined,
     now: opzioni.now,
     gradinata: haGradinata(quadro),
+    novita: quadro.novita,
     modalita: opzioni.modalita ?? MODALITA_QUADRI,
   });
 }

@@ -7,6 +7,7 @@ import { Tavolo } from './Tre.jsx';
 import { useGrafica3D } from './tre/supporto.js';
 import { Testata } from './Testata.jsx';
 import { operaDelQuadro } from '../config/quadri.js';
+import { strada, rampa } from '../core/novita.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
 import { useTastiera } from './useTastiera.js';
 import { Annunci, frasePerMossa } from './Annunci.jsx';
@@ -220,6 +221,8 @@ export function SchermoGioco({
   coperto = false,
   // La pausa sulla plancia a partita finita (PO-038, App.jsx): `{ nessunoEntra, onAvanti }`.
   fine = null,
+  // Prototipo PO-058: una riga che dice a che punto e' la novita' («Il fiume sale fra 2 mosse»).
+  cartello = null,
 }) {
   /*
    * I modi dell'attrezzo in corso:
@@ -488,10 +491,13 @@ export function SchermoGioco({
           if (!eFisso(dopo[c]) && !inPietra?.has(c)) incandidate.add(c);
         }));
       }
+      // Prototipo PO-058: con questa mossa la strada e' finita e il carro passa.
+      const via = partita.novita?.tipo === 'carro' ? strada(dopo, rampa(partita.novita)) : null;
+      if (via) incandidate = new Set([...(incandidate ?? []), ...via]);
     }
     return { celle: new Set(celle), colore: pezzo.color, valida, incandidate, inPietra };
   }, [drag.preso, drag.destinazione, drag.selezionato, tastiera.cursore,
-      partita.hand, partita.grid, partita.gradinata]);
+      partita.hand, partita.grid, partita.gradinata, partita.novita]);
 
   // La riga da completare adesso: null fuori dall'Arena, o a griglia tutta di pietra.
   const turno = partita.gradinata ? GRID_SIZE - 1 - gradiniPosati(partita.grid) : -1;
@@ -535,6 +541,7 @@ export function SchermoGioco({
           animazioni={animazioni}
           coda={partita.manoSuccessiva}
           mosse={statoQuadro?.mosseRimaste ?? null}
+          novita={partita.novita ?? null}
         />
       ) : null}
       {tre ? (
@@ -559,7 +566,7 @@ export function SchermoGioco({
           che il livello 1 non avesse obiettivo. Un'assenza non si nota; un'etichetta
           si legge. */}
       {quadro && statoQuadro ? (
-        tre ? null : <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />
+        cartello ? <p className="pl-modalita pl-cartello">{cartello}</p> : tre ? null : <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />
       ) : modalita === 'sfida' ? (
         <IntestazioneSfida giorno={partita.seedLabel} t={t} />
       ) : (
