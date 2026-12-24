@@ -1,3 +1,4 @@
+import { Foglio } from './Pagina.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { MiniGriglia, celleDa } from '../MiniGriglia.jsx';
 import { Masso } from '../Masso.jsx';
@@ -25,8 +26,10 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t }) {
   return (
     <div className="pl-screen pl-apertura">
       <div className="pl-scroll">
+        <Foglio className="pl-foglio--targa">
         <p className="pl-apertura__atto">{t(`atti.${quadro.atto}`)}</p>
         <p className="pl-fine__titolo">{t('quadri.quadro').replace('{n}', quadro.numero)}</p>
+        </Foglio>
 
         <div className="pl-apertura__scena">
           <Plinto espressione="normale" dimensione={84} className="pl-plinto--vivo" />

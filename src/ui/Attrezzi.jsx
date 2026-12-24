@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { CLASSE_VELO } from './velo.js';
-import { ATTREZZI } from '../persistence/attrezzi.js';
+import { ATTREZZI, MASSIMO } from '../persistence/attrezzi.js';
 import { Pezzo } from './Pezzo.jsx';
+import { IconaCantiere } from './IconeCantiere.jsx';
+import { useGrafica3D } from './tre/supporto.js';
 
 /**
  * Gli attrezzi del cantiere, a schermo.
@@ -99,6 +101,7 @@ function IconaMensola() {
  * e un'icona che nomina un attrezzo solo diceva il contrario.
  */
 function IconaCassetta() {
+  if (useGrafica3D()) return <IconaCantiere nome="cassetta" />;
   return (
     <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none"
          stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -162,6 +165,7 @@ export const PANNELLO_DALL_ALTO = true;
 
 /** Il pannello di scelta. */
 export function PannelloAttrezzi({ quanti, ogniLivelli, disabilitati, onScegli, onChiudi, t }) {
+  const tre = useGrafica3D();
   const torna = useRef(null);
   const scelto = useRef(false);
   useEffect(() => {
@@ -190,6 +194,13 @@ export function PannelloAttrezzi({ quanti, ogniLivelli, disabilitati, onScegli, 
              if (b && b !== torna.current) scelto.current = true;
            }}>
         <p className="pl-attrezzi__intestazione">{t('attrezzi.titolo')}</p>
+        {/* I gettoni che hai, come monete: pieni i tuoi, vuoti i posti che restano. Il numero
+            a parole e' nella riga sotto. */}
+        {tre ? (
+          <div className="pl-gettoni" aria-hidden="true">
+            {Array.from({ length: MASSIMO }, (_, i) => <span key={i} className={`pl-gettone${i < quanti ? ' pl-gettone--pieno' : ''}`} />)}
+          </div>
+        ) : null}
 
         {/* QUANTI NE HAI, SCRITTO. Il numero c'era solo nell'etichetta per i lettori di
             schermo e nei pallini della pastiglia, e i pallini da soli non dicono che
@@ -220,7 +231,7 @@ export function PannelloAttrezzi({ quanti, ogniLivelli, disabilitati, onScegli, 
             const Icona = ICONE[nome];
             const contenuto = (
               <>
-                <span className="pl-attrezzi__icona"><Icona /></span>
+                <span className="pl-attrezzi__icona">{tre ? <IconaCantiere nome={nome} misura={48} /> : <Icona />}</span>
                 <span className="pl-attrezzi__testi">
                   <strong>{t(`attrezzi.${nome}`)}</strong>
                   <span>{t(`attrezzi.${nome}Spiega`)}</span>

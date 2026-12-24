@@ -1,0 +1,278 @@
+/*
+ * LO STILE CANTIERE FUORI DALLA PARTITA (PO-060). Il proprietario, 24 dicembre 2026: «La grafica
+ * deve essere omogenea in tutte le schermate», con la foto degli attrezzi bianchi e lisci.
+ *
+ * Quattro pezzi soli, gli stessi della partita, usati ovunque:
+ *   il FOGLIO     carta crema, bordo blu, spessore sotto: finestre, elenchi, testi;
+ *   la LAMA       il titolo bianco sulla striscia blu, in cima al foglio;
+ *   il PULSANTE   verde per andare avanti, blu per il resto, crema per tornare, rosso se cancella;
+ *   il SEGNO      disegni a colori col contorno blu (IconeCantiere.jsx), mai icone a filo.
+ *
+ * Tutto sotto `.pl-tre`: la grafica leggera non cambia. `npm run e2e-omogenea` apre ogni
+ * schermata e fallisce se un riquadro o un pulsante resta liscio.
+ */
+.pl-tre, .pl-mondo.pl-tre {
+  --foglio: 0 0 0 3px var(--contorno), 0 5px 0 3px rgba(9, 34, 84, 0.28), inset 0 -4px 0 rgba(0, 0, 0, 0.06);
+  --foglio-piccolo: 0 0 0 2px var(--contorno), 0 3px 0 2px rgba(9, 34, 84, 0.24);
+  --pl-danger: #b81f47;
+  --lama-fondo: linear-gradient(180deg, color-mix(in srgb, var(--lama) 88%, white), var(--lama));
+}
+
+/* ------------------------------------------------------------- lo sfondo --- */
+/* Lo stesso cantiere della citta', disegnato: colline, gru e ponteggio sotto un cielo chiaro. */
+.pl-mondo.pl-tre {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 260' preserveAspectRatio='xMidYMax slice'%3E%3Cg fill='%239fc9ef'%3E%3Cpath d='M318 40h6v170h-6zM250 52h136v6H250zM318 40l-60 14h126z' /%3E%3Cpath d='M262 58h2v34h-2zM256 92h14v10h-14z'/%3E%3Cpath d='M40 110h60v100H40z'/%3E%3C/g%3E%3Cg stroke='%238dbbe8' stroke-width='3' fill='none'%3E%3Cpath d='M30 210V96M110 210V96M30 128h80M30 160h80M30 96l80 32M110 128l-80 32'/%3E%3C/g%3E%3Cpath d='M0 190Q90 140 200 182T430 160V260H0z' fill='%23a5e06b'/%3E%3Cpath d='M0 216Q120 176 250 214T430 200V260H0z' fill='%237fcf4d'/%3E%3Cg fill='%233f9a3f'%3E%3Ccircle cx='26' cy='196' r='15'/%3E%3Ccircle cx='44' cy='202' r='12'/%3E%3Ccircle cx='402' cy='186' r='17'/%3E%3Ccircle cx='384' cy='196' r='11'/%3E%3C/g%3E%3C/svg%3E") 50% 100% / 100% 230px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 300'%3E%3Cg fill='%23fff' fill-opacity='.7'%3E%3Cpath d='M20 120a18 18 0 0 1 18-18 26 26 0 0 1 48-6 20 20 0 0 1 28 24z'/%3E%3Cpath d='M290 190a20 20 0 0 1 20-20 30 30 0 0 1 54-6 22 22 0 0 1 30 26z'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 100% auto no-repeat,
+    linear-gradient(180deg, #7cc4ff, #dff1ff 70%);
+}
+
+/* ------------------------------------------------------------- i blocchi --- */
+/* Anche disegnati in piano i blocchi portano il loro simbolo: aiuto, guida, pezzi d'esempio. */
+.pl-tre .pl-blocco--1 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M21 79 79 79 79 70 21 70zM29 65 71 65 66 51 34 51zM37 44 63 44 56 21 44 21z'/%3E%3C/svg%3E"); } /* cono */
+.pl-tre .pl-blocco--2 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M28 75 35 80 59 44 52 39zM35 28 70 51 84 52 82 38 45 13z'/%3E%3C/svg%3E"); } /* martello */
+.pl-tre .pl-blocco--3 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M80 53 80 47 71 44 69 40 73 31 69 27 60 31 56 29 53 20 47 20 44 29 40 31 31 27 27 31 31 40 29 44 20 47 20 53 29 56 31 60 27 69 31 73 40 69 44 71 47 80 53 80 56 71 60 69 69 73 73 69 69 60 71 56zM60 50 59 46 57 43 54 41 50 40 46 41 43 43 41 46 40 50 41 54 43 57 46 59 50 60 54 59 57 57 59 54z'/%3E%3C/svg%3E"); } /* ingranaggio */
+.pl-tre .pl-blocco--4 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M41 60 24 60 24 55 25 51 27 47 29 43 31 39 34 36 37 34 41 32zM45 60 55 60 55 23 45 23zM59 60 76 60 76 55 75 51 73 47 71 43 69 39 66 36 63 34 59 32zM17 73 83 73 83 64 17 64z'/%3E%3C/svg%3E"); } /* casco */
+.pl-tre .pl-blocco--5 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M21 40 54 40 54 26 21 26zM61 40 79 40 79 26 61 26zM21 59 35 59 35 46 21 46zM42 59 79 59 79 46 42 46zM21 78 54 78 54 65 21 65zM61 78 79 78 79 65 61 65z'/%3E%3C/svg%3E"); } /* mattoni */
+.pl-tre .pl-blocco--6 { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-opacity='.62' fill-rule='evenodd' d='M39 54 51 40 48 29 57 18 67 19 58 30 68 39 77 29 80 37 71 48 59 47 48 61 51 73 42 83 32 82 41 71 30 62 21 73 19 64 28 53z'/%3E%3C/svg%3E"); } /* chiave */
+.pl-tre .pl-blocco:where(.pl-blocco--1, .pl-blocco--2, .pl-blocco--3, .pl-blocco--4, .pl-blocco--5, .pl-blocco--6) {
+  background: var(--simbolo) 50% 46% / 92% no-repeat, linear-gradient(180deg, color-mix(in srgb, var(--blocco) 84%, white), var(--blocco) 55%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -3px 0 color-mix(in srgb, var(--blocco) 62%, black), 0 2px 3px rgba(9, 34, 84, 0.35);
+}
+.pl-tre .pl-blocco:where(.pl-blocco--1, .pl-blocco--2, .pl-blocco--3, .pl-blocco--4, .pl-blocco--5, .pl-blocco--6):has(> svg) { background: linear-gradient(180deg, color-mix(in srgb, var(--blocco) 84%, white), var(--blocco) 55%); }
+
+/* ----------------------------------------------------------- i pulsanti --- */
+.pl-tre .pl-btn:not(.pl-btn--primario):not(.pl-btn--fantasma):not(.pl-sfida-avvio) {
+  border: 0; border-radius: 17px; background: linear-gradient(180deg, #4d9dff, #1d63dc); color: #fff; font-weight: 800; font-size: 17px;
+  -webkit-text-stroke: 4px var(--contorno); paint-order: stroke fill;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -5px 0 rgba(0, 0, 0, 0.16), 0 0 0 2px var(--contorno), 0 4px 0 2px #0c2a66;
+}
+.pl-tre .pl-btn--fantasma:not(.pl-sfida-avvio),
+.pl-tre .pl-home__azioni .pl-btn--fantasma:not(.pl-sfida-avvio),
+.pl-tre .pl-home__menu .pl-home__voce {
+  border: 0; border-radius: 15px; background: var(--carta); color: var(--carta-testo); font-weight: 700;
+  box-shadow: 0 0 0 2px var(--contorno), 0 3px 0 2px rgba(9, 34, 84, 0.24), inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+}
+.pl-tre .pl-btn--fantasma:not(.pl-sfida-avvio):not(.pl-home__voce) { min-height: 46px; }
+.pl-tre .pl-btn.pl-btn--pericolo.pl-btn--pericolo:not(.pl-btn--primario) {
+  background: linear-gradient(180deg, #ff5a5f, #c9162b); -webkit-text-stroke-color: #7a0b1a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -5px 0 rgba(0, 0, 0, 0.16), 0 0 0 2px #7a0b1a, 0 4px 0 2px #4d0610;
+}
+/* Il verde e' lo stesso ovunque: in alcune schermate gli restava l'alone d'ottone di notte. */
+.pl-tre .pl-btn.pl-btn--primario { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -6px 0 rgba(0, 0, 0, 0.16), 0 0 0 2px var(--tasto-o), 0 5px 0 2px #0f4a14; }
+.pl-tre .pl-btn:active { transform: translateY(3px); }
+/* Nelle finestre la strada che non perde niente e' la prima, ed e' verde come «Gioca». */
+.pl-tre .pl-menu > .pl-btn.pl-btn--largo:first-of-type:not(.pl-btn--primario),
+.pl-tre .pl-attrezzi__pannello > .pl-btn.pl-btn--largo:not(.pl-btn--primario),
+.pl-tre .pl-azzera__scelte > .pl-btn.pl-btn--largo:first-child:not(.pl-btn--primario) {
+  min-height: 54px; background: linear-gradient(180deg, var(--tasto-a), var(--tasto-b)); color: #fff; font-weight: 900; font-size: 18px;
+  -webkit-text-stroke: 4px var(--tasto-o); paint-order: stroke fill;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -5px 0 rgba(0, 0, 0, 0.16), 0 4px 0 color-mix(in srgb, var(--tasto-b) 62%, black);
+}
+.pl-tre .pl-segmenti { gap: 10px; }
+
+/* Le etichette piccole: parole normali, non maiuscolo spaziato. */
+.pl-tre .pl-hud__etichetta, .pl-tre .pl-modalita { color: var(--carta-testo); font-size: 13px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+
+/* ----------------------------------------------- fogli, lame e finestre --- */
+.pl-tre .pl-velo { background: rgba(9, 34, 84, 0.66); }
+.pl-tre .pl-foglio, .pl-tre .pl-menu, .pl-tre .pl-attrezzi__pannello, .pl-tre .pl-azzera, .pl-tre .pl-velo .pl-azzera,
+.pl-tre .pl-gruppo:has(> .pl-hud__etichetta:first-child), .pl-tre .pl-profilo__blocco, .pl-tre .pl-atto, .pl-tre .pl-opera-chiusa,
+.pl-tre .pl-lista, .pl-tre .pl-fine__dettagli, .pl-tre .pl-fine__uscita, .pl-tre .pl-installa__come {
+  border: 0; border-radius: 20px; background: var(--carta); color: var(--carta-testo); box-shadow: var(--foglio);
+}
+.pl-tre .pl-foglio { padding: 14px 16px; margin: 0 0 20px; }
+.pl-tre .pl-foglio > :last-child { margin-bottom: 0; }
+.pl-tre .pl-pagina__testata ~ .pl-scroll { padding: 22px 18px 34px; }
+.pl-tre .pl-pagina__testata { position: relative; z-index: 2; }
+
+.pl-tre .pl-foglio > .pl-sezione, .pl-tre .pl-menu__titolo, .pl-tre .pl-attrezzi__intestazione, .pl-tre .pl-azzera__titolo,
+.pl-tre .pl-gruppo > .pl-hud__etichetta:first-child, .pl-tre .pl-profilo__titolo, .pl-tre .pl-atto__testata {
+  margin: 0; padding: 8px 14px 9px; background: var(--lama-fondo); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.25; text-transform: none; text-align: center;
+}
+.pl-tre .pl-foglio > .pl-sezione { margin: -14px -16px 14px; border-radius: 17px 17px 0 0; }
+
+.pl-tre .pl-menu, .pl-tre .pl-attrezzi__pannello, .pl-tre .pl-velo .pl-azzera { padding: 0 16px 20px; gap: 14px; }
+.pl-tre .pl-menu__titolo, .pl-tre .pl-attrezzi__intestazione, .pl-tre .pl-azzera__titolo { margin: 0 -16px 2px; padding: 11px 16px 12px; font-size: 19px; font-weight: 900; }
+.pl-tre .pl-azzera__titolo { order: -1; }
+.pl-tre .pl-azzera__passo, .pl-tre .pl-azzera__etichetta { color: var(--pl-text-dim); letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
+.pl-tre .pl-azzera__voce { background: #fff; box-shadow: inset 0 0 0 1.5px #d9c79d; }
+
+/* ------------------------------------------------------------- attrezzi --- */
+.pl-gettoni { display: flex; justify-content: center; gap: 10px; }
+.pl-gettone { width: 38px; height: 38px; border-radius: 50%; background: rgba(18, 58, 134, 0.1); box-shadow: inset 0 0 0 2px rgba(18, 58, 134, 0.35), inset 0 3px 4px rgba(9, 34, 84, 0.2); }
+.pl-gettone--pieno {
+  background: radial-gradient(circle at 50% 50%, #ffe58a 0 34%, #e39a06 36% 42%, #ffc21f 44%);
+  box-shadow: 0 0 0 2px var(--contorno), 0 3px 0 2px rgba(9, 34, 84, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -3px 0 rgba(150, 80, 0, 0.35);
+}
+.pl-tre .pl-attrezzi__conto, .pl-tre .pl-attrezzi__vuoto { color: var(--carta-testo); font-weight: 600; text-align: center; font-size: 13.5px; }
+.pl-tre .pl-attrezzi__scelte { gap: 11px; }
+.pl-tre .pl-attrezzi__scelta, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__scelta {
+  gap: 12px; padding: 8px 12px 10px 9px; border-radius: 16px; background: #fff;
+  box-shadow: 0 0 0 2px var(--contorno), 0 4px 0 2px rgba(9, 34, 84, 0.3), inset 0 -4px 0 rgba(18, 58, 134, 0.08);
+}
+/* Senza gettoni sono voci da leggere, non pulsanti: niente spessore. */
+.pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__scelta { background: #fffdf6; box-shadow: inset 0 0 0 2px #d9c79d; }
+.pl-tre .pl-attrezzi__icona, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__icona { width: 60px; height: 60px; border-radius: 13px; background: linear-gradient(180deg, #a9e2ff, #d8f2ff); box-shadow: inset 0 0 0 2px rgba(18, 58, 134, 0.25); opacity: 1; }
+.pl-tre .pl-attrezzi__testi strong, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__testi strong { color: var(--carta-testo); font-size: 16px; font-weight: 800; }
+.pl-tre .pl-attrezzi__scelta:disabled { opacity: 0.5; }
+.pl-tre .pl-attrezzi__posto { width: 9px; height: 9px; background: rgba(18, 58, 134, 0.16); box-shadow: inset 0 0 0 1.5px rgba(18, 58, 134, 0.45); }
+.pl-tre .pl-attrezzi__posto--pieno { background: #ffc21f; box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-attrezzi__invito { padding: 4px 5px 4px 14px; border-radius: 999px; background: var(--carta); color: var(--carta-testo); font-weight: 700; font-size: 13px; letter-spacing: 0; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-attrezzi__annulla, .pl-tre .pl-mensola { background: #fff; color: var(--carta-testo); font-weight: 700; letter-spacing: 0; box-shadow: 0 0 0 2px var(--contorno); }
+.pl-tre .pl-screen--tre .pl-modalita { width: calc(100% - 22px); }
+
+/* ------------------------------------------------- elenchi, leve, scelte --- */
+.pl-tre .pl-lista, .pl-tre .pl-fine__dettagli { gap: 0; }
+.pl-tre .pl-voce, .pl-tre .pl-interruttore, .pl-tre .pl-fine__riga { background: none; color: var(--carta-testo); font-weight: 600; }
+.pl-tre .pl-voce + .pl-voce, .pl-tre .pl-interruttore + .pl-interruttore, .pl-tre .pl-fine__riga + .pl-fine__riga { box-shadow: inset 0 1.5px 0 #ead9b0; }
+.pl-tre .pl-voce strong, .pl-tre .pl-fine__riga strong { font-weight: 900; font-size: 16px; }
+.pl-tre .pl-foglio > .pl-lista { border-radius: 0; background: none; box-shadow: none; margin: -14px -16px -10px; }
+.pl-tre .pl-gruppo:has(> .pl-hud__etichetta:first-child) { padding: 0 16px 18px; gap: 12px; overflow: hidden; overflow: clip; }
+.pl-tre .pl-gruppo > .pl-hud__etichetta:first-child { margin: 0 -16px 2px; }
+.pl-tre .pl-gruppo .pl-nota { margin: 0; color: var(--pl-text-dim); }
+.pl-tre .pl-salva__etichetta { color: var(--carta-testo); letter-spacing: 0; text-transform: none; font-size: 14px; font-weight: 800; }
+.pl-tre .pl-segmento { border-radius: 14px; background: #fff; color: var(--carta-testo); font-weight: 700; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-segmento--attivo { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-weight: 900; box-shadow: var(--foglio-piccolo), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+.pl-tre .pl-interruttore__leva { background: #b9c6df; box-shadow: 0 0 0 2px var(--contorno), inset 0 3px 3px rgba(9, 34, 84, 0.25); }
+.pl-tre .pl-interruttore__leva--on { background: linear-gradient(180deg, var(--tasto-b), var(--tasto-a)); }
+.pl-tre .pl-interruttore__pallino { box-shadow: 0 0 0 2px var(--contorno), inset 0 -3px 0 rgba(9, 34, 84, 0.16); }
+.pl-tre .pl-campo { background: #fff; border: 2px solid var(--contorno); }
+
+/* ------------------------------------------------------------- le barre --- */
+.pl-tre .pl-mappa__barra, .pl-tre .pl-fine__barra, .pl-tre .pl-avanza__barra, .pl-tre .pl-guida__barra, .pl-tre .pl-barra { background: #c9d6ee; box-shadow: 0 0 0 2px var(--contorno); }
+.pl-tre .pl-mappa__barra, .pl-tre .pl-avanza__barra { height: 11px; }
+.pl-tre .pl-mappa__riempimento, .pl-tre .pl-fine__barra-pieno, .pl-tre .pl-avanza__riempimento, .pl-tre .pl-guida__riempimento, .pl-tre .pl-barra__pieno, .pl-tre .pl-catena__riempimento { background: linear-gradient(180deg, #ffd95e, #ff9d14); }
+.pl-tre .pl-fine__barra-pieno--fatto { background: linear-gradient(180deg, var(--tasto-a), var(--tasto-b)); }
+.pl-tre .pl-barra { margin-left: 3px; }
+
+/* --------------------------------------------- mappa ed elenco dei livelli --- */
+.pl-tre .pl-mappa-tre__pannello { gap: 13px; padding-bottom: 18px; }
+.pl-tre .pl-mappa-tre__pannello { background: var(--carta); box-shadow: var(--foglio); }
+.pl-tre .pl-opere { background: var(--carta); box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-mappa-tre .pl-opere-fila { padding-top: 14px; }
+.pl-tre .pl-opere-fila { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pl-tre .pl-scroll .pl-opere-fila { top: -22px; margin: -22px -18px 14px; padding: 14px 18px 10px; background: linear-gradient(180deg, #7cc4ff 82%, transparent); }
+.pl-tre .pl-opere__scheda { color: var(--carta-testo); }
+.pl-tre .pl-opere__scheda--scelta { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-weight: 900; box-shadow: 0 0 0 2px var(--contorno), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+.pl-tre .pl-opere__lucchetto { color: var(--contorno); }
+.pl-tre .pl-mappa__testata { margin: 0 0 14px; padding: 8px 16px 10px 10px; border-radius: 20px; background: var(--carta); box-shadow: var(--foglio); }
+.pl-tre .pl-mappa__legenda { margin: 0 0 16px; padding: 9px 12px; border-radius: 14px; background: var(--carta); color: var(--carta-testo); font-weight: 600; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-mappa__legenda-icona, .pl-tre .pl-tappa__attrezzo { background: #fff; box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-mappa__legenda-icona { width: 30px; height: 30px; }
+.pl-tre .pl-mappa__legenda-icona svg { width: 21px; height: 21px; }
+.pl-tre .pl-tappa__attrezzo { width: 22px; height: 22px; right: -6px; bottom: -6px; }
+.pl-tre .pl-tappa__attrezzo svg { width: 15px; height: 15px; }
+.pl-tre .pl-pagina__testata ~ .pl-scroll .pl-condividi { margin: 0 0 20px; }
+.pl-tre .pl-atto { margin-bottom: 22px; padding: 0 12px 16px; opacity: 1; }
+.pl-tre .pl-atto__testata { margin: 0 -12px; padding-inline: 16px; border-radius: 17px 17px 0 0; }
+.pl-tre .pl-atto__nome, .pl-tre .pl-atto__conteggio { color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; text-transform: none; }
+.pl-tre .pl-atto--chiuso { background: #eaf0fb; }
+.pl-tre .pl-atto--chiuso .pl-atto__testata { background: linear-gradient(180deg, #7f92b8, #5f7299); }
+.pl-tre .pl-atto__obiettivo { color: var(--carta-testo); font-weight: 600; }
+.pl-tre .pl-tappe { justify-content: center; }
+.pl-tre .pl-tappa { background: #fff; color: var(--carta-testo); font-weight: 900; box-shadow: var(--foglio-piccolo), inset 0 -3px 0 rgba(18, 58, 134, 0.1); }
+.pl-tre .pl-tappa--fatta { color: #fff; background: linear-gradient(180deg, #4d9dff, #1558cc); box-shadow: var(--foglio-piccolo), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.pl-tre .pl-tappa--chiusa { background: #dbe4f5; color: #4d5f86; box-shadow: inset 0 0 0 2px #a9b9d8; }
+.pl-tre .pl-tappa--qui { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; box-shadow: 0 0 0 3px var(--contorno), 0 4px 0 3px rgba(9, 34, 84, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
+.pl-tre .pl-ricomincia { border: 0; padding: 0 0 6px; }
+
+/* ------------------------------------------------ prima di un livello --- */
+.pl-tre .pl-foglio--targa { width: fit-content; margin: 0 auto; padding: 6px 26px 8px; background: var(--lama-fondo); border-radius: 18px; }
+.pl-tre .pl-apertura .pl-scroll { padding: 8px 10px 14px; }
+.pl-tre .pl-foglio--targa .pl-apertura__atto { color: #fff; font-weight: 700; font-size: 13px; letter-spacing: 0.02em; text-transform: none; }
+.pl-tre .pl-foglio--targa .pl-fine__titolo { color: #fff; font-size: 22px; font-weight: 900; letter-spacing: 0; text-transform: none; line-height: 1.15; }
+.pl-tre .pl-apertura__fumetto { border: 0; background: var(--carta); box-shadow: var(--foglio); }
+.pl-tre .pl-apertura__fumetto::before { left: -14px; top: 26px; border-width: 11px; border-left: 0; border-right-color: var(--contorno); }
+.pl-tre .pl-apertura__fumetto::after { left: -9px; top: 28px; border-right-color: var(--carta); }
+.pl-tre .pl-apertura__obiettivo { font-size: 18px; font-weight: 900; }
+.pl-tre .pl-apertura__consiglio { margin-bottom: 14px; border: 0; border-radius: 16px; background: #fff; color: var(--carta-testo); box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-apertura__consiglio > .pl-hud__etichetta { margin: -12px -14px 9px; padding: 5px 14px 6px; border-radius: 15px 15px 0 0; background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-size: 14px; font-weight: 900; letter-spacing: 0; text-transform: none; }
+.pl-tre .pl-apertura__azioni { gap: 13px; }
+.pl-tre .pl-apertura__mosse { width: fit-content; margin-inline: auto; padding: 6px 14px; border-radius: 14px; background: var(--carta); color: var(--carta-testo); font-weight: 600; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-apertura__didascalia { padding: 4px 12px; border-radius: 12px; background: var(--carta); color: var(--carta-testo); font-weight: 600; }
+.pl-tre .pl-icona-novita { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 0 0 2px var(--contorno), inset 0 2px 0 rgba(255, 255, 255, 0.4); }
+/* La griglietta: la cornice arancione e le caselle celesti del tavolo vero. */
+.pl-tre .pl-mini { --pl-line-strong: #7f9de0; border: 4px solid #f59a1b; border-radius: 13px; background: #a9c0ee; box-shadow: 0 0 0 2px var(--contorno), 0 4px 0 2px rgba(9, 34, 84, 0.28); }
+.pl-tre .pl-mini__cella { background: #dbe6fb; }
+.pl-tre .pl-mini__cella--tenue { background: #ffd98a; }
+.pl-tre .pl-mini__cella--accesa { background: linear-gradient(180deg, #ffd34d, #ffae1a); box-shadow: inset 0 -2px 0 #c97d00; }
+
+/* Una nota sola, fuori da ogni foglio (versione, copyright): una targhetta. */
+.pl-tre .pl-pagina__testata ~ .pl-scroll > .pl-nota { width: fit-content; margin: 0 auto 18px; padding: 5px 14px; border-radius: 12px; background: var(--carta); color: var(--carta-testo); font-weight: 600; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-pagina__testata ~ .pl-scroll > .pl-btn { margin-bottom: 18px; }
+
+/* ------------------------------------------------------- aiuto e guida --- */
+.pl-tre .pl-aiuto__elenco .pl-testo { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 12px; }
+.pl-tre .pl-testo { color: var(--carta-testo); }
+.pl-tre .pl-foglio .pl-testo + .pl-aiuto__bomba, .pl-tre .pl-foglio .pl-aiuto__bomba + .pl-testo { margin-top: 14px; }
+.pl-tre .pl-foglio .pl-aiuto__bomba .pl-testo, .pl-tre .pl-aiuto__saluto .pl-testo { margin: 0; }
+.pl-tre .pl-foglio .pl-aiuto__bomba + .pl-aiuto__bomba { margin-top: 16px; padding-top: 16px; box-shadow: inset 0 1.5px 0 #ead9b0; }
+.pl-tre .pl-aiuto__saluto { margin-bottom: 22px; }
+.pl-tre .pl-aiuto__saluto .pl-testo { padding: 12px 14px; border-radius: 18px; background: var(--carta); font-weight: 600; box-shadow: var(--foglio); }
+.pl-tre .pl-intro__numero { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-weight: 900; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-intro__esempio { margin-bottom: 16px; background: linear-gradient(180deg, #d8f2ff, #fff); }
+.pl-tre .pl-intro__piu { color: var(--carta-testo); }
+.pl-tre .pl-guida .pl-scroll { padding: 8px 20px 8px; }
+.pl-tre .pl-guida .pl-intro__testata { margin-bottom: 10px; }
+.pl-tre .pl-guida .pl-intro__regole { margin-bottom: 16px; gap: 12px; }
+.pl-tre .pl-guida .pl-foglio { margin-bottom: 6px; }
+.pl-tre .pl-foglio--passo > .pl-guida__passo { margin: -14px -16px 0; padding: 7px 14px 0; border-radius: 17px 17px 0 0; background: color-mix(in srgb, var(--lama) 88%, white); color: #fff; font-weight: 700; letter-spacing: 0.02em; text-transform: none; text-align: center; }
+.pl-tre .pl-foglio--passo > .pl-sezione { margin-top: 0; border-radius: 0; padding-top: 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--lama) 88%, white), var(--lama)); font-size: 19px; font-weight: 900; }
+.pl-tre .pl-guida__salta { width: fit-content; margin-inline: auto; padding: 0 12px; border-radius: 12px; background: var(--carta); color: var(--carta-testo); }
+.pl-tre .pl-guida__link { color: var(--carta-testo); font-weight: 600; }
+
+/* ------------------------------------------------------ come e' andata --- */
+.pl-tre .pl-fine .pl-scroll { width: calc(100% - 26px); max-width: 420px; margin: 0 auto; padding: 0 16px 16px; border-radius: 22px; background: var(--carta); box-shadow: var(--foglio); }
+.pl-tre .pl-fine .pl-scroll > .pl-fine__titolo:first-child { margin: 0 -16px 10px; padding: 8px 14px 9px; background: var(--lama-fondo); color: #fff; font-size: 18px; font-weight: 900; letter-spacing: 0.01em; text-transform: none; }
+.pl-tre .pl-fine__motivo { color: var(--carta-testo); font-weight: 600; }
+.pl-tre .pl-quadro-esito { color: #fff; font-weight: 900; -webkit-text-stroke: 7px #8a2a12; paint-order: stroke fill; }
+.pl-tre .pl-quadro-esito--vinto { -webkit-text-stroke-color: var(--tasto-o); }
+.pl-tre .pl-fine__numero { color: #ffc93a; font-weight: 900; -webkit-text-stroke: 9px var(--contorno); paint-order: stroke fill; }
+.pl-tre .pl-fine__nastro { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-weight: 900; letter-spacing: 0.02em; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-fine__dettagli { margin-top: 16px; background: #fff; box-shadow: var(--foglio-piccolo); border-radius: 16px; }
+.pl-tre .pl-fine__uscita { background: #e4f8d8; box-shadow: var(--foglio-piccolo); border-radius: 16px; }
+.pl-tre .pl-fine__premio, .pl-tre .pl-atto-chiuso { border: 0; background: linear-gradient(180deg, #fff3c4, #ffe08a); box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-fine__premio-icona { background: #fff; box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-fine__premio-titolo, .pl-tre .pl-atto-chiuso__titolo { color: #5b2b00; font-weight: 900; }
+.pl-tre .pl-fine__premio-conto, .pl-tre .pl-atto-chiuso__riga { color: #4a2f10; }
+.pl-tre .pl-atto-chiuso__pallino { width: 9px; height: 9px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-atto-chiuso__pallino--acceso { background: #22b544; }
+.pl-tre .pl-avanza__atto { color: var(--carta-testo); font-weight: 800; letter-spacing: 0.02em; text-transform: none; font-size: 14px; }
+.pl-tre .pl-avanza__strada::before { height: 5px; margin-top: -1px; background: #c9d6ee; box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-avanza__tappa { border: 0; border-radius: 11px; background: #fff; color: var(--carta-testo); font-weight: 900; box-shadow: var(--foglio-piccolo); }
+.pl-tre .pl-avanza__tappa--fatta { background: linear-gradient(180deg, #4d9dff, #1558cc); color: #fff; }
+.pl-tre .pl-avanza__tappa--qui { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; }
+.pl-tre .pl-avanza__conteggio { color: var(--carta-testo); font-weight: 700; }
+.pl-tre .pl-fine .pl-condividi { margin: 16px 0 0; }
+.pl-tre .pl-fine__azioni { padding-top: 18px; gap: 13px; }
+.pl-tre .pl-trionfo__titolo { color: #ffc93a; -webkit-text-stroke: 7px var(--contorno); paint-order: stroke fill; }
+.pl-tre .pl-trionfo .pl-scroll { padding-inline: 20px; }
+.pl-tre .pl-trionfo__numero, .pl-tre .pl-trionfo__annuncio { border: 0; background: var(--carta); }
+
+/* ------------------------------------------------- calendario e profilo --- */
+.pl-tre .pl-archivio__navigazione { margin: -14px -16px 10px; padding: 7px 10px 9px; border-radius: 17px 17px 0 0; background: var(--lama-fondo); }
+.pl-tre .pl-archivio__mese { color: #fff; font-weight: 900; }
+.pl-tre .pl-archivio__freccia.pl-archivio__freccia { min-height: 44px; min-width: 44px; padding: 0 0 4px; }
+.pl-tre .pl-foglio--calendario { padding-inline: 10px; }
+.pl-tre .pl-foglio--calendario .pl-archivio__navigazione { margin-inline: -10px; }
+.pl-tre .pl-calendario { border-spacing: 4px; }
+.pl-tre .pl-calendario th { color: var(--pl-text-dim); }
+.pl-tre .pl-giorno:not(.pl-giorno--spento) { border: 0; border-radius: 11px; background: #fff; color: var(--carta-testo); font-weight: 800; box-shadow: 0 0 0 1.5px var(--contorno), 0 2px 0 1.5px rgba(9, 34, 84, 0.24); }
+.pl-tre .pl-giorno--giocato:not(.pl-giorno--spento) { background: linear-gradient(180deg, #ffe58a, #ffc93a); }
+.pl-tre .pl-giorno--oggi:not(.pl-giorno--spento) { background: linear-gradient(180deg, var(--tasto-a), #5fcf3f); color: #0d3d0d; box-shadow: 0 0 0 2.5px var(--contorno), 0 3px 0 2.5px rgba(9, 34, 84, 0.24); }
+.pl-tre .pl-giorno--spento { border-radius: 11px; border-color: #b9c6df; }
+.pl-tre .pl-profilo__blocco { margin-bottom: 20px; padding: 0 16px 16px; }
+.pl-tre .pl-profilo__titolo { margin: 0 -16px 10px; border-radius: 17px 17px 0 0; }
+.pl-tre .pl-dato, .pl-tre .pl-tabella tbody tr { border-color: #ead9b0; }
+.pl-tre .pl-dato__etichetta { color: var(--carta-testo); }
+.pl-tre .pl-mappa__cella { background: color-mix(in srgb, #ffae1a calc(var(--intensita, 0) * 90%), #dbe6fb); }
+
+/* ------------------------------------------------------- il menu iniziale --- */
+.pl-tre .pl-home__voce-icona { width: 32px; height: 32px; background: none; }
+.pl-tre .pl-home__voce--recensisci .pl-home__voce-icona, .pl-tre .pl-home__voce--scarica .pl-home__voce-icona { background: none; }
+.pl-tre .pl-sfida-avvio__esito--evidenza { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; font-weight: 900; box-shadow: 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-sfida-avvio__esito--gioca { background: linear-gradient(180deg, var(--tasto-a), #5fcf3f); color: #0d3d0d; }
+.pl-tre .pl-sfida-avvio__esito--evidenza.pl-sfida-avvio__esito--allineata { box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-sfida-avvio__nuova { background: #fff; color: var(--carta-testo); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.pl-tre .pl-home__pie, .pl-tre .pl-home__sostieni { color: var(--carta-testo); font-weight: 600; }

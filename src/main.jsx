@@ -10,6 +10,7 @@ import './styles/animazioni.css';
 import './styles/mondi.css';
 import './styles/tre.css';
 import './styles/cantiere.css';
+import './styles/cantiere-pagine.css'; // PO-060: tolta questa riga, `npm run e2e-omogenea` e' rosso
 
 /**
  * La rete di sicurezza sta FUORI da App e usa un traduttore proprio.

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Foglio } from './Pagina.jsx';
 import { Logo } from '../Logo.jsx';
 import { Pezzo } from '../Pezzo.jsx';
 import { getShape } from '../../core/shapes.js';
@@ -84,6 +85,7 @@ export function PrimoAvvio({ onInizia, onSaltaPerOra, t }) {
         {/* Il conteggio dei passi si vede SEMPRE, prima del contenuto: chi apre un
             gioco per la prima volta deve sapere quanto dura la cosa che sta leggendo,
             altrimenti la salta per prudenza invece che per scelta. */}
+        <Foglio className="pl-foglio--passo">
         <p className="pl-guida__passo">
           {t('guida.passo').replace('{n}', passo + 1).replace('{totale}', PASSI_GUIDA.length)}
         </p>
@@ -207,6 +209,7 @@ export function PrimoAvvio({ onInizia, onSaltaPerOra, t }) {
             <p className="pl-testo">{t('guida.altreModalita')}</p>
           </>
         ) : null}
+        </Foglio>
       </div>
 
       <div className="pl-intro__azioni">
