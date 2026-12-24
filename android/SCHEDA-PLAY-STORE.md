@@ -7,14 +7,9 @@ Scheda principale dello Store. Nomi delle voci letti dalla console dell'11 sette
 Google li rinomina ogni tanto. L'AAB invece sta sotto **Testa e rilascia**, ed e' un'altra
 revisione: aggiornare testi e immagini NON richiede un rilascio nuovo.
 
-**Stato dei testi.** Ramo `opera-torre`: riscritti il 9 ottobre 2026 per l'uscita della
-Torre (duecento livelli, i massi, la regola dell'ultimo livello di ogni opera). Finche' la
-Torre non esce, sulla scheda restano quelli di `main`. Stesura precedente: 11 settembre
-2026, con la versione 1.9.1. La stesura
-precedente era ferma a prima delle bombe, della Tinta, dell'anteprima della terna,
-dell'archivio delle sfide, delle statistiche e della condivisione: raccontava un gioco
-piu' piccolo di quello che si scarica. I cento livelli sono stati portati in apertura,
-perche' sono il percorso principale e non un contorno.
+**Stato dei testi.** Riscritti il 24 dicembre 2026 per la 2.0.1 (PO-060): 300 livelli, la
+grafica 3D, l'Arena. Da approvare dal PO: sulla scheda ci sono ancora quelli della Torre, e la
+descrizione breve in linea dice «Cento livelli» (letta sulla pagina pubblica il 24 dicembre).
 
 ---
 
@@ -27,66 +22,56 @@ PLINTO - puzzle a blocchi
 
 ## Descrizione breve (max 80 caratteri)
 
-Quella consigliata: il numero che colpisce (adesso duecento), la regola che distingue il
-gioco dagli altri puzzle a blocchi, e la cosa che piu' spesso manca agli altri.
+Il numero di livelli, la grafica in 3D, la regola che distingue il gioco e la cosa che piu'
+spesso manca agli altri. Niente «nuovo»: la guida di Google lo sconsiglia nella descrizione breve.
 
 ```
-Duecento livelli, e i quadranti 3×3 oltre a righe e colonne. Niente pubblicità.
+300 livelli in 3D: chiudi righe, colonne e quadranti 3×3. Niente pubblicità.
 ```
-*79 caratteri: un solo carattere di margine.*
-
-Alternativa, se si preferisce nominare la novita':
-
-```
-Arriva la Torre: 200 livelli di righe, colonne e quadranti 3×3. Zero pubblicità.
-```
-*80 caratteri. Da riportare alla prima dopo qualche settimana: «arriva» invecchia.*
+*76 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
 
 ## Descrizione completa (max 4000 caratteri)
 
 ```
 PLINTO è un puzzle a blocchi con una regola in più: oltre alle righe e alle colonne si eliminano anche i quadranti 3×3. Tre direzioni invece di due, e una mossa che ne chiude più di uno insieme vale molto di più.
 
-DUECENTO LIVELLI IN DUE OPERE, MISURATI E NON INVENTATI
-Prima si costruisce il Ponte: cento livelli in sette atti, dalle Fondamenta all'Ultima pietra. Poi si sale sulla Torre: altri cento, dal Basamento alla Vetta, che si aprono quando hai superato tutto il Ponte. Ogni livello ha un obiettivo dichiarato e un tetto di mosse, e più avanti alcuni ne chiedono due insieme. I bersagli non li ha scelti nessuno a occhio: ogni livello viene giocato venti volte da un giocatore simulato, deve riuscire almeno sei volte, e ogni atto ha una sua fascia di difficoltà, che sale lungo il percorso. Nessun livello è imbattibile. Se uno proprio non riesce, dopo otto tentativi il successivo si apre lo stesso, senza che il gioco finga che tu l'abbia superato. Solo l'ultimo livello di ogni opera non fa sconti: si apre quando hai superato tutti gli altri.
+UN CANTIERE IN 3D
+La griglia è in rilievo, con blocchi lucidi e un simbolo del cantiere per ogni colore: cono, martello, ingranaggio, casco, mattoni, chiave inglese. In alto c'è Plinto, che segue il tuo dito, esulta quando va bene e si preoccupa quando restano poche mosse. La mappa dei livelli è una città da girare col dito: ogni livello superato aggiunge un pezzetto all'opera, e ogni tre nasce una casa. Se il tuo telefono fa fatica, c'è la grafica Leggera: il gioco è lo stesso.
 
-I MASSI
-Nella Torre compaiono i massi: caselle grigie che contano come piene ma non spariscono mai. Aiutano a chiudere la riga, la colonna e il quadrante in cui stanno, e restano lì quando il gruppo se ne va. Le bombe non li portano via e il piccone non li toglie: vanno messi nel conto.
+300 LIVELLI IN TRE OPERE
+Prima si costruisce il Ponte, poi si sale sulla Torre, infine si costruisce l'Arena: cento livelli ciascuna. Un'opera si apre quando hai superato tutta quella prima. Ogni livello ha un obiettivo dichiarato e un numero di mosse, e più avanti alcuni ne chiedono due insieme. Prima di uscire, ogni livello è stato giocato molte volte da un giocatore simulato, che è riuscito a superarlo. Se uno proprio non ti riesce, dopo otto tentativi il successivo si apre lo stesso. Solo l'ultimo livello di ogni opera non fa sconti: si apre quando hai superato tutti gli altri.
 
-GLI ATTREZZI DEL CANTIERE
-Sono quattro: la carriola cambia un pezzo della mano, il gessetto ti mostra dove conviene mettere un pezzo, il piccone svuota una casella occupata, la mensola mette da parte un pezzo per dopo. Per usarli servono i gettoni: nei livelli ne guadagni 1 ogni cinque livelli superati, e ne tieni al massimo tre. Con ogni gettone usi l'attrezzo che scegli tu, quando ti blocchi. Non si comprano: si guadagnano giocando.
+I MASSI DELLA TORRE
+Caselle grigie che contano come piene ma non spariscono mai. Aiutano a chiudere la riga, la colonna e il quadrante in cui stanno, e restano lì.
 
-L'INTRECCIO
-Chiudere due o tre gruppi con un solo pezzo è la mossa che vale di più, ed è quella che il gioco esiste per insegnare. Quando ci riesci, la plancia te lo fa vedere.
+I GRADINI DELL'ARENA
+Chiudi la riga più in basso: non sparisce, diventa un gradino di pietra. Poi tocca alla riga sopra, e così via.
 
-LA CATENA
-Ogni mossa che elimina qualcosa fa salire un moltiplicatore che resta. Una mossa a vuoto non lo tocca; dalla seconda di fila scende di uno a ogni mossa. È una tolleranza dichiarata, non una regola nascosta.
+GLI ATTREZZI
+Sono quattro: la carriola cambia un pezzo della mano, il gessetto ti mostra dove conviene mettere un pezzo, il piccone svuota una casella occupata, la mensola mette da parte un pezzo per dopo. Per usarli servono i gettoni: ne guadagni 1 ogni cinque livelli superati, e ne tieni al massimo tre. Non si comprano: si guadagnano giocando.
+
+INTRECCIO, CATENA E TINTA
+Chiudere due o più gruppi con un solo pezzo è un Intreccio, la mossa che vale di più. Ogni mossa che elimina qualcosa fa salire la Catena, che moltiplica i punti. E un gruppo con almeno sette caselle su nove dello stesso colore paga di più: è la Tinta.
 
 LE BOMBE
-Ogni tanto un pezzo porta una bomba. Non fa niente finché non chiudi il gruppo che la contiene: a quel punto si porta via anche le caselle intorno, e le bombe che investe esplodono a loro volta.
-
-LA TINTA
-Il colore non è decorazione. Chiudere un gruppo in cui almeno sette caselle su nove sono dello stesso colore paga di più. Una maggioranza così non capita per caso: se scatta, è perché ci hai pensato.
+Ogni tanto un pezzo porta una bomba. Quando chiudi il gruppo che la contiene si porta via anche le caselle intorno, e le bombe che tocca esplodono a loro volta.
 
 LA SFIDA DEL GIORNO
-Ogni giorno la partita parte uguale per tutti. Nessun limite di tentativi, niente serie da mantenere: saltare un giorno non toglie niente. I giorni passati restano giocabili, perché si ricalcolano dalla data, e un archivio permette di tornarci.
+Ogni giorno una partita che parte uguale per tutti. Nessun limite di tentativi, e saltare un giorno non toglie niente: un archivio permette di tornare ai giorni passati.
 
 PARTITA LIBERA
-Senza obiettivi e senza tetto di mosse, finché i pezzi entrano.
-
-IL GIOCO TI DICE QUELLO CHE SA
-Nei livelli vedi in anticipo i prossimi tre pezzi. Un pezzo appoggiato per sbaglio si rimette a posto. Le statistiche raccontano come giochi, non solo quanto hai fatto. Un risultato si condivide con un messaggio di testo, e i progressi si portano su un altro telefono con un file, senza account.
+Senza obiettivi e senza numero di mosse, finché i pezzi entrano.
 
 COSA NON TROVERAI
-Nessuna pubblicità. Nessun acquisto. Nessun account. Nessuna vita da aspettare, nessun timer, nessuna notifica. Nessuna raccolta di dati: quello che giochi resta sul tuo telefono e non viene mandato da nessuna parte.
+Nessuna pubblicità. Nessun acquisto. Nessun account. Nessuna vita da aspettare, nessun timer, nessuna notifica. Nessuna raccolta di dati: quello che giochi resta sul tuo telefono. Se cambi telefono, i progressi si portano con un file.
 
 FUNZIONA SENZA RETE
-Una volta installato si gioca offline.
+Dopo la prima apertura si gioca anche offline.
 
 ACCESSIBILE
-Contrasti verificati secondo lo standard WCAG AA, gioco completo da tastiera, descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
+Ogni colore ha il suo simbolo, si gioca anche da tastiera, ci sono descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
 ```
-*3781 caratteri su 4000. Aggiornata per la Torre (9 ottobre 2026): duecento livelli in due opere, i massi, l'ultimo livello di ogni opera che si apre solo superando tutti gli altri, l'Intreccio che si vede. Prima: 1.19.4.*
+*3184 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
 
 ## In inglese (Play Console → Traduzioni)
 
@@ -104,55 +89,52 @@ PLINTO - block puzzle
 ### Short description (max 80)
 
 ```
-Two hundred levels, and 3×3 quadrants on top of rows and columns. No ads.
+300 levels in 3D: clear rows, columns and 3×3 quadrants. No ads.
 ```
-*73 caratteri.*
+*64 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
 
 ### Full description (max 4000)
 
 ```
 PLINTO is a block puzzle with one extra rule: besides rows and columns, you also clear 3×3 quadrants. Three directions instead of two, and a move that closes more than one at once is worth far more.
 
-TWO HUNDRED LEVELS IN TWO WORKS, MEASURED AND NOT INVENTED
-First you build the Bridge: a hundred levels in seven acts, from the Foundations to the Last Stone. Then you climb the Tower: a hundred more, from the Base to the Summit, which open once you have cleared the whole Bridge. Each level has a stated goal and a move limit, and further on some ask for two at once. The targets were not picked by eye: every level is played twenty times by a simulated player, must come off at least six times, and each act has its own difficulty band, rising along the path. No level is unbeatable. If one really will not go, after eight attempts the next one opens anyway, without the game pretending you cleared it. Only the last level of each work makes no allowances: it opens once you have cleared all the others.
+A BUILDING SITE IN 3D
+The board stands out in relief, with glossy blocks and a building-site symbol for each colour: cone, hammer, gear, hard hat, bricks, wrench. At the top is Plinto, who follows your finger, cheers when things go well and worries when few moves are left. The level map is a city you turn with your finger: every level cleared adds a piece to the work, and every three a house appears. If your phone struggles, there are Light graphics: the game is the same.
 
-BOULDERS
-In the Tower you meet boulders: grey squares that count as filled but never disappear. They help close the row, the column and the quadrant they sit in, and they stay put when the group goes. Bombs do not carry them off and the pickaxe does not remove them: you have to plan around them.
+300 LEVELS IN THREE WORKS
+First you build the Bridge, then you climb the Tower, and finally you build the Arena: a hundred levels each. A work opens once you have cleared the whole one before it. Each level has a stated goal and a number of moves, and further on some ask for two goals at once. Before release, every level was played many times by a simulated player, who managed to clear it. If one really will not go, after eight attempts the next one opens anyway. Only the last level of each work makes no allowances: it opens once you have cleared all the others.
 
-THE SITE TOOLS
-There are four: the wheelbarrow swaps a piece in your hand, the chalk shows you where a piece fits best, the pickaxe empties a filled square, the shelf sets a piece aside for later. To use them you need tokens: in the levels you earn 1 every five levels cleared, and you can keep up to three. With each token you use whichever tool you pick, when you are stuck. They cannot be bought: you earn them by playing.
+THE TOWER'S BOULDERS
+Grey squares that count as filled but never disappear. They help close the row, the column and the quadrant they sit in, and they stay put.
 
-THE INTERLACE
-Closing two or three groups with a single piece is the move that pays most, and it is the one the game exists to teach. When you pull it off, the board lets you see it.
+THE ARENA'S STEPS
+Close the bottom row: it does not disappear, it becomes a stone step. Then it is the turn of the row above, and so on.
 
-THE CHAIN
-Every move that clears something raises a multiplier that stays. One empty move leaves it alone; from the second in a row it drops by one with each move. That tolerance is stated, not hidden.
+THE TOOLS
+There are four: the wheelbarrow swaps a piece in your hand, the chalk shows you where a piece fits best, the pickaxe empties a filled square, the shelf sets a piece aside for later. To use them you need tokens: you earn 1 every five levels cleared, and you can keep up to three. They cannot be bought: you earn them by playing.
+
+INTERLACE, CHAIN AND TINT
+Closing two or more groups with a single piece is an Interlace, the move that pays most. Every move that clears something raises the Chain, which multiplies your points. And a group with at least seven squares out of nine in one colour pays more: that is the Tint.
 
 BOMBS
-Now and then a piece carries a bomb. It does nothing until you close the group holding it: at that point it takes the surrounding squares with it, and any bombs it reaches go off in turn.
-
-THE TINT
-Colour is not decoration. Closing a group where at least seven squares out of nine share one colour pays more. A majority like that does not happen by chance: if it triggers, it is because you planned it.
+Now and then a piece carries a bomb. When you close the group holding it, it takes the surrounding squares with it, and any bombs it touches go off in turn.
 
 THE DAILY CHALLENGE
-Every day the game starts the same for everyone. No attempt limit, no streak to keep: skipping a day costs you nothing. Past days stay playable, because they are recomputed from the date, and an archive lets you go back to them.
+Every day, a game that starts the same for everyone. No attempt limit, and skipping a day costs you nothing: an archive lets you go back to past days.
 
 FREE PLAY
 No goals and no move limit, for as long as the pieces still fit.
 
-THE GAME TELLS YOU WHAT IT KNOWS
-In the levels you see the next three pieces before you have to play them. A piece dropped by mistake goes back. The stats say how you play, not just how much you scored. A result shares as a text message, and your progress moves to another phone with a file, with no account.
-
 WHAT YOU WILL NOT FIND
-No ads. No purchases. No account. No lives to wait for, no timers, no notifications. No data collection: what you play stays on your phone and is not sent anywhere.
+No ads. No purchases. No account. No lives to wait for, no timers, no notifications. No data collection: what you play stays on your phone. If you change phone, your progress moves with a file.
 
 WORKS OFFLINE
-Once installed, it plays without a connection.
+After the first launch, it plays without a connection too.
 
 ACCESSIBLE
-Contrast verified to the WCAG AA standard, full keyboard play, descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
+Every colour has its own symbol, you can play from a keyboard, there are descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
 ```
-*3604 caratteri su 4000. Aggiornata per la Torre (9 ottobre 2026).*
+*3081 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
 
 ## Note di rilascio della Torre («Novità»)
 
@@ -184,7 +166,7 @@ puzzle, blocchi, rompicapo, livelli, offline, senza pubblicità
 ## URL informativa privacy
 
 ```
-https://antoniovairo-rgb.github.io/Plinto/privacy.html
+https://plinto-ccl.pages.dev/privacy
 ```
 
 ## Sicurezza dei dati (questionario)
@@ -221,34 +203,24 @@ rigenerate dopo ogni versione che cambia una schermata.
 
 ### Le otto schermate da caricare, in quest'ordine
 
-Play ne accetta da due a otto e le mostra nell'ordine in cui si caricano. Il numero nel nome
-del file **è** l'ordine di caricamento: si caricano dalla 1 alla 8, senza tabelle da
-tradurre. Le prime due sono le uniche che quasi tutti vedono davvero, quindi aprono i
-livelli: sono il percorso principale del gioco, e la scheda attuale li teneva in fondo.
+Con la grafica 3D, da `node tools/schermate-tre.mjs it` e `... en` (escono in
+`store/nuova-era/<lingua>/`, 1236x2196, 9:16). Il numero nel nome del file **e'** l'ordine di
+caricamento. Quelle di `npm run schermate`, in `store/`, mostrano la grafica leggera.
 
-Requisiti della Play Console, dalla sua guida («Add preview assets»): PNG o JPEG a 24 bit
-senza trasparenza, lati fra 320 e 3840 px, lato lungo **non oltre il doppio** del corto, al
-massimo otto per tipo di dispositivo; per le sezioni di raccomandazione almeno quattro
-schermate con lato corto di almeno 1080 px, in 9:16. Fino alla 1.19.0 lo strumento produceva
-nove immagini da 1170×2532 (rapporto 2,16): non sarebbero state accettate. Adesso
-`npm run schermate` controlla i file prodotti e si ferma se uno non è caricabile.
-
-| # | File | Che cosa dice nei primi due secondi |
+| # | File | Che cosa mostra |
 | --- | --- | --- |
-| 1 | `1-mappa-livelli.png` | Ci sono due opere da costruire, il Ponte e la Torre, duecento livelli in tutto: qui la Torre, con il Ponte gia' finito. La cassetta segna dove si guadagna un gettone per gli attrezzi. E' l'informazione che distingue PLINTO da un puzzle a blocchi infinito |
-| 2 | `2-apertura-livello.png` | Ogni livello ha un obiettivo dichiarato e un tetto di mosse: non si gioca a caso |
-| 3 | `3-livello.png` | Com'e' fatto un livello della Torre mentre lo giochi: i massi grigi, l'obiettivo in cima, la prossima terna in vista, la cassetta degli attrezzi |
-| 4 | `4-eliminazione.png` | Il momento in cui la mossa va a segno: l'Intreccio con la sua scritta, le scie di luce, le particelle, i punti |
-| 5 | `5-partita.png` | La partita libera, per chi vuole giocare senza obiettivi |
-| 6 | `6-fine-partita.png` | La fine dice il motivo e i numeri di una partita vera, e il pulsante per rigiocare e' sotto il pollice |
-| 7 | `7-statistiche.png` | Il gioco tiene traccia di come giochi, non solo di quanto hai fatto |
-| 8 | `8-impostazioni.png` | Suoni, vibrazione e lingua, e i progressi si portano via con un file: niente account e niente da comprare |
-
-Fuori dalle otto resta `riserva-home.png`, che mostra bene l'insieme delle modalita' ma dice
-meno di una schermata di gioco a chi scorre in fretta. Se una delle otto qui sopra non
-convince, e' il primo ricambio.
+| 1 | `1-livello-torre.png` | La griglia in 3D, Plinto, l'obiettivo e i massi della Torre |
+| 2 | `2-citta-arena.png` | La citta' che cresce: l'Arena in costruzione |
+| 3 | `3-intreccio.png` | Due gruppi chiusi con un pezzo solo |
+| 4 | `4-gradini-arena.png` | I gradini dell'Arena |
+| 5 | `5-obiettivo.png` | L'obiettivo spiegato prima di giocare |
+| 6 | `6-citta-torre.png` | La Torre in costruzione |
+| 7 | `7-home.png` | Livelli, partita libera e Sfida del giorno |
+| 8 | `8-impostazioni.png` | Lingua, grafica, progressi su file: niente account |
 
 ### Il video (link YouTube)
+
+**Mostra ancora la grafica di prima della 2.0.0**: da rifare in 3D se la scheda ne ha uno.
 
 Il file è `store/video/plinto-montaggio.webm`, generato con `npm run video` dal gioco vero:
 780×1688 (densità 2: a densità 3 il browser di registrazione perdeva fotogrammi proprio
