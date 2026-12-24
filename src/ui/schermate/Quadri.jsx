@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pagina } from './Pagina.jsx';
 import { Plinto } from '../Plinto.jsx';
+import { Scena } from '../Scena.jsx';
 import {
   QUADRI, OPERE, TOTALE_QUADRI, operaDelQuadro, operaPrecedente, livelliDellOpera, attiDellOpera,
 } from '../../config/quadri.js';
@@ -55,7 +56,7 @@ export const ATTI_SENZA_RIGA_SE_CHIUSA = true;
  * chiusa, per la stessa ragione delle tappe chiuse: sapere cosa arriva dopo, e cosa serve
  * per aprirla, e' quello che fa venire voglia di arrivarci.
  */
-export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = null, t }) {
+export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = null, onOpera, animazioni = true, t }) {
   // Ricominciare da capo si conferma DUE volte. Non e' burocrazia: e' un'azione che
   // cancella ore di gioco e non si puo' annullare, e sta nella stessa schermata che
   // si apre per scegliere un livello. Un tocco solo, da un pollice che scorre, la
@@ -103,6 +104,9 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
   };
   const opera = OPERE.find((o) => o.id === operaVista) ?? OPERE[0];
   const totaleOpera = livelliDellOpera(opera);
+  // Il mondo dietro alla mappa segue la scheda (Telaio.jsx). useLayoutEffect: prima che si
+  // veda, altrimenti la mappa lampeggia un istante coi colori dell'altra opera.
+  useLayoutEffect(() => { onOpera?.(opera); }, [opera, onOpera]);
   const superatiOpera = superatiNellOpera(opera, progressi);
   const operaAperta = quadroSbloccato(opera.da, progressi);
   const prima = operaPrecedente(opera);
@@ -116,7 +120,13 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
   // Si va dove sta il giocatore, senza animazione: all'apertura di una schermata
   // uno scorrimento animato e' solo attesa.
   useEffect(() => {
-    tappaCorrente.current?.scrollIntoView({ block: 'center' });
+    const tappa = tappaCorrente.current;
+    if (!tappa) return;
+    // Se il livello corrente si vede gia' dall'alto si resta in cima: altrimenti chi
+    // comincia trovava la scena tagliata a meta'.
+    const scorre = tappa.closest('.pl-scroll');
+    if (scorre && tappa.getBoundingClientRect().bottom < scorre.getBoundingClientRect().bottom - 24) return;
+    tappa.scrollIntoView({ block: 'center' });
   }, []);
 
   // CAMBIANDO SCHEDA si riparte dal posto giusto dell'altra opera. Con le schede ferme in
@@ -182,6 +192,9 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
           </div>
         </div>
       ) : null}
+
+      <Scena opera={opera.id} superati={superatiOpera} totale={totaleOpera}
+             animazioni={animazioni} className="pl-mappa__scena" />
 
       <div className="pl-mappa__testata">
         <Plinto espressione={superatiOpera >= totaleOpera ? 'contento' : 'normale'} dimensione={56} className="pl-plinto--vivo" />

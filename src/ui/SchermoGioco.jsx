@@ -167,6 +167,16 @@ export const SCAVO_CON_LA_TASTIERA = true;
  */
 export const GIOCO_IN_ORIZZONTALE = true;
 
+/*
+ * CORICATO_SENZA_TAGLI (collaudo 1.23.0; PO-051): a 640x360 la colonna di destra era piu'
+ * alta dello schermo in 28 livelli e si portava dietro la griglia, che usciva dal fondo di
+ * 4-27 px: nell'Arena la riga tagliata e' proprio quella da costruire. Acceso, fino a 400 px
+ * di altezza la colonna si stringe (via «sale a ogni eliminazione», pezzi e anteprima piu'
+ * bassi) e la griglia non supera mai lo schermo. La frase con due obiettivi ha tre righe.
+ * Spento, torna il difetto: `npm run impaginazione` rosso.
+ */
+export const CORICATO_SENZA_TAGLI = true;
+
 /**
  * La freccia che torna indietro, disegnata sul posto.
  *
@@ -503,7 +513,7 @@ export function SchermoGioco({
     : null;
 
   return (
-    <div className={`pl-screen pl-screen--gioco${GIOCO_IN_ORIZZONTALE ? ' pl-screen--orizzontale' : ''}`}>
+    <div className={`pl-screen pl-screen--gioco${GIOCO_IN_ORIZZONTALE ? ' pl-screen--orizzontale' : ''}${CORICATO_SENZA_TAGLI ? ' pl-screen--senza-tagli' : ''}`}>
       <Hud
         punteggio={partita.score}
         record={record.best}

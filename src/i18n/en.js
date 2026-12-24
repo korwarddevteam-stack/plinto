@@ -556,6 +556,7 @@ export default {
     altreModalita: 'There is also free play, which goes on as long as a piece still fits and is only about scoring, and the Daily challenge: one a day, with the same start for everyone.',
   },
   aiuto: {
+    operaCresce: 'The Bridge, the Tower and the Arena are built as you play: every level you beat adds a small piece. The dashed lines show what is still missing. The drawing is at the top of the level map.',
     titolo: 'How to play',
     intro: 'Every rule is here. There are no hidden ones: what you read is everything that happens.',
     baseTitolo: 'The rules',

@@ -65,7 +65,7 @@ Mai «fatto» senza una misura; le stime si dicono come stime.
 
 ## 3. Sicurezza
 
-- Repository privato (korwarddevteam-stack/plinto dal 15/12/2026): comunque niente credenziali, niente email personali, niente `.env`, nessun nome
+- Repository **pubblico** (korwarddevteam-stack/plinto, dal 24/12/2026, PO-052): chiunque legge file, storia e log della CI. Niente credenziali, niente email personali, niente `.env`, nessun nome
   o identificativo di modello nei file e nei commit.
 - Se un controllo automatico blocca un commit o un push, non lo si aggira riformulando il
   comando: si chiede al PO di scrivere «fai il commit e il push» nel thread.
@@ -85,7 +85,7 @@ OUT=./gate-uscite; mkdir -p "$OUT"; : > "$OUT/riepilogo.txt"
 echo "commit $(git rev-parse --short HEAD)" >> "$OUT/riepilogo.txt"
 for s in versione-servita test contrasti build comunicazioni e2e e2e-quadri e2e-trionfo \
   e2e-torre-aperta e2e-arena e2e-po041 e2e-ripresa e2e-po008 e2e-salvataggio e2e-sicurezza \
-  e2e-attrezzi e2e-scenografie guida annulla incitamenti archivio condivisione recensione \
+  e2e-attrezzi e2e-scenografie e2e-scene guida annulla incitamenti archivio condivisione recensione \
   correzioni anteprima indietro impaginazione home-spiegazione geometria precisione \
   prova-pages installazione prova-desktop e2e-schermi soak; do
   t0=$(date +%s)

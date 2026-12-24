@@ -333,6 +333,43 @@ for (const [larghezza, altezza, nome] of [...FORMATI, ...FORMATI_CON_BARRE]) {
   }
 }
 
+/*
+ * TELEFONO CORICATO, 640x360: la griglia sta tutta nello schermo e la frase dell'obiettivo si
+ * legge intera (collaudo 1.23.0, CORICATO_SENZA_TAGLI). I livelli sono quelli misurati allora
+ * come peggiori: due obiettivi (200) e la riga da costruire tagliata di 17 px (259, 283).
+ */
+for (const lingua of ['it', 'en']) {
+  for (const numero of [200, 259, 283]) {
+    const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+    await page.addInitScript(({ numero: fino, lingua: l }) => {
+      const livelli = {};
+      for (let n = 1; n < fino; n += 1) livelli[n] = { mosse: 12, punteggio: 500, tentativi: 1 };
+      localStorage.setItem('plinto:settings', JSON.stringify({ introVista: true, lingua: l, animazioni: false, torreVista: true, arenaVista: true }));
+      localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
+      localStorage.setItem('plinto:attrezzi', JSON.stringify({ disponibili: 2, riscossi: Math.floor(fino / 5), versione: 1 }));
+    }, { numero, lingua });
+    await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
+    const nonOra = page.getByRole('button', { name: /^(Non ora|Not now)$/ });
+    if (await nonOra.count()) await nonOra.click();
+    await page.locator('.pl-home .pl-btn--primario').click();
+    await page.locator('.pl-apertura .pl-btn--primario').click();
+    await page.waitForSelector('.pl-plancia');
+    const { fondo, colonna, tagliata } = await page.evaluate(() => {
+      const frase = document.querySelector('.pl-obiettivo__frase');
+      return {
+        fondo: Math.round(document.querySelector('.pl-plancia').getBoundingClientRect().bottom),
+        colonna: Math.round(document.querySelector('.pl-anteprima').getBoundingClientRect().bottom),
+        tagliata: frase.scrollHeight - frase.clientHeight,
+      };
+    });
+    const dove = `coricato 640x360, livello ${numero}, ${lingua}`;
+    if (fondo > 360) errori.push(`${dove}: la griglia esce dal fondo di ${fondo - 360}px`);
+    if (colonna > 360) errori.push(`${dove}: i prossimi tre pezzi escono dal fondo di ${colonna - 360}px`);
+    if (tagliata > 1) errori.push(`${dove}: la frase dell'obiettivo e' tagliata`);
+    await page.close();
+  }
+}
+
 await browser.close();
 if (server) server.kill();
 

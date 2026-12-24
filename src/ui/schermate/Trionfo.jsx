@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Plinto } from '../Plinto.jsx';
+import { Scena } from '../Scena.jsx';
 import { OPERE } from '../../config/quadri.js';
 import { CondividiTrionfo } from '../Condividi.jsx';
 import { InvitoRecensione } from '../Recensisci.jsx';
@@ -93,6 +94,8 @@ export function SchermoTrionfo({
       ) : null}
 
       <div className="pl-scroll pl-trionfo__dentro">
+        <Scena opera={opera.id} superati={riepilogo.totale} totale={riepilogo.totale}
+               animazioni={animazioni} className="pl-trionfo__scena" />
         <div className={`pl-trionfo__plinto ${animazioni ? 'pl-festa' : ''}`}>
           <Plinto espressione="contento" dimensione={112} className="pl-plinto--vivo" />
         </div>

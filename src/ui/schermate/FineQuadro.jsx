@@ -1,5 +1,6 @@
 import { descriviObiettivi, descriviObiettivo } from './Quadri.jsx';
 import { Plinto } from '../Plinto.jsx';
+import { Scena } from '../Scena.jsx';
 import { AvanzamentoMappa } from '../AvanzamentoMappa.jsx';
 import { CondividiQuadro } from '../Condividi.jsx';
 import { quadroSbloccato } from '../../persistence/progressi.js';
@@ -123,6 +124,12 @@ export function SchermoFineQuadro({
 
   return (
     <div className={`pl-screen pl-fine${affollata ? ' pl-fine--affollata' : ''}${ATTO_CHIUSO_COMPATTO && vinto && atto?.appenaChiuso ? ' pl-fine--atto-chiuso' : ''}${NUMERO_MISURA_LA_CORNICE ? ' pl-fine--misura-cornice' : ''}${compattaLarga ? ' pl-fine--compatta-larga' : ''}`}>
+      {/* Vinto un livello, l'opera con dentro il pezzetto appena messo. Cede tutto il suo
+          spazio al resto se lo schermo e' basso: questa schermata non deve scorrere. */}
+      {vinto ? (
+        <Scena opera={opera.id} superati={superatiTotali} totale={livelliDellOpera(opera)}
+               animazioni={animazioni} className="pl-fine__scena" />
+      ) : null}
       <div className="pl-scroll">
         <p className="pl-fine__titolo">{t('quadri.quadro').replace('{n}', quadro.numero)}</p>
 

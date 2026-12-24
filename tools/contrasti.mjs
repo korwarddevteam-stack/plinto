@@ -19,6 +19,9 @@ import { dirname, join } from 'node:path';
 const QUI = dirname(fileURLToPath(import.meta.url));
 const CSS = readFileSync(join(QUI, '..', 'src', 'styles', 'tokens.css'), 'utf8');
 
+/** I mondi delle opere (24 dicembre 2026) ridefiniscono fondi e testo tenue: si misurano anche loro. */
+const MONDI = readFileSync(join(QUI, '..', 'src', 'styles', 'mondi.css'), 'utf8');
+
 /** Luminanza relativa secondo WCAG 2.1. */
 function luminanza(hex) {
   const canali = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -35,12 +38,12 @@ export function contrasto(a, b) {
 }
 
 /** Estrae i token esadecimali di un blocco di regole CSS. */
-function tokenDi(selettore) {
-  const inizio = CSS.indexOf(selettore);
+function tokenDi(selettore, foglio = CSS) {
+  const inizio = foglio.indexOf(selettore);
   if (inizio === -1) throw new Error(`selettore non trovato: ${selettore}`);
-  const apre = CSS.indexOf('{', inizio);
-  const chiude = CSS.indexOf('}', apre);
-  const corpo = CSS.slice(apre + 1, chiude);
+  const apre = foglio.indexOf('{', inizio);
+  const chiude = foglio.indexOf('}', apre);
+  const corpo = foglio.slice(apre + 1, chiude);
   const token = {};
   for (const [, nome, valore] of corpo.matchAll(/(--pl-[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})/g)) {
     token[nome] = valore.toLowerCase();
@@ -58,6 +61,10 @@ function tokenDi(selettore) {
  */
 const TEMI = [
   { nome: 'scuro', token: tokenDi(':root {') },
+  ...['ponte', 'torre', 'arena'].map((opera) => ({
+    nome: opera,
+    token: { ...tokenDi(':root {'), ...tokenDi('.pl-mondo {', MONDI), ...tokenDi(`.pl-mondo--${opera} {`, MONDI) },
+  })),
 ];
 
 let fallito = false;
@@ -71,7 +78,7 @@ for (const { nome, token } of TEMI) {
   const fondali = ['--pl-ink', '--pl-ink-2', '--pl-surface', '--pl-surface-2']
     .map((k) => token[k]).filter(Boolean);
   const peggiore = fondali.reduce((acc, f) => (
-    nome === 'scuro'
+    nome !== 'chiaro'
       ? (luminanza(f) > luminanza(acc) ? f : acc)
       : (luminanza(f) < luminanza(acc) ? f : acc)
   ));

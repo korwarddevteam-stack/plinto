@@ -1,4 +1,5 @@
 import { Logo } from '../Logo.jsx';
+import { Scena, SCENE_DELLE_OPERE } from '../Scena.jsx';
 import { numero } from '../../i18n/formato.js';
 import {
   IconaAiuto, IconaStatistiche, IconaProfilo, IconaImpostazioni, IconaInfo,
@@ -156,7 +157,7 @@ const RIPRENDI_ANGOLI_DELLA_CARD = true;
  */
 export function SchermoHome({
   record, cePartitaSalvata, sfidaOggi, sfidaInCorso, quadriFatti, quadriTotali,
-  livelloCorrente, operaCorrente = 'ponte', livelloInSospeso = null, versione,
+  livelloCorrente, operaCorrente = 'ponte', livelloInSospeso = null, versione, animazioni = true,
   onGioca, onRiprendi, onSfida, onArchivio, onQuadri, onGiocaLivello, onVai, onSostieni, t,
 }) {
   // Con piu' di un'opera il numero da solo non dice di che cosa: "12 di 100" puo' essere
@@ -185,6 +186,12 @@ export function SchermoHome({
 
   return (
     <div className={`pl-screen pl-home${HOME_BASSA_COMPATTA ? ' pl-home--compatta' : ''}${PILLOLE_STESSA_MISURA ? ' pl-home--pillole-uguali' : ''}`}>
+      {/* L'opera che si sta costruendo, con dentro il proprio avanzamento. Prende solo lo
+          spazio che avanza sopra il marchio: sui telefoni bassi non c'e'. */}
+      {SCENE_DELLE_OPERE ? (
+        <Scena opera={operaCorrente} superati={quadriFatti} totale={quadriTotali}
+               animazioni={animazioni} className="pl-home__scena" />
+      ) : null}
       <div className="pl-home__testata">
         <Logo />
         <p className="pl-home__claim">{t('gioco.claim')}</p>
