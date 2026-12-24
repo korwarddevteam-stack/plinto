@@ -72,19 +72,26 @@ Pagina privata con tre scene Three.js 0.160; le due con la griglia usano il moto
   due volte. Causa probabile, non dimostrata: il server di sviluppo che scopre `three` tardi.
   Ora è dichiarato in `vite.config.js`.
 
-## Seconda prova: tre stili (24 dicembre 2026)
+## Seconda prova: tre stili, scelto «Cantiere» (24 dicembre 2026)
 
 Il PO sulla prima prova: «Va fluido, ma non vedo una nuova era. La grafica dei pezzi in coda non
 è molto carina». Riferimento di gusto confermato da lui: Royal Match, solo come livello di qualità:
-disegni e personaggi restano di PLINTO.
+disegni e personaggi restano di PLINTO. Ha provato tre stili sulla stessa partita (Cantiere, Plinti,
+Gemme; il codice degli altri due è nel commit 411f17a) e ha scelto **Cantiere**.
 
-- Tre stili sulla stessa partita, in `src/ui/tre/tavolo-stili.js` e `src/styles/stili.css`:
-  **cantiere** (pieno giorno, un simbolo in rilievo per colore), **plinti** (ogni blocco è un
-  personaggio che guarda il dito), **gemme** (pietre sfaccettate, un taglio per colore).
-- Nuova parte alta nei livelli (`src/ui/Testata.jsx`): obiettivo, Plinto vivo, mosse.
-- I prossimi tre pezzi hanno il loro colore e la loro forma: cambia la regola precedente, che li
-  voleva grigi. Si tiene o si toglie con la scelta dello stile.
-- Interruttore `PROVA_STILI` in `src/ui/tre/stili.js`: spento nel gioco, acceso solo nella copia
-  di prova. Scelto uno stile, gli altri due e il selettore si tolgono.
-- Mancano, dopo la scelta: controllo automatico dello stile, contrasti misurati, partita libera e
-  sfida con la parte alta nuova, consumo di batteria con le animazioni da fermo.
+- `src/ui/tre/tavolo.js`: blocchi lucidi con un simbolo in rilievo per colore, prossimi tre pezzi
+  a colori su un carretto, scie d'oro lungo righe e colonne chiuse, Plinto vivo in alto.
+- `src/ui/Testata.jsx`: nei livelli obiettivo e mosse; in libera e sfida Record e punti. Plinto è
+  anche il pulsante del menu.
+- `src/styles/cantiere.css`: i colori e le carte in tutte le schermate, solo con la grafica 3D. La
+  grafica leggera resta quella della 1.24.1.
+- Le tre opere sono tutte di giorno: cambiano la luce e l'opera, non più notte e tramonto.
+- Batteria: con le animazioni accese Plinto si muove 1,1 s ogni 3,2 e per il resto non si disegna
+  (misurato: 27-30 quarti di secondo fermi su 36). Senza animazioni, zero disegni.
+- Testi: contrasto misurato su 29 schermate a 390x844, nessuno sotto la soglia dopo le correzioni
+  tranne «Le regole» 3,8:1 letto mentre passa sotto la testata scorrendo. Le scritte col contorno
+  si misurano contro il contorno (`tools/contrasto-pixel.mjs`).
+- `npm run e2e-tre` verde; rosso con Plinto sempre in moto e obiettivi doppi grandi (2 problemi),
+  blocchi spostati di mezza casella (97), carte trasparenti (67).
+- Verdi anche: test (746), e2e, quadri, scene, trionfo, arena, attrezzi, salvataggio, contrasti,
+  impaginazione. **Il gate intero non è ancora girato.** La fluidità sul telefono va riconfermata.

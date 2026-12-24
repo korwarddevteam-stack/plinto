@@ -1,7 +1,6 @@
+import { useEffect } from 'react';
 import { Scena, SCENE_DELLE_OPERE } from './Scena.jsx';
 import { Grafica3D } from './tre/supporto.js';
-import { useState } from 'react';
-import { NOMI, PROVA_STILI, STILI, Stile, ricordaStile, stileSalvato } from './tre/stili.js';
 
 /**
  * La radice di ogni schermata: il contenitore di sempre (`pl-app`) con dietro il mondo
@@ -18,18 +17,18 @@ import { NOMI, PROVA_STILI, STILI, Stile, ricordaStile, stileSalvato } from './t
  * scena in 3D la mette sopra a questo fondale, che si vede solo finche' il 3D si prepara.
  */
 export function Telaio({ opera, superati, totale, conOpera = true, tre = false, children }) {
-  const [stile, setStile] = useState(stileSalvato);
+  // La barra del telefono in cima prende il colore della testata, non quello della notte.
+  useEffect(() => {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (!m || !tre) return undefined;
+    const prima = m.content;
+    m.content = '#1c55b8';
+    return () => { m.content = prima; };
+  }, [tre]);
   return (
-    <div className={`pl-app${SCENE_DELLE_OPERE ? ` pl-mondo pl-mondo--${opera}` : ''}${tre ? ' pl-tre' : ''}${stile ? ` pl-stile pl-stile--${stile}` : ''}`}>
-      {PROVA_STILI ? (
-        <div className="pl-prova-stili">
-          {STILI.map((s) => (
-            <button key={s} type="button" aria-pressed={s === stile} onClick={() => { ricordaStile(s); setStile(s); }}>{NOMI[s]}</button>
-          ))}
-        </div>
-      ) : null}
+    <div className={`pl-app${SCENE_DELLE_OPERE ? ` pl-mondo pl-mondo--${opera}` : ''}${tre ? ' pl-tre' : ''}`}>
       <Scena opera={opera} superati={conOpera ? superati : 0} totale={totale} uso="fondale" animazioni={false} />
-      <Stile.Provider value={stile}><Grafica3D.Provider value={tre}>{children}</Grafica3D.Provider></Stile.Provider>
+      <Grafica3D.Provider value={tre}>{children}</Grafica3D.Provider>
     </div>
   );
 }

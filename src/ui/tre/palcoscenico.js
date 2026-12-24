@@ -16,8 +16,6 @@ import { WebGLRenderer, PCFShadowMap, NeutralToneMapping } from 'three';
 import { riflessi } from './materia.js';
 import { creaCitta } from './citta.js';
 import { creaTavolo } from './tavolo.js';
-import { creaTavoloStile } from './tavolo-stili.js';
-import { PROVA_STILI } from './stili.js';
 
 const LENTO_MS = 30;
 const DI_FILA = 45;
@@ -35,7 +33,7 @@ function costruisci() {
   const ambiente = riflessi(renderer);
   const citta = creaCitta(ambiente);
   const p = {
-    renderer, tela, citta, tavolo: (PROVA_STILI ? creaTavoloStile : creaTavolo)(ambiente, citta),
+    renderer, tela, citta, tavolo: creaTavolo(ambiente, citta),
     pila: [], giro: 0, prima: 0, densita: 2, lenti: 0, colto: 0, w: 0, h: 0, dpr: 0,
   };
   // Il telefono puo' riprendersi la scheda grafica quando il gioco va in secondo piano: si
@@ -87,8 +85,11 @@ function fotogramma(p, ora) {
   if (p.seguito && !v.vista.calma?.()) sorveglia(p, v, passo);
   const viva = v.vista.passo(dt, ora / 1000, p.renderer);
   v.vista.disegna(p.renderer);
-  p.seguito = viva;
-  if (viva) chiedi(p);
+  p.seguito = viva === true;
+  // Un numero vuol dire «per ora sto fermo, richiamami fra tanti millisecondi».
+  clearTimeout(p.riposo);
+  if (typeof viva === 'number') p.riposo = setTimeout(() => chiedi(p), viva);
+  else if (viva) chiedi(p);
 }
 function chiedi(p) { if (!p.giro) p.giro = requestAnimationFrame((ora) => fotogramma(p, ora)); }
 

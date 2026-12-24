@@ -5,7 +5,6 @@ import { Hud, BarraCatena } from './Hud.jsx';
 import { Pezzo } from './Pezzo.jsx';
 import { Tavolo } from './Tre.jsx';
 import { useGrafica3D } from './tre/supporto.js';
-import { useStile } from './tre/stili.js';
 import { Testata } from './Testata.jsx';
 import { operaDelQuadro } from '../config/quadri.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
@@ -234,7 +233,6 @@ export function SchermoGioco({
    * inventarne uno nuovo, che e' una cosa in meno che puo' rompersi.
    */
   const tre = useGrafica3D();
-  const conTestata = Boolean(useStile() && tre && quadro && statoQuadro);
   const [modoAttrezzo, setModoAttrezzo] = useState('chiuso');
   // Se il piccone e' stato scelto dalla tastiera: decide se il cursore compare subito.
   const [scavoDaTastiera, setScavoDaTastiera] = useState(false);
@@ -539,8 +537,8 @@ export function SchermoGioco({
           mosse={statoQuadro?.mosseRimaste ?? null}
         />
       ) : null}
-      {conTestata ? (
-        <Testata quadro={quadro} stato={statoQuadro} punteggio={partita.score} onMenu={onMenu} t={t} />
+      {tre ? (
+        <Testata quadro={quadro} stato={statoQuadro} punteggio={partita.score} record={record.best} onMenu={onMenu} t={t} />
       ) : (
         <Hud
           punteggio={partita.score}
@@ -560,8 +558,8 @@ export function SchermoGioco({
           ha creduto di essere al livello 1 mentre era in partita libera, concludendo
           che il livello 1 non avesse obiettivo. Un'assenza non si nota; un'etichetta
           si legge. */}
-      {conTestata ? null : quadro && statoQuadro ? (
-        <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />
+      {quadro && statoQuadro ? (
+        tre ? null : <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />
       ) : modalita === 'sfida' ? (
         <IntestazioneSfida giorno={partita.seedLabel} t={t} />
       ) : (

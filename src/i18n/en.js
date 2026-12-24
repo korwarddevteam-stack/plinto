@@ -560,7 +560,7 @@ export default {
     altreModalita: 'There is also free play, which goes on as long as a piece still fits and is only about scoring, and the Daily challenge: one a day, with the same start for everyone.',
   },
   aiuto: {
-    citta: 'With 3D graphics the level map is a city. Drag to look around, use two fingers to zoom, tap a work to look at it. A new house appears every 3 levels you clear. If the game stutters, choose Light graphics in the settings.',
+    citta: 'With 3D graphics the level map is a city. Drag to look around, use two fingers to zoom, tap a work to look at it. A new house appears every 3 levels you clear. While you play, tap Plinto at the top to open the menu. Each colour has its own symbol: it only helps you tell colours apart. If the game stutters, choose Light graphics in the settings.',
     operaCresce: 'The Bridge, the Tower and the Arena are built as you play: every level you beat adds a small piece. The dashed lines show what is still missing. The drawing is at the top of the level map.',
     titolo: 'How to play',
     intro: 'Every rule is here. There are no hidden ones: what you read is everything that happens.',

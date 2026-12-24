@@ -23,23 +23,10 @@ const COLORI = ['#ff6a2b', '#12e1b0', '#9b4dff', '#ffc212', '#ff3d71', '#2e97ff'
 const LUCE = 'luce';
 
 const ORE = {
-  ponte: {
-    alto: '#081534', basso: '#2d6384', sole: '#a9ccff', forza: 1.7, cielo: 0.75, terra: '#22344e', luci: 1, dir: [20, 34, 14],
-  },
-  torre: {
-    alto: '#23164e', basso: '#c0608f', sole: '#ffb38a', forza: 2.5, cielo: 0.85, terra: '#54406a', luci: 0.85, dir: [-34, 22, 20],
-  },
-  arena: {
-    alto: '#4a2458', basso: '#ff9d58', sole: '#ffb066', forza: 3.1, cielo: 0.8, terra: '#6a4a5c', luci: 0.7, dir: [-36, 20, 18],
-  },
+  ponte: { alto: '#1f86e6', basso: '#c9efff', sole: '#fff1cf', forza: 3.6, cielo: 1.5, terra: '#7d9a62', luci: 0, dir: [-24, 34, 22] },
+  torre: { alto: '#1766d8', basso: '#b9e4ff', sole: '#fff6e2', forza: 3.7, cielo: 1.45, terra: '#7d9a62', luci: 0, dir: [-30, 32, 18] },
+  arena: { alto: '#2f8fe0', basso: '#ffe9c8', sole: '#ffe2ae', forza: 3.8, cielo: 1.35, terra: '#a39a62', luci: 0, dir: [-34, 26, 20] },
 };
-
-/** Le ore degli stili di prova (stili.js): le stesse opere, un'altra luce. */
-Object.assign(ORE, {
-  cantiere: { alto: '#1f86e6', basso: '#c9efff', sole: '#fff1cf', forza: 3.6, cielo: 1.5, terra: '#7d9a62', luci: 0, dir: [-24, 34, 22] },
-  plinti: { alto: '#ff7d9c', basso: '#ffe3b0', sole: '#fff0dc', forza: 3, cielo: 1.7, terra: '#e59a8a', luci: 0, dir: [-24, 30, 24] },
-  gemme: { alto: '#05061c', basso: '#4a1f9a', sole: '#8f9bff', forza: 1.5, cielo: 0.7, terra: '#241a66', luci: 1.5, dir: [20, 30, 16] },
-});
 
 /** Da dove si guarda ogni opera: centro, distanza, giro, altezza. */
 const SGUARDI = {
@@ -334,7 +321,7 @@ export function creaCitta(ambiente) {
      */
     stato(s) {
       stato = { ...s };
-      const firma = `${s.avanzamento.ponte}-${s.avanzamento.torre}-${s.avanzamento.arena}-${s.stile ?? ''}${s.opera}-${s.vinto ? 1 : 0}`;
+      const firma = `${s.avanzamento.ponte}-${s.avanzamento.torre}-${s.avanzamento.arena}-${s.opera}-${s.vinto ? 1 : 0}`;
       if (firma === fatto) return;
       fatto = firma;
       cadenti = []; cadono.count = 0;
@@ -353,8 +340,7 @@ export function creaCitta(ambiente) {
     calma: () => !cadenti.length && performance.now() / 1000 - toccata > 0.4,
     passo(dt, t) {
       const mosso = stato.animazioni;
-      const luceVoluta = stato.stile ?? stato.opera;
-      if (ora !== luceVoluta || salto) { adesso.verso = salto || !mosso ? 1 : 0; ora = luceVoluta; adesso.manca = 1.8; }
+      if (ora !== stato.opera || salto) { adesso.verso = salto || !mosso ? 1 : 0; ora = stato.opera; adesso.manca = 1.8; }
       if (adesso.manca > 0) { luceDi(ora, adesso.verso === 1 ? 1 : 1 - Math.exp(-dt * 3)); adesso.manca = adesso.verso === 1 ? 0 : adesso.manca - dt; }
       if (mosso && !stato.interattiva) giroLento = Math.sin(t * 0.09) * 0.16;
       inquadra(stato, salto || !mosso ? 1 : 1 - Math.exp(-dt * 3.4));

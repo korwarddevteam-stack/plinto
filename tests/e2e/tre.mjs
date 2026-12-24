@@ -12,12 +12,15 @@
  *  1. ogni blocco si vede dove sta la sua casella, e il pezzo si posa dove il dito lo lascia;
  *  2. i testi restano leggibili (4.5:1, 3:1 se grandi), misurati sui pixel;
  *  3. la citta' si tocca, porta all'elenco dei livelli e al gioco;
- *  4. a partita ferma non si disegna niente: la batteria e' del giocatore;
+ *  4. a partita ferma non si disegna niente; con le animazioni Plinto si muove un momento ogni
+ *     tanto e per il resto del tempo si sta fermi: la batteria e' del giocatore;
+ *     e la testata contiene l'obiettivo di ogni livello, in italiano e in inglese;
  *  5. senza scheda grafica, scegliendo Leggera, o perdendola a meta' partita, si continua a
  *     giocare sulla grafica leggera con la stessa partita.
  *
  * Fatta fallire di proposito: TRE_DIMENSIONI spento (nessuna tela); il centro delle caselle
- * spostato di mezza casella in tavolo.js (domanda 1); senza i fondi dei testi di tre.css (2).
+ * spostato di mezza casella in tavolo.js (domanda 1); senza i fondi dei testi di tre.css (2);
+ * `return RIPOSO_MS` cambiato in `return true` e gli obiettivi doppi scritti grandi (4).
  *
  * Quello che NON puo' dire: quanto va fluido su un telefono vero. Qui disegna il processore.
  *
@@ -123,10 +126,11 @@ async function combacia(dove, page) {
     if (c.piena && /pl-blocco--[1-6]/.test(c.tipo) && /^#/.test(c.attesa)) {
       piene += 1;
       const voluta = tinta(daEsa(c.attesa)).h;
-      const fuori = c.punti.filter((p) => { const t = tinta(p); const d = Math.abs(t.h - voluta); return Math.min(d, 360 - d) > 26 || t.v < 90 || t.s < 0.3; });
+      const fuori = c.punti.filter((p) => { const t = tinta(p); const d = Math.abs(t.h - voluta); return Math.min(d, 360 - d) > 26 || t.v < 90 || t.s < 0.25; });
       // La bomba e' una palla scura sopra il blocco: copre fino a due punti.
       if (fuori.length > (c.bomba ? 2 : 0)) errori.push(`${dove}: casella ${i} (${c.attesa}), ${fuori.length} punti su 5 hanno un altro colore: ${JSON.stringify(fuori[0])}`);
-    } else if (!c.piena && tinta(c.punti[0]).v > 150) {
+    } else if (!c.piena && tinta(c.punti[0]).s > 0.45) {
+      // Le caselle vuote sono celeste chiaro: un colore pieno li' in mezzo e' un blocco fuori posto.
       errori.push(`${dove}: casella ${i} e' vuota ma al centro si vede ${JSON.stringify(c.punti[0])}`);
     }
   });
@@ -206,6 +210,45 @@ async function giro(opera, superati, viewport) {
   await chiudi();
 }
 
+/** La batteria con le animazioni accese, e la testata con tutti gli obiettivi del gioco. */
+async function riposo() {
+  const { page, chiudi } = await apri(57, { width: 360, height: 640 }, '3d', true);
+  await attendiTela(page, '.pl-citta--home');
+  await entraNelLivello(page);
+  await attendiTela(page, '.pl-tavolo-tre');
+  await page.waitForTimeout(4500);
+  const fermi = await page.evaluate(async () => {
+    let n = 0;
+    for (let i = 0; i < 36; i += 1) {
+      const prima = window.disegni;
+      await new Promise((r) => setTimeout(r, 250));
+      if (window.disegni === prima) n += 1;
+    }
+    return n;
+  });
+  console.log(`  a partita ferma, con le animazioni: fermi per ${fermi} quarti di secondo su 36`);
+  controlla(`a partita ferma si disegna quasi sempre: fermi ${fermi} quarti di secondo su 36`, fermi >= 18);
+  controlla(`Plinto non si muove mai (fermi ${fermi} su 36)`, fermi < 36);
+  const fuori = await page.evaluate(async () => {
+    const [{ QUADRI }, { descriviObiettivi }, { traduttore }] = await Promise.all([
+      import('/src/config/quadri.js'), import('/src/ui/schermate/Quadri.jsx'), import('/src/i18n/index.js')]);
+    const carta = document.querySelector('.pl-testata__carta > div');
+    const [quote, frase] = carta.children;
+    const male = [];
+    for (const lingua of ['it', 'en']) {
+      const t = traduttore(lingua);
+      for (const q of QUADRI) {
+        quote.innerHTML = q.obiettivi.map((o) => `<span>${o.quanti}/${o.quanti}</span>`).join('');
+        frase.textContent = descriviObiettivi(q, t);
+        if (quote.scrollWidth > carta.clientWidth || quote.offsetWidth > carta.clientWidth || carta.scrollHeight > carta.clientHeight || frase.scrollHeight > frase.clientHeight + 1) male.push(`${lingua} ${q.numero}: ${quote.textContent} ${frase.textContent}`);
+      }
+    }
+    return male;
+  });
+  controlla(`testata: ${fuori.length} obiettivi non ci stanno: ${fuori.slice(0, 4).join(' | ')}`, fuori.length === 0);
+  await chiudi();
+}
+
 /** Le strade che portano alla grafica leggera. */
 async function leggera() {
   const auto = await apri(12, { width: 390, height: 844 }, 'auto');
@@ -263,6 +306,7 @@ await Promise.all([
   giro('ponte', 57, { width: 390, height: 844 }).then(() => giro('torre', 140, { width: 844, height: 390 })),
   giro('torre', 157, { width: 390, height: 700 }).then(leggera),
   giro('arena', 257, { width: 360, height: 640 }).then(() => vittoria(12)),
+  riposo(),
 ]);
 
 await browser.close();

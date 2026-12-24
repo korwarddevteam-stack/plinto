@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useStile } from './tre/stili.js';
+import { useGrafica3D } from './tre/supporto.js';
 import { Pezzo } from './Pezzo.jsx';
 
 /** Larghezza massima di una forma del catalogo, in celle. Serve a dimensionare il tray. */
@@ -15,9 +15,9 @@ const CELLE_MAX = 5;
 export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownPezzo, onTapPezzo, t }) {
   const primoSlot = useRef(null);
   const [cella, setCella] = useState(18);
-  // Prova degli stili (PO-054): ogni pezzo riempie il suo posto, invece di tenere la misura
-  // del piu' lungo possibile. E' la misura che il PO vede piccola.
-  const conStile = Boolean(useStile());
+  // Nel 3D (PO-054) ogni pezzo riempie il suo posto, invece di tenere la misura
+  // del piu' lungo possibile. Il PO li vedeva piccoli.
+  const riempi = useGrafica3D();
   const [posto, setPosto] = useState([100, 96]);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownP
   return (
     <div className="pl-tray">
       {mano.map((pezzo, i) => {
-        const lato = conStile && pezzo
+        const lato = riempi && pezzo
           ? Math.floor(Math.min(27, (posto[0] - 16) / pezzo.shape.width - 2, (posto[1] - 14) / pezzo.shape.height - 2))
           : cella;
         const morto = pezziMorti.includes(i);

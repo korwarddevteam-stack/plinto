@@ -29,9 +29,13 @@ export async function contrasti(page) {
       const canali = stile.color.match(/[\d.]+/g).map(Number);
       if (canali.length === 4 && canali[3] === 0) continue;
       const px = parseFloat(stile.fontSize);
+      // Una scritta con il contorno (stile Cantiere) si legge contro il suo contorno, non
+      // contro il fondo del pulsante. Sotto i 3 px il contorno non basta e si misura il fondo.
+      const contorno = parseFloat(stile.webkitTextStrokeWidth) >= 3 ? stile.webkitTextStrokeColor.match(/[\d.]+/g).map(Number) : null;
       fuori.push({
         testo: n.textContent.trim().slice(0, 30), r: [r.left, r.top, r.width, r.height],
         colore: stile.color.startsWith('color(') ? canali.slice(-3).map((v) => v * 255) : canali.slice(0, 3),
+        contorno: contorno && contorno.length === 3 ? contorno : null,
         grande: px >= 24 || (px >= 18.66 && Number(stile.fontWeight) >= 700),
       });
     }
@@ -51,7 +55,7 @@ export async function contrasti(page) {
     c.drawImage(img, 0, 0);
     const lin = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
     const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    return testi.map(({ testo, r: [x, y, w, h], colore, grande }) => {
+    return testi.map(({ testo, r: [x, y, w, h], colore, contorno, grande }) => {
       // Un pixel dentro: quando un pulsante cade a mezzo pixel, la prima riga del riquadro e'
       // il suo bordo sfumato e non ha testo sopra (misurato: «Gioca» nero su ottone a 1,02:1).
       const { data } = c.getImageData(Math.ceil(x) + 1, Math.ceil(y) + 1, Math.max(1, Math.floor(w) - 2), Math.max(1, Math.floor(h) - 2));
@@ -61,7 +65,7 @@ export async function contrasti(page) {
       const davanti = lum(...colore);
       const mediana = sotto[Math.floor(sotto.length / 2)];
       // Testo chiaro: il guaio e' il punto piu' chiaro; testo scuro (pulsanti): il piu' scuro.
-      const dietro = davanti > mediana ? sotto[Math.floor(sotto.length * 0.98)] : sotto[Math.floor(sotto.length * 0.02)];
+      const dietro = contorno ? lum(...contorno) : davanti > mediana ? sotto[Math.floor(sotto.length * 0.98)] : sotto[Math.floor(sotto.length * 0.02)];
       const [alto, basso] = davanti > dietro ? [davanti, dietro] : [dietro, davanti];
       return { testo, rapporto: (alto + 0.05) / (basso + 0.05), soglia: grande ? 3 : 4.5 };
     });

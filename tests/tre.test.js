@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 const leggi = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 describe('il gioco in 3D', () => {
-  it('i colori dei blocchi sono gli stessi della grafica leggera', () => {
+  it('i colori dei blocchi sono gli stessi nella tela e nella pagina', () => {
     // La tela non puo' leggere le variabili del foglio di stile, quindi i colori sono scritti
-    // due volte: chi ne ritocca uno deve ritoccare l'altro, o il gioco ha due verdi.
-    const tokens = leggi('src/styles/tokens.css');
+    // due volte: chi ne ritocca uno deve ritoccare l'altro, o l'aiuto e la griglia hanno due verdi.
+    const tokens = leggi('src/styles/cantiere.css');
     const tinte = [...leggi('src/ui/tre/tavolo.js').match(/TINTE = \[(.*?)\]/s)[1].matchAll(/#[0-9a-f]{6}/g)].map(([c]) => c);
     expect(tinte).toHaveLength(6);
     tinte.forEach((c, i) => {
