@@ -137,7 +137,7 @@ const OPERE = {
 };
 /** Quanto si chiede: dal primo all'ultimo livello dell'opera. `doppio` e' quando gli obiettivi sono due. */
 const QUANTI = {
-  carri: [1, 6], crolli: [1, 5], gradini: [1, 5], spettatori: [2, 14],
+  carri: [1.3, 6], crolli: [1, 5], gradini: [1, 5], spettatori: [2, 14],
   righe: [1, 7], colonne: [1, 6], quadranti: [1, 6], gruppi: [3, 13], intrecci: [1, 3], catena: [2, 5],
   punteggio: [150, 700], celle: [36, 108],
 };
@@ -156,8 +156,8 @@ function progetto(opera, n) {
   const [sigle, scritti] = passo.split(':'); const tipi = scritti.split('+');
   const novita = sigle ? { tipi: [...sigle].map((s) => o.tipi[s]) } : null;
   if (novita?.tipi.includes('carro')) {
-    // Le rampe si allontanano a poco a poco: all'inizio il carro va quasi dritto.
-    const salto = Math.round(lineare([0, 5], t)); const basso = novita.tipi.includes('fiume') ? 5 : 7;
+    // Le rampe si allontanano a poco a poco: mai dritte, senno' la strada sarebbe solo una riga chiusa.
+    const salto = Math.round(lineare([2, 5], t)); const basso = novita.tipi.includes('fiume') ? 5 : 7;
     novita.rampe = Array.from({ length: 4 }, (_, k) => {
       const x = 1 + Math.floor(dado(n, `rampa${k}`) * basso);
       const y = Math.max(1, Math.min(basso, x + (dado(n, `verso${k}`) < 0.5 ? -1 : 1) * Math.round(salto * (0.6 + 0.4 * dado(n, `salto${k}`)))));

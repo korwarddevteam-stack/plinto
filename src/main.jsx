@@ -10,6 +10,7 @@ import './styles/animazioni.css';
 import './styles/mondi.css';
 import './styles/tre.css';
 import './styles/cantiere.css';
+import './styles/novita.css';
 
 /**
  * La rete di sicurezza sta FUORI da App e usa un traduttore proprio.

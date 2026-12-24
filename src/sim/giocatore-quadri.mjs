@@ -40,7 +40,7 @@ import {
   quadrantCells, QUADRANT_COUNT, gradiniPosati, detonaBombe, svuotaCelle, righeDaPosare, ACQUA,
 } from '../core/grid.js';
 import { dopoLaMossa, haNovita, rampa, vicine, ospiteDelPezzo } from '../core/novita.js';
-import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
+import { GRID_SIZE } from '../config/rules.js';
 import { accoglienza } from './accoglienza.mjs';
 
 /** Celle vuote senza vicini vuoti: i buchi che uccidono le partite. */
@@ -62,24 +62,25 @@ function buchiIsolati(grid) {
 /** Quanto e' vicino a chiudersi ciascun tipo di gruppo. */
 function vicinanza(grid) {
   const conta = { row: 0, col: 0, quadrant: 0 };
-  for (let r = 0; r < GRID_SIZE; r += 1) {
+  // Dove c'e' l'acqua non si chiude niente: quel gruppo, per adesso, non e' vicino a niente.
+  const quota = (cella) => {
     let piene = 0;
-    for (let c = 0; c < GRID_SIZE; c += 1) if (grid[idx(r, c)] !== 0) piene += 1;
-    if (piene < GRID_SIZE) conta.row += (piene / GRID_SIZE) ** 3;
-  }
-  for (let c = 0; c < GRID_SIZE; c += 1) {
-    let piene = 0;
-    for (let r = 0; r < GRID_SIZE; r += 1) if (grid[idx(r, c)] !== 0) piene += 1;
-    if (piene < GRID_SIZE) conta.col += (piene / GRID_SIZE) ** 3;
-  }
-  const celle = QUADRANT_SIZE * QUADRANT_SIZE;
-  for (let q = 0; q < QUADRANT_COUNT; q += 1) {
-    let piene = 0;
-    for (const cella of quadrantCells(q)) if (grid[cella] !== 0) piene += 1;
-    if (piene < celle) conta.quadrant += (piene / celle) ** 3;
+    for (let k = 0; k < GRID_SIZE; k += 1) {
+      const v = grid[cella(k)];
+      if (v === ACQUA) return 0;
+      if (v !== 0) piene += 1;
+    }
+    return piene < GRID_SIZE ? (piene / GRID_SIZE) ** 3 : 0;
+  };
+  for (let n = 0; n < GRID_SIZE; n += 1) {
+    conta.row += quota((k) => idx(n, k));
+    conta.col += quota((k) => idx(k, n));
+    const celle = QUADRANTI[n];
+    conta.quadrant += quota((k) => celle[k]);
   }
   return conta;
 }
+const QUADRANTI = Array.from({ length: QUADRANT_COUNT }, (_, q) => quadrantCells(q));
 
 /**
  * Quanto vale una griglia per chi costruisce la gradinata: i gradini gia' posati, piu'

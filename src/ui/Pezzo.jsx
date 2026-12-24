@@ -1,11 +1,12 @@
 import { Bomba } from './Bomba.jsx';
+import { Spettatore } from './Novita.jsx';
 
 /**
  * Disegno di un pezzo: una griglietta larga quanto il riquadro della forma.
  * Usato in tre posti con la sola differenza della dimensione della cella:
  * nel tray, sotto il dito durante il trascinamento, e nelle schermate di aiuto.
  */
-export function Pezzo({ shape, color, bombe = [], cella, gap = 2, className = '', style = {} }) {
+export function Pezzo({ shape, color, bombe = [], ospite = -1, cella, gap = 2, className = '', style = {} }) {
   // `bombe` contiene indici dentro shape.cells, non coordinate: qui si costruisce la
   // corrispondenza fra posizione nel riquadro e posizione nell'elenco delle celle.
   const indicePerCella = new Map(shape.cells.map(([r, c], i) => [`${r}:${c}`, i]));
@@ -20,6 +21,7 @@ export function Pezzo({ shape, color, bombe = [], cella, gap = 2, className = ''
           {attiva ? (
             <div className={`pl-blocco pl-blocco--${color}`}>
               {conBomba.has(indice) ? <Bomba /> : null}
+              {indice === ospite ? <Spettatore /> : null}
             </div>
           ) : null}
         </div>,

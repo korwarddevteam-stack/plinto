@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGrafica3D } from './tre/supporto.js';
 import { Pezzo } from './Pezzo.jsx';
+import { ospiteDelPezzo } from '../core/novita.js';
 
 /** Larghezza massima di una forma del catalogo, in celle. Serve a dimensionare il tray. */
 const CELLE_MAX = 5;
@@ -12,7 +13,7 @@ const CELLE_MAX = 5;
  * su un telefono stretto i pezzi restano interi invece di essere tagliati, e su
  * uno schermo largo non diventano francobolli.
  */
-export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownPezzo, onTapPezzo, t }) {
+export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownPezzo, onTapPezzo, conSpettatori = false, t }) {
   const primoSlot = useRef(null);
   const [cella, setCella] = useState(18);
   // Nel 3D (PO-054) ogni pezzo riempie il suo posto, invece di tenere la misura
@@ -45,6 +46,7 @@ export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownP
           ? Math.floor(Math.min(27, (posto[0] - 16) / pezzo.shape.width - 2, (posto[1] - 14) / pezzo.shape.height - 2))
           : cella;
         const morto = pezziMorti.includes(i);
+        const ospite = conSpettatori && pezzo ? ospiteDelPezzo(pezzo) : -1;
         const classi = ['pl-tray__posto'];
         if (!pezzo) classi.push('pl-tray__posto--vuoto');
         if (selezionato === i) classi.push('pl-tray__posto--selezionato');
@@ -63,6 +65,7 @@ export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownP
                 onClick={(e) => onTapPezzo(i, e)}
                 aria-label={
                   `${t('varie.pezzo').replace('{n}', i + 1).replace('{celle}', pezzo.shape.size)}`
+                  + (ospite >= 0 ? `, ${t('a11y.pezzoSpettatore')}` : '')
                   + (morto ? `, ${t('varie.pezzoMorto')}` : '')
                 }
                 aria-pressed={selezionato === i}
@@ -71,6 +74,7 @@ export function Tray({ mano, pezziMorti, selezionato, presoIndex, onPointerDownP
                   shape={pezzo.shape}
                   color={pezzo.color}
                   bombe={pezzo.bombe}
+                  ospite={ospite}
                   cella={lato}
                   className={presoIndex === i ? 'pl-pezzo--preso' : ''}
                 />

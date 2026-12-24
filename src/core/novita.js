@@ -22,6 +22,8 @@ import {
 } from './grid.js';
 
 const N = GRID_SIZE;
+/** Tutte le novita', opera per opera. */
+export const NOVITA = ['carro', 'fiume', 'crollo', 'vento', 'spettatori', 'sabbia'];
 /** Quanti spettatori stanno su un gradino: uno per casella. */
 export const POSTI_PER_GRADINO = N;
 const PUNTI_CARRO = 60;
@@ -141,7 +143,7 @@ export function dopoLaMossa(n, m) {
   let grid = m.svuotata; let punti = 0;
 
   /** Chiude quello che lo spostamento ha completato. Vero se ha tolto qualcosa. */
-  const chiudi = (volta) => {
+  const chiudi = (volta, crollo = false) => {
     const g = findCompletedGroups(grid);
     if (!g.length) return false;
     const prima = grid;
@@ -149,7 +151,7 @@ export function dopoLaMossa(n, m) {
     const via = svuotaCelle(grid, g.flatMap((x) => x.cells), pietra);
     grid = via.grid; gruppi.push(...g); tolte.push(...via.clearedCells);
     punti += g.reduce((s, x) => s + GROUP_BASE_POINTS[x.type], 0) * (volta + 1);
-    film.push({ tipo: 'chiude', grid, prima, morti: via.clearedCells, gruppi: g, volta, nate: pietra.flatMap((r) => Array.from({ length: N }, (_, c) => idx(r, c))) });
+    film.push({ tipo: 'chiude', grid, prima, morti: via.clearedCells, gruppi: g, volta, crollo, nate: pietra.flatMap((r) => Array.from({ length: N }, (_, c) => idx(r, c))) });
     return true;
   };
 
@@ -160,7 +162,7 @@ export function dopoLaMossa(n, m) {
       if (!c.cadute.length) break;
       grid = c.grid;
       film.push({ tipo: 'cade', grid, cadute: c.cadute });
-      if (!chiudi(volta)) break;
+      if (!chiudi(volta, true)) break;
       nuova.crolli += 1;
     }
   };
@@ -189,7 +191,7 @@ export function dopoLaMossa(n, m) {
       const scende = m.gruppi.length > 0 || nuova.carri > n.carri;
       nuova.livello = Math.max(0, Math.min(N - 1, n.livello - (scende ? 1 : 0) + (ora ? 1 : 0)));
       const a = conAcqua(grid, nuova.livello);
-      if (nuova.livello !== n.livello) film.push({ tipo: 'acqua', grid: a.grid, nate: a.nate });
+      if (nuova.livello !== n.livello) film.push({ tipo: 'acqua', grid: a.grid, nate: a.nate, sale: nuova.livello > n.livello });
       grid = a.grid;
     }
     if (haNovita(n, 'vento') && ora) {
