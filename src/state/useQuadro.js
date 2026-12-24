@@ -62,7 +62,7 @@ export const RIPRENDI_SOLO_SE_APERTO = true;
  * la versione di prima ha la griglia vecchia e non ha le novita': «Fai passare 2 carri» non si
  * potrebbe mai vincere. Si riprende solo se la definizione e' ancora quella con cui e' cominciato.
  */
-const firmaDi = (q) => JSON.stringify([q.obiettivi, q.maxMosse, q.griglia ?? null, q.novita ?? null]);
+const firmaDi = (q) => JSON.stringify([q.obiettivi, q.maxMosse, q.griglia ?? null, q.novita ?? null, q.mazzo ?? 0]);
 
 /** Il livello salvato, se si puo' ancora riprendere: `{ voce, quadro, partita }`, oppure null. */
 function leggiSalvato() {

@@ -12,7 +12,7 @@ import {
   quadroSbloccato, apertoPerInsistenza, prossimoQuadro, riepilogoPercorso, riepilogoAtto,
   operaCompletata, superatiNellOpera, operaDaAnnunciare, chiaveAvviso, TENTATIVI_PER_APRIRE,
 } from '../src/persistence/progressi.js';
-import { gridFromString, findCompletedGroups, MASSO } from '../src/core/grid.js';
+import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 
 /**
  * LE OPERE: il Ponte (livelli 1-100) e la Torre (101-200).
@@ -37,9 +37,9 @@ describe('i livelli pubblicati non cambiano', () => {
   // (PO-059). Da qui in avanti vale la regola di sempre: se un'impronta cambia, si rimettono i
   // livelli com'erano, non si aggiorna il numero.
   it.each([
-    ['ponte', ponte, 'IMPRONTA_ponte'],
-    ['torre', torre, 'IMPRONTA_torre'],
-    ['arena', arena, 'IMPRONTA_arena'],
+    ['ponte', ponte, '4a77d80271d0b6499f1448ea59b38d4fb5c6d2b5777aa090acd4ea218208ab4a'],
+    ['torre', torre, '9dd41216394e17ae689bb99545c0f16063080acb577c590566d77313e9db0009'],
+    ['arena', arena, '2f28e6e885aca2412bee1e63321007048140a130c11167839a2e55305e29559a'],
   ])('%s: i cento livelli sono quelli generati', (_, opera, attesa) => {
     expect(opera.QUADRI).toHaveLength(100);
     expect(createHash('sha256').update(JSON.stringify(opera.QUADRI)).digest('hex')).toBe(attesa);
@@ -145,16 +145,16 @@ describe('le opere in fila', () => {
     expect(new Set(ATTI.map((a) => a.id)).size).toBe(ATTI.length);
   });
 
-  it('ogni livello della Torre ha massi, e nessuna griglia parte con un gruppo chiuso o fatto solo di massi', () => {
+  it('nella Torre ogni livello senza crollo ha massi, e nessuna griglia parte con un gruppo chiuso o fatto solo di massi', () => {
     for (const q of torre.QUADRI) {
-      expect(q.griglia, `livello ${q.numero}`).toContain('M');
+      // Dove c'e' il crollo la Torre parte dalle macerie: i massi ci sono solo in alcune (PO-059).
+      if (!q.novita?.tipi.includes('crollo')) expect(q.griglia, `livello ${q.numero}`).toContain('M');
       const g = gridFromString(q.griglia, 3);
       expect(findCompletedGroups(g), `livello ${q.numero}`).toEqual([]);
       for (let r = 0; r < 9; r += 1) {
         const riga = q.griglia.split('\n')[r];
         expect(riga, `livello ${q.numero}, riga ${r}`).not.toBe('MMMMMMMMM');
       }
-      expect(g.some((v) => v === MASSO)).toBe(true);
     }
   });
 });

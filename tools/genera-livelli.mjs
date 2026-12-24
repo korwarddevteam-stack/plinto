@@ -125,9 +125,9 @@ const OPERE = {
     { id: 'vetta', n: 8, motivi: ['maceriePietra', 'macerieAlte', 'macerieMassi'], classici: ['pinnacolo', 'merlatura', 'colonnato'], passi: ['CV:crolli+gruppi', 'V:punteggio+gruppi', 'CV:crolli', 'CV:crolli+righe'] },
   ] },
   // Nell'Arena si costruisce sempre: i gradini ci sono in ogni livello, senza massi (scelta del proprietario).
-  // Con `cercaOvunque`, se le griglie del capitolo non bastano si provano tutte quelle dell'opera
-  // PRIMA di abbassare l'obiettivo: senza, trenta livelli su cento chiedevano meno di quelli prima di loro.
-  arena: { da: 201, cercaOvunque: true, quota: [1, 0.45], tipi: { P: 'spettatori', S: 'sabbia' }, ogni: [6, 4], atti: [
+  // Con `mazzi`, se nessuna griglia del capitolo basta si cambia l'ordine dei pezzi PRIMA di
+  // abbassare l'obiettivo: senza, trenta livelli su cento chiedevano meno di quelli prima di loro.
+  arena: { da: 201, mazzi: 5, quota: [1, 0.45], tipi: { P: 'spettatori', S: 'sabbia' }, ogni: [6, 4], atti: [
     { id: 'sotterranei', n: 10, motivi: ['vuota', 'vuota', 'pilastri'], passi: [':gradini', 'P:gradini+spettatori', ':gradini', 'P:gradini+spettatori', 'P:gradini+spettatori'] },
     { id: 'piano', n: 14, motivi: ['transenne', 'vuota', 'palchi', 'corridoi'], passi: ['P:gradini+spettatori', ':gradini', 'P:gradini+spettatori', 'P:gradini+spettatori', ':gradini+gruppi'] },
     { id: 'podio', n: 16, motivi: ['vuota', 'pilastri', 'gradoni', 'ali', 'botola'], inizio: ['S:gradini', 'S:gradini', 'S:gradini', 'S:gradini+gruppi'], passi: ['P:gradini+spettatori', 'S:gradini', ':gradini+colonne', 'P:gradini+spettatori', 'S:gradini+gruppi'] },
@@ -205,13 +205,12 @@ function misura(opera, n) {
   // Due partite su quaranta possono andare storte anche quando si impara: inseguirle tutte vorrebbe
   // dire regalare mosse a chi non ne ha bisogno.
   const minime = Math.min(servono, TARATURA - 2);
-  const suoi = p.motivi.map((_, j) => p.motivi[(p.i + j) % p.motivi.length]);
-  const altri = OPERE[opera].cercaOvunque ? Object.keys(MOTIVI[opera]).filter((m) => !suoi.includes(m)) : [];
+  const prove = Array.from({ length: OPERE[opera].mazzi ?? 1 }, (_, mazzo) => p.motivi.map((_m, j) => [mazzo, p.motivi[(p.i + j) % p.motivi.length]])).flat();
   let meglio = null;
   for (let ob = p.obiettivi, giro = 0; ob && giro < 8 && !meglio; ob = abbassa(ob, giro), giro += 1) {
-    for (const motivo of [...suoi, ...altri]) {
-      if (meglio && altri.includes(motivo)) break;
-      const quadro = { numero: n, obiettivi: ob, maxMosse: TETTO_LARGO, griglia: MOTIVI[opera][motivo]?.join('\n') ?? null, novita: p.novita ?? undefined };
+    for (const [mazzo, motivo] of prove) {
+      if (meglio && mazzo > (meglio.quadro.mazzo ?? 0)) break;
+      const quadro = { numero: n, obiettivi: ob, maxMosse: TETTO_LARGO, griglia: MOTIVI[opera][motivo]?.join('\n') ?? null, novita: p.novita ?? undefined, mazzo: mazzo || undefined };
       const mosse = []; let perse = 0;
       for (let k = 0; k < TARATURA && perse <= TARATURA - minime; k += 1) {
         const m = gioca(quadro, `${n}-${motivo}-tara-${k}`);
@@ -306,7 +305,7 @@ ${usati.map((m) => `  ${m}: [\n${MOTIVI[opera][m].map((r) => `    '${r}',`).join
 export const MODALITA_TARATURA = '${MODALITA_QUADRI}';
 
 export const QUADRI = [
-${livelli.map((l) => `  { numero: ${l.n}, nome: '${l.quadro.obiettivi[0].tipo}${l.n}', atto: '${l.atto}', obiettivi: ${js(l.quadro.obiettivi)}, maxMosse: ${l.quadro.maxMosse},${l.motivo === 'vuota' ? '' : ` griglia: MOTIVI.${l.motivo},`}${l.quadro.novita ? ` novita: ${js(l.quadro.novita)},` : ''} },`).join('\n')}
+${livelli.map((l) => `  { numero: ${l.n}, nome: '${l.quadro.obiettivi[0].tipo}${l.n}', atto: '${l.atto}', obiettivi: ${js(l.quadro.obiettivi)}, maxMosse: ${l.quadro.maxMosse},${l.motivo === 'vuota' ? '' : ` griglia: MOTIVI.${l.motivo},`}${l.quadro.novita ? ` novita: ${js(l.quadro.novita)},` : ''}${l.quadro.mazzo ? ` mazzo: ${l.quadro.mazzo},` : ''} },`).join('\n')}
 ];
 
 /** I capitoli: il nome visibile sta nelle traduzioni, sotto "atti.<id>". */

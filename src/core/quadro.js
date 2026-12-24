@@ -81,9 +81,13 @@ export function haGradinata(quadro) {
   return quadro.obiettivi.some(({ tipo }) => tipo === 'gradini');
 }
 
-/** Il seme di un Quadro dipende solo dal suo numero: stesso quadro, stesso problema. */
-export function semeDelQuadro(numero) {
-  return seedFromString(`plinto-quadro-${numero}`);
+/**
+ * Il seme di un Quadro dipende solo dal livello: stesso quadro, stesso problema. `mazzo` e' un altro
+ * ordine dei pezzi per lo stesso numero: lo sceglie il generatore quando con quello di prima il
+ * livello viene impossibile (PO-059: nell'Arena capitava a trenta livelli su cento).
+ */
+export function semeDelQuadro(numero, mazzo = 0) {
+  return seedFromString(`plinto-quadro-${numero}${mazzo ? `-${mazzo}` : ''}`);
 }
 
 /**
@@ -106,7 +110,7 @@ function coloriMisti(grid) {
  */
 export function iniziaQuadro(quadro, opzioni = {}) {
   return createGame({
-    seed: semeDelQuadro(quadro.numero),
+    seed: semeDelQuadro(quadro.numero, quadro.mazzo),
     grigliaIniziale: quadro.griglia ? coloriMisti(gridFromString(quadro.griglia, 3)) : undefined,
     now: opzioni.now,
     gradinata: haGradinata(quadro),
