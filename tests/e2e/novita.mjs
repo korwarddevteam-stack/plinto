@@ -12,6 +12,7 @@
  *      ricomincia da capo coi pezzi giusti. Quella del livello di adesso invece si riprende.
  *  N5  La presentazione fa vedere UN esempio animato e una frase; il consiglio compare solo dopo un
  *      tentativo andato male; con le animazioni spente l'esempio resta fermo.
+ *  N6  A 360x640 la presentazione sta tutta sopra GIOCA, e dopo un tentativo fallito il consiglio si vede.
  *
  * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
  */
@@ -287,6 +288,30 @@ console.log('N4. La partita a meta\' di un livello rifatto non si riprende...');
     if (massi !== attesi) errori.push(`N5 livello ${n}: la regola dei massi compare ${massi} volte invece di ${attesi}`);
     await contesto.close();
   }
+}
+
+// ---------- N6. A 360x640 si legge tutto senza scorrere (PO-065) ----------
+console.log('N6. La presentazione sta tutta sopra GIOCA...');
+{
+  // Per ogni combinazione di cose da sapere, il livello con la frase dell'obiettivo piu' lunga.
+  const casi = new Map();
+  for (const q of QUADRI.filter((x) => x.novita?.tipi.length)) {
+    const chiave = [q.obiettivi.map((o) => o.tipo), q.novita.tipi, q.griglia?.includes('M')].join('|');
+    casi.set(chiave, q.numero);
+  }
+  const numeri = [3, 61, 125, 172, 193, 241, ...[...casi.values()].filter((_, i) => i % 6 === 0)];
+  await Promise.all(['3d', 'leggera'].map(async (grafica) => {
+    for (const n of new Set(numeri)) {
+      const { contesto, page } = await apri(n, { grafica, lingua: n % 2 ? 'it' : 'en' });
+      const sotto = await page.locator('.pl-apertura .pl-scroll').evaluate((s) => s.scrollHeight - s.clientHeight);
+      if (sotto > 1) errori.push(`N6: livello ${n}, ${grafica}: ${sotto} px della presentazione sotto GIOCA`);
+      await contesto.close();
+    }
+    const { contesto, page } = await apri(3, { grafica, tentativi: 1 });
+    const manca = await page.locator('.pl-apertura__consiglio').evaluate((c) => c.getBoundingClientRect().bottom - c.closest('.pl-scroll').getBoundingClientRect().bottom);
+    if (manca > 0) errori.push(`N6: ${grafica}: dopo un tentativo fallito il consiglio finisce ${Math.round(manca)} px sotto GIOCA`);
+    await contesto.close();
+  }));
 }
 
 await browser.close();

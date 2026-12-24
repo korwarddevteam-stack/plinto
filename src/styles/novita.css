@@ -75,7 +75,7 @@
 .pl-apertura__passi--uno .pl-apertura__spiega { flex: none; font-size: 18px; text-align: center; text-wrap: balance; }
 .pl-apertura__passi--uno .pl-mini { --mini: 16px; }
 .pl-apertura__passi--uno .pl-esempio { --lato: min(28px, 7.6vw); }
-.pl-apertura .pl-apertura__mosse { font-size: 16px; font-weight: 700; color: var(--pl-text); }
+.pl-apertura .pl-apertura__mosse { margin: 3px 0 0; text-align: left; font-size: 15px; font-weight: 700; }
 .pl-tre .pl-apertura__passo { background: #fff; color: var(--carta-testo); box-shadow: var(--foglio-piccolo); border-radius: 16px; }
 .pl-tre .pl-apertura__passo .pl-apertura__spiega { color: var(--carta-testo); }
 
@@ -119,6 +119,14 @@
   .pl-apertura__passi { gap: 7px; margin-bottom: 8px; }
   .pl-apertura__passi--uno .pl-esempio { --lato: min(23px, 7vw); }
   .pl-apertura__passi--uno .pl-mini { --mini: 12px; }
+  .pl-apertura .pl-scroll, .pl-tre .pl-apertura .pl-scroll { padding-top: 6px; padding-bottom: 6px; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 6.5px; }
+  .pl-tre .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 5.5px; }
+  .pl-tre .pl-apertura__passi { gap: 6px; margin-bottom: 4px; }
+  .pl-apertura .pl-foglio--targa { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  /* I due pulsanti affiancati: una riga in meno sotto, e la spiegazione ci sta intera (PO-065). */
+  .pl-apertura__azioni { grid-template-columns: 1.5fr 1fr; align-items: center; gap: 10px; padding-top: 8px; }
+  .pl-apertura__azioni .pl-btn--fantasma { padding-inline: 8px; font-size: 15px; line-height: 1.15; }
 }
 /* Telefono coricato: i due pulsanti affiancati, e figura accanto alla frase. */
 @media (max-height: 480px) and (orientation: landscape) {
