@@ -36,6 +36,8 @@ const PUBBLICATE = { ponte: false, torre: false, arena: false };
 const TARATURA = 160;
 const SCELTA = 40;
 const VERIFICA = 100;
+const DUBBIO = 0.08;
+const RITARATURA = 400;
 /** Oltre, il livello stanca: il piu' lungo di prima ne aveva 45. */
 const TETTO_LARGO = 42;
 /** Sotto le otto mosse un livello finisce prima di cominciare (tests/progressione.test.js). */
@@ -242,8 +244,23 @@ function misura(opera, n) {
     }
   }
   if (!meglio) return { n, errore: `livello ${n}: nessuna griglia arriva a ${minime} riuscite su ${TARATURA}` };
-  let vinte = 0;
-  for (let k = 0; k < VERIFICA; k += 1) if (gioca(meglio.quadro, `prova-${n}-${k}`) !== null) vinte += 1;
+  const verifica = (seme) => {
+    let v = 0;
+    for (let k = 0; k < VERIFICA; k += 1) if (gioca(meglio.quadro, `${seme}-${n}-${k}`) !== null) v += 1;
+    return v;
+  };
+  let vinte = verifica('prova');
+  // Fra trecento livelli qualcuno e' stato tarato per caso su partite fortunate: se la verifica non
+  // torna, il tetto si sceglie di nuovo su RITARATURA partite e si verifica con altre ancora.
+  if (Math.abs(vinte / VERIFICA - meglio.quota) > DUBBIO && meglio.quota < 0.95) {
+    const mosse = [];
+    for (let k = 0; k < RITARATURA; k += 1) mosse.push(gioca({ ...meglio.quadro, maxMosse: TETTO_LARGO }, `ritara-${n}-${k}`) ?? Infinity);
+    const quota = (t) => mosse.filter((m) => m <= t).length / RITARATURA;
+    let tetto = MOSSE_MINIME;
+    for (let t = tetto + 1; t <= TETTO_LARGO; t += 1) if (Math.abs(quota(t) - p.quota) < Math.abs(quota(tetto) - p.quota)) tetto = t;
+    meglio.quadro.maxMosse = tetto; meglio.ottenuta = quota(tetto); meglio.ritarato = true;
+    vinte = verifica('riprova');
+  }
   return { n, atto: p.atto.id, ...meglio, vinte };
 }
 
@@ -282,7 +299,7 @@ if (!isMainThread) {
     if (l.errore) { console.log(l.errore); continue; }
     const q = l.quadro;
     console.log(`${String(l.n).padStart(3)} ${(q.novita?.tipi.join('+') ?? '-').padEnd(17)} ${q.obiettivi.map((o) => `${o.tipo} ${o.quanti}`).join(' + ').padEnd(26)} ${l.motivo.padEnd(13)}`
-      + ` mosse ${String(q.maxMosse).padStart(2)}  chieste ${(l.quota * 100).toFixed(0).padStart(3)}%  tarate ${(l.ottenuta * 100).toFixed(0).padStart(3)}%  verifica ${l.vinte}/${VERIFICA}${l.giro ? `  (abbassato ${l.giro})` : ''}`);
+      + ` mosse ${String(q.maxMosse).padStart(2)}  chieste ${(l.quota * 100).toFixed(0).padStart(3)}%  tarate ${(l.ottenuta * 100).toFixed(0).padStart(3)}%  verifica ${l.vinte}/${VERIFICA}${l.giro ? `  (abbassato ${l.giro})` : ''}${l.ritarato ? '  (ritarato)' : ''}`);
   }
   console.log('\nVerifica, media per capitolo:');
   for (const a of O.atti) {
