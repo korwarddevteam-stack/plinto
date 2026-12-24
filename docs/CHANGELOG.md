@@ -7,6 +7,22 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.1.1] — 24 dicembre 2026 — Istruzioni che si capiscono
+
+Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.
+
+### Cambiato
+
+- **La presentazione di un livello mostra che cosa fare** (PO-058): per ogni novità una frase sola e un
+  esempio che si muove, al posto delle righe di regole. Il PO, sulla 2.1.0: «più semplice e chiare le
+  indicazioni». Il consiglio compare solo dopo un tentativo andato male.
+
+### Corretto
+
+- La punta del fumetto di Plinto, prima di un livello, si vedeva staccata quando la frase stava su una
+  riga sola: ora è a metà del fumetto, a ogni altezza e in tutte e due le grafiche.
+- In inglese il record nella home era scritto col punto italiano, «18.740»: ora è «18,740» (PO-063).
+
 ## [2.1.0] — 24 dicembre 2026 — Ogni opera ha le sue regole
 
 Solo sito: il pacchetto Android resta il 11917.

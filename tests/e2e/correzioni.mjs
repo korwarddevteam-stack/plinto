@@ -27,6 +27,10 @@
  *
  *   D4  il punteggio medio e' il totale diviso per le partite, in italiano e in inglese.
  *
+ * E quella trovata facendo le immagini della scheda (PO-063, 24 dicembre 2026):
+ *
+ *   P1  in inglese il record della home e' scritto all'inglese fin dal primo disegno.
+ *
  * Uso: npm run correzioni
  */
 
@@ -617,6 +621,19 @@ for (const modo of ['unisci', 'sostituisci']) {
   if (!/al massimo 3: gli altri 19 sono andati persi/.test(esito)) {
     errori.push(`O6 (${modo}): manca la frase unica «... al massimo 3: gli altri 19 sono andati persi»`);
   }
+  await contesto.close();
+}
+
+// --- P1: la lingua dei numeri arrivava dopo il primo disegno.
+{
+  const { contesto, page } = await apri({ dati: {
+    settings: { versione: 2, introVista: true, lingua: 'en' },
+    records: { versione: 1, best: 18740, partite: 3 },
+  } });
+  const home = await page.locator('.pl-home').innerText();
+  const record = home.match(/18.?740/)?.[0];
+  console.log(`\nP1: record in inglese «${record}»`);
+  if (record !== '18,740') errori.push(`P1: in inglese la home scrive il record «${record}», atteso «18,740»`);
   await contesto.close();
 }
 

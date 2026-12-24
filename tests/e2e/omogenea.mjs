@@ -222,6 +222,37 @@ async function fineLivello(dove, numero, vinto, superati = numero - 1, dati = {}
   await chiudi();
 }
 
+/**
+ * La punta del fumetto di Plinto sta attaccata al bordo dritto, con una riga come con quattro. Il PO
+ * l'ha vista staccata (24 dicembre 2026): era a un'altezza fissa, e nel fumetto basso cadeva
+ * sull'angolo rotondo.
+ */
+async function punta(dove, page) {
+  const staccata = await page.evaluate(() => {
+    const fumetto = document.querySelector('.pl-apertura__fumetto');
+    const testo = fumetto.querySelector('.pl-apertura__obiettivo'); const vero = testo.textContent;
+    const male = [];
+    for (const righe of [1, 2, 4]) {
+      testo.innerHTML = Array(righe).fill('Riga').join('<br>');
+      const alto = fumetto.clientHeight;
+      const stile = getComputedStyle(fumetto, '::before');
+      const lato = parseFloat(stile.height) + (stile.boxSizing === 'content-box' ? parseFloat(stile.borderTopWidth) + parseFloat(stile.borderBottomWidth) : 0);
+      const centro = parseFloat(stile.top) + lato / 2;
+      const meta = (lato / 2) * Math.SQRT2;
+      const raggio = Math.min(parseFloat(getComputedStyle(fumetto).borderTopLeftRadius), alto / 2);
+      // Quanto il bordo rientra dove la punta lo tocca: oltre lo spessore del bordo (3 px) si stacca.
+      const rientra = Math.max(...[centro - meta, centro + meta].map((y) => {
+        const d = Math.max(raggio - y, y - (alto - raggio), 0);
+        return d >= raggio ? raggio : raggio - Math.sqrt(raggio ** 2 - d ** 2);
+      }));
+      if (rientra > 3 || Math.abs(centro - alto / 2) > 1.5) male.push(`${righe} righe: centro ${centro.toFixed(0)} su ${alto}, il bordo rientra di ${rientra.toFixed(1)} px`);
+    }
+    testo.textContent = vero;
+    return male;
+  });
+  staccata.forEach((m) => errori.push(`${dove}: la punta del fumetto e' staccata, ${m}`));
+}
+
 const GIRI = {
   async guida() {
     const { page, chiudi } = await apri({ impostazioni: { introVista: false } });
@@ -257,6 +288,7 @@ const GIRI = {
     await page.locator('.pl-home__azioni .pl-btn--primario').click();
     await page.waitForSelector('.pl-apertura');
     await guardaTutta('apertura', page);
+    await punta('apertura', page);
     await page.locator('.pl-apertura__azioni .pl-btn--primario').click();
     await page.waitForSelector('.pl-plancia');
     await guarda('livello', page);

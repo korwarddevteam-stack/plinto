@@ -1,11 +1,8 @@
 import { Foglio } from './Pagina.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { MiniGriglia, celleDa } from '../MiniGriglia.jsx';
+import { Esempio, SCENE } from '../Esempio.jsx';
 import { Masso } from '../Masso.jsx';
-import { Gradino } from '../Gradino.jsx';
-import { IconaNovita } from '../Novita.jsx';
-import { POSTI_PER_GRADINO } from '../../core/novita.js';
-import { haGradinata } from '../../core/quadro.js';
 import { descriviObiettivi } from './Quadri.jsx';
 
 /** L'obiettivo che spiega gia' da solo la sua novita': la regola non si dice due volte. */
@@ -20,14 +17,24 @@ const OBIETTIVO_DI = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori
  * appiglio. La presentazione al primo avvio non copre il buco: e' una schermata sola,
  * si vede una volta e non si puo' piu' rileggere.
  *
- * Cosa dice, e in quest'ordine: la frase dell'obiettivo (la stessa, identica, che
- * restera' sopra la plancia), che cosa significa, un consiglio su come ottenerlo, e
- * quante mosse ci sono. Il consiglio e' un consiglio vero, non un incoraggiamento:
- * "scegline una e finiscila" e' un'informazione, "ce la puoi fare" non lo e'.
+ * Cosa dice: la frase dell'obiettivo (la stessa che restera' sopra la plancia), poi UN PASSO per
+ * ogni cosa da sapere, cioe' una figura e una frase sola, e quante mosse ci sono. Fino alla 2.1.0
+ * c'erano tre riquadri di testo e nessuno li capiva: qui una frase in piu' va guadagnata.
+ * I consigli compaiono solo dopo un tentativo andato male, quando servono (`consiglio`).
  *
  * Non blocca niente e non si puo' sbagliare: un pulsante grande, e si gioca.
  */
-export function AperturaQuadro({ quadro, onGioca, onElenco, t }) {
+export function AperturaQuadro({ quadro, onGioca, onElenco, t, animazioni = true, consiglio = false }) {
+  const passi = [
+    ...quadro.obiettivi.map(({ tipo }) => ({ tipo, testo: t(`quadri.spiegazioni.${tipo}`) })),
+    ...(quadro.novita?.tipi ?? []).filter((n) => !quadro.obiettivi.some((o) => o.tipo === OBIETTIVO_DI[n]))
+      .map((n) => ({ tipo: n, testo: t(`novita.regole.${n}`, { ogni: quadro.novita.ogni }) })),
+  ];
+  const figura = (tipo) => {
+    if (SCENE[tipo]) return <Esempio tipo={tipo} animazioni={animazioni} />;
+    return celleDa(tipo) ? <MiniGriglia tipo={tipo} /> : null;
+  };
+  const massi = quadro.griglia?.includes('M');
   return (
     <div className="pl-screen pl-apertura">
       <div className="pl-scroll">
@@ -40,68 +47,37 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t }) {
           <Plinto espressione="normale" dimensione={84} className="pl-plinto--vivo" />
           <div className="pl-apertura__fumetto">
             <p className="pl-apertura__obiettivo">{descriviObiettivi(quadro, t)}</p>
-            {/* Un obiettivo per riga: i Quadri con due obiettivi ne hanno due da
-                spiegare, e riassumerli insieme li renderebbe piu' vaghi entrambi. */}
+          </div>
+        </div>
+
+        {/* Una cosa sola da sapere: figura grande. Di piu': una riga per cosa, figura a sinistra. */}
+        <div className={`pl-apertura__passi${passi.length + (massi ? 1 : 0) === 1 ? ' pl-apertura__passi--uno' : ''}`}>
+          {passi.map(({ tipo, testo }) => (
+            <div className="pl-apertura__passo" key={tipo}>
+              {figura(tipo)}
+              <p className="pl-apertura__spiega">{testo}</p>
+            </div>
+          ))}
+          {/* I MASSI SI DICONO A OGNI LIVELLO CHE NE HA, non solo al primo: chi salta al livello 140
+              dalla mappa deve trovare la regola li' dove la incontra. */}
+          {massi ? (
+            <div className="pl-apertura__passo pl-apertura__massi">
+              <span className="pl-apertura__masso" aria-hidden="true">
+                <span className="pl-blocco pl-blocco--masso"><Masso /></span>
+              </span>
+              <p className="pl-apertura__spiega">{t('quadri.massiRegola')}</p>
+            </div>
+          ) : null}
+        </div>
+
+        {consiglio ? (
+          <div className="pl-apertura__consiglio">
+            <span className="pl-hud__etichetta">{t('quadri.consiglio')}</span>
             {quadro.obiettivi.map(({ tipo }) => (
-              <p className="pl-apertura__spiega" key={tipo}>
-                {t(`quadri.spiegazioni.${tipo}`, { posti: POSTI_PER_GRADINO })}
-              </p>
+              <p className="pl-apertura__consiglio-riga" key={tipo}>{t(`quadri.consigli.${tipo}`)}</p>
             ))}
           </div>
-        </div>
-
-        {/* Il disegno prima del consiglio: chi non ha mai visto una riga chiusa non
-            puo' capire un consiglio su come chiuderne una. */}
-        {quadro.obiettivi.map(({ tipo }) => (celleDa(tipo) ? (
-          <div className="pl-apertura__disegno" key={`disegno-${tipo}`}>
-            <MiniGriglia tipo={tipo} />
-            <p className="pl-apertura__didascalia">{t(`quadri.didascalie.${tipo}`)}</p>
-          </div>
-        ) : null))}
-
-        {/* UN SOLO "COME FARE", anche quando i consigli sono due.
-            Con due obiettivi qui uscivano due riquadri identici, ognuno con la sua
-            etichetta: letto di seguito sembrava che il secondo consiglio riaprisse un
-            discorso chiuso, invece e' la seconda meta' dello stesso. L'etichetta dice
-            che cosa sono, e di cose sono una sola. */}
-        <div className="pl-apertura__consiglio">
-          <span className="pl-hud__etichetta">{t('quadri.consiglio')}</span>
-          {quadro.obiettivi.map(({ tipo }) => (
-            <p className="pl-apertura__consiglio-riga" key={tipo}>{t(`quadri.consigli.${tipo}`)}</p>
-          ))}
-        </div>
-
-        {/* I MASSI SI DICONO A OGNI LIVELLO DELLA TORRE, non solo al primo. Chi riprende
-            la Torre dopo un mese, o salta al livello 140 dalla mappa, deve trovare la
-            regola li' dove la incontra, non in una pagina letta settimane prima. */}
-        {quadro.griglia?.includes('M') ? (
-          <div className="pl-apertura__consiglio pl-apertura__massi">
-            <span className="pl-apertura__masso" aria-hidden="true">
-              <span className="pl-blocco pl-blocco--masso"><Masso /></span>
-            </span>
-            <p className="pl-apertura__consiglio-riga">{t('quadri.massiRegola')}</p>
-          </div>
         ) : null}
-
-        {/* Nell'Arena la regola si dice a ogni livello, come per i massi. */}
-        {haGradinata(quadro) ? (
-          <div className="pl-apertura__consiglio pl-apertura__massi pl-apertura__gradini">
-            <span className="pl-apertura__masso" aria-hidden="true">
-              <span className="pl-blocco pl-blocco--gradino"><Gradino /></span>
-            </span>
-            <p className="pl-apertura__consiglio-riga">{t('quadri.gradiniRegola')}</p>
-          </div>
-        ) : null}
-
-        {/* Le novita' dell'opera, a ogni livello che ne ha: la regola sta dove la si incontra. */}
-        {quadro.novita?.tipi.filter((n) => !quadro.obiettivi.some((o) => o.tipo === OBIETTIVO_DI[n])).map((n) => (
-          <div className="pl-apertura__consiglio pl-apertura__massi pl-apertura__novita" key={n}>
-            <IconaNovita tipo={n} />
-            <p className="pl-apertura__consiglio-riga">
-              <strong>{t(`novita.nomi.${n}`)}.</strong>{' '}{t(`novita.regole.${n}`, { ogni: quadro.novita.ogni })}
-            </p>
-          </div>
-        ))}
 
         <p className="pl-apertura__mosse">
           {quadro.maxMosse != null

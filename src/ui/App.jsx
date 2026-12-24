@@ -37,7 +37,7 @@ import {
 } from '../config/quadri.js';
 import {
   quantiSuperati, prossimoQuadro, quadroDopo, riepilogoPercorso, riepilogoAtto, quadroSbloccato,
-  superatiNellOpera, quadroSuperato, operaDaAnnunciare, chiaveAvviso,
+  superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
 import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
@@ -230,10 +230,14 @@ export function App() {
 
   // Le preferenze audio e vibrazione vivono in moduli senza React: qui le si tiene
   // allineate, cosi' i componenti non devono passarsele di mano in mano.
-  useEffect(() => { impostaLingua(impostazioni.lingua); }, [impostazioni.lingua]);
   useEffect(() => { impostaAudio(impostazioni.audio); }, [impostazioni.audio]);
   useEffect(() => { impostaVibrazione(impostazioni.vibrazione); }, [impostazioni.vibrazione]);
-  const t = useMemo(() => traduttore(impostazioni.lingua), [impostazioni.lingua]);
+  // La lingua dei numeri si imposta PRIMA di disegnare, insieme ai testi: in un effetto arrivava
+  // dopo, e in inglese la home diceva «Best 18.740» col punto italiano (PO-063).
+  const t = useMemo(() => {
+    impostaLingua(impostazioni.lingua);
+    return traduttore(impostazioni.lingua);
+  }, [impostazioni.lingua]);
 
   const {
     partita, modalita, esitoSfida, record, recordLibera, nuoviRecord, pezziMorti, riepilogo,
@@ -904,6 +908,8 @@ export function App() {
             quadro={quadri.quadro}
             onGioca={avviaQuadro}
             onElenco={tornaAiQuadri}
+            animazioni={impostazioni.animazioni}
+            consiglio={tentativiDi(quadri.quadro.numero) > 0 && !quadroSuperato(quadri.quadro.numero)}
             t={t}
           />
           {finestraConferma}

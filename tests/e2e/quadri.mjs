@@ -268,20 +268,22 @@ const plintoParla = await page.locator('.pl-apertura .pl-plinto').count();
 await page.screenshot({ path: `${OUT}/2-apertura.png` });
 console.log(`2. apertura: "${obiettivoDetto}" | spiegazioni ${spiegazioni} | consigli ${consigli}`);
 
-// Il disegno dell'obiettivo: una riga sono NOVE caselle accese, non otto e non dieci.
-// E' l'unica parte della schermata che spiega senza usare parole, quindi si controlla
-// che dica il vero: una miniatura sbagliata insegnerebbe la regola sbagliata.
-const celleAccese = await page.locator('.pl-mini__cella--accesa').count();
-const celleTotali = await page.locator('.pl-mini__cella').count();
-if (celleTotali !== 81) errori.push(`APERTURA: la miniatura ha ${celleTotali} caselle invece di 81`);
-if (celleAccese !== 9) errori.push(`APERTURA: la riga illustrata ha ${celleAccese} caselle invece di 9`);
-const didascalia = await page.locator('.pl-apertura__didascalia').innerText().catch(() => '');
-if (!didascalia.trim()) errori.push('APERTURA: il disegno non ha didascalia');
+// L'esempio dell'obiettivo: una riga piena sono NOVE blocchi in fila, non otto e non dieci.
+// E' l'unica parte della schermata che spiega senza usare parole, quindi si controlla che dica il
+// vero. Si aspetta il fotogramma in cui la riga si riempie: l'esempio si muove.
+const esempio = page.locator('.pl-apertura .pl-esempio[data-esempio="righe"]');
+if (await esempio.count() !== 1) errori.push('APERTURA: manca l esempio animato dell obiettivo');
+const rigaPiena = await page.waitForFunction(
+  () => document.querySelectorAll('.pl-esempio .pl-blocco').length === 9, null, { timeout: 6000 },
+).then(() => true, () => false);
+if (!rigaPiena) errori.push('APERTURA: nell esempio la riga non arriva mai a nove blocchi');
 
 const attesi = quadroNumero(1).obiettivi.length;
 if (!obiettivoDetto) errori.push('APERTURA: l obiettivo non viene detto');
 if (spiegazioni !== attesi) errori.push(`APERTURA: ${spiegazioni} spiegazioni invece di ${attesi}`);
-if (consigli !== attesi) errori.push(`APERTURA: ${consigli} consigli invece di ${attesi}`);
+// Il consiglio arriva solo dopo un tentativo andato male: la prima volta il testo e' il meno possibile
+// (PO-058, 24 dicembre 2026: «piu' semplici e chiare le indicazioni»).
+if (consigli !== 0) errori.push(`APERTURA: ${consigli} consigli gia' alla prima apertura, devono essere 0`);
 if (plintoParla !== 1) errori.push(`APERTURA: Plinto compare ${plintoParla} volte invece di 1`);
 // Una spiegazione che restituisce la chiave invece del testo e' peggio di nessuna
 // spiegazione: sembra un errore del gioco proprio a chi sta imparando le regole.

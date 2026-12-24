@@ -335,7 +335,7 @@ if (await vinciIlPrimo()) {
     }
 
     // Il pulsante grande porta davvero nella Torre, premuto con la pioggia addosso: al
-    // primo livello della Torre, con la regola dei massi detta prima di giocare.
+    // primo livello della Torre, con la sua novita' fatta vedere prima di giocare.
     const bottone = page.getByRole('button', { name: traduttore('it')('trionfo.vai.torre') });
     if (await bottone.count() === 0) {
       errori.push('TRIONFO: manca il pulsante per entrare nella Torre');
@@ -350,8 +350,10 @@ if (await vinciIlPrimo()) {
         if (!apertura.includes(`${TORRE.da}`)) {
           errori.push(`TRIONFO: "Entra nella Torre" non apre il livello ${TORRE.da}. Testo: "${apertura.replace(/\n/g, ' | ')}"`);
         }
-        if (await page.locator('.pl-apertura__massi').count() !== 1) {
-          errori.push('TORRE: la presentazione del primo livello della Torre non spiega i massi');
+        // Il 101 non ha massi (dal 24 dicembre 2026 cominciano al 105): la sua novita' e' il crollo.
+        // Il controllo di prima contava una classe condivisa e diceva «massi» guardando il crollo.
+        if (await page.locator('.pl-apertura__passo [data-esempio="crollo"]').count() !== 1) {
+          errori.push('TORRE: la presentazione del primo livello della Torre non fa vedere il crollo');
         }
       }
     }

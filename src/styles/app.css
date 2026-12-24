@@ -2638,26 +2638,27 @@ button {
   padding: 14px 16px;
 }
 
-/* La punta del fumetto: due triangoli sovrapposti, quello di sopra del colore del
-   fondo, cosi' il bordo resta continuo senza disegnare un poligono. */
-.pl-apertura__fumetto::before,
-.pl-apertura__fumetto::after {
+/* La punta del fumetto e' un quadrato ruotato, a cavallo del bordo: la meta' di dentro copre il
+   filo, quella di fuori lo continua. Sta a META' dell'altezza: a 26 px dall'alto, com'era, col
+   fumetto di una riga sola cadeva sull'angolo rotondo e si vedeva staccata. */
+.pl-apertura__fumetto::before {
   content: '';
   position: absolute;
-  left: -9px;
-  top: 28px;
-  border: 9px solid transparent;
-  border-left: 0;
-  border-right-color: var(--pl-line);
-}
-.pl-apertura__fumetto::after {
+  box-sizing: border-box;
   left: -8px;
-  border-right-color: var(--pl-surface-2);
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  background: var(--pl-surface);
+  border: solid color-mix(in srgb, var(--pl-ottone) 42%, var(--pl-surface));
+  border-width: 0 0 1.5px 1.5px;
 }
 
 .pl-apertura__obiettivo {
-  margin: 0 0 6px;
-  font-size: 17px;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
   font-weight: 700;
   color: var(--pl-text);
 }
@@ -2911,8 +2912,8 @@ button {
 
 .pl-mini {
   display: grid;
-  grid-template-columns: repeat(9, 15px);
-  grid-template-rows: repeat(9, 15px);
+  grid-template-columns: repeat(9, var(--mini, 15px));
+  grid-template-rows: repeat(9, var(--mini, 15px));
   gap: 1px;
   padding: 6px;
   border-radius: var(--pl-radius-md);
@@ -2936,12 +2937,6 @@ button {
   box-shadow: inset 2px 0 0 var(--pl-line-strong), inset 0 2px 0 var(--pl-line-strong);
 }
 
-.pl-apertura__didascalia {
-  margin: 0;
-  font-size: 13px;
-  color: var(--pl-text-dim);
-  text-align: center;
-}
 
 /* ------------------------------------------------- home: modalita e versione --- */
 
