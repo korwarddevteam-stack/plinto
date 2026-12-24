@@ -2680,7 +2680,9 @@ button {
   line-height: 1.5;
   color: var(--pl-text-dim);
 }
-.pl-apertura__consiglio .pl-hud__etichetta { display: block; margin-bottom: 4px; }
+/* Il grigio piu' chiaro qui sta sopra il disegno dell'opera: con l'Arena quasi finita scendeva a
+   4.36:1, sotto il 4.5 di WCAG AA. */
+.pl-apertura__consiglio .pl-hud__etichetta { display: block; margin-bottom: 4px; color: var(--pl-text-dim); }
 /* La regola dei massi nella presentazione di un livello della Torre: il masso
    disegnato accanto alla frase, perche' la frase parla di quella casella grigia. */
 .pl-apertura__massi {
