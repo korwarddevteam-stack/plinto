@@ -200,8 +200,9 @@ for (const lingua of ['it', 'en']) {
   await page.locator('.pl-home__azioni .pl-btn--primario').click();
   await page.waitForSelector('.pl-apertura');
   controlla('apertura del livello', await page.locator('.pl-apertura').innerText(), lingua);
-  const didascalia = (await page.locator('.pl-apertura__didascalia').innerText().catch(() => '')).trim();
-  if (!didascalia) errori.push(`${lingua} · apertura: il disegno dell obiettivo non ha didascalia`);
+  // Una figura e, accanto, la frase che dice che cosa fare: sono la spiegazione intera.
+  const spiega = (await page.locator('.pl-apertura__passo .pl-apertura__spiega').first().innerText().catch(() => '')).trim();
+  if (!spiega) errori.push(`${lingua} · apertura: l obiettivo non ha la frase che lo spiega`);
 
   // --- il livello, con l'obiettivo sopra la plancia ---
   await page.locator('.pl-apertura__azioni .pl-btn--primario').click();

@@ -10,6 +10,8 @@
  *      vedere il film.
  *  N4  Una partita lasciata a meta' su una versione PRECEDENTE del livello non si riprende: si
  *      ricomincia da capo coi pezzi giusti. Quella del livello di adesso invece si riprende.
+ *  N5  La presentazione fa vedere UN esempio animato e una frase; il consiglio compare solo dopo un
+ *      tentativo andato male; con le animazioni spente l'esempio resta fermo.
  *
  * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
  */
@@ -48,22 +50,23 @@ const browser = await chromium.launch({
 });
 
 /** Un livello aperto dalla home, fermo sulla sua presentazione. */
-async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', partita = null } = {}) {
+async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', partita = null, tentativi = 0, animazioni = false } = {}) {
   const contesto = await browser.newContext({ viewport: { width: w, height: h }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
-  await page.evaluate(({ n: num, l, g, p }) => {
+  await page.evaluate(({ n: num, l, g, p, tent, anim }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
-      versione: 2, introVista: true, lingua: l, animazioni: false, avvisoTorre: true, avvisoArena: true, grafica: g,
+      versione: 2, introVista: true, lingua: l, animazioni: anim, avvisoTorre: true, avvisoArena: true, grafica: g,
     }));
     const livelli = {};
     for (let i = 1; i < num; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
+    if (tent) livelli[num] = { tentativi: tent };
     window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
     if (p) window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(p));
-  }, { n, l: lingua, g: grafica, p: partita });
+  }, { n, l: lingua, g: grafica, p: partita, tent: tentativi, anim: animazioni });
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.pl-home__menu');
   await page.getByRole('button', { name: new RegExp(`(Livello|Level) ${n}\\b`) }).first().click();
@@ -227,6 +230,42 @@ console.log('N4. La partita a meta\' di un livello rifatto non si riprende...');
   if (stessa !== q.maxMosse - 1) errori.push(`N4: la partita di adesso non si riprende (mosse rimaste ${stessa}, attese ${q.maxMosse - 1})`);
   const vecchia = await mosseViste({ ...voce, firma: 'livello di una versione precedente' });
   if (vecchia !== q.maxMosse) errori.push(`N4: si riprende la partita di un livello che non c'e' piu' (mosse rimaste ${vecchia}, attese ${q.maxMosse})`);
+}
+
+// ---------- N5. Un esempio che si muove, e poche parole ----------
+{
+  const primo = QUADRI.find((q) => q.novita?.tipi.includes('carro')).numero;
+  // Dove si trova il carro dell'esempio, letto per quattro secondi.
+  const posti = async (page) => {
+    const visti = new Set();
+    for (let i = 0; i < 40; i += 1) {
+      visti.add(await page.locator('.pl-esempio__segno--carro').first().getAttribute('style'));
+      await page.waitForTimeout(100);
+    }
+    return visti.size;
+  };
+  for (const caso of [
+    { nome: 'prima volta', animazioni: true, tentativi: 0 },
+    { nome: 'dopo un tentativo, animazioni spente', animazioni: false, tentativi: 1 },
+  ]) {
+    const { contesto, page } = await apri(primo, caso);
+    const dove = `N5 livello ${primo}, ${caso.nome}`;
+    if (await page.locator('.pl-apertura__passo').count() !== 1) errori.push(`${dove}: i riquadri devono essere uno solo`);
+    const consigli = await page.locator('.pl-apertura__consiglio').count();
+    if ((consigli > 0) !== (caso.tentativi > 0)) errori.push(`${dove}: consigli mostrati ${consigli}`);
+    const n = await posti(page);
+    if (caso.animazioni ? n < 5 : n !== 1) errori.push(`${dove}: il carro dell'esempio passa da ${n} caselle`);
+    await page.screenshot({ path: `${OUT}/n5-${caso.tentativi}.png` });
+    await contesto.close();
+  }
+  // I massi si dicono a ogni livello che ne ha, e solo li'.
+  const conMassi = QUADRI.find((q) => q.griglia?.includes('M')).numero;
+  for (const [n, attesi] of [[conMassi, 1], [primo, 0]]) {
+    const { contesto, page } = await apri(n);
+    const massi = await page.locator('.pl-apertura__massi').count();
+    if (massi !== attesi) errori.push(`N5 livello ${n}: la regola dei massi compare ${massi} volte invece di ${attesi}`);
+    await contesto.close();
+  }
 }
 
 await browser.close();

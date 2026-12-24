@@ -2656,8 +2656,9 @@ button {
 }
 
 .pl-apertura__obiettivo {
-  margin: 0 0 6px;
-  font-size: 17px;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
   font-weight: 700;
   color: var(--pl-text);
 }
@@ -2911,8 +2912,8 @@ button {
 
 .pl-mini {
   display: grid;
-  grid-template-columns: repeat(9, 15px);
-  grid-template-rows: repeat(9, 15px);
+  grid-template-columns: repeat(9, var(--mini, 15px));
+  grid-template-rows: repeat(9, var(--mini, 15px));
   gap: 1px;
   padding: 6px;
   border-radius: var(--pl-radius-md);
@@ -2936,12 +2937,6 @@ button {
   box-shadow: inset 2px 0 0 var(--pl-line-strong), inset 0 2px 0 var(--pl-line-strong);
 }
 
-.pl-apertura__didascalia {
-  margin: 0;
-  font-size: 13px;
-  color: var(--pl-text-dim);
-  text-align: center;
-}
 
 /* ------------------------------------------------- home: modalita e versione --- */
 

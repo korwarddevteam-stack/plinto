@@ -467,18 +467,6 @@ describe('disegno dell obiettivo', () => {
     }
   });
 
-  it('ogni tipo con un disegno ha anche la sua didascalia, in ogni lingua', () => {
-    const conDisegno = Object.keys(OBIETTIVI).filter((tipo) => celleDa(tipo) !== null);
-    expect(conDisegno.length).toBeGreaterThanOrEqual(4);
-    for (const lingua of Object.keys(LINGUE)) {
-      const t = traduttore(lingua);
-      for (const tipo of conDisegno) {
-        const chiave = `quadri.didascalie.${tipo}`;
-        expect(t(chiave), `${lingua}: manca ${chiave}`).not.toBe(chiave);
-      }
-    }
-  });
-
   it('ogni cella disegnata sta dentro la griglia', () => {
     for (const tipo of Object.keys(OBIETTIVI)) {
       const forma = celleDa(tipo);

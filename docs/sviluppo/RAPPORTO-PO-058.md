@@ -95,7 +95,24 @@ e i telefoni veri.
 
 Prova per il PO: `/mnt/project-files/novita/prova-livelli.py` su una copia del repo.
 
+## Istruzioni più semplici (dopo la 2.1.0, per la 2.1.1)
+
+Il PO, il 24 dicembre, aprendo il livello 3 della 2.1.0: «non c'ho capito una mazza, più semplice e
+chiare le indicazioni». C'erano tre riquadri di testo, circa sessanta parole, e nessuna figura.
+
+- Ogni cosa da sapere è **una figura che si muove e una frase sola** (`src/ui/Esempio.jsx`): carro,
+  fiume, crollo, vento, spettatori, sabbia, e anche «chiudi una riga» e i gradini.
+- Il consiglio («Come fare») compare solo dopo un tentativo andato male.
+- Con le animazioni spente l'esempio resta fermo sul fotogramma che dice di più.
+- Coi caratteri al doppio la frase scende sotto la figura; col telefono coricato i pulsanti si affiancano.
+- `tests/esempio.test.js` controlla che le scene rispettino le regole che raccontano; `e2e-novita` N5
+  guarda la presentazione vera. Fatti fallire di proposito tutti e due. N5 ha trovato un difetto
+  vero: animazioni e consiglio erano passati alla schermata di fine livello invece che a questa.
+- `e2e-trionfo` cercava «i massi» al 101, che non ne ha più: contava la classe del crollo. Ora guarda il crollo.
+
+Verdi: `npm test` (772), `e2e-novita`, `e2e-quadri`, `e2e-trionfo`, `e2e-arena`, `e2e-omogenea`,
+`impaginazione`, `comunicazioni`. **Non eseguiti qui**: gate intero, telefoni veri.
+
 ## Che cosa manca
 
-La scelta sui progressi, il parere del PO sui livelli, poi `PUBBLICATE` a `true` nel generatore,
-versione, changelog e gate.
+La scelta del PO sui progressi, il suo sì alle istruzioni nuove, poi versione, changelog e gate.
