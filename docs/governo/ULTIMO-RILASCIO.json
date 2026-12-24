@@ -13,7 +13,7 @@
     "Cloudflare Pages, API: ultimo deployment di produzione d7af4f45, stato success, commit 71c96d8",
     "https://plinto-ccl.pages.dev/ letta da fuori: serve assets/index-CyDW4DwN.js, identico alla build locale, con dentro \"1.24.1\"; e2e-scene verde contro il sito",
     "Controlli del gate eseguiti a pezzi con Liberation Sans, il carattere della CI; i 300 livelli li rigioca la CI",
-    "CI del merge: run 51576742464, in corso al momento della scrittura; quella della 1.24.0 e' la 51569738005"
+    "CI del merge: run 51576742464, verde; quella della 1.24.0, run 51569738005, verde"
   ],
   "prossima_versione": "si decide al rilascio: 1.24.2 per sole correzioni, 1.25.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
 }
