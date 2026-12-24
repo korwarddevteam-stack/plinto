@@ -1,7 +1,7 @@
 # PO-059: una novità di gioco per ogni opera
 
-Proposte e prova giocabile, 24 dicembre 2026. **Niente è nel gioco pubblicato**: si sviluppa la
-proposta che sceglie il PO, dopo l'uscita della 2.0.0. Ramo di partenza: `0a0841c` (2.0.0).
+24 dicembre 2026. Il PO ha scelto **«A+B»**: tutte e due le novità in ogni opera. I 300 livelli
+sono rifatti sul ramo; **niente è pubblicato**: aspetta la prova del PO, poi il gate intero.
 
 Richiesta: «Qualche specificità nuova per ogni opera? Così giustifica realmente la perdita delle
 partite / salvataggi precedenti». Lettura della figlia: regole di gioco, non solo aspetto.
@@ -51,8 +51,35 @@ le mosse concesse, livelli 1, 2 e 3 di ogni novità:
   tutti, nessun errore. Fluidità su telefoni veri: Non posso confermarlo.
 - `npm test`: 756 prove verdi, 11 nuove in `tests/novita.test.js`. Il gate non è stato eseguito.
 
-## Se si sceglie, che cosa manca
+## Dopo la scelta: i 300 livelli
 
-Generatore e giocatore artificiale per le regole nuove, i 300 livelli, la grafica leggera (la
-prova è solo in 3D), aiuto e presentazione dei livelli in italiano e inglese, lettori di schermo,
-gate intero. L'esito della scelta va in `docs/governo/DECISIONI.md`.
+`tools/genera-livelli.mjs` (uno per tutte e tre le opere, al posto dei due di prima). Nel primo e
+secondo capitolo c'è la prima novità, nel terzo la seconda da sola, dal quarto anche insieme.
+Il tetto di mosse di ogni livello è il più piccolo che dà al giocatore artificiale la quota di
+riuscite chiesta (40 partite); qui sotto la verifica con altre 20 partite per livello:
+
+| Capitolo | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ponte | 98% | 94% | 86% | 76% | 67% | 59% | 53% |
+| Torre | 99% | 92% | 84% | 71% | 62% | 57% | 55% |
+| Arena | 98% | 90% | 81% | 70% | 57% | 49% | 51% |
+
+- Venti partite per livello sono poche per giudicarne uno solo: il 283 ne vince 4 su 20 con una
+  quota chiesta del 54%. Le medie per capitolo sono la misura che conta.
+- Dove c'è acqua non si chiude niente: contandola come piena, il fiume regalava una riga a ogni salita.
+- `mazzo` in un livello è un altro ordine dei pezzi. Serve all'Arena: con l'ordine di prima trenta
+  livelli chiedevano meno dei precedenti, e tre erano impossibili.
+- Una partita lasciata a metà su un livello rifatto non si riprende (`firma` in `useQuadro.js`).
+
+Controlli eseguiti: `npm test` (765 verdi); nel browser `e2e-novita` (un livello per opera vinto in
+3D e nella grafica leggera, casella per casella come il motore), `e2e-arena`, `e2e-quadri`,
+`e2e-trionfo`, `e2e-torre-aperta`, `e2e-po008`, `e2e-po041`, `e2e-ripresa`, `annulla`, `correzioni`,
+`impaginazione`, `anteprima`, `precisione`. **Non eseguiti**: il gate intero, i 300 livelli giocati
+nel browser, i telefoni veri. I controlli nuovi non sono ancora stati fatti fallire di proposito.
+
+Prova per il PO: `/mnt/project-files/novita/prova-livelli.py` su una copia del repo.
+
+## Che cosa manca
+
+La scelta sui progressi, il parere del PO sui livelli, poi `PUBBLICATE` a `true` nel generatore,
+versione, changelog e gate.

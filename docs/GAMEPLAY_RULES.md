@@ -628,6 +628,20 @@ per due versioni è stata una regola invisibile — e vale per l'obiettivo di un
 Il consiglio mostrato è un consiglio vero, non un incoraggiamento: dice dove conviene giocare,
 non che ce la puoi fare.
 
+### Le novità delle opere (PO-059)
+
+Due per opera, solo nei livelli che le dichiarano in `novita.tipi`; Partita libera e Sfida del
+giorno non le hanno. Agiscono dopo la mossa, in quest'ordine (`src/core/novita.js`):
+
+| Opera | Novità | Regola |
+| --- | --- | --- |
+| Ponte | carro | se le due caselle arancioni sono unite da blocchi che si toccano di lato, il carro passa e quei blocchi spariscono |
+| Ponte | fiume | ogni tante mosse l'acqua sale di una riga e riempie le caselle vuote: lì non si appoggia e non si chiude niente; scende di una riga quando chiudi o passa un carro |
+| Torre | crollo | quando chiudi qualcosa tutti i blocchi cadono; i massi restano, e se cadendo si chiude altro il crollo continua |
+| Torre | vento | ogni tante mosse sposta i blocchi di una casella, una volta a destra e una a sinistra |
+| Arena | spettatori | quando sparisce il blocco di uno spettatore, lui si siede su un gradino: nove posti per gradino |
+| Arena | sabbia | ogni tante mosse riempie due caselle vuote |
+
 ## Come finisce una partita
 
 Il controllo è in `placePiece`, subito dopo l'appoggio e l'eventuale eliminazione. In ordine:
