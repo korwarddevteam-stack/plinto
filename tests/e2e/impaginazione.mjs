@@ -18,15 +18,16 @@
  */
 
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
-import { QUADRI } from '../../src/config/quadri.js';
+import { QUADRI, quadroNumero } from '../../src/config/quadri.js';
 import { createGame, serializeGame } from '../../src/core/engine.js';
 import { giornoDiOggi } from '../../src/core/sfida.js';
 
 const PARTITA_LIBERA = serializeGame(createGame({ seed: 'impaginazione', now: 0 }));
 const PARTITA_SFIDA = serializeGame(createGame({ seed: giornoDiOggi(), now: 0 }));
-const PARTITA_LIVELLO = { numero: 11, partita: serializeGame(createGame({ seed: 'impaginazione-11', now: 0 })) };
+const PARTITA_LIVELLO = voceDelLivello(quadroNumero(11), createGame({ seed: 'impaginazione-11', now: 0 }));
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';

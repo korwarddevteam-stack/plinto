@@ -15,6 +15,7 @@
  * Uso: npm run e2e-arena
  */
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -22,7 +23,6 @@ import { quadroNumero } from '../../src/config/quadri.js';
 import { traduttore } from '../../src/i18n/index.js';
 import { gradiniPosati } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
-import { serializeGame } from '../../src/core/engine.js';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
@@ -207,7 +207,7 @@ console.log('A5. Gli attrezzi con la gradinata cominciata...');
   await page.evaluate((v) => {
     window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(v));
     window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ versione: 1, disponibili: 3, riscossi: 45 }));
-  }, { numero: 226, partita: serializeGame(partita) });
+  }, voceDelLivello(quadro, partita));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: /Livello 226$/i }).first().click();
   await page.waitForSelector('.pl-plancia .pl-cella');

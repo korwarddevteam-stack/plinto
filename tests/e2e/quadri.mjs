@@ -11,6 +11,7 @@
  */
 
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -18,7 +19,6 @@ import { quadroNumero, OPERE, livelliDellOpera } from '../../src/config/quadri.j
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { allPlacements, placeShape, findCompletedGroups, fillRatio, idx } from '../../src/core/grid.js';
 import { createRng } from '../../src/core/rng.js';
-import { serializeGame } from '../../src/core/engine.js';
 import { gridFromString } from '../../src/core/grid.js';
 import { getShape } from '../../src/core/shapes.js';
 import { TENTATIVI_PER_APRIRE } from '../../src/persistence/progressi.js';
@@ -625,7 +625,7 @@ await page.waitForSelector('.pl-apertura', { timeout: 4000 }).catch(() => {
   ];
   const righe = Array.from({ length: 9 }, () => Array(9).fill('#'));
   vuote.forEach(([r, c]) => { righe[r][c] = '.'; });
-  const bloccata = serializeGame({
+  const bloccata = voceDelLivello(livello, {
     ...base,
     grid: gridFromString(righe.map((r) => r.join('')).join('\n')),
     hand: [
@@ -634,8 +634,8 @@ await page.waitForSelector('.pl-apertura', { timeout: 4000 }).catch(() => {
       { uid: 'z3', shapeId: 'h5', shape: getShape('h5'), color: 3 },
     ],
   });
-  await page.evaluate((partita) => {
-    window.localStorage.setItem('plinto:partita-quadro', JSON.stringify({ numero: 1, partita, presentazione: false }));
+  await page.evaluate((voce) => {
+    window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(voce));
     window.localStorage.setItem('plinto:ripresa', JSON.stringify({ dove: 'quadro', quadro: 1, quando: Date.now() }));
   }, bloccata);
   await page.reload({ waitUntil: 'networkidle' });

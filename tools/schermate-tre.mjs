@@ -14,6 +14,7 @@
  */
 import { chiudiAllUscita } from './server-di-prova.mjs';
 import { sequenzaVincente } from './sequenza-vincente.mjs';
+import { voceDelLivello } from '../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -91,7 +92,7 @@ function livelloIniziato(n, quante) {
   if (!mosse || mosse.length <= quante) throw new Error(`Livello ${n}: servono piu' di ${quante} mosse, ce ne sono ${mosse?.length}`);
   let partita = iniziaQuadro(quadro, { now: 0 });
   mosse.slice(0, quante).forEach((m, i) => { partita = giocaNelQuadro(quadro, partita, m.handIndex, m.row, m.col, (i + 1) * 2500); });
-  return { voce: { numero: n, partita: serializeGame(partita), presentazione: false }, mossa: mosse[quante], stato: partita };
+  return { voce: voceDelLivello(quadroNumero(n), partita), mossa: mosse[quante], stato: partita };
 }
 
 /** La prima posizione di una partita vera che soddisfa `basta`. */

@@ -16,6 +16,8 @@
  * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
  */
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { firmaDi } from '../../src/state/livelloAMeta.js';
+import { serializeGame } from '../../src/core/engine.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -230,6 +232,25 @@ console.log('N4. La partita a meta\' di un livello rifatto non si riprende...');
   if (stessa !== q.maxMosse - 1) errori.push(`N4: la partita di adesso non si riprende (mosse rimaste ${stessa}, attese ${q.maxMosse - 1})`);
   const vecchia = await mosseViste({ ...voce, firma: 'livello di una versione precedente' });
   if (vecchia !== q.maxMosse) errori.push(`N4: si riprende la partita di un livello che non c'e' piu' (mosse rimaste ${vecchia}, attese ${q.maxMosse})`);
+
+  // PO-064: chi aggiorna dalla 2.0.2 (voce senza firma) e chi e' gia' rimasto fermo a «Mosse 0» con la
+  // 2.1.0 (firma nuova, partita vecchia), su un livello SENZA novita'. Si apre e si gioca, da soli.
+  const liscio = quadroNumero(24);
+  const partitaVecchia = { ...serializeGame(iniziaQuadro(liscio, { now: Date.parse('2026-12-24T12:00:00Z') })) };
+  partitaVecchia.stats = { ...partitaVecchia.stats, moves: liscio.maxMosse + 2 };
+  for (const [chi, voceVecchia] of [
+    ['aggiorna dalla 2.0.2', { numero: 24, partita: partitaVecchia, presentazione: false }],
+    ['e\' gia\' bloccato', { numero: 24, firma: firmaDi(liscio), partita: partitaVecchia, presentazione: false }],
+  ]) {
+    const a = await apri(24, { w: 390, h: 844, partita: voceVecchia });
+    if (!(await a.page.locator('.pl-apertura__azioni').count())) errori.push(`N4: chi ${chi} non riparte dalla presentazione del livello 24`);
+    else {
+      await comincia(a.page);
+      const mosse = Number((await a.page.locator('.pl-obiettivo__mosse').innerText()).match(/\d+/)?.[0]);
+      if (mosse !== liscio.maxMosse) errori.push(`N4: chi ${chi} riparte con ${mosse} mosse, attese ${liscio.maxMosse}`);
+    }
+    await a.contesto.close();
+  }
 }
 
 // ---------- N5. Un esempio che si muove, e poche parole ----------
