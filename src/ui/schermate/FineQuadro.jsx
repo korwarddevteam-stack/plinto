@@ -224,7 +224,7 @@ export function SchermoFineQuadro({
             })}
             {/* Il consiglio sta anche QUI: RIPROVA porta dritto alla griglia, e nella presentazione
                 non lo leggeva nessuno (PO-067). Uno solo, per il primo obiettivo che manca. */}
-            {mancante ? <p className="pl-fine__riga pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
+            {mancante ? <p className="pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
           </div>
         )}
 

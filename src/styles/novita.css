@@ -128,6 +128,9 @@
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: 9px; }
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 9px; }
 }
+/* Il consiglio dopo una sconfitta. Una classe SUA: `.pl-fine__riga` e' un obiettivo, e i controlli li contano. */
+.pl-fine__consiglio { margin: 0; padding: 12px 16px; background: var(--pl-ink-2); color: var(--pl-text); font-size: 15px; line-height: 1.35; text-align: center; text-wrap: balance; }
+.pl-tre .pl-fine__consiglio { background: none; box-shadow: inset 0 1.5px 0 #ead9b0; color: var(--carta-testo); font-weight: 600; }
 /* Dove lo schermo e' alto lo spazio c'e': l'esempio cresce invece di lasciare vuoto sotto (PO-067). */
 @media (min-height: 800px) {
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: min(16px, 3.6vw); }
