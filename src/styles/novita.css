@@ -1,0 +1,66 @@
+/* Le novita' delle opere (PO-058): i segni nella grafica leggera, la riga sopra la griglia e la
+   scritta grande. In 3D i segni li disegna la tela (src/ui/tre/tavolo.js). */
+
+.pl-blocco--acqua, .pl-blocco--sabbia { box-shadow: none; }
+.pl-blocco--acqua {
+  inset: -1px;
+  border-radius: 0;
+  background:
+    radial-gradient(120% 60% at 50% 0, rgba(255, 255, 255, 0.5) 0 22%, transparent 24%) 0 0 / 50% 50%,
+    linear-gradient(180deg, #2f86dd, #1558ab);
+  animation: pl-acqua 2.4s ease-in-out infinite alternate;
+}
+.pl-blocco--sabbia {
+  border-radius: 12%;
+  background:
+    radial-gradient(circle at 26% 30%, rgba(94, 62, 14, 0.5) 0 7%, transparent 9%),
+    radial-gradient(circle at 68% 44%, rgba(94, 62, 14, 0.5) 0 7%, transparent 9%),
+    radial-gradient(circle at 40% 74%, rgba(94, 62, 14, 0.5) 0 7%, transparent 9%),
+    linear-gradient(180deg, #f3d891, #d1a653);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+}
+@keyframes pl-acqua { from { background-position: 0 0, 0 0; } to { background-position: 25% 0, 0 0; } }
+/* Il blocco arriva da dov'era: `--dx` e `--dy` sono in caselle. */
+.pl-blocco--caduto { animation: pl-caduto 0.36s cubic-bezier(0.5, 0, 0.9, 0.7) both; z-index: 1; }
+@keyframes pl-caduto { from { transform: translate(calc(var(--dx) * 108%), calc(var(--dy) * 108%)); } to { transform: none; } }
+
+.pl-novita-segno { display: block; width: 100%; height: 100%; }
+.pl-blocco > .pl-spettatore { position: absolute; inset: 6%; width: 88%; height: 88%; }
+
+.pl-novita-griglia { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pl-novita-griglia > span { position: absolute; width: calc((100% - 12px) / 9); height: calc((100% - 12px) / 9); }
+.pl-rampa { padding: 3px; border: 2px solid #ffb84d; border-radius: 22%; background: rgba(255, 184, 77, 0.28); box-shadow: 0 0 0 1px rgba(60, 30, 0, 0.55); }
+.pl-carro-in-viaggio { left: 6px; top: 6px; z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.pl-seduto { padding: 2px; }
+
+/* La riga che dice quando arriva l'imprevisto. */
+.pl-cartello { padding: 4px 12px; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--pl-text); font-variant-numeric: tabular-nums; }
+.pl-tre .pl-screen--tre .pl-cartello { width: calc(100% - 22px); margin: 0 auto 5px; font-size: min(14px, 4.4vw); color: var(--carta-testo); }
+
+/* La scritta grande: una per volta, sopra la griglia. */
+.pl-colpo-novita {
+  position: absolute; left: -8px; right: -8px; top: 38%; z-index: 8; margin: 0; text-align: center; pointer-events: none;
+  font-size: clamp(30px, 10vw, 46px); line-height: 1.05; font-weight: 900; color: #fff;
+  -webkit-text-stroke: 8px #123a86; paint-order: stroke fill;
+  animation: pl-colpo-novita 1s ease-out both;
+}
+.pl-colpo-novita--fermo { animation: none; }
+@keyframes pl-colpo-novita {
+  0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
+  22% { transform: scale(1.15) rotate(-3deg); opacity: 1; }
+  34%, 80% { transform: scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: translateY(-30px) rotate(-3deg); opacity: 0; }
+}
+
+/* Presentazione del livello e aiuto. */
+.pl-icona-novita { flex: none; display: block; width: 34px; height: 34px; padding: 4px; border-radius: 10px; color: #fff; }
+.pl-icona-novita--carro { background: #ffb84d; }
+.pl-icona-novita--fiume { background: #1558ab; }
+.pl-icona-novita--crollo { background: #8a4b1c; }
+.pl-icona-novita--vento { background: #2b6f78; }
+.pl-icona-novita--spettatori { background: #7b2f8e; padding: 2px; }
+.pl-icona-novita--sabbia { background: #e8c877; color: #4a3208; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-blocco--acqua, .pl-blocco--caduto, .pl-colpo-novita { animation: none; }
+}

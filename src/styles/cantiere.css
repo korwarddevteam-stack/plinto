@@ -25,28 +25,33 @@
 .pl-tre .pl-btn--primario:active { transform: translateY(4px); }
 
 /* ------------------------------------------------------- la parte alta --- */
-.pl-testata { display: grid; grid-template-columns: 1fr clamp(92px, 27vw, 118px) 1fr; gap: 9px; align-items: stretch; height: clamp(104px, 15.5vh, 134px); padding: 8px 10px 12px; margin-bottom: 8px; }
+/* Le grandezze sono `min(px, vw)`: coi caratteri del telefono al 200% i px raddoppiano e i vw no,
+   cosi' le scritte crescono finche' c'e' posto e l'obiettivo non sparisce (PO-062). */
+.pl-testata { display: grid; grid-template-columns: 1fr clamp(92px, 27vw, 118px) 1fr; gap: 9px; align-items: stretch; min-height: clamp(104px, 15.5vh, 134px); padding: 8px 10px 12px; margin-bottom: 8px; }
 .pl-testata__carta { display: flex; flex-direction: column; min-width: 0; border-radius: 16px; background: var(--carta); box-shadow: 0 0 0 3px var(--contorno), 0 4px 0 3px rgba(0, 0, 0, 0.22), inset 0 -5px 0 rgba(0, 0, 0, 0.07); overflow: hidden; }
-.pl-testata__carta h2 { margin: 0; padding: 3px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--lama) 92%, white), var(--lama)); color: #fff; font-size: 13.5px; font-weight: 800; text-align: center; letter-spacing: 0.01em; }
+.pl-testata__carta h2 { margin: 0; padding: 3px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--lama) 92%, white), var(--lama)); color: #fff; font-size: min(13.5px, 4.6vw); font-weight: 800; text-align: center; letter-spacing: 0.01em; }
 .pl-testata__carta > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 5px 5px; color: var(--carta-testo); text-align: center; }
-.pl-testata__mosse { font-size: clamp(38px, 11.5vw, 50px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.pl-testata__mosse { font-size: min(50px, 12vw); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
 .pl-testata__carta--poche .pl-testata__mosse { color: #d3122c; animation: pl-testata-batte 0.8s ease-in-out infinite; }
 @keyframes pl-testata-batte { 50% { transform: scale(1.12); } }
-.pl-testata__quote { display: flex; gap: 10px; font-size: clamp(22px, 6.6vw, 28px); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.pl-testata__quote { display: flex; gap: 10px; font-size: min(28px, 6.9vw); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .pl-testata__fatta { color: #14803a; }
-.pl-testata__frase { font-size: 12.5px; font-weight: 600; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.pl-testata__frase { font-size: min(12.5px, 4.1vw); font-weight: 600; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
 .pl-testata__plinto { position: relative; background: none; }
-.pl-testata__punti { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); min-width: 62px; padding: 2px 10px 3px; border-radius: 999px; background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #5b2b00; font-size: 16px; font-weight: 900; box-shadow: 0 0 0 2.5px #fff, 0 3px 0 2px rgba(0, 0, 0, 0.25); }
+.pl-testata__punti { white-space: nowrap; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); min-width: 62px; padding: 2px 10px 3px; border-radius: 999px; background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #5b2b00; font-size: min(16px, 5.2vw); font-weight: 900; box-shadow: 0 0 0 2.5px #fff, 0 3px 0 2px rgba(0, 0, 0, 0.25); }
 
 /* ------------------------------------------------- Catena, riga, coda --- */
 .pl-tre .pl-screen--tre .pl-catena, .pl-tre .pl-screen--tre .pl-modalita,
 .pl-tre .pl-screen--tre .pl-suggerimento__testo:not(:empty):not(:has(button)) { background: var(--carta); box-shadow: 0 0 0 2px var(--contorno); }
 .pl-tre .pl-catena { padding: 4px 12px !important; width: calc(100% - 22px) !important; margin-bottom: 5px; color: var(--carta-testo); }
-.pl-tre .pl-screen--tre .pl-suggerimento__testo { font-weight: 600; font-size: 12.5px; letter-spacing: 0; }
+.pl-tre .pl-screen--tre .pl-suggerimento__testo { font-weight: 600; font-size: min(12.5px, 4.1vw); letter-spacing: 0; }
+.pl-tre .pl-screen--tre .pl-catena { font-size: min(13px, 4vw); }
+.pl-tre .pl-catena__spunto { font-size: min(11.5px, 3.6vw); }
+.pl-tre .pl-catena__valore { font-size: min(15px, 4.7vw); }
 .pl-tre .pl-catena__barra { background: color-mix(in srgb, var(--carta-testo) 18%, transparent); }
 .pl-tre .pl-annulla, .pl-tre .pl-attrezzi__pastiglia { background: var(--carta); color: var(--carta-testo); font-weight: 700; border: 0; box-shadow: 0 0 0 2px var(--contorno), 0 3px 0 2px rgba(0, 0, 0, 0.2); }
 .pl-tre .pl-screen--tre #pl-anteprima { position: relative; background: none; border: 0; gap: 26px; margin-top: 8px; padding: 6px 20px 12px; }
-.pl-tre .pl-anteprima__etichetta { padding: 4px 9px; border-radius: 9px; background: var(--carta); color: var(--carta-testo); box-shadow: 0 0 0 2px var(--contorno); font-weight: 800; letter-spacing: 0; text-transform: none; font-size: 12px; white-space: normal; width: 66px; line-height: 1.1; text-align: center; }
+.pl-tre .pl-anteprima__etichetta { padding: 4px 9px; border-radius: 9px; background: var(--carta); color: var(--carta-testo); box-shadow: 0 0 0 2px var(--contorno); font-weight: 800; letter-spacing: 0; text-transform: none; font-size: min(12px, 3.7vw); white-space: normal; width: 66px; line-height: 1.1; text-align: center; }
 .pl-tre .pl-anteprima__pezzi { gap: 20px; min-height: 44px; }
 .pl-tre .pl-anteprima__pezzo { gap: 0; }
 .pl-tre .pl-anteprima__cella, .pl-tre .pl-anteprima__vuoto { width: 15px; height: 15px; }
@@ -73,14 +78,14 @@
 @media (min-height: 700px) { .pl-tre .pl-anteprima__cella, .pl-tre .pl-anteprima__vuoto { width: 17px; height: 17px; } }
 .pl-mondo.pl-tre { --pl-ok: #0b6b34; }
 .pl-tre .pl-fine__nastro { color: var(--pl-ink); }
-@media (max-height: 699px) {
+@media (max-height: 759px) {
    
-  .pl-testata { height: 92px; padding: 5px 10px 9px; margin-bottom: 4px; }
-  .pl-testata__mosse { font-size: 34px; }
-  .pl-testata__carta h2 { padding: 1px 4px 2px; font-size: 12.5px; }
+  .pl-testata { min-height: 88px; padding: 5px 10px 9px; margin-bottom: 4px; }
+  .pl-testata__mosse { font-size: min(34px, 11vw); }
+  .pl-testata__carta h2 { padding: 1px 4px 2px; font-size: min(12.5px, 4.2vw); }
   .pl-testata__carta > div { padding-bottom: 3px; gap: 0; }
-  .pl-testata__quote { font-size: 19px; }
-  .pl-testata__frase { font-size: 11.5px; line-height: 1.1; }
+  .pl-testata__quote { font-size: min(19px, 6vw); }
+  .pl-testata__frase { font-size: min(11.5px, 3.8vw); line-height: 1.1; }
   .pl-tre .pl-screen--tre #pl-anteprima { margin-top: 0; padding: 4px 20px 6px; }
   .pl-tre .pl-anteprima__cella, .pl-tre .pl-anteprima__vuoto { width: 11px; height: 11px; }
 }
@@ -89,7 +94,7 @@
 .pl-testata__menu circle { fill: var(--carta); stroke: var(--contorno); stroke-width: 2.5; }
 .pl-testata__menu path { stroke: var(--carta-testo); stroke-width: 2.4; stroke-linecap: round; }
 /* Due obiettivi insieme («0/3» e «0/450»): stanno sulla stessa riga, piu' piccoli. */
-.pl-testata__quote:has(> span + span) { font-size: clamp(15px, 4.7vw, 20px); gap: 9px; }
+.pl-testata__quote:has(> span + span) { font-size: min(20px, 4.8vw); gap: 9px; }
 
 /* ----------------------------------------------------- le altre pagine --- */
 /* Plinto resta giallo: qui l'ottone e' scurito per i testi, e lui diventava marrone. */
@@ -103,7 +108,7 @@
 .pl-tre .pl-tappa--qui { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; }
 @media (max-height: 719px) { .pl-tre .pl-home__azioni { gap: 10px; } .pl-tre .pl-home--tre .pl-home__testata { padding-top: 6px; } }
 @media (max-height: 659px) { .pl-tre .pl-home__azioni { gap: 9px; } .pl-tre .pl-home__azioni .pl-btn--primario { min-height: 56px; } .pl-tre .pl-home__azioni .pl-sfida-avvio { min-height: 46px; } }
-@media (max-height: 699px) { .pl-testata__quote:has(> span + span) { font-size: 15px; } }
+@media (max-height: 759px) { .pl-testata__quote:has(> span + span) { font-size: min(15px, 4.7vw); } }
 .pl-tre .pl-mini { --pl-brand: #ffae1a; --pl-brand-deep: #d98a00; }
 /* Il titolo della festa: una targa come le carte della partita, non un velo scuro. */
 .pl-mondo.pl-tre { --pl-velo: var(--carta); --pl-velo-bordo: transparent; }

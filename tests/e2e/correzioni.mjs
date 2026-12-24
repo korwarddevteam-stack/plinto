@@ -37,7 +37,7 @@ import { impronta } from '../../src/persistence/salvataggio.js';
 import { createGame, serializeGame } from '../../src/core/engine.js';
 import { gridFromString } from '../../src/core/grid.js';
 import { getShape } from '../../src/core/shapes.js';
-import { quadroNumero } from '../../src/config/quadri.js';
+import { QUADRI, quadroNumero } from '../../src/config/quadri.js';
 import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { createRng, seedFromString } from '../../src/core/rng.js';
@@ -333,19 +333,21 @@ console.log('B7. finisco una Sfida del giorno: la Partita libera resta senza rec
 console.log('B8. livello con due obiettivi a 360x640: la frase non e tagliata...');
 {
   const livelli = {};
-  for (let n = 1; n <= 43; n += 1) livelli[n] = vinto(n);
+  // Il primo livello con due obiettivi: lo dice l'elenco, che si puo' rigenerare.
+  const DOPPIO = QUADRI.find((q) => q.obiettivi.length === 2).numero;
+  for (let n = 1; n < DOPPIO; n += 1) livelli[n] = vinto(n);
   const { contesto, page } = await apri({ dati: { quadri: { versione: 1, livelli } } });
   await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
   await page.waitForSelector('.pl-tappe');
-  await page.locator('.pl-tappa').nth(43).click();
+  await page.locator('.pl-tappa').nth(DOPPIO - 1).click();
   const gioca = page.getByRole('button', { name: /^Gioca/ });
   if (await gioca.count() > 0) await gioca.first().click();
   await page.waitForSelector('.pl-obiettivo__frase');
   const misura = await page.locator('.pl-obiettivo__frase').evaluate((el) => ({
     testo: el.textContent, tagliata: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
   }));
-  await page.screenshot({ path: `${OUT}/b8-livello-44.png` });
-  if (!/\+/.test(misura.testo)) errori.push(`B8: il livello 44 non ha due obiettivi («${misura.testo}»): la prova non prova nulla`);
+  await page.screenshot({ path: `${OUT}/b8-livello-${DOPPIO}.png` });
+  if (!/\+/.test(misura.testo)) errori.push(`B8: il livello ${DOPPIO} non ha due obiettivi («${misura.testo}»): la prova non prova nulla`);
   if (misura.tagliata) errori.push(`B8: la frase «${misura.testo}» e ancora tagliata a 360 px`);
   await contesto.close();
 }

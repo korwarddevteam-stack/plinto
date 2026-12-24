@@ -12,7 +12,7 @@ import {
   quadroSbloccato, apertoPerInsistenza, prossimoQuadro, riepilogoPercorso, riepilogoAtto,
   operaCompletata, superatiNellOpera, operaDaAnnunciare, chiaveAvviso, TENTATIVI_PER_APRIRE,
 } from '../src/persistence/progressi.js';
-import { gridFromString, findCompletedGroups, MASSO } from '../src/core/grid.js';
+import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 
 /**
  * LE OPERE: il Ponte (livelli 1-100) e la Torre (101-200).
@@ -31,49 +31,60 @@ function superati(numeri, extra = {}) {
 }
 const intervallo = (da, a) => Array.from({ length: a - da + 1 }, (_, i) => da + i);
 
-describe('il Ponte non cambia', () => {
-  it('i cento livelli del Ponte sono identici a quelli pubblicati (1.19.4)', () => {
-    // L'impronta e' stata presa sui livelli pubblicati, prima di dividere il file per
-    // opere. Se cambia, qualcuno ha rigenerato o ritoccato il Ponte: livelli che le
-    // persone hanno gia' giocato e superato sarebbero diversi. Non si aggiorna questo
-    // numero per far passare la prova: si rimette il Ponte com'era.
-    const impronta = createHash('sha256').update(JSON.stringify(ponte.QUADRI)).digest('hex');
-    expect(ponte.QUADRI).toHaveLength(100);
-    expect(impronta).toBe('395884bc809d126938266fa278ece18d118027a61081d0b6c06be979af89b1b9');
+describe('i livelli pubblicati non cambiano', () => {
+  // Fino alla 2.0.1 qui c'erano le impronte dei livelli della 1.19.4, 1.22.0 e 1.23.0. Con le novita'
+  // delle opere i trecento livelli si sono rifatti: scelta del proprietario, «A+B», 24 dicembre 2026
+  // (PO-058). Da qui in avanti vale la regola di sempre: se un'impronta cambia, si rimettono i
+  // livelli com'erano, non si aggiorna il numero.
+  it.each([
+    ['ponte', ponte, 'e65e4fc5fff3de4131ccceb92cdf860ecd35d8c312dd9bd42d42061ed277e476'],
+    ['torre', torre, 'e2f21388c28226d942dd9cc3f1b5dc35bdf6c6262d7d53a05993e63c362d5fab'],
+    ['arena', arena, 'ca726ff47a85f64c03d47445fa385d6802236d23eed2d2caaee86b4fc3f93cca'],
+  ])('%s: i cento livelli sono quelli generati', (_, opera, attesa) => {
+    expect(opera.QUADRI).toHaveLength(100);
+    expect(createHash('sha256').update(JSON.stringify(opera.QUADRI)).digest('hex')).toBe(attesa);
   });
 
-  it('il Ponte non ha massi: la meccanica vive solo nella Torre', () => {
-    for (const q of ponte.QUADRI) expect(q.griglia ?? '').not.toContain('M');
+  it('i massi vivono solo nella Torre', () => {
+    for (const q of [...ponte.QUADRI, ...arena.QUADRI]) expect(q.griglia ?? '', `livello ${q.numero}`).not.toContain('M');
+  });
+
+  it('il generatore si rifiuta di riscrivere un\'opera pubblicata', () => {
+    const generatore = readFileSync(new URL('../tools/genera-livelli.mjs', import.meta.url), 'utf8');
+    expect(generatore).toMatch(/if \(!tratto && PUBBLICATE\[opera\]\) throw/);
   });
 });
 
-describe('la Torre non cambia', () => {
-  it('i cento livelli della Torre sono identici a quelli pubblicati (1.22.0)', () => {
-    // Come per il Ponte: presa sui livelli della 1.22.2. Se cambia si rimette la Torre
-    // com'era, non si aggiorna il numero.
-    const impronta = createHash('sha256').update(JSON.stringify(torre.QUADRI)).digest('hex');
-    expect(torre.QUADRI).toHaveLength(100);
-    expect(impronta).toBe('22e69e3fdd813dcba1d7b4cb3462e9e79614e9379082176dbe763915895cabf9');
+describe('le novita\' delle opere (PO-058)', () => {
+  const SUE = { ponte: ['carro', 'fiume'], torre: ['crollo', 'vento'], arena: ['spettatori', 'sabbia'] };
+  const opere = Object.entries({ ponte, torre, arena });
+  const di = (q) => q.novita?.tipi ?? [];
+
+  it('ogni opera ha solo le sue, e tutte e due', () => {
+    for (const [id, o] of opere) expect([...new Set(o.QUADRI.flatMap(di))].sort(), id).toEqual([...SUE[id]].sort());
   });
 
-  it('il generatore si rifiuta di riscrivere le opere gia\' pubblicate', () => {
-    // La Torre e' uscita con la 1.22.0 ma nel generatore era rimasta `pubblicata: false`
-    // fino al 22 dicembre 2026. Si legge il sorgente e non si lancia lo strumento: a
-    // protezione spenta, lanciarlo vorrebbe dire riscrivere i livelli.
-    const generatore = readFileSync(new URL('../tools/genera-quadri.mjs', import.meta.url), 'utf8');
-    for (const id of ['ponte', 'torre']) {
-      const riga = generatore.split('\n').find((r) => r.startsWith(`  ${id}: { titolo:`));
-      expect(riga, id).toContain('pubblicata: true');
+  it('la prima si impara da sola nel primo capitolo, la seconda da sola nel terzo, insieme dal quarto', () => {
+    for (const [id, o] of opere) {
+      const primo = (f) => o.ATTI.findIndex((a) => a.id === o.QUADRI.find(f).atto);
+      expect(primo((q) => di(q).includes(SUE[id][0])), id).toBe(0);
+      expect(primo((q) => di(q).includes(SUE[id][1])), id).toBe(2);
+      expect(primo((q) => di(q).length === 2), id).toBe(3);
     }
-    expect(generatore).toContain('PROVA_A === 0 && OPERA.pubblicata &&');
   });
-});
 
-describe('l Arena non cambia', () => {
-  it('i cento livelli dell Arena sono identici a quelli pubblicati (1.23.0)', () => {
-    const impronta = createHash('sha256').update(JSON.stringify(arena.QUADRI)).digest('hex');
-    expect(arena.QUADRI).toHaveLength(100);
-    expect(impronta).toBe('26a2e4cb4fd414ecdf44239ac37abacfa86d7300f7ca52eba49253bbcdf546fa');
+  it('chi chiede un carro, un crollo o degli spettatori ha la novita\' che serve', () => {
+    const serve = { carri: 'carro', crolli: 'crollo', spettatori: 'spettatori' };
+    for (const [, o] of opere) for (const q of o.QUADRI) for (const { tipo } of q.obiettivi) {
+      if (serve[tipo]) expect(di(q), `livello ${q.numero}`).toContain(serve[tipo]);
+    }
+  });
+
+  it('nella griglia di partenza niente impedisce la prima strada', () => {
+    for (const q of ponte.QUADRI) for (const [da, a] of q.novita?.rampe ?? []) {
+      expect(Math.min(da, a), `livello ${q.numero}`).toBeGreaterThanOrEqual(0);
+      expect(Math.max(da, a), `livello ${q.numero}`).toBeLessThan(9 - (q.novita.livello ?? 0));
+    }
   });
 });
 
@@ -134,16 +145,16 @@ describe('le opere in fila', () => {
     expect(new Set(ATTI.map((a) => a.id)).size).toBe(ATTI.length);
   });
 
-  it('ogni livello della Torre ha massi, e nessuna griglia parte con un gruppo chiuso o fatto solo di massi', () => {
+  it('nella Torre ogni livello senza crollo ha massi, e nessuna griglia parte con un gruppo chiuso o fatto solo di massi', () => {
     for (const q of torre.QUADRI) {
-      expect(q.griglia, `livello ${q.numero}`).toContain('M');
+      // Dove c'e' il crollo la Torre parte dalle macerie: i massi ci sono solo in alcune (PO-058).
+      if (!q.novita?.tipi.includes('crollo')) expect(q.griglia, `livello ${q.numero}`).toContain('M');
       const g = gridFromString(q.griglia, 3);
       expect(findCompletedGroups(g), `livello ${q.numero}`).toEqual([]);
       for (let r = 0; r < 9; r += 1) {
         const riga = q.griglia.split('\n')[r];
         expect(riga, `livello ${q.numero}, riga ${r}`).not.toBe('MMMMMMMMM');
       }
-      expect(g.some((v) => v === MASSO)).toBe(true);
     }
   });
 });

@@ -57,6 +57,25 @@ export const NON_COPRE_UN_ALTRO_LIVELLO = true;
  */
 export const RIPRENDI_SOLO_SE_APERTO = true;
 
+/**
+ * LIVELLO_CAMBIATO (PO-058): i trecento livelli sono stati rifatti. Un livello lasciato a meta' con
+ * la versione di prima ha la griglia vecchia e non ha le novita': «Fai passare 2 carri» non si
+ * potrebbe mai vincere. Si riprende solo se la definizione e' ancora quella con cui e' cominciato.
+ */
+const firmaDi = (q) => JSON.stringify([q.obiettivi, q.maxMosse, q.griglia ?? null, q.novita ?? null, q.mazzo ?? 0]);
+
+/** Il livello salvato, se si puo' ancora riprendere: `{ voce, quadro, partita }`, oppure null. */
+function leggiSalvato() {
+  const voce = read(KEYS.CURRENT_LEVEL, null);
+  if (!voce || !Number.isFinite(voce.numero) || !apertoAncora(voce.numero)) return null;
+  const quadro = quadroNumero(voce.numero);
+  if (!quadro || (voce.firma && voce.firma !== firmaDi(quadro))) return null;
+  const partita = deserializeGame(voce.partita);
+  // Senza firma l'ha scritto una versione di prima: va bene solo se le regole sono le stesse.
+  if (!voce.firma && `${partita?.novita?.tipi ?? ''}` !== `${quadro.novita?.tipi ?? ''}`) return null;
+  return partita && partita.status === 'playing' ? { voce, quadro, partita } : null;
+}
+
 /** Il livello salvato si puo' ancora giocare? Spento l'interruttore, sempre si'. */
 const apertoAncora = (numero) => !RIPRENDI_SOLO_SE_APERTO || quadroSbloccato(numero);
 
@@ -125,12 +144,9 @@ export function useQuadro() {
    * mano. Un livello inventato porterebbe su una schermata senza obiettivi.
    */
   const riprendiSalvato = useCallback(() => {
-    const voce = read(KEYS.CURRENT_LEVEL, null);
-    if (!voce || !Number.isFinite(voce.numero)) return null;
-    const definizione = quadroNumero(voce.numero);
-    if (!definizione || !apertoAncora(voce.numero)) return null;
-    const stato = deserializeGame(voce.partita);
-    if (!stato || stato.status !== 'playing') return null;
+    const salvato = leggiSalvato();
+    if (!salvato) return null;
+    const { voce, quadro: definizione, partita: stato } = salvato;
     setQuadro(definizione);
     setPartita(stato);
     setEsito(null);
@@ -141,13 +157,7 @@ export function useQuadro() {
   }, []);
 
   /** Il numero del livello lasciato a meta' e riprendibile, oppure null. */
-  const numeroSalvato = useCallback(() => {
-    const voce = read(KEYS.CURRENT_LEVEL, null);
-    if (!voce || !Number.isFinite(voce.numero) || !quadroNumero(voce.numero)) return null;
-    if (!apertoAncora(voce.numero)) return null;
-    const stato = deserializeGame(voce.partita);
-    return stato && stato.status === 'playing' ? voce.numero : null;
-  }, []);
+  const numeroSalvato = useCallback(() => leggiSalvato()?.quadro.numero ?? null, []);
 
   /**
    * Il numero del livello che si PERDEREBBE cominciandone un altro, oppure null (PO-008).
@@ -157,12 +167,9 @@ export function useQuadro() {
    * sarebbe una domanda senza niente in gioco.
    */
   const livelloAMeta = useCallback(() => {
-    const voce = read(KEYS.CURRENT_LEVEL, null);
-    if (!voce || voce.presentazione === true) return null;
-    if (!Number.isFinite(voce.numero) || !quadroNumero(voce.numero)) return null;
-    if (!apertoAncora(voce.numero)) return null;
-    const stato = deserializeGame(voce.partita);
-    return stato && stato.status === 'playing' && stato.stats.moves > 0 ? voce.numero : null;
+    const salvato = leggiSalvato();
+    if (!salvato || salvato.voce.presentazione === true) return null;
+    return salvato.partita.stats.moves > 0 ? salvato.quadro.numero : null;
   }, []);
 
   /** Chiude l'apertura e comincia a giocare. */
@@ -199,15 +206,11 @@ export function useQuadro() {
     // presentazione, e la ripresa riporta a quella schermata.
     if (daPresentare && !SALVA_IN_PRESENTAZIONE) return;
     if (daPresentare && NON_COPRE_UN_ALTRO_LIVELLO) {
-      const voce = read(KEYS.CURRENT_LEVEL, null);
-      if (voce && voce.numero !== quadro.numero && voce.presentazione !== true
-        && apertoAncora(voce.numero)) {
-        const salvata = deserializeGame(voce.partita);
-        if (salvata && salvata.status === 'playing') return;
-      }
+      const altro = leggiSalvato();
+      if (altro && altro.quadro.numero !== quadro.numero && altro.voce.presentazione !== true) return;
     }
     write(KEYS.CURRENT_LEVEL, {
-      numero: quadro.numero, partita: serializeGame(partita), presentazione: daPresentare,
+      numero: quadro.numero, firma: firmaDi(quadro), partita: serializeGame(partita), presentazione: daPresentare,
     });
     segnaPosto('quadro', quadro.numero);
   }, [quadro, partita, esito, daPresentare]);

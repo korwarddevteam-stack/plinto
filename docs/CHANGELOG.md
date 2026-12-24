@@ -7,6 +7,30 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.1.0] — 24 dicembre 2026 — Ogni opera ha le sue regole
+
+Solo sito: il pacchetto Android resta il 11917.
+
+### Aggiunto
+
+- **Due novità per ogni opera** (PO-058), nei trecento livelli: nel Ponte il carro da far passare e
+  il fiume che sale; nella Torre i crolli e il vento; nell'Arena gli spettatori da far sedere e la
+  sabbia. L'aiuto e la presentazione di ogni livello le spiegano. Misure e regole in
+  `docs/sviluppo/RAPPORTO-PO-058.md`.
+
+### Cambiato
+
+- **I trecento livelli sono rifatti con la difficoltà che sale gradualmente** («Sulla difficoltà vedi
+  tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima. I livelli
+  superati restano superati; una partita lasciata a metà su un livello rifatto ricomincia da capo.
+
+### Corretto (PO-062)
+
+- In 3D, sui telefoni stretti e bassi, la griglia è più grande: a 320x700 le caselle passano da 25,8 a
+  32,1 px.
+- Coi caratteri del telefono molto ingranditi l'obiettivo e le mosse si leggono interi. Prima
+  l'obiettivo spariva.
+
 ## [2.0.2] — 24 dicembre 2026 — La stessa grafica dappertutto
 
 Solo sito: il pacchetto Android resta il 11917. I progressi restano tutti.

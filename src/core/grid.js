@@ -60,9 +60,17 @@ export function eGradino(valore) {
   return valore === GRADINO;
 }
 
-/** Pietra che non se ne va piu': masso o gradino. */
+/**
+ * Le novita' delle opere (PO-058). L'ACQUA del fiume va e viene da sola: non ci si appoggia sopra e
+ * dove c'e' lei non si chiude niente (`gruppoChiuso`). Contarla come piena regalava una riga a ogni
+ * salita, perche' riempiva da sola tutti i buchi accanto ai blocchi. La SABBIA e' un blocco senza colore.
+ */
+export const ACQUA = 40;
+export const SABBIA = 41;
+
+/** Quello che non si elimina: masso, gradino, acqua. */
 export function eFisso(valore) {
-  return valore === MASSO || valore === GRADINO;
+  return valore === MASSO || valore === GRADINO || valore === ACQUA;
 }
 
 if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
@@ -71,13 +79,13 @@ if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
 
 /** Colore di una cella, bomba o no. 0 se vuota, e 0 anche per la pietra: non ha colore. */
 export function coloreDi(valore) {
-  if (valore === 0 || eFisso(valore)) return 0;
+  if (valore === 0 || eFisso(valore) || valore === SABBIA) return 0;
   return ((valore - 1) % VALORE_BOMBA) + 1;
 }
 
 /** La cella contiene una bomba? */
 export function eBomba(valore) {
-  return valore > VALORE_BOMBA && !eFisso(valore);
+  return valore > VALORE_BOMBA && !eFisso(valore) && valore !== SABBIA;
 }
 
 /** Valore di cella per un blocco-bomba del colore dato. */
@@ -292,14 +300,14 @@ const TUTTI_I_GRUPPI = [
 ];
 
 /**
- * Un gruppo e' chiuso se non ha caselle vuote. Un gruppo fatto SOLO di pietra non conta:
+ * Un gruppo e' chiuso se non ha caselle vuote ne' d'acqua. Un gruppo fatto SOLO di pietra non conta:
  * sarebbe pieno per sempre, e darebbe punti e Catena a ogni mossa senza svuotare niente.
  */
 function gruppoChiuso(grid, cells) {
   let soloPietra = true;
   for (let i = 0; i < cells.length; i += 1) {
     const v = grid[cells[i]];
-    if (v === 0) return false;
+    if (v === 0 || v === ACQUA) return false;
     if (!eFisso(v)) soloPietra = false;
   }
   return !soloPietra;

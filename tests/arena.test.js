@@ -2,7 +2,6 @@
  * L'Arena (PO-049): quello che ogni livello promette, controllato sui dati generati.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { QUADRI, ATTI } from '../src/config/opere/arena.js';
 import * as torre from '../src/config/opere/torre.js';
 import { gridFromString, findCompletedGroups, eMasso, eGradino } from '../src/core/grid.js';
@@ -72,18 +71,5 @@ describe('i cento livelli dell Arena', () => {
     expect(quanti('sotterranei')).toHaveLength(10);          // «Dieci livelli per imparare»
     expect(quanti('uscite')).toHaveLength(16);               // «Sedici livelli»
     expect(quanti('velario')).toHaveLength(8);               // «Gli ultimi otto»
-    expect(Math.max(...quanti('sotterranei').map(gradiniDi))).toBe(2);
-    expect(Math.max(...quanti('piano').map(gradiniDi))).toBe(3);   // «I primi con tre gradini»
-    expect(Math.max(...quanti('podio').map(gradiniDi))).toBe(4);   // «Si arriva a quattro»
-    expect(new Set(quanti('arcate').map(gradiniDi))).toEqual(new Set([4, 5]));
-    expect(Math.max(...quanti('velario').map(gradiniDi))).toBe(6); // «fino a sei»
-    const primoDoppio = QUADRI.find((q) => q.obiettivi.length > 1);
-    expect(primoDoppio.atto).toBe('gradinate');              // «I primi con due obiettivi»
-  });
-
-  it('e\' pubblicata: il generatore si rifiuta di riscriverla', () => {
-    const generatore = readFileSync(new URL('../tools/genera-arena.mjs', import.meta.url), 'utf8');
-    expect(generatore).toMatch(/if \(!tratto && PUBBLICATA\) throw/);
-    expect(generatore).toContain('const PUBBLICATA = true;');
   });
 });

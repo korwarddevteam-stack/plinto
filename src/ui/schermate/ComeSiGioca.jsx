@@ -3,6 +3,8 @@ import { Pezzo } from '../Pezzo.jsx';
 import { Bomba } from '../Bomba.jsx';
 import { Masso } from '../Masso.jsx';
 import { Gradino } from '../Gradino.jsx';
+import { IconaNovita } from '../Novita.jsx';
+import { NOVITA, POSTI_PER_GRADINO } from '../../core/novita.js';
 import { Plinto } from '../Plinto.jsx';
 import { IconaCantiere } from '../IconeCantiere.jsx';
 import { TRE_DIMENSIONI, useGrafica3D } from '../tre/supporto.js';
@@ -189,6 +191,17 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
         <p className="pl-testo">{t('aiuto.gradini')}</p>
       </div>
       <p className="pl-testo">{t('aiuto.gradiniEccezioni')}</p>
+
+      {/* LE NOVITA' DELLE OPERE (PO-058): l'elenco viene dal motore, cosi' una novita' in piu'
+          senza la sua spiegazione si vede subito. */}
+      <h2 className="pl-sezione">{t('aiuto.novitaTitolo')}</h2>
+      <p className="pl-testo">{t('aiuto.novita')}</p>
+      {NOVITA.map((tipo) => (
+        <div className="pl-aiuto__bomba" key={tipo}>
+          <IconaNovita tipo={tipo} />
+          <p className="pl-testo"><strong>{t(`novita.nomi.${tipo}`)}</strong>{' — '}{t(`aiuto.${tipo}`, { posti: POSTI_PER_GRADINO })}</p>
+        </div>
+      ))}
 
       {/* GLI ATTREZZI. Stanno qui e non solo nel pannello che si apre in partita: quel
           pannello lo trova chi ha gia' capito che esistono, e chi non lo ha ancora

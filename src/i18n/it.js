@@ -352,8 +352,8 @@ export default {
     prossimiTesto: 'Altri livelli sono in lavorazione. Non c\'è ancora una data: quando ci saranno, li trovi qui.',
     // L'opera successiva, quando c'e' gia': si e' appena aperta, e il pulsante porta li'.
     aperta: {
-      torre: 'È aperta: altri cento livelli e una regola nuova, i massi.',
-      arena: 'È aperta: altri cento livelli e una regola nuova, i gradini.',
+      torre: 'È aperta: altri cento livelli e regole nuove: i massi, il crollo e il vento.',
+      arena: 'È aperta: altri cento livelli e regole nuove: i gradini, gli spettatori e la sabbia.',
     },
     vai: {
       torre: 'Entra nella Torre',
@@ -518,34 +518,34 @@ export default {
     attoChiuso: '{nome}: completo',
     attoFatti: 'Tutti i livelli dal {da} al {a}, superati.',
     // Una frase per atto, nell'ordine del percorso. Dice che cosa ha chiesto DAVVERO
-    // quell'atto, e ogni riga viene da come l'atto e' costruito in tools/genera-quadri.mjs
+    // quell'atto, e ogni riga viene da come l'atto e' costruito in tools/genera-livelli.mjs
     // (tipi di obiettivo, motivi della griglia di partenza, mosse concesse, margine di
     // taratura). Non sono complimenti: sono il motivo per cui quei livelli erano diversi
     // dai precedenti, e per cui chiuderli vuol dire qualcosa.
     // Una frase per atto, cercata per nome dell'atto: con due opere "il primo atto"
     // sono due atti diversi.
     attoFrasi: {
-      fondamenta: 'Righe, colonne e quadranti: le mosse che reggono tutto il resto.',
-      pilastri: 'I primi livelli che chiedono la Catena, non solo righe e quadranti.',
-      roccia: 'Sedici livelli cominciati con la griglia già occupata.',
-      vuoto: 'Meno spazio e meno mosse, e li hai superati lo stesso.',
-      strada: 'Obiettivi che non si vincono con un colpo solo, ma costruendo.',
-      arco: 'Qui i bersagli hanno smesso di lasciare margine.',
+      fondamenta: 'Dieci livelli per imparare le righe, le colonne e il carro che attraversa il Ponte.',
+      pilastri: 'Più carri da far passare, e la griglia che parte già occupata.',
+      roccia: 'Qui è arrivato il fiume, che sale e copre le caselle vuote.',
+      vuoto: 'Il carro e il fiume insieme, per la prima volta.',
+      strada: 'Strade più lunghe, e due obiettivi nello stesso livello.',
+      arco: 'Il carro e il fiume, quasi sempre insieme.',
       ultimaPietra: 'Gli otto livelli più difficili del Ponte.',
-      basamento: 'Dieci livelli per imparare i massi: contano come pieni e restano dove sono.',
-      mura: 'Fino a dieci massi sulla griglia, sparsi dappertutto.',
-      chiocciola: 'Massi e blocchi insieme: i blocchi se ne vanno, i massi no.',
-      feritoie: 'I primi livelli della Torre che chiedono due obiettivi insieme.',
-      loggia: 'Le caselle da eliminare: contano quelle che spariscono, e i massi non spariscono mai.',
+      basamento: 'Dieci livelli per imparare il crollo: chiudi qualcosa e tutto cade.',
+      mura: 'Crolli e massi: un blocco che sta sopra un masso non cade.',
+      chiocciola: 'Qui ha cominciato a soffiare il vento, che sposta tutti i blocchi.',
+      feritoie: 'Il crollo e il vento insieme, per la prima volta.',
+      loggia: 'Due obiettivi nello stesso livello, mentre il vento sposta tutto.',
       merli: 'Sedici livelli in cui il margine di mosse si fa sottile.',
       vetta: 'Gli ultimi otto livelli: sei in cima alla Torre.',
-      sotterranei: 'Dieci livelli per imparare i gradini: la riga in fondo diventa pietra e resta lì.',
-      piano: 'I primi livelli con tre gradini, uno sopra l\'altro.',
-      podio: 'Si arriva a quattro gradini: quasi metà della griglia è di pietra.',
-      gradinate: 'I primi livelli dell\'Arena che chiedono due obiettivi insieme.',
-      arcate: 'Quattro o cinque gradini in ogni livello.',
+      sotterranei: 'Dieci livelli per imparare i gradini e far sedere i primi spettatori.',
+      piano: 'Un gradino dopo l\'altro, sempre più spettatori da far sedere.',
+      podio: 'Qui è arrivata la sabbia, che riempie le caselle vuote.',
+      gradinate: 'Gli spettatori e la sabbia insieme, per la prima volta.',
+      arcate: 'Più gradini, più spettatori e la sabbia sempre in arrivo.',
       uscite: 'Sedici livelli in cui il margine di mosse si fa sottile.',
-      velario: 'Gli ultimi otto livelli, fino a sei gradini: l\'Arena è completa.',
+      velario: 'Gli ultimi otto livelli: l\'Arena è completa.',
     },
     attiChiusi: '{n} atti su {totale} completati.',
     // Le forme al singolare. "1 atti su 7 completati" e' il genere di dettaglio che fa
@@ -575,6 +575,9 @@ export default {
       gradini: 'La riga in fondo diventa il primo gradino. Poi tocca a quella sopra.',
     },
     spiegazioni: {
+      carri: 'Il carro parte dalla casella arancione a sinistra e deve arrivare a quella a destra. Uniscile con blocchi che si toccano di lato: il carro passa e quei blocchi spariscono.',
+      crolli: 'Quando chiudi qualcosa, tutti i blocchi cadono in fondo. Se cadendo chiudono qualcos\'altro, hai fatto un crollo.',
+      spettatori: 'Su alcuni blocchi c\'è uno spettatore. Quando il suo blocco sparisce, lui va a sedersi su un gradino. Ogni gradino ha {posti} posti.',
       righe: 'Una riga sono nove caselle in fila da sinistra a destra. Riempila tutta e sparisce.',
       colonne: 'Una colonna sono nove caselle una sopra l\'altra, dall\'alto in basso.',
       quadranti: 'Un quadrante è uno dei nove riquadri 3x3 separati dalle linee più chiare. Nove caselle anche lui.',
@@ -589,6 +592,9 @@ export default {
       gradini: 'Riempi tutta la riga più in basso: diventa un gradino di pietra e resta lì. Poi tocca alla riga sopra.',
     },
     consigli: {
+      carri: 'Parti dalle due caselle arancioni e vai verso il centro. Attento: se chiudi una riga, una colonna o un quadrante, quel pezzo di strada sparisce.',
+      crolli: 'Prepara una riga quasi piena in basso e lascia i blocchi che mancano sopra i suoi buchi. Poi chiudi qualcosa lì vicino.',
+      spettatori: 'Prima costruisci un gradino, poi fai sparire i blocchi con gli spettatori. Se non c\'è posto, lo spettatore se ne va.',
       righe: 'Scegline una e finiscila, invece di riempirne tre a metà. E non lasciare buchi da una casella sola: poi serve esattamente il pezzo giusto.',
       colonne: 'I pezzi alti e stretti sono i tuoi amici. Tieni libera la colonna che stai costruendo.',
       quadranti: 'Spesso è la strada più corta: un quadrante lo riempi da tre lati invece che da uno solo.',
@@ -603,6 +609,12 @@ export default {
       gradini: 'Lavora sulla riga segnata. Attento alle colonne: se ne chiudi una, porta via anche la casella della riga che stai costruendo.',
     },
     obiettivi: {
+      carri: 'Fai passare {n} carri',
+      carriUno: 'Fai passare un carro',
+      crolli: 'Fai {n} crolli',
+      crolliUno: 'Fai un crollo',
+      spettatori: 'Fai sedere {n} spettatori',
+      spettatoriUno: 'Fai sedere uno spettatore',
       punteggio: 'Fai {n} punti',
       gruppi: 'Chiudi {n} gruppi',
       righe: 'Chiudi {n} righe',
@@ -621,6 +633,33 @@ export default {
       quadrantiUno: 'Chiudi un quadrante',
       pulizia: 'Svuota la griglia',
       sopravvivi: 'Resisti {n} mosse',
+    },
+  },
+  // Le novita' delle opere (PO-058): due per opera, src/core/novita.js.
+  novita: {
+    nomi: { carro: 'Il carro', fiume: 'Il fiume', crollo: 'Il crollo', vento: 'Il vento', spettatori: 'Gli spettatori', sabbia: 'La sabbia' },
+    // Prima del livello, una frase per novita'. Il carro e gli spettatori li spiega gia' l'obiettivo.
+    regole: {
+      fiume: 'Ogni {ogni} mosse il fiume sale di una riga e riempie le caselle vuote. Sull\'acqua non puoi appoggiare niente, e dove c\'è acqua non si chiude niente. Scende di una riga quando chiudi qualcosa o passa un carro.',
+      crollo: 'Quando chiudi qualcosa, tutti gli altri blocchi cadono in fondo.',
+      vento: 'Ogni {ogni} mosse una folata sposta tutti i blocchi di una casella: una volta a destra, una volta a sinistra.',
+      sabbia: 'Ogni {ogni} mosse la sabbia riempie due caselle vuote. Conta come piena, e sparisce come un blocco.',
+    },
+    // La riga sopra la griglia durante la partita.
+    cartello: {
+      carro: 'Unisci le due caselle arancioni con i blocchi',
+      crollo: 'Chiudi qualcosa e tutti i blocchi cadono',
+      posti: 'Posti liberi: {n}', postiZero: 'Nessun posto: costruisci un gradino',
+      fiume: 'Il fiume sale fra {n} mosse', fiumeUno: 'Il fiume sale alla prossima mossa',
+      ventoDestra: 'Vento a destra fra {n} mosse', ventoDestraUno: 'Vento a destra alla prossima mossa',
+      ventoSinistra: 'Vento a sinistra fra {n} mosse', ventoSinistraUno: 'Vento a sinistra alla prossima mossa',
+      sabbia: 'Sabbia fra {n} mosse', sabbiaUno: 'Sabbia alla prossima mossa',
+    },
+    // La scritta grande, e quello che sente chi usa un lettore di schermo.
+    colpi: {
+      carro: 'Passa il carro!', crollo: 'Crollo!', ancora: 'Un altro crollo!', chiuso: 'Chiuso!',
+      seduti: '{n} seduti!', sedutiUno: 'Uno seduto!', senzaPosto: 'Nessun posto libero!',
+      sale: 'Il fiume sale!', scende: 'Il fiume scende!', vento: 'Vento!', sabbia: 'Sabbia!',
     },
   },
   sfida: {
@@ -680,6 +719,14 @@ export default {
     gradiniTitolo: 'I gradini',
     gradini: 'Nell\'Arena costruisci una gradinata, dal basso verso l\'alto. Quando chiudi la riga più in basso, quella riga non sparisce: diventa un gradino di pietra e resta lì. Poi tocca alla riga subito sopra, e così via. La riga da costruire è segnata. Vinci quando hai costruito tutti i gradini richiesti e raggiunto gli altri obiettivi, se ci sono.',
     gradiniEccezioni: 'Le altre righe, se le chiudi, spariscono come sempre. Un gradino conta come pieno, quindi aiuta a chiudere le colonne, ma non sparisce mai: non ci si può appoggiare sopra, le bombe non lo portano via e il piccone non lo toglie. Un quadrante con dentro un gradino non si chiude più.',
+    novitaTitolo: 'Le novità di ogni opera',
+    novita: 'Ogni opera ha due regole tutte sue. Le incontri una alla volta, poi anche insieme. Prima di ogni livello ti dico quali ci sono.',
+    carro: 'Nel Ponte devi far passare il carro. Unisci le due caselle arancioni con blocchi che si toccano di lato: quando la strada è finita il carro passa e quei blocchi spariscono. Poi le caselle arancioni si spostano, per il carro dopo.',
+    fiume: 'Ogni tanto il fiume del Ponte sale di una riga e riempie le caselle vuote. Sull\'acqua non puoi appoggiare niente, il carro non ci passa, e una riga, una colonna o un quadrante con dentro dell\'acqua non si chiude. Scende di una riga ogni volta che chiudi qualcosa o fai passare un carro.',
+    crollo: 'In molti livelli della Torre, quando chiudi qualcosa tutti i blocchi cadono in fondo. Se cadendo chiudono qualcos\'altro, sparisce anche quello: è un crollo, e vale più punti. I massi non cadono, e fermano quello che hanno sopra.',
+    vento: 'Nella Torre a volte soffia il vento: ogni blocco si sposta di una casella, se davanti ha posto. La scritta sopra la griglia ti dice quando arriva e da che parte va. Anche il vento può chiudere una riga per te. I massi non si spostano.',
+    spettatori: 'Nell\'Arena alcuni blocchi portano uno spettatore. Quando il blocco sparisce, lo spettatore va a sedersi su un gradino. Ogni gradino ha {posti} posti: se sono tutti occupati, lo spettatore se ne va.',
+    sabbia: 'Nell\'Arena ogni tanto arriva la sabbia e riempie due caselle vuote. Conta come piena e sparisce come un blocco normale. Non ha colore.',
     bombe: 'La bomba è una casella segnata dentro un pezzo, e capita ogni tanto. Appoggiata sulla griglia non fa niente: esplode quando viene eliminata insieme al suo gruppo, e allora porta via anche le otto caselle intorno.',
     bombeCatena: 'Due bombe che si toccano si innescano a vicenda: tre in fila portano via quindici caselle. Se fra l\'una e l\'altra c\'è una casella libera, non succede. Le caselle fatte saltare fanno punti e seguono la Catena.',
     bombeGrandi: 'Ogni casella fatta saltare vale {punti} punti. E le esplosioni grandi rendono di più: oltre le {soglia} caselle, ogni casella in più fa valere un {premio}% in più tutta l\'esplosione, non solo quella casella. Per questo a volte conviene aspettare il momento buono invece di usare la bomba appena arriva.',
@@ -709,6 +756,12 @@ export default {
     cellaOccupata: 'occupata',
     cellaMasso: 'masso',
     cellaGradino: 'gradino',
+    cellaAcqua: 'acqua',
+    cellaSabbia: 'sabbia',
+    cellaSpettatore: 'occupata, con uno spettatore',
+    pezzoSpettatore: 'con uno spettatore',
+    partenza: 'qui parte il carro',
+    arrivo: 'qui arriva il carro',
     gradinoPosato: 'un gradino costruito',
     gradiniPosati: '{quanti} gradini costruiti',
     istruzioni: 'Usa Tab per scegliere un pezzo, Invio per prenderlo, le frecce per muoverti sulla griglia e Invio per appoggiarlo. Esc annulla.',
@@ -761,8 +814,8 @@ export default {
   // tiene allineato al numero vero dei livelli della Torre tests/avviso-torre.test.js.
   avvisoOpera: {
     testi: {
-      torre: 'La Torre è aperta: altri cento livelli e una regola nuova, i massi.',
-      arena: 'L\'Arena è aperta: altri cento livelli e una regola nuova, i gradini.',
+      torre: 'La Torre è aperta: altri cento livelli e regole nuove: i massi, il crollo e il vento.',
+      arena: 'L\'Arena è aperta: altri cento livelli e regole nuove: i gradini, gli spettatori e la sabbia.',
     },
     nonOra: 'Non ora',
   },
