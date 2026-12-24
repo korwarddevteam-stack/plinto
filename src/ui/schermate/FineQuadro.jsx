@@ -109,6 +109,7 @@ export function SchermoFineQuadro({
   const tre = useGrafica3D();
   const successiva = operaSuccessiva(opera);
   const vinto = esito.completato;
+  const mancante = vinto ? null : esito.progressi.find((p) => !p.completo);
   const motivo = esito.motivo === 'mosse' ? t('quadri.persoMosse') : t('quadri.persoBloccato');
   // Il livello successivo si e' aperto lo stesso, per quante volte ci si e' provati.
   const sbloccaIlProssimo = !vinto && !ultimo && quadroSbloccato(quadro.numero + 1);
@@ -221,6 +222,9 @@ export function SchermoFineQuadro({
                 </div>
               );
             })}
+            {/* Il consiglio sta anche QUI: RIPROVA porta dritto alla griglia, e nella presentazione
+                non lo leggeva nessuno (PO-067). Uno solo, per il primo obiettivo che manca. */}
+            {mancante ? <p className="pl-fine__riga pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
           </div>
         )}
 

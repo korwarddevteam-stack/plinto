@@ -128,6 +128,11 @@
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: 9px; }
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 9px; }
 }
+/* Dove lo schermo e' alto lo spazio c'e': l'esempio cresce invece di lasciare vuoto sotto (PO-067). */
+@media (min-height: 800px) {
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: min(16px, 3.6vw); }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: min(14px, 3.2vw); }
+}
 /* Schermo basso: Plinto e targa piu' stretti, cosi' l'esempio si vede senza scorrere. */
 @media (max-height: 660px) {
   .pl-apertura__scena { margin: 10px 0 10px; }
@@ -138,6 +143,9 @@
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 6.5px; }
   .pl-tre .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 5.5px; }
   .pl-tre .pl-apertura__passi { gap: 6px; margin-bottom: 4px; }
+}
+/* Fino a 819 px (PO-067): con due o tre cose da sapere a 360x740 l'ultima finiva sotto GIOCA. */
+@media (max-height: 819px) {
   .pl-apertura .pl-foglio--targa { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
   /* I due pulsanti affiancati: una riga in meno sotto, e la spiegazione ci sta intera (PO-065). */
   .pl-apertura__azioni { grid-template-columns: 1.5fr 1fr; align-items: center; gap: 10px; padding-top: 8px; }
