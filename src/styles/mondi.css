@@ -150,3 +150,11 @@
                     color-mix(in srgb, var(--mondo) 7%, transparent)),
     var(--pl-ink-2);
 }
+/* Il titolo del primo atto toccava il pulsante «Condividi il tuo percorso». */
+.pl-mondo .pl-condividi + .pl-atto,
+.pl-mondo .pl-btn + .pl-atto { margin-top: 18px; }
+/* Sul cielo colorato il tondo del menu (e di «indietro») quasi spariva: un filo lo stacca. */
+.pl-mondo .pl-hud__menu {
+  background: var(--pl-surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mondo) 38%, transparent);
+}
