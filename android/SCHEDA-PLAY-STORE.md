@@ -7,9 +7,10 @@ Scheda principale dello Store. Nomi delle voci letti dalla console dell'11 sette
 Google li rinomina ogni tanto. L'AAB invece sta sotto **Testa e rilascia**, ed e' un'altra
 revisione: aggiornare testi e immagini NON richiede un rilascio nuovo.
 
-**Stato dei testi.** Riscritti il 24 dicembre 2026 per la 2.0.1 (PO-060): 300 livelli, la
-grafica 3D, l'Arena. Da approvare dal PO: sulla scheda ci sono ancora quelli della Torre, e la
-descrizione breve in linea dice «Cento livelli» (letta sulla pagina pubblica il 24 dicembre).
+**Stato dei testi.** Riscritti il 24 dicembre 2026 (PO-060): 300 livelli, la grafica 3D, l'Arena.
+Inviati a Google lo stesso giorno alle 18:27, ora italiana, con le immagini di `store/scheda-2.1/`,
+in italiano e nelle sette varianti inglesi. Il vecchio video e' stato tolto e le 18 immagini sono
+dichiarate come fatte con l'IA, per scelta del PO.
 
 ---
 
