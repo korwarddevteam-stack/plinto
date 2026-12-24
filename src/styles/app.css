@@ -1597,6 +1597,9 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* Senza `safe`, quando il passo non ci sta la cima sporge sopra e non ci si arriva nemmeno
+     scorrendo: a 320x700 spariva il titolo della guida (PO-061). */
+  justify-content: safe center;
 }
 .pl-intro__testata { display: grid; place-items: center; margin-bottom: 34px; }
 

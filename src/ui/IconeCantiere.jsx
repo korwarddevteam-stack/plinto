@@ -1,5 +1,5 @@
 /**
- * Le icone a colori dello stile Cantiere (PO-060): pieni, un contorno blu solo, come i simboli
+ * Le icone a colori dello stile Cantiere (PO-061): pieni, un contorno blu solo, come i simboli
  * sui blocchi. Prima attrezzi e menu avevano icone a filo, di un altro gioco accanto al 3D.
  * La grafica leggera tiene quelle a filo: sceglie chi disegna (Attrezzi.jsx, IconeMenu.jsx).
  */

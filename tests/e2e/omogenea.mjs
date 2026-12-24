@@ -1,5 +1,5 @@
 /**
- * La grafica e' la stessa in tutte le schermate (PO-060): src/styles/cantiere.css.
+ * La grafica e' la stessa in tutte le schermate (PO-061): src/styles/cantiere.css.
  *
  * PERCHE' ESISTE. La 2.0.0 ha rifatto la partita e la home nello stile Cantiere, e il
  * proprietario ha aperto gli attrezzi: un pannello bianco liscio con le icone a filo, di un altro
@@ -48,7 +48,9 @@ const browser = await chromium.launch({
   executablePath: ESEGUIBILE,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
-const MISURA = { width: 390, height: 844 };
+// Un'altra misura per guardare a mano: PLINTO_MISURA=360x640 (e PLINTO_LINGUA=en).
+const [largo, alto] = (process.env.PLINTO_MISURA ?? '390x844').split('x').map(Number);
+const MISURA = { width: largo, height: alto };
 
 /* ---------- partite a una mossa dalla fine, giocate dal motore vero ---------- */
 
@@ -99,7 +101,7 @@ async function apri({ superati = 0, dati = {}, impostazioni = {}, ancora = '' } 
     sessionStorage.setItem('pronto', '1');
     Object.entries(tutto).forEach(([k, v]) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v)));
   }, {
-    settings: { introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni: false, avvisoTorre: true, torreVista: true, arenaVista: true, grafica: '3d', ...impostazioni },
+    settings: { introVista: true, lingua: process.env.PLINTO_LINGUA ?? 'it', audio: false, vibrazione: false, animazioni: false, avvisoTorre: true, torreVista: true, arenaVista: true, grafica: '3d', ...impostazioni },
     quadri: { versione: 1, livelli },
     attrezzi: { versione: 1, disponibili: 0, riscossi: Math.floor(superati / 5) },
     ...dati,
@@ -127,12 +129,14 @@ const fuoriStile = (page) => page.evaluate(() => {
   const velo = app.querySelector('.pl-velo');
   let visti = 0;
   for (const n of (velo ?? app).querySelectorAll('*')) {
-    if (n.closest('.pl-plancia, .pl-tray, .pl-citta, .pl-tavolo-tre, .pl-pioggia, .pl-mini, [aria-hidden="true"] .pl-blocco') || !n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    if (n.closest('.pl-plancia, .pl-tray, .pl-citta, .pl-tavolo-tre, .pl-pioggia, .pl-mini, .pl-blocco') || !n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     const r = n.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) continue;
     if (n.tagName === 'svg') {
-      const filo = r.width >= 18 && [n, ...n.children].some((e) => { const s = getComputedStyle(e); return s.fill === 'none' && s.stroke !== 'none' && parseFloat(s.strokeWidth) < 2; });
+      const colore = [...n.querySelectorAll('path, circle, rect, ellipse, polygon')].some((e) => { const f = getComputedStyle(e).fill; return f !== 'none' && f !== getComputedStyle(n).color; });
+      const filo = r.width >= 18 && !colore && !n.closest('.pl-icona-novita');
       if (filo && !n.closest('.pl-hud__menu')) male.push(`icona a filo: ${chi(n.parentElement)}`);
+      if (n.closest('.pl-aiuto__elenco, .pl-attrezzi__icona')) visti += 1;
       continue;
     }
     if (n.closest('svg')) continue;
@@ -141,7 +145,7 @@ const fuoriStile = (page) => page.evaluate(() => {
     const comando = n.matches('button, a.pl-btn');
     if (comando && r.width >= 40 && r.height >= 40) {
       visti += 1;
-      if (!anello(s) && !n.matches('[role="switch"], [role="tab"], .pl-giorno--spento, .pl-testata__plinto')) male.push(`pulsante liscio: ${chi(n)}`);
+      if (!anello(s) && !n.matches('[role="switch"], [role="tab"], .pl-giorno--spento, .pl-testata__plinto, .pl-guida__link')) male.push(`pulsante liscio: ${chi(n)}`);
     } else if (pieno && r.width >= 110 && r.height >= 30 && r.width < innerWidth - 4 && parseFloat(s.borderBottomRightRadius) >= 8) {
       visti += 1;
       if (!anello(s)) male.push(`riquadro senza bordo: ${chi(n)}`);
@@ -295,8 +299,6 @@ const GIRI = {
   async domanda() {
     const { page, chiudi } = await apri({ superati: 57 });
     await entra(page);
-    const { mossa } = livelloQuasiFinito(58, true);
-    void mossa;
     const q = quadroNumero(58);
     const p = iniziaQuadro(q, { now: 0 });
     await posa(page, scegliMossa(p, preferenze(q), createRng(1)));

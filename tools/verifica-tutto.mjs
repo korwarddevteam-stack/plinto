@@ -66,6 +66,7 @@ const VERIFICHE = [
   // Le scene delle opere: un disegno dietro ai testi puo' renderli illeggibili, e nessun
   // controllo che legge i colori dal CSS lo vedrebbe. Questo misura i pixel.
   { nome: 'scene delle opere (crescono coi livelli, testi leggibili)', comando: 'npm', argomenti: ['run', 'e2e-scene'] },
+  { nome: 'grafica omogenea (ogni schermata nello stile Cantiere)', comando: 'npm', argomenti: ['run', 'e2e-omogenea'] },
   // Il gioco in 3D: il runner non ha una scheda grafica, quindi tutte le altre prove girano
   // sulla grafica leggera. Questa il 3D lo chiede, e controlla che combaci col dito.
   { nome: 'gioco in 3D (combacia col dito, si legge, torna leggero)', comando: 'npm', argomenti: ['run', 'e2e-tre'] },
