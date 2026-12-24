@@ -17,7 +17,7 @@ import { traduttore } from '../../src/i18n/index.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { deadPieces, handHasMove } from '../../src/core/engine.js';
 import { gradiniPosati } from '../../src/core/grid.js';
-import { tempiDelFilm, POSTI_PER_GRADINO } from '../../src/core/novita.js';
+import { haNovita, tempiDelFilm, POSTI_PER_GRADINO } from '../../src/core/novita.js';
 import { useAnnulla } from '../../src/state/useAnnulla.js';
 import { suonoEliminazione, suonoGrandeCombo, suonoBottone, sbloccaAudio } from '../../src/audio/suoni.js';
 import { vibraEliminazione } from '../../src/feel/vibrazione.js';
@@ -35,14 +35,14 @@ const fra = (n) => (n === 1 ? 'alla prossima mossa' : `fra ${n} mosse`);
 /** La riga sopra la griglia: a che punto e' la novita'. */
 function cartello(p) {
   const n = p.novita;
-  if (n.tipo === 'carro') return 'Unisci le due caselle arancioni con i blocchi';
-  if (n.tipo === 'crollo') return 'Chiudi qualcosa: tutti i blocchi cadono';
-  if (n.tipo === 'spettatori') {
+  if (haNovita(n, 'carro')) return 'Unisci le due caselle arancioni con i blocchi';
+  if (haNovita(n, 'crollo')) return 'Chiudi qualcosa: tutti i blocchi cadono';
+  if (haNovita(n, 'spettatori')) {
     const liberi = gradiniPosati(p.grid) * POSTI_PER_GRADINO - n.seduti;
     return liberi > 0 ? `Posti liberi: ${liberi}` : 'Nessun posto: costruisci un gradino';
   }
-  if (n.tipo === 'fiume') return `Il fiume sale ${fra(n.fra)}`;
-  if (n.tipo === 'vento') return `${n.verso > 0 ? '➜ Vento verso destra' : '⬅ Vento verso sinistra'} ${fra(n.fra)}`;
+  if (haNovita(n, 'fiume')) return `Il fiume sale ${fra(n.fra)}`;
+  if (haNovita(n, 'vento')) return `${n.verso > 0 ? '➜ Vento verso destra' : '⬅ Vento verso sinistra'} ${fra(n.fra)}`;
   return `Arriva la sabbia ${fra(n.fra)}`;
 }
 

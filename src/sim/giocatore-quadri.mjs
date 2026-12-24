@@ -28,12 +28,18 @@
  * vero, che non si liberera' mai (`buchiIsolati`). Un gruppo fatto solo di massi ha
  * nove caselle piene e `vicinanza` lo salta, come salta i gruppi gia' chiusi.
  * Lo controlla tests/giocatore-massi.test.js.
+ *
+ * LE NOVITA' DELLE OPERE (PO-058) INVECE SI', perche' cambiano la griglia DOPO la mossa: un crollo o
+ * un carro non si vedono contando le caselle. Per quei livelli `scegliMossa` passa da
+ * `scegliConNovita`, in fondo, che prova ogni mossa con la regola vera (`dopoLaMossa`). I livelli
+ * senza novita' restano giocati come sempre.
  */
 
 import {
   allPlacements, placeShape, findCompletedGroups, clearGroups, fillRatio, idx,
-  quadrantCells, QUADRANT_COUNT, gradiniPosati,
+  quadrantCells, QUADRANT_COUNT, gradiniPosati, detonaBombe, svuotaCelle, righeDaPosare, ACQUA,
 } from '../core/grid.js';
+import { dopoLaMossa, haNovita, rampa, vicine, ospiteDelPezzo } from '../core/novita.js';
 import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
 import { accoglienza } from './accoglienza.mjs';
 
@@ -227,6 +233,7 @@ function pianifica(grid, pezzi, pref, profondita, rng) {
 
 /** Sceglie la mossa per il Quadro dato. */
 export function scegliMossa(partita, pref, rng) {
+  if (partita.novita) return scegliConNovita(partita, pref, rng);
   const rami = ramiDiRadice(partita.grid, partita.hand, pref, partita.hand.filter(Boolean).length, rng);
   if (rami.length) {
     // Senza anteprima si prende la sequenza migliore e basta. Con l'anteprima le
@@ -253,4 +260,81 @@ export function scegliMossa(partita, pref, rng) {
     }
   }
   return null;
+}
+
+/** Quante caselle vuote mancano alla strada del carro. L'acqua costa cara: li' non si puo' posare. */
+export function mancaAllaStrada(grid, [da, a]) {
+  const costo = (i) => (grid[i] === ACQUA ? 6 : grid[i] ? 0 : 1);
+  const d = new Array(grid.length).fill(Infinity);
+  const inizio = idx(da, 0); d[inizio] = costo(inizio);
+  // Una coda per ogni distanza: le caselle sono 81 e i costi interi, non serve altro.
+  const code = []; (code[d[inizio]] ??= []).push(inizio);
+  for (let x = 0; x < code.length; x += 1) {
+    for (let k = 0; k < (code[x]?.length ?? 0); k += 1) {
+      const i = code[x][k];
+      if (d[i] !== x) continue;
+      for (const v of vicine(i)) {
+        const q = x + costo(v);
+        if (q < d[v]) { d[v] = q; (code[q] ??= []).push(v); }
+      }
+    }
+  }
+  return d[idx(a, GRID_SIZE - 1)];
+}
+
+/** La mossa provata con le regole vere del livello, novita' comprese. */
+function prova(s, pezzo, row, col, gradinata) {
+  const p = placeShape(s.grid, pezzo.shape, row, col, pezzo.color, pezzo.bombe);
+  const gruppi = findCompletedGroups(p.grid);
+  const posate = gradinata ? righeDaPosare(p.grid, gruppi) : [];
+  const via = gruppi.length
+    ? svuotaCelle(p.grid, detonaBombe(p.grid, gruppi.flatMap((g) => g.cells)).tutte, posate).grid : p.grid;
+  const k = haNovita(s.novita, 'spettatori') ? ospiteDelPezzo(pezzo) : -1;
+  const x = dopoLaMossa(s.novita, {
+    posata: p.grid, svuotata: via, gruppi, posate, gradinata, ospite: k < 0 ? -1 : p.cells[k], mosse: s.mosse + 1,
+  });
+  return { grid: x.grid, novita: x.novita, gruppi: x.gruppi.length ? [...gruppi, ...x.gruppi] : gruppi, mosse: s.mosse + 1 };
+}
+
+/** Quanto vale il passo avanti fatto verso la novita' del livello. */
+function versoLaNovita(prima, dopo) {
+  const n = dopo.novita; const p = prima.novita; let x = 0;
+  if (haNovita(n, 'carro')) x += (n.carri - p.carri) * 2500 - mancaAllaStrada(dopo.grid, rampa(n)) * 90;
+  if (haNovita(n, 'crollo')) x += (n.crolli - p.crolli) * 900;
+  if (haNovita(n, 'spettatori')) {
+    x += (n.seduti - p.seduti) * 220 + n.ospiti.length * 25;
+    if (p.ospiti.length > n.ospiti.length && !gradiniPosati(dopo.grid)) x -= 150;
+  }
+  if (haNovita(n, 'fiume')) x -= n.livello * n.livello * 60;
+  return x;
+}
+
+const AMPIEZZA_NOVITA = 5;
+/** Il giocatore artificiale nei livelli con una novita': due pezzi avanti, le regole vere. */
+function scegliConNovita(partita, pref, rng) {
+  const gradinata = partita.gradinata === true;
+  const cerca = (s, mano, dopo, resta) => {
+    if (!mano.some(Boolean)) { if (!dopo) return { v: 0 }; mano = dopo; dopo = null; }
+    const tutte = [];
+    mano.forEach((pezzo, handIndex) => {
+      if (!pezzo) return;
+      for (const [row, col] of allPlacements(s.grid, pezzo.shape)) {
+        const d = prova(s, pezzo, row, col, gradinata);
+        tutte.push({ handIndex, row, col, d, v: valuta(d.grid, d.gruppi, pref, rng.float() * 45) + versoLaNovita(s, d) });
+      }
+    });
+    if (!tutte.length) return { v: -3000 };
+    tutte.sort((a, b) => b.v - a.v);
+    if (resta === 1) return { v: tutte[0].v, m: tutte[0] };
+    let meglio = { v: -Infinity };
+    for (const m of tutte.slice(0, AMPIEZZA_NOVITA)) {
+      const altra = mano.slice(); altra[m.handIndex] = null;
+      const v = m.v + 0.85 * cerca(m.d, altra, dopo, resta - 1).v;
+      if (v > meglio.v) meglio = { v, m };
+    }
+    return meglio;
+  };
+  const inizio = { grid: partita.grid, novita: partita.novita, mosse: partita.stats.moves };
+  const { m } = cerca(inizio, partita.hand, partita.manoSuccessiva, 2);
+  return m ? { handIndex: m.handIndex, row: m.row, col: m.col } : null;
 }

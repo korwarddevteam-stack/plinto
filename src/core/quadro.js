@@ -23,9 +23,9 @@
  */
 
 import { createGame, placePiece } from './engine.js';
-import { gridFromString, gradiniPosati } from './grid.js';
+import { gridFromString, gradiniPosati, rowOf, colOf } from './grid.js';
 import { seedFromString } from './rng.js';
-import { MODALITA } from '../config/rules.js';
+import { MODALITA, COLOR_COUNT } from '../config/rules.js';
 
 /**
  * I Quadri si giocano VEDENDO la terna successiva.
@@ -70,6 +70,10 @@ export const OBIETTIVI = {
   sopravvivi: { progresso: (s) => s.stats.moves },
   // L'Arena: quanto e' alta la gradinata, letto dalla griglia.
   gradini:    { progresso: (s) => gradiniPosati(s.grid) },
+  // Le novita' delle opere (PO-058).
+  carri:      { progresso: (s) => s.novita?.carri ?? 0 },
+  crolli:     { progresso: (s) => s.novita?.crolli ?? 0 },
+  spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },
 };
 
 /** Nel livello la riga in fondo diventa un gradino? Solo se lo chiede l'obiettivo. */
@@ -83,6 +87,16 @@ export function semeDelQuadro(numero) {
 }
 
 /**
+ * I blocchi gia' sulla griglia all'inizio, a colori misti: due caselle vicine lo stesso colore,
+ * poi si cambia. Con un colore solo sembravano un muro, e regalavano la Tinta a ogni gruppo.
+ * Dipende solo dalla casella: lo stesso livello parte uguale per tutti.
+ */
+function coloriMisti(grid) {
+  return grid.map((v, i) => (v >= 1 && v <= COLOR_COUNT
+    ? 1 + ((rowOf(i) * 2 + Math.floor(colOf(i) / 2) * 5) % COLOR_COUNT) : v));
+}
+
+/**
  * Avvia la partita di un Quadro.
  * @param {object} quadro definizione presa da src/config/quadri.js
  * @param {object} [opzioni] `now` per rendere deterministica anche la durata,
@@ -93,7 +107,7 @@ export function semeDelQuadro(numero) {
 export function iniziaQuadro(quadro, opzioni = {}) {
   return createGame({
     seed: semeDelQuadro(quadro.numero),
-    grigliaIniziale: quadro.griglia ? gridFromString(quadro.griglia, 3) : undefined,
+    grigliaIniziale: quadro.griglia ? coloriMisti(gridFromString(quadro.griglia, 3)) : undefined,
     now: opzioni.now,
     gradinata: haGradinata(quadro),
     novita: quadro.novita,

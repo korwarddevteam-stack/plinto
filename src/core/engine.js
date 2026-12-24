@@ -33,7 +33,7 @@ import { conMossa, distribuzioniVuote, normalizzaDistribuzioni } from './distrib
 import { getShape } from './shapes.js';
 import { scoreMove, moveTier } from './scoring.js';
 import { randomSeed, seedFromString } from './rng.js';
-import { creaNovita, dopoLaMossa, ospiteDelPezzo } from './novita.js';
+import { creaNovita, dopoLaMossa, ospiteDelPezzo, haNovita, conAcqua } from './novita.js';
 
 /**
  * Versione dello schema di stato: incrementarla se cambia la forma dei salvataggi.
@@ -116,7 +116,9 @@ export function createGame(options = {}) {
         ? options.seed >>> 0
         : randomSeed();
 
-  const grid = options.grigliaIniziale ? Uint8Array.from(options.grigliaIniziale) : createGrid();
+  const novita = creaNovita(options.novita);
+  const vuota = options.grigliaIniziale ? Uint8Array.from(options.grigliaIniziale) : createGrid();
+  const grid = novita?.livello ? conAcqua(vuota, novita.livello).grid : vuota;
   const modalita = options.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE;
   const dealt = generateHand(grid, seed, []);
 
@@ -132,7 +134,7 @@ export function createGame(options = {}) {
     version: STATE_VERSION,
     modalita,
     gradinata: options.gradinata === true,
-    novita: creaNovita(options.novita),
+    novita,
     seedLabel: typeof options.seed === 'string' ? options.seed : null,
     seed,
     rngState: successiva ? successiva.rngState : dealt.rngState,
@@ -284,8 +286,8 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
   const cleared = groups.length > 0
     ? svuotaCelle(placed.grid, detonazione.tutte, posate)
     : { grid: placed.grid, clearedCells: [] };
-  // La novita' dell'opera, se il livello ne ha una (prototipo PO-058): agisce dopo.
-  const ospite = state.novita?.tipo === 'spettatori' ? ospiteDelPezzo(piece) : -1;
+  // La novita' dell'opera, se il livello ne ha una (PO-058): agisce dopo.
+  const ospite = haNovita(state.novita, 'spettatori') ? ospiteDelPezzo(piece) : -1;
   const extra = state.novita ? dopoLaMossa(state.novita, {
     posata: placed.grid, svuotata: cleared.grid, gruppi: groups, posate, gradinata: state.gradinata,
     ospite: ospite >= 0 ? placed.cells[ospite] : -1, mosse: state.stats.moves + 1,
@@ -305,6 +307,8 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
     // i colori non esistono piu'.
     grid: placed.grid,
   });
+
+  const punti = scored.points + (extra?.punti ?? 0);
 
   // 5. Mano: si rigenera solo quando tutti i pezzi sono stati usati.
   const hand = state.hand.slice();
@@ -340,7 +344,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
     clearedQuadrants:
       state.stats.clearedQuadrants + tutti.filter((g) => g.type === 'quadrant').length,
     clearedCells: state.stats.clearedCells + cleared.clearedCells.length + (extra?.tolte.length ?? 0),
-    bestMovePoints: Math.max(state.stats.bestMovePoints, scored.points),
+    bestMovePoints: Math.max(state.stats.bestMovePoints, punti),
     bestChain: Math.max(state.stats.bestChain, scored.chainAfter),
     bestIntreccio: Math.max(state.stats.bestIntreccio, groups.length),
     intrecci: state.stats.intrecci + (groups.length > 1 ? 1 : 0),
@@ -364,7 +368,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
     rngState,
     shapeHistory,
     novita: extra?.novita ?? null,
-    score: state.score + scored.points + (extra?.punti ?? 0),
+    score: state.score + punti,
     chain: scored.chainAfter,
     chainDigiuno: scored.chainFastAfter,
     status: alive ? 'playing' : 'over',
@@ -385,7 +389,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
       dopoEliminazione: cleared.grid,
       celleEsplose: detonazione.esplose,
       bombeDetonate: detonazione.bombe,
-      points: scored.points,
+      points: punti,
       breakdown: scored.breakdown,
       chainBefore: scored.chainUsed,
       chainAfter: scored.chainAfter,
@@ -477,7 +481,10 @@ export function scavaCella(state, index) {
   if (eFisso(state.grid[index])) return null;
   const grid = Uint8Array.from(state.grid);
   grid[index] = 0;
-  return { ...state, grid };
+  // Con il blocco se ne va anche il suo spettatore: non si e' seduto, e non deve sedersi dopo.
+  const novita = state.novita?.ospiti.includes(index)
+    ? { ...state.novita, ospiti: state.novita.ospiti.filter((i) => i !== index) } : state.novita;
+  return { ...state, grid, novita };
 }
 
 /**
@@ -650,7 +657,7 @@ export function deserializeGame(raw) {
       // l'unica lettura possibile, ed e' anche quella giusta.
       modalita: raw.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE,
       gradinata: raw.gradinata === true,
-      novita: raw.novita && typeof raw.novita === 'object' ? raw.novita : null,
+      novita: Array.isArray(raw.novita?.tipi) ? raw.novita : null,
       manoSuccessiva: Array.isArray(raw.manoSuccessiva) && raw.manoSuccessiva.length === HAND_SIZE
         ? raw.manoSuccessiva.map(ricostruisci)
         : null,

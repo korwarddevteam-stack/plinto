@@ -7,7 +7,7 @@ import { PROPOSTE } from './livelli.js';
 import { iniziaQuadro, statoQuadro, haGradinata } from '../../src/core/quadro.js';
 import { placePiece } from '../../src/core/engine.js';
 import { allPlacements, placeShape, findCompletedGroups, svuotaCelle, righeDaPosare, idx, eFisso, gradiniPosati } from '../../src/core/grid.js';
-import { dopoLaMossa, rampa, vicine, ospiteDelPezzo } from '../../src/core/novita.js';
+import { haNovita, dopoLaMossa, rampa, vicine, ospiteDelPezzo } from '../../src/core/novita.js';
 import { preferenze, valuta } from '../../src/sim/giocatore-quadri.mjs';
 import { createRng } from '../../src/core/rng.js';
 
@@ -29,7 +29,7 @@ function prova(s, pezzo, row, col, grad) {
   const gruppi = findCompletedGroups(p.grid);
   const posate = grad ? righeDaPosare(p.grid, gruppi) : [];
   const via = svuotaCelle(p.grid, gruppi.flatMap((g) => g.cells), posate);
-  const k = s.novita.tipo === 'spettatori' ? ospiteDelPezzo(pezzo) : -1;
+  const k = haNovita(s.novita, 'spettatori') ? ospiteDelPezzo(pezzo) : -1;
   const x = dopoLaMossa(s.novita, { posata: p.grid, svuotata: via.grid, gruppi, posate, gradinata: grad, ospite: k < 0 ? -1 : p.cells[k], mosse: s.mosse + 1 });
   return { grid: x.grid, novita: x.novita, gruppi: [...gruppi, ...x.gruppi], mosse: s.mosse + 1 };
 }
@@ -39,9 +39,9 @@ export function scegli(partita, quadro, pref, rng) {
   const valore = (prima, d) => {
     let x = valuta(d.grid, d.gruppi, pref, rng.float() * 45);
     const n = d.novita;
-    if (n.tipo === 'carro') x += (n.carri - prima.novita.carri) * 2500 - manca(d.grid, rampa(n)) * 90;
-    if (n.tipo === 'crollo') x += (n.crolli - prima.novita.crolli) * 900;
-    if (n.tipo === 'spettatori') x += (n.seduti - prima.novita.seduti) * 220 + n.ospiti.length * 25 - (prima.novita.ospiti.length > n.ospiti.length && !gradiniPosati(d.grid) ? 150 : 0);
+    if (haNovita(n, 'carro')) x += (n.carri - prima.novita.carri) * 2500 - manca(d.grid, rampa(n)) * 90;
+    if (haNovita(n, 'crollo')) x += (n.crolli - prima.novita.crolli) * 900;
+    if (haNovita(n, 'spettatori')) x += (n.seduti - prima.novita.seduti) * 220 + n.ospiti.length * 25 - (prima.novita.ospiti.length > n.ospiti.length && !gradiniPosati(d.grid) ? 150 : 0);
     return x;
   };
   const cerca = (s, mano, resta) => {

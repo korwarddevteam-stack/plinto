@@ -1,7 +1,9 @@
 /**
- * Le novita' delle opere (PO-058): una regola in piu' per ogni opera, applicata DOPO la mossa di
- * sempre. PROTOTIPO: nessun livello pubblicato la usa, e senza `quadro.novita` il motore non
- * passa mai di qui.
+ * Le novita' delle opere (PO-058): due regole in piu' per ogni opera, applicate DOPO la mossa di
+ * sempre. Le accende il livello (`quadro.novita`): senza, il motore non passa mai di qui.
+ *
+ * In uno stesso livello ne possono stare due insieme (`tipi`). L'ordine e' fisso, e a schermo si
+ * vede cosi': carro, crollo, imprevisto (fiume, vento o sabbia), spettatori.
  *
  * Funzioni pure: (novita', che cosa e' successo) -> novita' dopo, griglia dopo, e il FILM, cioe' i
  * passi in ordine, perche' un crollo si capisce solo vedendolo un passo alla volta. Niente
@@ -10,7 +12,7 @@
  *   carro       Ponte. Blocchi che si toccano da una rampa all'altra: passa il carro e la strada sparisce.
  *   crollo      Torre. Dopo ogni eliminazione i blocchi cadono in fondo, e cadendo ne chiudono altri.
  *   spettatori  Arena. Su certi blocchi c'e' uno spettatore: eliminandoli si siede, se c'e' un gradino.
- *   fiume       Ponte. L'acqua sale di una riga ogni tanto; ogni eliminazione la fa scendere.
+ *   fiume       Ponte. L'acqua sale di una riga ogni tanto; scende se chiudi qualcosa o passa il carro.
  *   vento       Torre. Ogni tanto tutti i blocchi si spostano di una casella.
  *   sabbia      Arena. Ogni tanto la sabbia riempie due caselle vuote.
  */
@@ -25,7 +27,10 @@ export const POSTI_PER_GRADINO = N;
 const PUNTI_CARRO = 60;
 const PUNTI_SPETTATORE = 10;
 
-/** Lo stato di partenza. `definizione` e' `quadro.novita`. */
+/** Il livello ha questa novita'? */
+export const haNovita = (n, tipo) => n?.tipi.includes(tipo) ?? false;
+
+/** Lo stato di partenza. `definizione` e' `quadro.novita`: `{ tipi, rampe?, ogni?, livello?, ospiti? }`. */
 export function creaNovita(definizione) {
   if (!definizione) return null;
   return {
@@ -39,10 +44,23 @@ export function rampa(novita) {
   return novita.rampe[novita.carri % novita.rampe.length];
 }
 
+/** La griglia con l'acqua fino a `livello` righe dal fondo: riempie il vuoto, e sopra si ritira. */
+export function conAcqua(grid, livello) {
+  const next = grid.slice(); const nate = [];
+  for (let i = 0; i < next.length; i += 1) {
+    const sotto = rowOf(i) >= N - livello;
+    if (next[i] === ACQUA && !sotto) next[i] = 0;
+    else if (next[i] === 0 && sotto) { next[i] = ACQUA; nate.push(i); }
+  }
+  return { grid: next, nate };
+}
+
 /** La strada piu' corta di blocchi fra le due rampe, dalla prima all'ultima casella, o null. */
 export function strada(grid, [da, a]) {
   const partenza = idx(da, 0); const arrivo = idx(a, N - 1);
-  if (!grid[partenza] || !grid[arrivo]) return null;
+  // Sull'acqua il carro non passa.
+  const pieno = (i) => grid[i] !== 0 && grid[i] !== ACQUA;
+  if (!pieno(partenza) || !pieno(arrivo)) return null;
   const prima = new Map([[partenza, -1]]);
   const coda = [partenza];
   for (let k = 0; k < coda.length; k += 1) {
@@ -52,7 +70,7 @@ export function strada(grid, [da, a]) {
       for (let x = i; x !== -1; x = prima.get(x)) via.push(x);
       return via.reverse();
     }
-    for (const v of vicine(i)) if (grid[v] && !prima.has(v)) { prima.set(v, i); coda.push(v); }
+    for (const v of vicine(i)) if (pieno(v) && !prima.has(v)) { prima.set(v, i); coda.push(v); }
   }
   return null;
 }
@@ -135,7 +153,19 @@ export function dopoLaMossa(n, m) {
     return true;
   };
 
-  if (n.tipo === 'carro') {
+  /** Tutto cade, e finche' cadendo si chiude qualcosa si ricomincia. */
+  const crolla = (da) => {
+    for (let volta = da; volta < 12; volta += 1) {
+      const c = cadi(grid);
+      if (!c.cadute.length) break;
+      grid = c.grid;
+      film.push({ tipo: 'cade', grid, cadute: c.cadute });
+      if (!chiudi(volta)) break;
+      nuova.crolli += 1;
+    }
+  };
+
+  if (haNovita(n, 'carro')) {
     const via = strada(m.posata, rampa(n));
     if (via) {
       nuova.carri += 1; punti += PUNTI_CARRO;
@@ -149,61 +179,50 @@ export function dopoLaMossa(n, m) {
     }
   }
 
-  if (n.tipo === 'crollo' && m.gruppi.length) {
-    for (let volta = 1; volta < 12; volta += 1) {
-      const c = cadi(grid);
-      if (!c.cadute.length) break;
-      grid = c.grid;
-      film.push({ tipo: 'cade', grid, cadute: c.cadute });
-      if (!chiudi(volta)) break;
-      nuova.crolli += 1;
-    }
-  }
-
-  if (n.tipo === 'spettatori') {
-    const ospiti = new Set(n.ospiti);
-    if (m.ospite >= 0) ospiti.add(m.ospite);
-    const inPietra = new Set(m.posate.flatMap((r) => Array.from({ length: N }, (_, c) => idx(r, c))));
-    const liberi = gradiniPosati(grid) * POSTI_PER_GRADINO - n.seduti;
-    const via = [...ospiti].filter((i) => inPietra.has(i) || !grid[i]);
-    via.forEach((i) => ospiti.delete(i));
-    const siedono = via.slice(0, Math.max(0, liberi));
-    nuova.ospiti = [...ospiti]; nuova.seduti = n.seduti + siedono.length;
-    punti += siedono.length * PUNTI_SPETTATORE;
-    if (via.length) film.push({ tipo: 'siedono', grid, siedono, persi: via.slice(siedono.length), da: n.seduti });
-  }
+  if (haNovita(n, 'crollo') && m.gruppi.length) crolla(1);
 
   if (n.ogni) {
     nuova.fra = n.fra - 1;
     const ora = nuova.fra <= 0;
     if (ora) nuova.fra = n.ogni;
-    if (n.tipo === 'fiume') {
-      nuova.livello = Math.max(0, Math.min(N - 1, n.livello - (m.gruppi.length ? 1 : 0) + (ora ? 1 : 0)));
-      const next = grid.slice(); const nate = [];
-      for (let i = 0; i < next.length; i += 1) {
-        const sotto = rowOf(i) >= N - nuova.livello;
-        if (next[i] === ACQUA && !sotto) next[i] = 0;
-        else if (next[i] === 0 && sotto) { next[i] = ACQUA; nate.push(i); }
-      }
-      if (nuova.livello !== n.livello) film.push({ tipo: 'acqua', grid: next, nate });
-      grid = next;
+    if (haNovita(n, 'fiume')) {
+      const scende = m.gruppi.length > 0 || nuova.carri > n.carri;
+      nuova.livello = Math.max(0, Math.min(N - 1, n.livello - (scende ? 1 : 0) + (ora ? 1 : 0)));
+      const a = conAcqua(grid, nuova.livello);
+      if (nuova.livello !== n.livello) film.push({ tipo: 'acqua', grid: a.grid, nate: a.nate });
+      grid = a.grid;
     }
-    if (n.tipo === 'vento' && ora) {
+    if (haNovita(n, 'vento') && ora) {
       const v = soffia(grid, n.verso);
       nuova.verso = -n.verso;
       if (v.cadute.length) {
         grid = v.grid;
         film.push({ tipo: 'vento', grid, cadute: v.cadute, verso: n.verso });
-        chiudi(1);
+        if (chiudi(1) && haNovita(n, 'crollo')) crolla(2);
       }
     }
-    if (n.tipo === 'sabbia' && ora) {
+    if (haNovita(n, 'sabbia') && ora) {
       const vuote = []; grid.forEach((v, i) => { if (!v) vuote.push(i); });
       const nate = [];
       for (let k = 0; k < 2 && vuote.length > 12; k += 1) nate.push(...vuote.splice(Math.floor(caso(m.mosse * 3 + k) * vuote.length), 1));
       grid = grid.slice(); for (const i of nate) grid[i] = SABBIA;
       if (nate.length) { film.push({ tipo: 'sabbia', grid, nate }); chiudi(1); }
     }
+  }
+
+  // Per ultimi: si siedono quando la gradinata e' quella definitiva di questa mossa.
+  if (haNovita(n, 'spettatori')) {
+    const ospiti = new Set(n.ospiti);
+    if (m.ospite >= 0) ospiti.add(m.ospite);
+    // Chi stava su un blocco sparito: la casella puo' essersi gia' riempita di sabbia, o essere pietra.
+    const spariti = new Set([...film.flatMap((p) => p.nate && p.tipo === 'chiude' ? p.nate : []), ...tolte,
+      ...m.posate.flatMap((r) => Array.from({ length: N }, (_, c) => idx(r, c)))]);
+    const via = [...ospiti].filter((i) => spariti.has(i) || !m.svuotata[i] || !grid[i]);
+    via.forEach((i) => ospiti.delete(i));
+    const siedono = via.slice(0, Math.max(0, gradiniPosati(grid) * POSTI_PER_GRADINO - n.seduti));
+    nuova.ospiti = [...ospiti]; nuova.seduti = n.seduti + siedono.length;
+    punti += siedono.length * PUNTI_SPETTATORE;
+    if (via.length) film.push({ tipo: 'siedono', grid, siedono, persi: via.slice(siedono.length), da: n.seduti });
   }
   return { novita: nuova, grid, film, gruppi, tolte, punti };
 }

@@ -7,7 +7,7 @@ import { Tavolo } from './Tre.jsx';
 import { useGrafica3D } from './tre/supporto.js';
 import { Testata } from './Testata.jsx';
 import { operaDelQuadro } from '../config/quadri.js';
-import { strada, rampa } from '../core/novita.js';
+import { haNovita, strada, rampa } from '../core/novita.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
 import { useTastiera } from './useTastiera.js';
 import { Annunci, frasePerMossa } from './Annunci.jsx';
@@ -492,7 +492,7 @@ export function SchermoGioco({
         }));
       }
       // Prototipo PO-058: con questa mossa la strada e' finita e il carro passa.
-      const via = partita.novita?.tipo === 'carro' ? strada(dopo, rampa(partita.novita)) : null;
+      const via = haNovita(partita.novita, 'carro') ? strada(dopo, rampa(partita.novita)) : null;
       if (via) incandidate = new Set([...(incandidate ?? []), ...via]);
     }
     return { celle: new Set(celle), colore: pezzo.color, valida, incandidate, inPietra };

@@ -16,7 +16,7 @@ import {
   HalfFloatType,
 } from 'three';
 import { coloreDi, eBomba, eMasso, eGradino, ACQUA, SABBIA } from '../../core/grid.js';
-import { tempiDelFilm, ospiteDelPezzo, rampa } from '../../core/novita.js';
+import { haNovita, tempiDelFilm, ospiteDelPezzo, rampa } from '../../core/novita.js';
 import { ritardoOnda } from '../../feel/onda.js';
 import { cubo, lastra, cornice, fisso, opaco, posa, aggiornato } from './materia.js';
 
@@ -232,13 +232,13 @@ export function creaTavolo(ambiente, citta) {
 
   function arreda() {
     const arr = (p) => (p ? `${p.x.toFixed(0)},${p.y.toFixed(0)},${p.w.toFixed(0)},${p.h.toFixed(0)}` : '-');
-    const firma = `${arr(geo.g)}|${geo.posti.map(arr)}|${arr(geo.testata)}|${arr(geo.plinto)}|${arr(geo.coda)}|${st.novita?.tipo}|${st.novita?.rampe ? [rampa({ ...st.novita, carri: carriVisti })] : ''}`;
+    const firma = `${arr(geo.g)}|${geo.posti.map(arr)}|${arr(geo.testata)}|${arr(geo.plinto)}|${arr(geo.coda)}|${st.novita?.tipi}|${st.novita?.rampe ? [rampa({ ...st.novita, carri: carriVisti })] : ''}`;
     if (firma === firmaGeo) return;
     firmaGeo = firma;
     mobili.children.forEach((m) => m.geometry.dispose());
     mobili.clear();
     const { g, cella } = geo;
-    const fiume = st.novita?.tipo === 'carro' || st.novita?.tipo === 'fiume' ? FIUME : null;
+    const fiume = haNovita(st.novita, 'carro') || haNovita(st.novita, 'fiume') ? FIUME : null;
     const ora = st.novita?.rampe ? rampa({ ...st.novita, carri: carriVisti }) : null;
     const piano = -cella * ALTO / 2;
     mat.fondo.color.set(fiume?.fondo ?? S.fondo); mat.bordo.color.set(S.bordo); mat.posto.color.set(S.posto); mat.testata.color.set(S.testata); mat.nicchia.color.set(S.nicchia); mat.carro.color.set(S.carro);
@@ -424,7 +424,7 @@ export function creaTavolo(ambiente, citta) {
         for (const l of [-1, 1]) parte(l * 0.14, 0.26, 0.05, 0.12, 0.08, 0.15, NERO);
         parte(0, 0.24, 0.23, 0.22, 0.06, 0.08, c2.set('#8e2b22'));
       };
-      const conOspiti = st.novita?.tipo === 'spettatori';
+      const conOspiti = haNovita(st.novita, 'spettatori');
       const sede = (n) => (8 - Math.floor(n / 9)) * 9 + (n % 9);
       const metteBlocco = (x, y, z, s, sy, k, o = {}) => {
         if (b >= TANTI) return;
@@ -526,7 +526,7 @@ export function creaTavolo(ambiente, citta) {
         });
       }
       /* Il carro: aspetta alla rampa, e quando la strada c'e' la percorre tutta. */
-      carro.visible = bandiera.visible = st.novita?.tipo === 'carro';
+      carro.visible = bandiera.visible = haNovita(st.novita, 'carro');
       if (carro.visible) {
         const [da, a] = rampa({ ...st.novita, carri: carriVisti });
         const s = cella * 0.95; let [x, z] = centro(da * 9); x -= cella * 0.62; let su = h * 0.45; let giro = 0; let grande = 0.8;
