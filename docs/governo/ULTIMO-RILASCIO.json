@@ -1,19 +1,19 @@
 {
-  "versione": "2.1.2",
+  "versione": "2.1.3",
   "data": "2026-12-24",
-  "commit_su_main": "fca4b37",
-  "bundle_servito": "assets/index-BnDvFFdO.js",
+  "commit_su_main": "17a65cb",
+  "bundle_servito": "assets/index-yT4Pghya.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.1.2",
+    "versionName_nel_repo": "2.1.3",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-24T19:54Z",
+  "verificato_il": "2026-12-24T20:46Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 617d2131",
-    "https://plinto-ccl.pages.dev/ aperto col browser: 2.1.2, partita in 3D anche senza rete; una partita vecchia gia' riscritta dalla 2.1.0, ai livelli 24 e 58, ricomincia da capo",
-    "Gate: tutti i controlli verdi su aceecd5, 300 livelli compresi (e2e-po008 rosso una volta per attesa scaduta sotto carico, verde rifatto da solo)",
-    "CI del merge: run 51656615896, in corso al momento della scrittura"
+    "Cloudflare Pages: deployment 41485841",
+    "https://plinto-ccl.pages.dev/ aperto col browser: 2.1.3, livello 58 in 3D anche senza rete",
+    "Gate: tutti i controlli verdi su 33831b7, 300 livelli compresi (prima, e2e-quadri rosso su 8fa1006: difetto vero, corretto)",
+    "CI del merge: run 51664494012, in corso al momento della scrittura"
   ],
-  "prossima_versione": "si decide al rilascio: 2.1.3 per sole correzioni, 2.2.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
+  "prossima_versione": "si decide al rilascio: 2.1.4 per sole correzioni, 2.2.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
 }
