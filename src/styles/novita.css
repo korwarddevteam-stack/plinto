@@ -64,3 +64,78 @@
 @media (prefers-reduced-motion: reduce) {
   .pl-blocco--acqua, .pl-blocco--caduto, .pl-colpo-novita { animation: none; }
 }
+
+/* La presentazione del livello: un passo per ogni cosa da sapere, figura piu' una frase sola. */
+.pl-apertura__passi { display: grid; gap: 10px; margin: 0 0 14px; }
+.pl-apertura__passo { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: var(--pl-radius-md); background: var(--pl-cella-vuota); }
+.pl-apertura__passo .pl-apertura__spiega { flex: 1; min-width: 0; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--pl-text); }
+.pl-apertura__passo .pl-mini { --mini: 11px; flex: none; }
+.pl-apertura__passo .pl-esempio { --lato: 13px; }
+.pl-apertura__passi--uno .pl-apertura__passo { flex-direction: column; gap: 14px; padding: 14px; }
+.pl-apertura__passi--uno .pl-apertura__spiega { flex: none; font-size: 18px; text-align: center; text-wrap: balance; }
+.pl-apertura__passi--uno .pl-mini { --mini: 16px; }
+.pl-apertura__passi--uno .pl-esempio { --lato: min(28px, 7.6vw); }
+.pl-apertura .pl-apertura__mosse { font-size: 16px; font-weight: 700; color: var(--pl-text); }
+.pl-tre .pl-apertura__passo { background: #fff; color: var(--carta-testo); box-shadow: var(--foglio-piccolo); border-radius: 16px; }
+.pl-tre .pl-apertura__passo .pl-apertura__spiega { color: var(--carta-testo); }
+
+.pl-esempio { --passo: calc(var(--lato, 13px) + 1px); flex: none; padding: 5px; border-radius: 10px; background: var(--pl-ink-2); border: 1px solid var(--pl-line); }
+.pl-esempio__griglia { position: relative; display: grid; grid-template-columns: repeat(9, var(--lato)); grid-auto-rows: var(--lato); gap: 1px; }
+.pl-esempio__casella { position: relative; border-radius: 12%; background: var(--pl-cella-vuota); }
+.pl-esempio__casella--segno { box-shadow: inset 0 0 0 1.5px var(--pl-brand); }
+.pl-esempio .pl-esempio__griglia .pl-esempio__casella--capo { background: #ffb84d; }
+.pl-esempio .pl-blocco { position: absolute; inset: 0; border-radius: 18%; }
+.pl-esempio .pl-blocco--gradino { border-radius: 6%; }
+.pl-esempio__arriva { animation: pl-esempio-arriva 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; z-index: 2; }
+@keyframes pl-esempio-arriva { from { transform: translateY(260%) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
+.pl-esempio__via { animation: pl-esempio-via 0.42s ease-in both; }
+@keyframes pl-esempio-via { 30% { filter: brightness(1.7); transform: scale(1.08); opacity: 1; } to { transform: scale(0.2); opacity: 0; } }
+.pl-esempio__segno { position: absolute; z-index: 3; width: var(--lato); height: var(--lato); transform: scale(1.35); }
+.pl-esempio__segno--meta { z-index: 2; }
+.pl-esempio__segno--carro { transition: left 0.15s linear, top 0.15s linear; }
+.pl-esempio__segno--persona { transition: left 0.5s ease-in-out, top 0.5s cubic-bezier(0.5, -0.4, 0.7, 1); }
+.pl-esempio__soffio { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; font-size: calc(var(--lato) * 3.4); line-height: 1; color: #fff; -webkit-text-stroke: calc(var(--lato) * 0.3) #123a86; paint-order: stroke fill; animation: pl-esempio-soffio 1.2s ease-out both; }
+.pl-esempio__soffio--sinistra { --verso: -1; }
+@keyframes pl-esempio-soffio {
+  from { transform: translateX(calc(var(--verso, 1) * -30%)) scaleX(var(--verso, 1)); opacity: 0; }
+  40%, 75% { transform: scaleX(var(--verso, 1)); opacity: 1; }
+  to { transform: translateX(calc(var(--verso, 1) * 25%)) scaleX(var(--verso, 1)); opacity: 0; }
+}
+.pl-esempio--fermo * { animation: none !important; transition: none !important; }
+.pl-esempio--fermo .pl-esempio__soffio { opacity: 0.95; }
+.pl-tre .pl-esempio { border: 4px solid #f59a1b; border-radius: 13px; background: #a9c0ee; box-shadow: 0 0 0 2px var(--contorno), 0 4px 0 2px rgba(9, 34, 84, 0.28); }
+.pl-tre .pl-esempio__casella { background: #dbe6fb; }
+/* Telefono stretto: la figura cede il posto alla frase, che altrimenti andava a capo a ogni parola. */
+@media (max-width: 380px) {
+  .pl-apertura { padding-inline: 12px; }
+  .pl-apertura__passo { gap: 10px; padding: 8px 10px 8px 8px; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-apertura__spiega { font-size: 15px; line-height: 1.3; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: 9px; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 9px; }
+}
+/* Schermo basso: Plinto e targa piu' stretti, cosi' l'esempio si vede senza scorrere. */
+@media (max-height: 660px) {
+  .pl-apertura__scena { margin: 10px 0 10px; }
+  .pl-apertura__passi { gap: 7px; margin-bottom: 8px; }
+  .pl-apertura__passi--uno .pl-esempio { --lato: min(23px, 7vw); }
+  .pl-apertura__passi--uno .pl-mini { --mini: 12px; }
+}
+/* Telefono coricato: i due pulsanti affiancati, e figura accanto alla frase. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .pl-apertura { padding-block: 8px; }
+  .pl-apertura__azioni { grid-template-columns: 1fr 1fr; align-items: center; padding-top: 8px; }
+  .pl-apertura__scena { width: fit-content; margin: 0 auto 8px; }
+  .pl-apertura__scena .pl-plinto { width: 52px; height: auto; }
+  .pl-apertura .pl-foglio--targa { display: none; }
+  .pl-apertura__passi--uno .pl-apertura__passo { flex-direction: row; width: fit-content; margin-inline: auto; }
+  .pl-apertura__passi--uno .pl-apertura__spiega { max-width: 260px; text-align: left; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+}
+/* Caratteri ingranditi dal telefono: la frase va SOTTO la figura invece di stringersi accanto
+   (8em crescono col carattere), e il fumetto non esce mai dallo schermo. */
+.pl-apertura__passo { flex-wrap: wrap; justify-content: center; }
+.pl-apertura__passo > .pl-apertura__spiega { flex: 1 1 7.5em; min-width: 0; }
+.pl-apertura__passi--uno .pl-apertura__passo > .pl-apertura__spiega { flex: 0 1 auto; }
+.pl-apertura__fumetto { overflow-wrap: break-word; }
+@media (max-width: 380px) { .pl-apertura__fumetto { padding-inline: 12px; } .pl-apertura__scena { gap: 10px; } }
+@media (max-width: 340px) { .pl-apertura__scena .pl-plinto { width: 64px; height: auto; } }

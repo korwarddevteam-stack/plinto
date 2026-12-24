@@ -18,7 +18,7 @@ export function Spettatore() {
     </svg>
   );
 }
-function Carro() {
+export function Carro() {
   return (
     <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
       <path d="M2.5 6 H15 L13.8 12.5 H4Z" fill="#c4742c" stroke="#3a1d0a" strokeWidth="1.2" strokeLinejoin="round" />
@@ -28,7 +28,7 @@ function Carro() {
     </svg>
   );
 }
-function Bandiera() {
+export function Bandiera() {
   return (
     <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
       <path d="M6 3 V17.5" stroke="#3a1d0a" strokeWidth="1.8" strokeLinecap="round" />
