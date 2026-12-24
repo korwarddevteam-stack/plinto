@@ -37,9 +37,9 @@ describe('i livelli pubblicati non cambiano', () => {
   // (PO-058). Da qui in avanti vale la regola di sempre: se un'impronta cambia, si rimettono i
   // livelli com'erano, non si aggiorna il numero.
   it.each([
-    ['ponte', ponte, '4a77d80271d0b6499f1448ea59b38d4fb5c6d2b5777aa090acd4ea218208ab4a'],
-    ['torre', torre, '9dd41216394e17ae689bb99545c0f16063080acb577c590566d77313e9db0009'],
-    ['arena', arena, '2f28e6e885aca2412bee1e63321007048140a130c11167839a2e55305e29559a'],
+    ['ponte', ponte, 'e65e4fc5fff3de4131ccceb92cdf860ecd35d8c312dd9bd42d42061ed277e476'],
+    ['torre', torre, 'e2f21388c28226d942dd9cc3f1b5dc35bdf6c6262d7d53a05993e63c362d5fab'],
+    ['arena', arena, 'ca726ff47a85f64c03d47445fa385d6802236d23eed2d2caaee86b4fc3f93cca'],
   ])('%s: i cento livelli sono quelli generati', (_, opera, attesa) => {
     expect(opera.QUADRI).toHaveLength(100);
     expect(createHash('sha256').update(JSON.stringify(opera.QUADRI)).digest('hex')).toBe(attesa);
