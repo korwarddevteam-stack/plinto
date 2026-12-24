@@ -281,12 +281,14 @@
 .pl-tre .pl-sfida-avvio__esito, .pl-tre .pl-sfida-avvio__nuova { -webkit-text-stroke: 0; }
 .pl-tre .pl-home__pie, .pl-tre .pl-home__sostieni { color: var(--carta-testo); font-weight: 600; }
 
+/* Due obiettivi nella testata: la frase e' lunga il doppio (PO-058). */
+.pl-tre .pl-testata__carta:has(.pl-testata__quote > span + span) .pl-testata__frase { font-size: 11px; line-height: 1.08; -webkit-line-clamp: 4; }
+
 /* ------------------------------------------------------ schermi stretti e bassi --- */
 @media (max-width: 350px) {
   .pl-tre .pl-home__menu .pl-home__voce { padding: 0 7px 0 5px; gap: 5px; font-size: 13.5px; letter-spacing: 0; }
   .pl-tre .pl-segmenti { gap: 7px; }
   .pl-tre .pl-segmento { padding-inline: 4px; font-size: 13px; }
-  .pl-tre .pl-testata__carta:has(.pl-testata__quote > span + span) .pl-testata__frase { font-size: 11px; line-height: 1.08; -webkit-line-clamp: 4; }
 }
 @media (max-height: 760px) {
   .pl-tre .pl-menu, .pl-tre .pl-attrezzi__pannello, .pl-tre .pl-velo .pl-azzera { padding-bottom: 16px; gap: 10px; }
@@ -295,4 +297,7 @@
   .pl-tre .pl-attrezzi__scelta, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__scelta { gap: 10px; padding: 4px 9px 6px 7px; }
   .pl-tre .pl-attrezzi__icona, .pl-tre .pl-attrezzi__scelte--legenda .pl-attrezzi__icona { width: 46px; height: 46px; }
   .pl-tre .pl-attrezzi__icona svg { width: 38px; height: 38px; }
+}
+@media (max-height: 480px) {
+  .pl-tre .pl-mappa-tre__pannello { gap: 9px; padding-block: 10px 14px; }
 }
