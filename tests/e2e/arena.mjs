@@ -107,7 +107,7 @@ function testoDoppio() {
 }
 
 console.log('A2. Tre schede nella mappa, in ogni formato...');
-for (const [w, h, doppio] of [[320, 700], [360, 640], [412, 915], [640, 360], [915, 412], [768, 1024], [1366, 768], [360, 800, true]]) {
+for (const [w, h, doppio] of [[320, 700], [360, 640], [412, 915], [640, 360], [915, 412], [768, 1024], [1366, 768], [360, 800, true], [320, 700, true]]) {
   for (const lingua of ['it', 'en']) {
     const { contesto, page } = await apri({ fino: 157, lingua, w, h });
     if (doppio) await page.evaluate(testoDoppio);

@@ -55,12 +55,22 @@ prova-desktop, comunicazioni, e2e-scene, soak (120 e 150 mosse, non le 400 del g
 con la grafica nuova, si vincono tutti.
 
 Rosso: `e2e-quadri`, fine del livello a 320x700 che scorre di 2 px. È il rosso già noto con il
-carattere Inter di questo container (RAPPORTO-PO-049, collaudo 1.23.0); qui non l'ho rifatto con Roboto.
+carattere Inter di questo container (RAPPORTO-PO-049, collaudo 1.23.0); rifatto con Roboto e con
+Liberation Sans, è verde.
 
 Un giro di `e2e-schermi` fatto mentre modificavo i file ha dato un rosso a 800x360; rifatto a
 file fermi, i formati coricati sono verdi.
 
+## Dopo la CI della 1.23.0
+
+La CI della 1.23.0 (run 51460933668, `36784d2`) è rossa in 1 controllo su 36: `e2e-arena`, «mancano
+43 livelli» tagliato a 360x800 con il testo al 200%. Il runner non ha Inter e usa Liberation Sans.
+Con lo stesso carattere qui il rosso si ripete uguale, e ne esce un altro in `e2e-scene`: il
+consiglio dell'Arena a 4,44:1. Corretti entrambi; aggiunto a `e2e-arena` il caso 320x700 al 200%.
+I controlli nel browser sono stati rifatti con Liberation Sans, tranne i 300 livelli, giocati prima
+di queste due correzioni di solo stile: li rifà la CI.
+
 ## Non girato
 
 Telefoni veri (colori e fluidità su
-schermi e processori reali: Non posso confermarlo). CI: ferma per pagamenti o limite di spesa.
+schermi e processori reali: Non posso confermarlo).

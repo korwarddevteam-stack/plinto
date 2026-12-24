@@ -27,6 +27,10 @@ Richiesta del PO: «spingi tanto sulla grafica!», «tutto il gioco intendo». R
 - A telefono coricato (640x360) la griglia usciva dal fondo di 4-27 px in 28 livelli e la
   frase con due obiettivi era tagliata. Interruttore `CORICATO_SENZA_TAGLI`.
 - PO-050: a 360x640 l'invito a recensire finiva sotto la barra dei pulsanti.
+- «mancano 43 livelli» usciva dalla scheda dell'Arena con il testo al 200% a 360 px. C'era già
+  nella 1.23.0: l'ha trovato la CI (run 51460933668), che usa Liberation Sans. Ora la scheda
+  più lunga prende lo spazio che le altre non usano; misurato anche a 320 px (`e2e-arena`).
+- Il consiglio prima dei livelli dell'Arena, con lo stesso carattere, stava a 4,44:1.
 
 ## [1.23.0] — 24 dicembre 2026 — L'Arena
 

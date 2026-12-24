@@ -43,6 +43,9 @@
 
 /* ----------------------------------------------------------- il fondale --- */
 .pl-mondo {
+  /* Sul fondo caldo dell'Arena, con Liberation Sans, il consiglio prima del livello
+     scendeva a 4.44:1. */
+  --pl-text-dim: #a4acc0;
   --pl-text-faint: #929bb1;
   position: relative;
   /* La scena sta a z-index -1: sopra il fondo di questo contenitore e sotto tutto il resto,
