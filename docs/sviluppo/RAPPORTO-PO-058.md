@@ -56,26 +56,42 @@ le mosse concesse, livelli 1, 2 e 3 di ogni novità:
 `tools/genera-livelli.mjs` (uno per tutte e tre le opere, al posto dei due di prima). Nel primo e
 secondo capitolo c'è la prima novità, nel terzo la seconda da sola, dal quarto anche insieme.
 Il tetto di mosse di ogni livello è il più piccolo che dà al giocatore artificiale la quota di
-riuscite chiesta (40 partite); qui sotto la verifica con altre 20 partite per livello:
+riuscite chiesta; qui sotto la verifica con altre 100 partite per livello:
 
 | Capitolo | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ponte | 98% | 94% | 86% | 76% | 67% | 59% | 53% |
-| Torre | 99% | 92% | 84% | 71% | 62% | 57% | 55% |
-| Arena | 98% | 90% | 81% | 70% | 57% | 49% | 51% |
+| Ponte | 99% | 93% | 88% | 77% | 67% | 57% | 52% |
+| Torre | 99% | 94% | 83% | 75% | 68% | 58% | 49% |
+| Arena | 96% | 91% | 84% | 74% | 64% | 54% | 47% |
 
-- Venti partite per livello sono poche per giudicarne uno solo: il 283 ne vince 4 su 20 con una
-  quota chiesta del 54%. Le medie per capitolo sono la misura che conta.
+**La difficoltà equilibrata** («Sulla difficoltà vedi tu, rendila equilibrata», 24 dicembre 2026).
+I livelli della prima prova, rimisurati con 100 partite ciascuno, erano graduali in media ma non
+uno per uno. Adesso la taratura usa 160 partite invece di 40, e 400 dove la verifica non torna:
+
+| | Prima | Adesso |
+| --- | --- | --- |
+| Distanza tipica dalla riuscita voluta | 7,4 punti | 4,2 |
+| Livelli fuori di oltre 15 punti | 16 | 2 |
+| Salti di oltre 15 punti fra livelli vicini | 35 | 4 |
+
+- I due fuori misura sono il 172 e il 198. Rimisurati con 400 partite danno 73% (chiesto 63%) e
+  42% (chiesto 49%): una mossa in più o in meno li sposterebbe ancora di più.
+- 22 livelli su 300 chiedono un po' meno di quanto voleva la ricetta (5, 4 e 13 per opera): con
+  l'obiettivo pieno nessuna griglia arrivava alla riuscita voluta.
+- La misura è di un giocatore artificiale. Che a una persona sembrino equilibrati: Non posso
+  confermarlo, lo dice chi li prova.
 - Dove c'è acqua non si chiude niente: contandola come piena, il fiume regalava una riga a ogni salita.
-- `mazzo` in un livello è un altro ordine dei pezzi. Serve all'Arena: con l'ordine di prima trenta
-  livelli chiedevano meno dei precedenti, e tre erano impossibili.
+- `mazzo` in un livello è un altro ordine dei pezzi. Con un ordine solo, trenta livelli
+  dell'Arena chiedevano meno dei precedenti e tre erano impossibili.
 - Una partita lasciata a metà su un livello rifatto non si riprende (`firma` in `useQuadro.js`).
 
 Controlli eseguiti: `npm test` (765 verdi); nel browser `e2e-novita` (un livello per opera vinto in
 3D e nella grafica leggera, casella per casella come il motore), `e2e-arena`, `e2e-quadri`,
 `e2e-trionfo`, `e2e-torre-aperta`, `e2e-po008`, `e2e-po041`, `e2e-ripresa`, `annulla`, `correzioni`,
-`impaginazione`, `anteprima`, `precisione`. **Non eseguiti**: il gate intero, i 300 livelli giocati
-nel browser, i telefoni veri. I controlli nuovi non sono ancora stati fatti fallire di proposito.
+`impaginazione`, `anteprima`, `precisione`, `recensione` e `caccia-bug`; i 300 livelli
+sono stati giocati e vinti nel browser (`npm run livelli`). `e2e-novita` è stato fatto fallire di
+proposito in cinque modi: due non li trovava, ed è stato corretto. **Non eseguiti**: il gate intero
+e i telefoni veri.
 
 Prova per il PO: `/mnt/project-files/novita/prova-livelli.py` su una copia del repo.
 
