@@ -36,4 +36,5 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | 2.0.1 | 2026-12-24 | Senza rete il gioco si apre anche dopo una sola visita | PO-057 | pubblicata (`9c5593c`): Cloudflare `cc979e60`, `assets/index-BRYgLKGy.js`; CI 51595083129 verde |
 | 2.0.2 | 2026-12-24 | La stessa grafica Cantiere in tutte le schermate | PO-061 | pubblicata (`f7b7d92`): Cloudflare `238cdbf2`, `assets/index-q-YJ8G_S.js`; CI 51621755914 verde |
 | 2.1.0 | 2026-12-24 | Due novità di gioco per ogni opera, 300 livelli rifatti con la difficoltà che sale | PO-058, PO-062 | pubblicata (`d4aee7b`): Cloudflare `4c79b3a2`, `assets/index-CdH1wqDL.js`; CI 51630398448 verde |
-| 2.1.1 | 2026-12-24 | Le novità spiegate con un esempio animato, la punta del fumetto attaccata, numeri inglesi nella home | PO-058, PO-063 | online (`c826456`): Cloudflare `844276f5`, `assets/index-Lc_b1QjB.js`; CI 51647095333 in corso |
+| 2.1.1 | 2026-12-24 | Le novità spiegate con un esempio animato, la punta del fumetto attaccata, numeri inglesi nella home | PO-058, PO-063 | pubblicata (`c826456`): Cloudflare `844276f5`, `assets/index-Lc_b1QjB.js`; CI 51647095333 verde |
+| 2.1.2 | 2026-12-24 | Un livello a metà di prima della 2.1.0 ricomincia invece di restare fermo | PO-064 | online (`fca4b37`): Cloudflare `617d2131`, `assets/index-BnDvFFdO.js`; CI 51656615896 in corso |
