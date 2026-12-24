@@ -7,7 +7,7 @@ Scheda principale dello Store. Nomi delle voci letti dalla console dell'11 sette
 Google li rinomina ogni tanto. L'AAB invece sta sotto **Testa e rilascia**, ed e' un'altra
 revisione: aggiornare testi e immagini NON richiede un rilascio nuovo.
 
-**Stato dei testi.** Riscritti il 24 dicembre 2026 per la 2.0.1 (PO-060): 300 livelli, la
+**Stato dei testi.** Riscritti il 24 dicembre 2026 per la 2.0.1 (PO-061): 300 livelli, la
 grafica 3D, l'Arena. Da approvare dal PO: sulla scheda ci sono ancora quelli della Torre, e la
 descrizione breve in linea dice «Cento livelli» (letta sulla pagina pubblica il 24 dicembre).
 
@@ -28,7 +28,7 @@ spesso manca agli altri. Niente «nuovo»: la guida di Google lo sconsiglia nell
 ```
 300 livelli in 3D: chiudi righe, colonne e quadranti 3×3. Niente pubblicità.
 ```
-*76 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
+*76 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-061).*
 
 ## Descrizione completa (max 4000 caratteri)
 
@@ -71,7 +71,7 @@ Dopo la prima apertura si gioca anche offline.
 ACCESSIBILE
 Ogni colore ha il suo simbolo, si gioca anche da tastiera, ci sono descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
 ```
-*3184 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
+*3184 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-061).*
 
 ## In inglese (Play Console → Traduzioni)
 
@@ -91,7 +91,7 @@ PLINTO - block puzzle
 ```
 300 levels in 3D: clear rows, columns and 3×3 quadrants. No ads.
 ```
-*64 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
+*64 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-061).*
 
 ### Full description (max 4000)
 
@@ -134,7 +134,7 @@ After the first launch, it plays without a connection too.
 ACCESSIBLE
 Every colour has its own symbol, you can play from a keyboard, there are descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
 ```
-*3081 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
+*3081 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-061).*
 
 ## Note di rilascio della Torre («Novità»)
 
@@ -217,6 +217,9 @@ caricamento. Quelle di `npm run schermate`, in `store/`, mostrano la grafica leg
 | 6 | `6-citta-torre.png` | La Torre in costruzione |
 | 7 | `7-home.png` | Livelli, partita libera e Sfida del giorno |
 | 8 | `8-impostazioni.png` | Lingua, grafica, progressi su file: niente account |
+
+**Dopo la versione con lo stile Cantiere in tutte le schermate (PO-060)** vanno rifatte quelle con
+menu, finestre e mappa (2, 5, 6, 7, 8); quelle della partita (1, 3, 4) restano valide.
 
 ### Il video (link YouTube)
 
