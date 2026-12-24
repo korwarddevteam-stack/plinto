@@ -26,7 +26,7 @@ import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 import { preferenze, scegliMossa } from '../src/sim/giocatore-quadri.mjs';
 
 /** Le opere i cui livelli sono gia' usciti: si accende nel rilascio, e da li' non si riscrivono. */
-const PUBBLICATE = { ponte: false, torre: false, arena: false };
+const PUBBLICATE = { ponte: true, torre: true, arena: true };
 
 /**
  * Quante partite per tarare e quante, con semi diversi, per ricontrollare. Con 40 e 20 una quota

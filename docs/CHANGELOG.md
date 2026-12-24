@@ -21,7 +21,8 @@ Solo sito: il pacchetto Android resta il 11917.
 ### Cambiato
 
 - **I trecento livelli sono rifatti con la difficoltà che sale gradualmente** («Sulla difficoltà vedi
-  tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima.
+  tu, rendila equilibrata»). I record di mosse già segnati si riferiscono ai livelli di prima. I livelli
+  superati restano superati; una partita lasciata a metà su un livello rifatto ricomincia da capo.
 
 ### Corretto (PO-062)
 
