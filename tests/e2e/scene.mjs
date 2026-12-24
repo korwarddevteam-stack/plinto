@@ -9,7 +9,9 @@
  * Tre domande:
  *  1. ogni opera ha la sua scena, e cresce con i livelli (una parte ogni dieci);
  *  2. i testi restano sopra 4.5:1 (3:1 se grandi) sul punto piu' chiaro che hanno dietro;
- *  3. la home non scorre, e la scena non si prende i tocchi.
+ *  3. la home non scorre, e la scena non si prende i tocchi;
+ *  4. in home e in cima alla mappa l'opera si vede intera o non si vede, in ogni formato
+ *     (collaudo 1.24.0: a 360x740 della Torre restava la base).
  *
  * Fatta fallire di proposito: con SCENE_DELLE_OPERE spento manca la scena (domanda 1); con
  * l'opacita' del fondale a 0.75 i testi scendono sotto soglia (domanda 2).
@@ -180,8 +182,26 @@ await Promise.all([['ponte', 0], ['torre', 100], ['arena', 200]].map(async ([ope
   }
 }));
 
+/** Il disegno e' 3:1 e riempie il suo spazio: se e' piu' largo di cosi' ha perso la cima. */
+async function intera(dove, page, selettore) {
+  const m = await page.locator(`${selettore} svg`).evaluate((n) => { const r = n.getBoundingClientRect(); return [r.width, r.height]; });
+  const [w, h] = m;
+  console.log(`  ${dove.padEnd(34)} ${h ? `${Math.round(w)}x${Math.round(h)}` : 'niente disegno'}`);
+  if (!h) return;
+  controlla(`${dove}: l'opera e' tagliata in alto (${Math.round(w)}x${Math.round(h)})`, w / h <= 3.03);
+  controlla(`${dove}: la scena e' alta ${Math.round(h)} px, troppo poco per leggersi`, h >= 90);
+}
+await Promise.all([[360, 740], [360, 780], [412, 760], [1366, 768], [768, 1024], [640, 360], [915, 412]].map(async ([width, height]) => {
+  const { page, chiudi } = await apri(195, { width, height });
+  await intera(`home ${width}x${height}`, page, '.pl-home__scena');
+  await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
+  await page.waitForSelector('.pl-mappa__scena');
+  await intera(`mappa ${width}x${height}`, page, '.pl-mappa__scena');
+  await chiudi();
+}));
+
 // La home entra nello schermo anche con la scena, e la scena non si prende i tocchi.
-for (const viewport of [{ width: 360, height: 640 }, { width: 360, height: 720 }, { width: 390, height: 844 }, { width: 412, height: 915 }]) {
+for (const viewport of [{ width: 360, height: 640 }, { width: 360, height: 720 }, { width: 360, height: 740 }, { width: 1366, height: 768 }, { width: 390, height: 844 }, { width: 412, height: 915 }]) {
   const { page, chiudi } = await apri(47, viewport);
   const [alta, dentro] = await page.locator('.pl-home').evaluate((n) => [n.scrollHeight, n.clientHeight]);
   controlla(`home ${viewport.width}x${viewport.height}: scorre di ${alta - dentro} px`, alta <= dentro);

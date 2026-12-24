@@ -144,6 +144,32 @@ async function controllaCoricata(nome) {
   await page.waitForTimeout(150);
 }
 
+/*
+ * Collaudo 1.24.0: il disegno dell'opera in cima alla festa spingeva «Condividi il
+ * traguardo» sotto i pulsanti (120 px a 1366x768, 27 a 360x800). Il disegno cede lo spazio:
+ * qui si pretende che la condivisione si veda intera senza scorrere, e che l'opera, dove
+ * c'e', non sia tagliata.
+ */
+async function controllaCondividiInVista(nome) {
+  for (const [w, h] of [[1366, 768], [1024, 768], [360, 800], [390, 844], [412, 915]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => {
+      document.querySelector('.pl-trionfo__dentro').scrollTop = 0;
+      const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+      const bottoni = [...document.querySelectorAll('.pl-trionfo__dentro button')];
+      const svg = r('.pl-trionfo__scena svg');
+      return { fondo: bottoni.at(-1)?.getBoundingClientRect().bottom, pulsanti: r('.pl-trionfo .pl-fine__azioni').top, svg: svg && [svg.width, svg.height] };
+    });
+    await page.screenshot({ path: `${OUT}/festa-${nome}-${w}x${h}.png` });
+    console.log(`   festa ${nome} ${w}x${h}: condivisione fino a ${Math.round(m.fondo)}, pulsanti da ${Math.round(m.pulsanti)}, disegno ${m.svg?.map(Math.round).join('x')}`);
+    if (!(m.fondo <= m.pulsanti + 0.5)) errori.push(`FESTA ${nome} ${w}x${h}: «Condividi il traguardo» sta ${Math.round(m.fondo - m.pulsanti)} px sotto i pulsanti`);
+    if (m.svg?.[1] && m.svg[0] / m.svg[1] > 3.03) errori.push(`FESTA ${nome} ${w}x${h}: l'opera e' tagliata in alto`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+}
+
 // I livelli del Ponte: le prime quattro prove stanno tutte li'. La festa finale ha
 // la sua prova, la quinta.
 const PONTE = OPERE[0];
@@ -157,7 +183,7 @@ await preparaEGioca(tutti.filter((n) => n !== 1));
 if (await vinciIlPrimo()) {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/1-trionfo.png` });
-  if (await page.locator('.pl-trionfo').count() === 1) await controllaCoricata('ponte');
+  if (await page.locator('.pl-trionfo').count() === 1) { await controllaCoricata('ponte'); await controllaCondividiInVista('ponte'); }
 
   const feste = await page.locator('.pl-trionfo').count();
   if (feste !== 1) {
@@ -466,7 +492,7 @@ await preparaEGioca(Array.from({ length: ULTIMA.a }, (_, i) => i + 1).filter((n)
 if (await vinciIlPrimo(ULTIMA.da)) {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/5-trionfo-finale.png` });
-  if (await page.locator('.pl-trionfo').count() === 1) await controllaCoricata(ULTIMA.id);
+  if (await page.locator('.pl-trionfo').count() === 1) { await controllaCoricata(ULTIMA.id); await controllaCondividiInVista(ULTIMA.id); }
   if (await page.locator('.pl-trionfo').count() !== 1) {
     errori.push('TRIONFO FINALE: chiudendo l ultimo livello dell ultima opera la festa non compare');
   } else {

@@ -7,6 +7,24 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [1.24.1] — 24 dicembre 2026 — L'opera si vede intera
+
+Quattro difetti di aspetto nati con la 1.24.0, trovati dal collaudo (PO-055). Solo sito: il
+pacchetto Android resta il 11917.
+
+### Corretto
+
+- **Home:** sugli schermi alti da 720 a circa 790 px il disegno dell'opera era tagliato (62 px a
+  360x740, 39 a 1366x768: della Torre restava la base). Ora si rimpicciolisce intero, e sotto i
+  90 px non c'è.
+- **Festa finale:** a 1366x768, 1024x768 e 360x800 «Condividi il traguardo» finiva sotto i
+  pulsanti. Ora è il disegno a cedere lo spazio.
+- **Mappa a telefono coricato:** a 640x360 la Torre era senza cima.
+- **Mappa a 320 px con il testo al 200%:** la scheda dell'Arena usciva dallo schermo di 2 px.
+
+I controlli nuovi, in `e2e-scene`, `e2e-trionfo` ed `e2e-arena`, sono rossi con gli stili della
+1.24.0 e verdi con questi.
+
 ## [1.24.0] — 24 dicembre 2026 — Tre mondi
 
 Richiesta del PO: «spingi tanto sulla grafica!», «tutto il gioco intendo». Rapporto
