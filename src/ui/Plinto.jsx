@@ -1,3 +1,5 @@
+import { useGrafica3D } from './tre/supporto.js';
+
 /**
  * PLINTO, il personaggio.
  *
@@ -73,6 +75,9 @@ export function Plinto({ espressione = 'normale', dimensione = 72, className = '
     dorme:    'M 43 68 h 14',
   }[espressione];
 
+  // In 3D e' lo stesso Plinto della partita: casco, occhi bianchi, guance.
+  if (useGrafica3D()) return <PlintoCapomastro {...{ espressione, dimensione, className }} />;
+
   return (
     <svg
       className={`pl-plinto ${className}`}
@@ -126,6 +131,51 @@ export function Plinto({ espressione = 'normale', dimensione = 72, className = '
       ) : (
         <ellipse cx="50" cy="68" rx="6" ry="7.5" fill="#12151d" />
       )}
+    </svg>
+  );
+}
+
+const NERO = '#241a10';
+const BOCCHE = {
+  normale: <path d="M41 70 Q50 78 59 70" />,
+  contento: <path d="M38 67 Q50 85 62 67 Z" fill="#7a2130" />,
+  dispiaciuto: <path d="M41 76 Q50 69 59 76" />,
+  stupito: <ellipse cx="50" cy="73" rx="5" ry="6" fill="#7a2130" />,
+  dorme: <path d="M44 72 H56" />,
+};
+/** Le ciglia dicono l'umore: su per lo stupore, spioventi per il dispiacere. */
+const CIGLIA = {
+  stupito: ['M30 41 Q36 36 42 40', 'M58 40 Q64 36 70 41'],
+  dispiaciuto: ['M29 46 Q35 43 42 40', 'M58 40 Q65 43 71 46'],
+};
+
+/** Plinto col casco, il personaggio che sta in cima alla partita in 3D (tavolo.js). */
+function PlintoCapomastro({ espressione, dimensione, className }) {
+  const chiusi = espressione === 'dorme';
+  const [su, giu] = CIGLIA[espressione] ?? ['M30 43 Q36 40 42 43', 'M58 43 Q64 40 70 43'];
+  return (
+    <svg className={`pl-plinto pl-plinto--casco ${className}`} width={dimensione} height={dimensione} viewBox="0 0 100 100" role="img" aria-label="Plinto"
+         fill="none" stroke={NERO} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="50" cy="95" rx="28" ry="4" fill="rgba(10,40,90,0.25)" stroke="none" />
+      <circle cx="16" cy="66" r="7" fill="#f3a90c" stroke="none" /><circle cx="84" cy="66" r="7" fill="#f3a90c" stroke="none" />
+      <rect x="18" y="26" width="64" height="67" rx="17" fill="#ffc21f" stroke="none" />
+      <path d="M18 74 V76 Q18 93 35 93 H65 Q82 93 82 76 V74 Q80 86 65 86 H35 Q20 86 18 74 Z" fill="#e39a06" stroke="none" />
+      <ellipse cx="28" cy="67" rx="6" ry="4" fill="#ff8a5c" stroke="none" /><ellipse cx="72" cy="67" rx="6" ry="4" fill="#ff8a5c" stroke="none" />
+      {chiusi ? <path d="M30 55 Q36 60 42 55 M58 55 Q64 60 70 55" /> : (
+        <g stroke="none">
+          <ellipse cx="36" cy="55" rx="8.5" ry="10" fill="#fff" /><ellipse cx="64" cy="55" rx="8.5" ry="10" fill="#fff" />
+          <ellipse cx="37" cy="56" rx="4.8" ry="6" fill={NERO} /><ellipse cx="63" cy="56" rx="4.8" ry="6" fill={NERO} />
+          <circle cx="38.6" cy="53.4" r="1.8" fill="#fff" /><circle cx="64.6" cy="53.4" r="1.8" fill="#fff" />
+        </g>
+      )}
+      <g stroke="#9a5b12"><path d={su} /><path d={giu} /></g>
+      {BOCCHE[espressione] ?? BOCCHE.normale}
+      <g stroke="none">
+        <path d="M17 35 Q17 5 50 5 Q83 5 83 35 Z" fill="#ff7414" />
+        <path d="M25 31 Q26 13 41 9 Q33 17 32 31 Z" fill="#ffa35c" />
+        <path d="M44 3.5 Q50 1 56 3.5 L57 34 H43 Z" fill="#ff8f3d" />
+        <rect x="9" y="31" width="82" height="8.5" rx="4.2" fill="#e85f05" /><rect x="11" y="31" width="78" height="3.4" rx="1.7" fill="#ff9a4d" />
+      </g>
     </svg>
   );
 }

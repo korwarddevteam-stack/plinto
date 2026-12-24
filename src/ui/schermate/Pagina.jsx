@@ -1,4 +1,6 @@
+import { Children } from 'react';
 import { Plinto } from '../Plinto.jsx';
+import { useGrafica3D } from '../tre/supporto.js';
 /** Il titolo della pagina col ritorno: da solo serve alla mappa in 3D. */
 export function TestataPagina({ titolo, onIndietro, t }) {
   return (
@@ -25,6 +27,25 @@ export function Pagina({ titolo, onIndietro, children, t }) {
   );
 }
 
+/**
+ * Un riquadro dello stile Cantiere: in 3D i testi stanno su una carta col bordo blu, come
+ * l'obiettivo in partita. Nella grafica leggera non aggiunge niente alla pagina.
+ */
+export function Foglio({ children, className = '' }) {
+  return useGrafica3D() ? <section className={`pl-foglio ${className}`.trim()}>{children}</section> : children;
+}
+
+/** Una pagina fatta di titoletti e paragrafi: un foglio per ogni titoletto. */
+export function Fogli({ children }) {
+  if (!useGrafica3D()) return children;
+  const gruppi = [[]];
+  Children.toArray(children).forEach((figlio) => {
+    if (figlio.type === 'h2') gruppi.push([]);
+    gruppi.at(-1).push(figlio);
+  });
+  return gruppi.filter((g) => g.length).map((g) => <section key={g[0].key} className="pl-foglio">{g}</section>);
+}
+
 /** Riga di una lista di valori. */
 /**
  * LA SCHERMATA VUOTA, quando non c'e' ancora niente da mostrare.
@@ -41,7 +62,7 @@ export function Pagina({ titolo, onIndietro, children, t }) {
  */
 export function Vuoto({ testo, invito, onInvito, children }) {
   return (
-    <div className="pl-vuoto">
+    <Foglio><div className="pl-vuoto">
       <Plinto espressione="normale" dimensione={72} className="pl-plinto--vivo" />
       <p className="pl-vuoto__testo">{testo}</p>
       {children}
@@ -50,7 +71,7 @@ export function Vuoto({ testo, invito, onInvito, children }) {
           {invito}
         </button>
       ) : null}
-    </div>
+    </div></Foglio>
   );
 }
 

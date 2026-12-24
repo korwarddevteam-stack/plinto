@@ -1,4 +1,4 @@
-import { Pagina } from './Pagina.jsx';
+import { Fogli, Pagina } from './Pagina.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { PAYPAL_URL, CONTATTO, ANNO } from '../../config/progetto.js';
 
@@ -16,6 +16,7 @@ export function SchermoInfo({ onIndietro, onSostieni, t }) {
         {t('info.versione')} {__APP_VERSION__}
       </p>
 
+      <Fogli>
       {/* Il nome, spiegato: chi non e' italiano non lo sa, e anche molti italiani non
           ricordano che un plinto e' la base di una colonna. Richiesta del proprietario. */}
       <h2 className="pl-sezione">{t('info.nomeTitolo')}</h2>
@@ -31,6 +32,8 @@ export function SchermoInfo({ onIndietro, onSostieni, t }) {
       <p className="pl-testo">{t('varie.licenzeTesto')}</p>
 
       {CONTATTO ? <p className="pl-nota">{CONTATTO}</p> : null}
+
+      </Fogli>
 
       <button type="button" className="pl-btn pl-btn--largo" onClick={onSostieni}>
         {t('home.sostieni')}
