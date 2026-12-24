@@ -111,6 +111,7 @@ describe('svolgimento di un Quadro', () => {
     expect(a.hand.map((p) => p.shapeId)).toEqual(b.hand.map((p) => p.shapeId));
     expect(semeDelQuadro(7)).toBe(semeDelQuadro(7));
     expect(semeDelQuadro(7)).not.toBe(semeDelQuadro(8));
+    expect(semeDelQuadro(7, 1)).not.toBe(semeDelQuadro(7));
   });
 
   it('lo stato iniziale non e ne vinto ne perso', () => {

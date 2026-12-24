@@ -2,8 +2,13 @@ import { Plinto } from '../Plinto.jsx';
 import { MiniGriglia, celleDa } from '../MiniGriglia.jsx';
 import { Masso } from '../Masso.jsx';
 import { Gradino } from '../Gradino.jsx';
+import { IconaNovita } from '../Novita.jsx';
+import { POSTI_PER_GRADINO } from '../../core/novita.js';
 import { haGradinata } from '../../core/quadro.js';
 import { descriviObiettivi } from './Quadri.jsx';
+
+/** L'obiettivo che spiega gia' da solo la sua novita': la regola non si dice due volte. */
+const OBIETTIVO_DI = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori' };
 
 /**
  * Apertura di un Quadro: Plinto spiega l'obiettivo prima che si cominci.
@@ -36,7 +41,7 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t }) {
                 spiegare, e riassumerli insieme li renderebbe piu' vaghi entrambi. */}
             {quadro.obiettivi.map(({ tipo }) => (
               <p className="pl-apertura__spiega" key={tipo}>
-                {t(`quadri.spiegazioni.${tipo}`)}
+                {t(`quadri.spiegazioni.${tipo}`, { posti: POSTI_PER_GRADINO })}
               </p>
             ))}
           </div>
@@ -84,6 +89,16 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t }) {
             <p className="pl-apertura__consiglio-riga">{t('quadri.gradiniRegola')}</p>
           </div>
         ) : null}
+
+        {/* Le novita' dell'opera, a ogni livello che ne ha: la regola sta dove la si incontra. */}
+        {quadro.novita?.tipi.filter((n) => !quadro.obiettivi.some((o) => o.tipo === OBIETTIVO_DI[n])).map((n) => (
+          <div className="pl-apertura__consiglio pl-apertura__massi pl-apertura__novita" key={n}>
+            <IconaNovita tipo={n} />
+            <p className="pl-apertura__consiglio-riga">
+              <strong>{t(`novita.nomi.${n}`)}.</strong>{' '}{t(`novita.regole.${n}`, { ogni: quadro.novita.ogni })}
+            </p>
+          </div>
+        ))}
 
         <p className="pl-apertura__mosse">
           {quadro.maxMosse != null

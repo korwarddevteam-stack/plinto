@@ -6,7 +6,7 @@ import { OBIETTIVI } from '../src/core/quadro.js';
  * LA FORMA DEL PERCORSO, non la sua taratura.
  *
  * La difficolta' vera dei cento livelli si misura solo giocandoli, e la misurano il
- * generatore (`tools/genera-quadri.mjs`, che impone a ogni atto una banda di riuscite) e
+ * generatore (`tools/genera-livelli.mjs`, che misura il tetto di mosse di ogni livello) e
  * il replay integrale del gate. Sono minuti di partite: non stanno in una prova unitaria.
  *
  * Qui si fissa cio' che di quel progetto si vede leggendo il file generato, e che una
@@ -81,7 +81,7 @@ describe('forma del percorso dei Quadri', () => {
 /**
  * IL FILE GENERATO DEVE ESPORTARE TUTTO QUELLO CHE L'APP GLI CHIEDE.
  *
- * `src/config/quadri.js` lo scrive `tools/genera-quadri.mjs` da un modello di testo, e il
+ * `src/config/quadri.js` lo scriveva `tools/genera-quadri.mjs` da un modello di testo, e il
  * modello e' una copia del file: due cose che devono restare uguali e non hanno niente
  * che le tenga insieme. E' successo: `operaDelQuadro` -- la funzione che dice a quale
  * opera appartiene un livello, usata dalla scheda condivisibile e dalla schermata di fine

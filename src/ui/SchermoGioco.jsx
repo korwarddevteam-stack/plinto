@@ -7,6 +7,9 @@ import { Tavolo } from './Tre.jsx';
 import { useGrafica3D } from './tre/supporto.js';
 import { Testata } from './Testata.jsx';
 import { operaDelQuadro } from '../config/quadri.js';
+import { haNovita, strada, rampa, ospiteDelPezzo } from '../core/novita.js';
+import { testoCartello } from './Novita.jsx';
+import { useFilm } from '../feel/useFilm.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
 import { useTastiera } from './useTastiera.js';
 import { Annunci, frasePerMossa } from './Annunci.jsx';
@@ -320,6 +323,11 @@ export function SchermoGioco({
     animazioni,
   });
 
+  // Le novita' dell'opera (PO-058): la scritta grande, e nella grafica leggera i passi del film.
+  const film = useFilm({ partita, animazioni, t });
+  const cartello = testoCartello(partita, t);
+  const conSpettatori = haNovita(partita.novita, 'spettatori');
+
   /** Una mossa rifiutata deve dirlo: il silenzio sembra un gioco rotto. */
   const posiziona = useCallback(
     (handIndex, row, col) => {
@@ -488,10 +496,13 @@ export function SchermoGioco({
           if (!eFisso(dopo[c]) && !inPietra?.has(c)) incandidate.add(c);
         }));
       }
+      // Con questa mossa la strada e' finita e il carro passa: si accende tutta.
+      const via = haNovita(partita.novita, 'carro') ? strada(dopo, rampa(partita.novita)) : null;
+      if (via) incandidate = new Set([...(incandidate ?? []), ...via]);
     }
     return { celle: new Set(celle), colore: pezzo.color, valida, incandidate, inPietra };
   }, [drag.preso, drag.destinazione, drag.selezionato, tastiera.cursore,
-      partita.hand, partita.grid, partita.gradinata]);
+      partita.hand, partita.grid, partita.gradinata, partita.novita]);
 
   // La riga da completare adesso: null fuori dall'Arena, o a griglia tutta di pietra.
   const turno = partita.gradinata ? GRID_SIZE - 1 - gradiniPosati(partita.grid) : -1;
@@ -535,6 +546,7 @@ export function SchermoGioco({
           animazioni={animazioni}
           coda={partita.manoSuccessiva}
           mosse={statoQuadro?.mosseRimaste ?? null}
+          novita={partita.novita ?? null}
         />
       ) : null}
       {tre ? (
@@ -559,7 +571,10 @@ export function SchermoGioco({
           che il livello 1 non avesse obiettivo. Un'assenza non si nota; un'etichetta
           si legge. */}
       {quadro && statoQuadro ? (
-        tre ? null : <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />
+        <>
+          {tre ? null : <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />}
+          {cartello ? <p className="pl-modalita pl-cartello">{cartello}</p> : null}
+        </>
       ) : modalita === 'sfida' ? (
         <IntestazioneSfida giorno={partita.seedLabel} t={t} />
       ) : (
@@ -578,6 +593,9 @@ export function SchermoGioco({
               ref={plancia}
               grid={partita.grid}
               rigaDiTurno={rigaDiTurno}
+              novita={partita.novita ?? null}
+              vista={tre ? null : film.vista}
+              disegnaNovita={!tre}
               inPietra={anteprima?.inPietra}
               anteprima={anteprima?.celle}
               anteprimaColore={anteprima?.colore}
@@ -649,7 +667,11 @@ export function SchermoGioco({
                 che smette di parlargli. Il foglio di stile fa la stessa cosa da solo per
                 chi ha chiesto meno movimento al sistema operativo; questa classe serve
                 per chi l'ha chiesto qui dentro, dove il CSS non puo' saperlo. */}
-            {effetti.incita ? (
+            {/* Una scritta grande per volta: se la novita' ha qualcosa da dire, parla lei. */}
+            {film.colpo ? (
+              <p key={`colpo-${film.colpo.chiave}`} className={`pl-colpo-novita${animazioni ? '' : ' pl-colpo-novita--fermo'}`} aria-hidden="true">{film.colpo.testo}</p>
+            ) : null}
+            {effetti.incita && !partita.lastMove?.film?.length ? (
               <p
                 key={`frase-${effetti.incita.chiave}`}
                 className={
@@ -769,6 +791,7 @@ export function SchermoGioco({
       <div className={`pl-tray-involucro${sceltaPezzo ? ' pl-tray-scelta' : ''}`}>
         <Tray
           mano={partita.hand}
+          conSpettatori={conSpettatori}
           pezziMorti={pezziMorti}
           selezionato={sceltaPezzo ? null : drag.selezionato}
           presoIndex={drag.preso?.handIndex ?? null}
@@ -802,6 +825,7 @@ export function SchermoGioco({
             shape={pezzoTrascinato.shape}
             color={pezzoTrascinato.color}
             bombe={pezzoTrascinato.bombe}
+            ospite={conSpettatori ? ospiteDelPezzo(pezzoTrascinato) : -1}
             cella={drag.preso.cella}
           />
         </div>

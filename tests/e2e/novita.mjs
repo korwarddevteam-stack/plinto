@@ -1,0 +1,227 @@
+/**
+ * Le due novita' di ogni opera (PO-058) nel gioco vero.
+ *
+ *  N1  Un livello per opera con tutte e due le novita', vinto col mouse nella grafica leggera e
+ *      in 3D: dopo ogni mossa la griglia che il giocatore vede e' quella del motore, casella per
+ *      casella (acqua, sabbia, spettatori, posti occupati), e alla fine il livello e' vinto.
+ *  N2  La presentazione del livello spiega le sue novita', in italiano e in inglese, e la riga
+ *      sopra la griglia sta in UNA riga anche sul telefono piu' stretto.
+ *  N3  «Rimetti a posto il pezzo» torna indietro di tutto (blocchi, acqua, conto) senza rifar
+ *      vedere il film.
+ *  N4  Una partita lasciata a meta' su una versione PRECEDENTE del livello non si riprende: si
+ *      ricomincia da capo coi pezzi giusti. Quella del livello di adesso invece si riprende.
+ *
+ * Uso: npm run e2e-novita   (con `-- torre` N1 solo per quell'opera)
+ */
+import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
+import { QUADRI, OPERE, quadroNumero } from '../../src/config/quadri.js';
+import { traduttore } from '../../src/i18n/index.js';
+import { ACQUA, SABBIA, eMasso, eGradino } from '../../src/core/grid.js';
+import { tempiDelFilm } from '../../src/core/novita.js';
+import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
+import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
+
+const ESEGUIBILE = [process.env.PLINTO_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
+const INDIRIZZO = process.env.PLINTO_E2E_URL ?? 'http://localhost:5173/';
+const OUT = process.env.PLINTO_E2E_OUT ?? '/tmp/plinto-novita';
+await mkdir(OUT, { recursive: true });
+const errori = [];
+
+async function serverRisponde() {
+  try { return (await fetch(INDIRIZZO, { signal: AbortSignal.timeout(1500) })).ok; }
+  catch { return false; }
+}
+if (!(await serverRisponde())) {
+  const { spawn } = await import('node:child_process');
+  const server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', '5173'], {
+    cwd: new URL('../..', import.meta.url).pathname, stdio: 'ignore', detached: true,
+  });
+  chiudiAllUscita(server);
+  const scadenza = Date.now() + 30000;
+  while (Date.now() < scadenza && !(await serverRisponde())) await new Promise((r) => setTimeout(r, 400));
+}
+const browser = await chromium.launch({
+  executablePath: ESEGUIBILE, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
+});
+
+/** Un livello aperto dalla home, fermo sulla sua presentazione. */
+async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', partita = null } = {}) {
+  const contesto = await browser.newContext({ viewport: { width: w, height: h }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
+  const page = await contesto.newPage();
+  page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(({ n: num, l, g, p }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem('plinto:settings', JSON.stringify({
+      versione: 2, introVista: true, lingua: l, animazioni: false, avvisoTorre: true, avvisoArena: true, grafica: g,
+    }));
+    const livelli = {};
+    for (let i = 1; i < num; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
+    window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
+    if (p) window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(p));
+  }, { n, l: lingua, g: grafica, p: partita });
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.pl-home__menu');
+  await page.getByRole('button', { name: new RegExp(`(Livello|Level) ${n}\\b`) }).first().click();
+  await page.waitForTimeout(300);
+  return { contesto, page };
+}
+const comincia = async (page) => {
+  await page.locator('.pl-apertura__azioni .pl-btn--primario').click();
+  await page.waitForSelector('.pl-plancia .pl-cella');
+  await page.waitForTimeout(200);
+};
+async function gioca(page, mossa) {
+  const p = await posizioneMossa(page, mossa);
+  if (!p) return false;
+  await page.mouse.move(p.px, p.py);
+  await page.mouse.down();
+  await page.mouse.move(p.cx, p.cy, { steps: 5 });
+  await page.mouse.up();
+  return true;
+}
+
+/** Quello che la griglia dice al lettore di schermo: e' la stessa in 3D e nella leggera. */
+const vista = (page) => page.evaluate(() => [...document.querySelectorAll('.pl-plancia .pl-cella')]
+  .map((c) => c.getAttribute('aria-label') ?? ''));
+function differenze(viste, partita, t) {
+  const male = [];
+  viste.forEach((v, i) => {
+    const val = partita.grid[i];
+    const cosa = val === 0 ? 'cellaLibera' : eMasso(val) ? 'cellaMasso' : eGradino(val) ? 'cellaGradino'
+      : val === ACQUA ? 'cellaAcqua' : val === SABBIA ? 'cellaSabbia'
+        : partita.novita?.ospiti?.includes(i) ? 'cellaSpettatore' : 'cellaOccupata';
+    // «Casella riga 3 colonna 4, acqua», e sulle due caselle della strada anche «partenza» o «arrivo».
+    const detto = v.split(', ').slice(1).join(', ');
+    const giusto = t(`a11y.${cosa}`);
+    if (detto !== giusto && !detto.startsWith(`${giusto}, `)) male.push(`casella ${i}: «${v}», il motore dice «${giusto}»`);
+  });
+  return male;
+}
+
+const conDue = (o) => QUADRI.filter((q) => q.numero >= o.da && q.numero <= o.a && q.novita?.tipi.length === 2);
+const t = traduttore('it');
+
+for (const opera of OPERE) {
+  const q = conDue(opera)[0];
+  if (process.argv[2] && process.argv[2] !== opera.id) continue;
+  if (!q) { errori.push(`N1: ${opera.id} non ha livelli con due novita'`); continue; }
+  const mosse = sequenzaVincente(q, 80);
+  if (!mosse) { errori.push(`N1: il motore non supera il ${q.numero}: la prova non prova nulla`); continue; }
+  for (const grafica of ['leggera', '3d']) {
+    const dove = `N1 livello ${q.numero}, ${grafica}`;
+    console.log(`${dove} (${q.novita.tipi.join(' + ')})...`);
+    const { contesto, page } = await apri(q.numero, { grafica, w: 390, h: 844 });
+    await comincia(page);
+    let partita = iniziaQuadro(q, { now: 0 });
+    const visti = new Set();
+    for (const [i, m] of mosse.entries()) {
+      partita = giocaNelQuadro(q, partita, m.handIndex, m.row, m.col, 0);
+      if (!(await gioca(page, m))) { errori.push(`${dove}: alla mossa ${i + 1} il pezzo non si trova`); break; }
+      const film = partita.lastMove.film ?? [];
+      await page.waitForTimeout(tempiDelFilm(film, partita.lastMove.groups.length > 0).fine + 150);
+      const nuovo = film.find((p) => !visti.has(p.tipo));
+      if (nuovo) { film.forEach((p) => visti.add(p.tipo)); await page.screenshot({ path: `${OUT}/n1-${q.numero}-${grafica}-${i + 1}.png` }); }
+      if (i === mosse.length - 1) break;
+      const male = differenze(await vista(page), partita, t);
+      if (male.length) { errori.push(`${dove}, mossa ${i + 1}: ${male.slice(0, 3).join('; ')}`); break; }
+      if (grafica === 'leggera') {
+        const seduti = await page.locator('.pl-seduto').count();
+        if (seduti !== (partita.novita.seduti ?? 0)) { errori.push(`${dove}, mossa ${i + 1}: ${seduti} seduti, il motore ne conta ${partita.novita.seduti}`); break; }
+      }
+    }
+    if (!visti.size) errori.push(`${dove}: nessuna novita' in tutta la partita: la prova non prova nulla`);
+    await page.waitForSelector('.pl-quadro-esito, .pl-trionfo', { timeout: 8000 }).catch(() => {});
+    const salvato = await page.evaluate((k) => JSON.parse(window.localStorage.getItem('plinto:quadri')).livelli[k], q.numero);
+    if (!salvato?.mosse) errori.push(`${dove}: finite le mosse, il livello non risulta vinto`);
+    await contesto.close();
+  }
+}
+
+console.log('N2. La presentazione spiega le novita\', la riga sopra la griglia resta una...');
+for (const lingua of ['it', 'en']) {
+  const tl = traduttore(lingua);
+  for (const opera of OPERE) {
+    const q = conDue(opera)[0];
+    if (!q) continue;
+    const { contesto, page } = await apri(q.numero, { lingua, w: 320, h: 640 });
+    const dove = `N2 livello ${q.numero} (${lingua})`;
+    const testo = await page.locator('body').innerText();
+    const DETTO = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori' };
+    for (const tipo of q.novita.tipi) {
+      if (q.obiettivi.some((o) => o.tipo === DETTO[tipo])) continue; // lo spiega l'obiettivo
+      const regola = tl(`novita.regole.${tipo}`, { ogni: q.novita.ogni });
+      if (!testo.replace(/\s+/g, ' ').includes(regola.replace(/\s+/g, ' '))) errori.push(`${dove}: non spiega «${tipo}»`);
+    }
+    await page.screenshot({ path: `${OUT}/n2-${q.numero}-${lingua}.png`, fullPage: true });
+    await comincia(page);
+    const m = await page.locator('.pl-cartello').evaluate((n) => ({
+      righe: Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight || 20)),
+      taglio: n.scrollWidth - n.clientWidth, testo: n.innerText, sporge: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    if (m.righe > 1 || m.taglio > 1 || m.sporge > 0) errori.push(`${dove}: la riga «${m.testo}» prende ${m.righe} righe, tagliata di ${m.taglio} px, pagina fuori di ${m.sporge}`);
+    await contesto.close();
+  }
+}
+
+console.log('N3. Rimettere a posto il pezzo torna indietro di tutto...');
+{
+  const q = conDue(OPERE[0])[0];
+  const mosse = sequenzaVincente(q, 80) ?? [];
+  let partita = iniziaQuadro(q, { now: 0 });
+  const { contesto, page } = await apri(q.numero, { w: 390, h: 844 });
+  await comincia(page);
+  let provato = false;
+  for (const m of mosse) {
+    const prima = partita;
+    partita = giocaNelQuadro(q, partita, m.handIndex, m.row, m.col, 0);
+    await gioca(page, m);
+    const film = partita.lastMove.film ?? [];
+    await page.waitForTimeout(tempiDelFilm(film, partita.lastMove.groups.length > 0).fine + 150);
+    const indietro = page.getByRole('button', { name: t('gioca.annulla') });
+    if (!film.length || !(await indietro.count())) continue;
+    await indietro.click();
+    await page.waitForTimeout(80);
+    if (await page.locator('.pl-carro-in-viaggio, .pl-colpo-novita').count()) errori.push('N3: rimettendo a posto il pezzo riparte il film');
+    const male = differenze(await vista(page), prima, t);
+    if (male.length) errori.push(`N3: la griglia non torna com'era: ${male.slice(0, 3).join('; ')}`);
+    provato = true;
+    break;
+  }
+  if (!provato) errori.push('N3: nessuna mossa con un film da annullare: la prova non prova nulla');
+  await contesto.close();
+}
+
+console.log('N4. La partita a meta\' di un livello rifatto non si riprende...');
+{
+  const q = quadroNumero(conDue(OPERE[0])[0].numero);
+  const { contesto, page } = await apri(q.numero, { w: 390, h: 844 });
+  await comincia(page);
+  await gioca(page, sequenzaVincente(q, 80)[0]);
+  await page.waitForTimeout(700);
+  const voce = await page.evaluate(() => JSON.parse(window.localStorage.getItem('plinto:partita-quadro')));
+  await contesto.close();
+  const mosseViste = async (partita) => {
+    const a = await apri(q.numero, { w: 390, h: 844, partita });
+    if (await a.page.locator('.pl-apertura__azioni').count()) await comincia(a.page);
+    const n = await a.page.locator('.pl-obiettivo__mosse').innerText();
+    await a.contesto.close();
+    return Number(n.match(/\d+/)?.[0]);
+  };
+  const stessa = await mosseViste(voce);
+  if (stessa !== q.maxMosse - 1) errori.push(`N4: la partita di adesso non si riprende (mosse rimaste ${stessa}, attese ${q.maxMosse - 1})`);
+  const vecchia = await mosseViste({ ...voce, firma: 'livello di una versione precedente' });
+  if (vecchia !== q.maxMosse) errori.push(`N4: si riprende la partita di un livello che non c'e' piu' (mosse rimaste ${vecchia}, attese ${q.maxMosse})`);
+}
+
+await browser.close();
+if (errori.length) {
+  console.error(`\n${errori.length} problemi:\n- ${errori.join('\n- ')}`);
+  process.exit(1);
+}
+console.log('\nOK: le novita\' delle opere si vedono, si spiegano e si annullano.');
+process.exit(0);

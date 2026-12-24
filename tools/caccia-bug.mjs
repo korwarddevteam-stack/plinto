@@ -21,9 +21,10 @@ import {
   canPlaceHandPiece, summarize, PAUSA_MASSIMA_MS,
 } from '../src/core/engine.js';
 import {
-  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, eFisso, gradiniPosati,
+  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, ACQUA, SABBIA, eFisso, gradiniPosati,
 } from '../src/core/grid.js';
 import { getShape } from '../src/core/shapes.js';
+import { haNovita } from '../src/core/novita.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../src/core/quadro.js';
 import { suggerisciMossa } from '../src/core/suggerimento.js';
 import { QUADRI } from '../src/config/quadri.js';
@@ -83,6 +84,8 @@ function pezzoValido(p) {
     && Array.isArray(p.bombe ?? []);
 }
 
+const senzaAcqua = (g) => filledCount(g) - g.filter((v) => v === ACQUA).length;
+
 /** Tutte le invarianti di uno stato, qualunque strada lo abbia prodotto. */
 function controllaStato(s, dove, celleIniziali, scavate, massiIniziali = 0) {
   const g = s.grid;
@@ -95,6 +98,7 @@ function controllaStato(s, dove, celleIniziali, scavate, massiIniziali = 0) {
   for (let i = 0; i < g.length; i += 1) {
     const v = g[i];
     const ok = v === 0 || v === MASSO || (v === GRADINO && s.gradinata)
+      || (v === ACQUA && haNovita(s.novita, 'fiume')) || (v === SABBIA && haNovita(s.novita, 'sabbia'))
       || (v >= 1 && v <= COLOR_COUNT) || (v > VALORE_BOMBA && v <= VALORE_BOMBA + COLOR_COUNT);
     if (!ok) { difetto('griglia-valore', dove, { i, v }); break; }
   }
@@ -138,7 +142,9 @@ function controllaStato(s, dove, celleIniziali, scavate, massiIniziali = 0) {
   // Conservazione delle celle: quelle sulla griglia sono le iniziali, piu' le appoggiate,
   // meno le eliminate, meno quelle tolte col piccone.
   const attese = celleIniziali + st.cellsPlaced - st.clearedCells - scavate;
-  if (filledCount(g) !== attese) difetto('celle-non-tornano', dove, { griglia: filledCount(g), attese });
+  // L'acqua va e viene da sola: non e' una casella posata.
+  const piene = senzaAcqua(g);
+  if (piene !== attese) difetto('celle-non-tornano', dove, { griglia: piene, attese });
 
   if (s.modalita === MODALITA.ANTEPRIMA) {
     if (!Array.isArray(s.manoSuccessiva) || s.manoSuccessiva.length !== HAND_SIZE || s.manoSuccessiva.some((p) => !p)) {
@@ -183,7 +189,7 @@ function giocaUna({ modalita, seme, quadro }, rnd, contatori) {
   let s = quadro
     ? iniziaQuadro(quadro, { now: ORA })
     : createGame({ seed: seme, modalita, now: ORA });
-  const celleIniziali = filledCount(s.grid);
+  const celleIniziali = senzaAcqua(s.grid);
   const massiIniziali = s.grid.filter((v) => v === MASSO).length;
   let scavate = 0;
   let prevStato = quadro ? statoQuadro(quadro, s) : null;
@@ -267,6 +273,10 @@ function giocaUna({ modalita, seme, quadro }, rnd, contatori) {
     tentate[azione] = (tentate[azione] ?? 0) + 1;
 
     const dove = { etichetta, passo, azione };
+    // La sabbia arriva da sola: ogni casella che riempie e' uno scavo al contrario.
+    if (dopo !== prima && dopo.lastMove !== prima.lastMove && dopo.stats.moves > prima.stats.moves) {
+      for (const p of dopo.lastMove.film) if (p.tipo === 'sabbia') scavate -= p.nate.length;
+    }
     controllaStato(dopo, dove, celleIniziali, scavate, massiIniziali);
 
     // Regole di cio' che ogni azione PUO' toccare.
@@ -388,6 +398,23 @@ export function caccia(partite, seme) {
   for (let n = 0; n < 6; n += 1) {
     const quadro = { numero: 2001 + n, obiettivi: [{ tipo: 'gradini', quanti: 9 }], maxMosse: 60, griglia: null };
     for (let k = 0; k < giriLivello; k += 1) {
+      passi += giocaUna({ quadro }, mulberry(quadro.numero * 7919 + k + seme), contatori);
+      giocate += 1;
+    }
+  }
+  // Le novita' delle opere (PO-058), sole e a coppie, su una griglia vuota e su una con i massi.
+  const gradini = [{ tipo: 'gradini', quanti: 9 }]; const gruppi = [{ tipo: 'gruppi', quanti: 40 }];
+  const prove = [
+    [{ tipi: ['carro'], rampe: [[4, 4], [6, 2]] }, gruppi], [{ tipi: ['fiume'], ogni: 2, livello: 1 }, gruppi],
+    [{ tipi: ['carro', 'fiume'], rampe: [[3, 4], [5, 1]], ogni: 3 }, gruppi], [{ tipi: ['crollo'] }, gruppi],
+    [{ tipi: ['vento'], ogni: 1 }, gruppi], [{ tipi: ['crollo', 'vento'], ogni: 2 }, gruppi],
+    [{ tipi: ['spettatori'], ospiti: [] }, gradini], [{ tipi: ['sabbia'], ogni: 1 }, gradini],
+    [{ tipi: ['spettatori', 'sabbia'], ospiti: [], ogni: 2 }, gradini],
+  ];
+  for (const [n, [novita, obiettivi]] of prove.entries()) {
+    const griglia = novita.tipi.includes('crollo') || novita.tipi.includes('vento') ? GRIGLIE_CON_MASSI[n % 4] : null;
+    const quadro = { numero: 3001 + n, obiettivi, maxMosse: 80, griglia, novita };
+    for (let k = 0; k < giriLivello * 3; k += 1) {
       passi += giocaUna({ quadro }, mulberry(quadro.numero * 7919 + k + seme), contatori);
       giocate += 1;
     }

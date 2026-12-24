@@ -27,6 +27,7 @@ import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
 import { vuole3D, ricordaLenta } from './tre/supporto.js';
 import { alGuasto } from './Tre.jsx';
+import { durataDelFilm } from '../feel/useFilm.js';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { useQuadro } from '../state/useQuadro.js';
@@ -337,6 +338,8 @@ export function App() {
       : null;
   const inPausa = PAUSA_SULLA_PLANCIA && fineInCorso !== null && fineMostrata !== fineInCorso;
   const vaiAlRisultato = useCallback(() => setFineMostrata(fineInCorso), [fineInCorso]);
+  // Se l'ultima mossa ha fatto passare un carro o crollare la Torre, prima lo si vede.
+  const filmFinale = schermata === 'quadro' ? durataDelFilm(quadri.partita?.lastMove) : 0;
   // La sfida finita non lascia l'ancora: ricaricando aprirebbe una sfida nuova (PO-039).
   const sfidaFinita = schermata === 'gioco' && modalita === 'sfida' && Boolean(finita);
   useEffect(() => {
@@ -344,9 +347,9 @@ export function App() {
   }, [sfidaFinita]);
   useEffect(() => {
     if (!inPausa) return undefined;
-    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE);
+    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale);
     return () => window.clearTimeout(timer);
-  }, [inPausa, vaiAlRisultato]);
+  }, [inPausa, vaiAlRisultato, filmFinale]);
 
   /**
    * Un collegamento del tipo `#/sfida/2026-09-12` apre quella sfida all'avvio.

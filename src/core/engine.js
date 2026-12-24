@@ -33,6 +33,7 @@ import { conMossa, distribuzioniVuote, normalizzaDistribuzioni } from './distrib
 import { getShape } from './shapes.js';
 import { scoreMove, moveTier } from './scoring.js';
 import { randomSeed, seedFromString } from './rng.js';
+import { creaNovita, dopoLaMossa, ospiteDelPezzo, haNovita, conAcqua } from './novita.js';
 
 /**
  * Versione dello schema di stato: incrementarla se cambia la forma dei salvataggi.
@@ -115,7 +116,9 @@ export function createGame(options = {}) {
         ? options.seed >>> 0
         : randomSeed();
 
-  const grid = options.grigliaIniziale ? Uint8Array.from(options.grigliaIniziale) : createGrid();
+  const novita = creaNovita(options.novita);
+  const vuota = options.grigliaIniziale ? Uint8Array.from(options.grigliaIniziale) : createGrid();
+  const grid = novita?.livello ? conAcqua(vuota, novita.livello).grid : vuota;
   const modalita = options.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE;
   const dealt = generateHand(grid, seed, []);
 
@@ -131,6 +134,7 @@ export function createGame(options = {}) {
     version: STATE_VERSION,
     modalita,
     gradinata: options.gradinata === true,
+    novita,
     seedLabel: typeof options.seed === 'string' ? options.seed : null,
     seed,
     rngState: successiva ? successiva.rngState : dealt.rngState,
@@ -282,7 +286,14 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
   const cleared = groups.length > 0
     ? svuotaCelle(placed.grid, detonazione.tutte, posate)
     : { grid: placed.grid, clearedCells: [] };
-  const boardCleared = groups.length > 0 && isEmpty(cleared.grid);
+  // La novita' dell'opera, se il livello ne ha una (PO-058): agisce dopo.
+  const ospite = haNovita(state.novita, 'spettatori') ? ospiteDelPezzo(piece) : -1;
+  const extra = state.novita ? dopoLaMossa(state.novita, {
+    posata: placed.grid, svuotata: cleared.grid, gruppi: groups, posate, gradinata: state.gradinata,
+    ospite: ospite >= 0 ? placed.cells[ospite] : -1, mosse: state.stats.moves + 1,
+  }) : null;
+  const tutti = extra ? [...groups, ...extra.gruppi] : groups;
+  const boardCleared = groups.length > 0 && isEmpty(extra?.grid ?? cleared.grid);
 
   // 4. Punteggio, con il moltiplicatore Catena che il giocatore vedeva prima di muovere.
   const scored = scoreMove({
@@ -297,6 +308,8 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
     grid: placed.grid,
   });
 
+  const punti = scored.points + (extra?.punti ?? 0);
+
   // 5. Mano: si rigenera solo quando tutti i pezzi sono stati usati.
   const hand = state.hand.slice();
   hand[handIndex] = null;
@@ -305,7 +318,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
   // non si puo' piu' fare. Serve all'animazione, che mostra la terna nuova entrare.
   const handEmpty = hand.every((p) => p === null);
 
-  const grid = cleared.grid;
+  const grid = extra?.grid ?? cleared.grid;
   const rifornita = rifornisci(state, grid, hand);
   const { hand: nextHand, rngState, shapeHistory, manoSuccessiva, handsDealt } = rifornita;
 
@@ -326,12 +339,12 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
     moves: state.stats.moves + 1,
     piecesPlaced: state.stats.piecesPlaced + 1,
     cellsPlaced: state.stats.cellsPlaced + placed.cells.length,
-    clearedRows: state.stats.clearedRows + groups.filter((g) => g.type === 'row').length,
-    clearedCols: state.stats.clearedCols + groups.filter((g) => g.type === 'col').length,
+    clearedRows: state.stats.clearedRows + tutti.filter((g) => g.type === 'row').length,
+    clearedCols: state.stats.clearedCols + tutti.filter((g) => g.type === 'col').length,
     clearedQuadrants:
-      state.stats.clearedQuadrants + groups.filter((g) => g.type === 'quadrant').length,
-    clearedCells: state.stats.clearedCells + cleared.clearedCells.length,
-    bestMovePoints: Math.max(state.stats.bestMovePoints, scored.points),
+      state.stats.clearedQuadrants + tutti.filter((g) => g.type === 'quadrant').length,
+    clearedCells: state.stats.clearedCells + cleared.clearedCells.length + (extra?.tolte.length ?? 0),
+    bestMovePoints: Math.max(state.stats.bestMovePoints, punti),
     bestChain: Math.max(state.stats.bestChain, scored.chainAfter),
     bestIntreccio: Math.max(state.stats.bestIntreccio, groups.length),
     intrecci: state.stats.intrecci + (groups.length > 1 ? 1 : 0),
@@ -354,7 +367,8 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
     manoSuccessiva,
     rngState,
     shapeHistory,
-    score: state.score + scored.points,
+    novita: extra?.novita ?? null,
+    score: state.score + punti,
     chain: scored.chainAfter,
     chainDigiuno: scored.chainFastAfter,
     status: alive ? 'playing' : 'over',
@@ -371,9 +385,11 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
       groups: groups.map((g) => ({ type: g.type, index: g.index, cells: g.cells })),
       clearedCells: cleared.clearedCells,
       righePosate: posate,
+      film: extra?.film ?? [],
+      dopoEliminazione: cleared.grid,
       celleEsplose: detonazione.esplose,
       bombeDetonate: detonazione.bombe,
-      points: scored.points,
+      points: punti,
       breakdown: scored.breakdown,
       chainBefore: scored.chainUsed,
       chainAfter: scored.chainAfter,
@@ -465,7 +481,10 @@ export function scavaCella(state, index) {
   if (eFisso(state.grid[index])) return null;
   const grid = Uint8Array.from(state.grid);
   grid[index] = 0;
-  return { ...state, grid };
+  // Con il blocco se ne va anche il suo spettatore: non si e' seduto, e non deve sedersi dopo.
+  const novita = state.novita?.ospiti.includes(index)
+    ? { ...state.novita, ospiti: state.novita.ospiti.filter((i) => i !== index) } : state.novita;
+  return { ...state, grid, novita };
 }
 
 /**
@@ -577,6 +596,7 @@ export function serializeGame(state) {
     version: state.version,
     modalita: state.modalita ?? MODALITA.BASE,
     gradinata: state.gradinata === true,
+    novita: state.novita ?? null,
     manoSuccessiva: state.manoSuccessiva ? state.manoSuccessiva.map(pezzoSerializzato) : null,
     seed: state.seed,
     seedLabel: state.seedLabel,
@@ -637,6 +657,7 @@ export function deserializeGame(raw) {
       // l'unica lettura possibile, ed e' anche quella giusta.
       modalita: raw.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE,
       gradinata: raw.gradinata === true,
+      novita: Array.isArray(raw.novita?.tipi) ? raw.novita : null,
       manoSuccessiva: Array.isArray(raw.manoSuccessiva) && raw.manoSuccessiva.length === HAND_SIZE
         ? raw.manoSuccessiva.map(ricostruisci)
         : null,

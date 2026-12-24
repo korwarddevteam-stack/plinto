@@ -1,4 +1,5 @@
 import { incitamento } from '../core/incitamenti.js';
+import { scrittaDelPasso } from '../feel/useFilm.js';
 
 /*
  * ANNUNCI_ACCORDATI (collaudo 1.22.0, O5; decisione della madre): l'annuncio dopo la mossa
@@ -87,6 +88,9 @@ export function frasePerMossa(lastMove, t) {
     parti.push(lastMove.righePosate.length === 1 ? t('a11y.gradinoPosato')
       : t('a11y.gradiniPosati', { quanti: lastMove.righePosate.length }));
   }
+
+  // Le novita' dell'opera, nell'ordine in cui succedono: chi ascolta sente quello che gli altri vedono.
+  for (const p of lastMove.film ?? []) { const x = scrittaDelPasso(p, t); if (x) parti.push(x.replace(/!$/, '')); }
 
   const punti = ANNUNCI_ACCORDATI && lastMove.points === 1 ? t('a11y.punto') : t('a11y.punti');
   parti.push(`${t('a11y.piu')} ${lastMove.points} ${punti}`);

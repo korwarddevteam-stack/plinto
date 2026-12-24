@@ -1,0 +1,34 @@
+/* La pagina della prova: stesse carte e stessi colori dello stile Cantiere. */
+.prova .pl-scroll { padding: 18px 16px 28px; }
+.prova h1, .prova h2, .prova p { margin: 0; }
+.prova__testa { display: flex; align-items: center; gap: 14px; }
+.prova__testa h1 { font-size: 24px; line-height: 1.1; font-weight: 900; color: #123a86; text-wrap: balance; }
+.prova__testa p { margin-top: 6px; font-size: 15px; line-height: 1.35; color: #1d2b52; }
+.prova__gruppo { margin-top: 22px; }
+.prova__gruppo h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 18px; line-height: 1.2; font-weight: 800; color: #123a86; margin-bottom: 10px; }
+.prova__gruppo h2 b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #1c57bd; color: #fff; }
+.prova__gruppo h2 i { font-style: normal; font-size: 13px; padding: 3px 10px; border-radius: 99px; background: #0b6b34; color: #fff; }
+.prova__carta { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; margin-bottom: 13px; padding: 11px 14px 14px; text-align: left; border: 0; border-radius: 18px; background: #fff6e0; color: #1d2b52; box-shadow: 0 0 0 3px #123a86, 0 5px 0 3px rgba(0,0,0,.2); font: inherit; }
+.prova__carta:active { transform: translateY(3px); }
+.prova__carta small { font-size: 13px; font-weight: 700; color: #954800; }
+.prova__carta strong { grid-column: 1; font-size: 19px; font-weight: 900; }
+.prova__carta span { grid-column: 1; font-size: 14.5px; line-height: 1.3; }
+.prova__carta em { grid-column: 2; grid-row: 1 / 4; align-self: center; max-width: 84px; text-align: center; font-style: normal; font-weight: 800; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: #1c6f1c; color: #fff; }
+.prova__testo { font-size: 15px; line-height: 1.45; padding: 12px 14px; border-radius: 16px; background: #fff6e0; color: #1d2b52; box-shadow: 0 0 0 2px #123a86; }
+.prova__opera { text-align: center; font-weight: 700; color: #7a3a00; }
+.prova .prova__nome { text-align: center; font-size: 34px; font-weight: 900; color: #123a86; margin: 4px 0 12px; }
+.prova__plinto { display: grid; place-items: center; }
+.prova__regole { list-style: none; counter-reset: r; margin: 16px 0 0; padding: 0; display: grid; gap: 11px; }
+.prova__regole li { counter-increment: r; display: grid; grid-template-columns: 30px 1fr; gap: 11px; align-items: center; padding: 11px 13px; border-radius: 16px; background: #fff6e0; color: #1d2b52; font-size: 16px; line-height: 1.35; box-shadow: 0 0 0 2px #123a86; }
+.prova__regole li::before { content: counter(r); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ff7414; color: #2b1200; font-weight: 900; }
+.prova__azioni { display: grid; gap: 14px; padding: 12px 16px 18px; }
+.prova__colpo { position: fixed; left: 0; right: 0; top: 41%; z-index: 30; margin: 0; text-align: center; pointer-events: none; font-size: clamp(34px, 11vw, 48px); font-weight: 900; color: #fff; -webkit-text-stroke: 9px #123a86; paint-order: stroke fill; animation: prova-colpo 1s ease-out both; }
+@keyframes prova-colpo { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 22% { transform: scale(1.15) rotate(-3deg); opacity: 1; } 34% { transform: scale(1) rotate(-3deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .prova__colpo { animation: none; } }
+.prova__velo { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(10, 30, 70, .55); }
+.prova__esito { width: min(100%, 340px); display: grid; justify-items: center; gap: 13px; padding: 22px 20px 24px; border-radius: 24px; background: #fff6e0; color: #1d2b52; box-shadow: 0 0 0 4px #123a86, 0 8px 0 4px rgba(0,0,0,.25); }
+.prova__esito h2 { margin: 0; font-size: 25px; font-weight: 900; text-align: center; }
+.prova__guasto { padding: 40px 24px; font: 17px/1.5 system-ui, sans-serif; color: #fff; }
+.pl-tre .pl-screen--tre .pl-cartello { font-weight: 700; font-size: 14px; letter-spacing: 0; text-transform: none; text-align: center; color: #1d2b52; padding: 4px 12px; margin: 0 auto 5px; width: calc(100% - 22px); box-sizing: border-box; }
+/* Una scritta grande per volta: durante la prova parla solo la novita'. */
+.pl-incitamento { display: none; }
