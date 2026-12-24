@@ -30,11 +30,11 @@
  */
 
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { OPERE, quadroNumero } from '../../src/config/quadri.js';
 import { iniziaQuadro } from '../../src/core/quadro.js';
-import { serializeGame } from '../../src/core/engine.js';
 import { allPlacements } from '../../src/core/grid.js';
 import { giocaNelQuadro } from '../../src/core/quadro.js';
 import { impronta } from '../../src/persistence/salvataggio.js';
@@ -75,7 +75,7 @@ const voceAMeta = (numero, conUnaMossa = false) => {
     const [row, col] = allPlacements(partita.grid, partita.hand[0].shape)[0];
     partita = giocaNelQuadro(quadro, partita, 0, row, col, 1000);
   }
-  return { numero, partita: serializeGame(partita), presentazione: false };
+  return voceDelLivello(quadro, partita);
 };
 
 async function apri(superati, aMeta, { lingua = 'it', conUnaMossa = false } = {}) {

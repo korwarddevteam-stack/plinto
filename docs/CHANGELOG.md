@@ -7,6 +7,18 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.1.2] — 24 dicembre 2026 — Chi aggiorna non resta fermo
+
+Solo sito: il pacchetto Android resta il 11917. I livelli superati restano.
+
+### Corretto
+
+- **Un livello lasciato a metà prima della 2.1.0 poteva restare fermo a «Mosse 0»** (PO-064), senza
+  schermata di fine. Succedeva nei 58 livelli nuovi senza novità: la partita vecchia ripartiva dentro
+  il livello rifatto. Ora ricomincia da capo, e chi era già fermo si sblocca da solo aprendo il gioco.
+  Trovato dal collaudo della 2.1.0. Controlli: `tests/livello-a-meta.test.js` e N4 di
+  `npm run e2e-novita`, rossi senza la correzione.
+
 ## [2.1.1] — 24 dicembre 2026 — Istruzioni che si capiscono
 
 Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.
