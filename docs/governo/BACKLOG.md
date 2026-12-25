@@ -88,3 +88,4 @@ Stati: **aperta** · **in corso** · **in attesa del PO** · **chiusa**.
 | PO-079 | Collaudo 2.2.0, difetto 3: la spiegazione della bomba copre l'obiettivo appena si apre il livello 1 | sul ramo, 2.3.1 | `src/ui/Lezione.jsx`, `npm run guida`, 4b |
 | PO-080 | Collaudo 2.2.0, difetto 4: col telefono coricato le due frasi del primo avvio stanno sotto GIOCA | sul ramo, 2.3.1 | `npm run guida`, 4c |
 | PO-081 | Collaudo 2.2.0, difetto 6: una sfida di gennaio già oltre le 30 mosse si riapre con «Restano 0 mosse» | sul ramo, 2.3.1 | `src/state/usePartita.js`, `npm run e2e-sfida-mosse` |
+| PO-082 | Proposta del thread della campagna: chi risponde a un duello manda un messaggio col risultato («Ti ho battuto di 87»). Oggi chi ha mandato la sfida non sa com'è finita | da valutare dopo l'uscita del Duello | `src/ui/Duello.jsx`, `duello.messaggio` |
