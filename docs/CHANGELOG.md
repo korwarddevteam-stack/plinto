@@ -7,7 +7,10 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
-## [Prossima versione] — sul ramo, non pubblicata
+## [2.3.3] — 25 dicembre 2026 — Rifiniture del Duello
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano; i link già mandati si
+aprono come prima.
 
 ### Corretto
 

@@ -94,6 +94,6 @@ Stati: **aperta** · **in corso** · **in attesa del PO** · **chiusa**.
 | PO-085 | Collaudo 2.3.1, difetto 4: nel pareggio la cornice del vincitore sta solo su «Tu» | online con la 2.3.2 (`e38b0ee`) | `src/ui/Duello.jsx` |
 | PO-086 | Collaudo 2.3.1, difetto 5: col telefono coricato «Accetta» e «Manda» stanno sotto lo schermo | online con la 2.3.2 (`e38b0ee`) | `src/styles/duello.css` |
 | PO-087 | Collaudo 2.3.1, difetto 6: chi arriva dal link senza aver mai giocato può trovare una bomba non spiegata | online con la 2.3.2 (`e38b0ee`) | `src/ui/Duello.jsx` |
-| PO-088 | Collaudo 2.3.1, difetto 7: se il link si apre nella stessa scheda mentre si gioca, tornando indietro c'è un tocco a vuoto sulla home | corretto sul ramo, esce con la prossima versione | `npm run indietro`, caso PO-088 |
-| PO-089 | Collaudo 2.3.2, difetto 8: «Rivincita» toccata prima di «Manda il risultato» cancella la risposta senza avviso | corretto sul ramo, esce con la prossima versione | `npm run e2e-duello`, giro `amici` |
-| PO-090 | Collaudo 2.3.2, difetto 9: il link del risultato dice «Il tuo amico ha risposto!» a chiunque lo apra | corretto sul ramo, esce con la prossima versione | `src/persistence/duello.js`, `sfidaMia` |
+| PO-088 | Collaudo 2.3.1, difetto 7: se il link si apre nella stessa scheda mentre si gioca, tornando indietro c'è un tocco a vuoto sulla home | corretto sul ramo, versione 2.3.3 | `npm run indietro`, caso PO-088 |
+| PO-089 | Collaudo 2.3.2, difetto 8: «Rivincita» toccata prima di «Manda il risultato» cancella la risposta senza avviso | corretto sul ramo, versione 2.3.3 | `npm run e2e-duello`, giro `amici` |
+| PO-090 | Collaudo 2.3.2, difetto 9: il link del risultato dice «Il tuo amico ha risposto!» a chiunque lo apra | corretto sul ramo, versione 2.3.3 | `src/persistence/duello.js`, `sfidaMia` |
