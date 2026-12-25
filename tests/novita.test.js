@@ -126,14 +126,14 @@ describe('nel motore', () => {
   });
 });
 
-describe('il piccone nel fiume (PO-067)', () => {
+describe('il piccone nel fiume (PO-067, PO-068)', () => {
   const scava = (livello, riga) => {
     const s = createGame({ seed: 7 });
     const grid = griglia('#........', V, '#........');
     return scavaCella({ ...s, grid, novita: { ...creaNovita({ tipi: ['fiume'], ogni: 5 }), livello } }, idx(riga, 0));
   };
-  it('sotto il pelo dell\'acqua la casella scavata si riempie subito', () => {
-    expect(scava(2, 8).grid[idx(8, 0)]).toBe(ACQUA);
+  it('nelle righe dell\'acqua non scava, e chi chiama non fa pagare il gettone (PO-068)', () => {
+    expect(scava(2, 8)).toBeNull();
   });
   it('sopra l\'acqua, o senza acqua, resta vuota', () => {
     expect(scava(2, 6).grid[idx(6, 0)]).toBe(0);

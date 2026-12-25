@@ -142,7 +142,7 @@ describe('l aiuto racconta il gioco di adesso', () => {
     if (doppi === 0) return;
     for (const [lingua, testi] of [['it', testiIt], ['en', testiEn]]) {
       expect(testi.guida.percorso, `${lingua}: ${doppi} livelli chiedono due obiettivi e la guida non ne parla`)
-        .toMatch(/due insieme|two at once/);
+        .toMatch(/due insieme|two goals at once/);
     }
   });
 

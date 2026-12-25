@@ -235,11 +235,14 @@ function giocaUna({ modalita, seme, quadro }, rnd, contatori) {
         ? piene[Math.floor(rnd() * piene.length)]
         : Math.floor(rnd() * 90) - 4;
       const x = scavaCella(s, bersaglio);
+      // Nelle righe dell'acqua il piccone non scava (PO-068): la casella tornerebbe acqua.
+      const sommersa = bersaglio >= s.grid.length - 9 * (s.novita?.livello ?? 0);
       if (x) {
         dopo = x; scavate += 1;
+        if (sommersa) difetto('piccone-sott-acqua', { etichetta, passo }, bersaglio);
         if (finita) difetto('piccone-a-partita-finita', { etichetta, passo }, null);
         if (eFisso(s.grid[bersaglio])) difetto('piccone-su-pietra', { etichetta, passo }, bersaglio);
-      } else if (!finita && s.grid[bersaglio] > 0 && !eFisso(s.grid[bersaglio])) {
+      } else if (!finita && !sommersa && s.grid[bersaglio] > 0 && !eFisso(s.grid[bersaglio])) {
         // Un masso il piccone NON deve toglierlo: rifiutarsi li' e' la regola, non un difetto.
         difetto('piccone-rifiutato', { etichetta, passo }, bersaglio);
       }

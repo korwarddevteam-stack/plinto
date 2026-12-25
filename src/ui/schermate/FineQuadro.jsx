@@ -5,7 +5,7 @@ import { Citta } from '../Tre.jsx';
 import { useGrafica3D } from '../tre/supporto.js';
 import { AvanzamentoMappa } from '../AvanzamentoMappa.jsx';
 import { CondividiQuadro } from '../Condividi.jsx';
-import { quadroSbloccato } from '../../persistence/progressi.js';
+import { quadroSbloccato, quadroSuperato } from '../../persistence/progressi.js';
 import { IconaCassetta } from '../Attrezzi.jsx';
 import { MASSIMO as GETTONI_MASSIMO } from '../../persistence/attrezzi.js';
 import { OPERE, livelliDellOpera, operaSuccessiva } from '../../config/quadri.js';
@@ -112,7 +112,9 @@ export function SchermoFineQuadro({
   const mancante = vinto ? null : esito.progressi.find((p) => !p.completo);
   const motivo = esito.motivo === 'mosse' ? t('quadri.persoMosse') : t('quadri.persoBloccato');
   // Il livello successivo si e' aperto lo stesso, per quante volte ci si e' provati.
-  const sbloccaIlProssimo = !vinto && !ultimo && quadroSbloccato(quadro.numero + 1);
+  // Solo se QUESTO e' ancora da superare: chi ripeteva un livello gia' vinto e lo perdeva leggeva
+  // «questo resta da superare», che non era vero (PO-068).
+  const sbloccaIlProssimo = !vinto && !ultimo && !quadroSuperato(quadro.numero) && quadroSbloccato(quadro.numero + 1);
   // La frase dell'atto. La chiave si compone qui in forma letterale perche' il controllo
   // delle traduzioni riconosce i prefissi dinamici solo scritti cosi': spezzarla in una
   // variabile farebbe risultare orfane tutte le frasi. Si cerca per NOME dell'atto e non
@@ -223,8 +225,9 @@ export function SchermoFineQuadro({
               );
             })}
             {/* Il consiglio sta anche QUI: RIPROVA porta dritto alla griglia, e nella presentazione
-                non lo leggeva nessuno (PO-067). Uno solo, per il primo obiettivo che manca. */}
-            {mancante ? <p className="pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
+                non lo leggeva nessuno (PO-067). Uno solo, per il primo obiettivo che manca. Con la via
+                d'uscita lascia il posto a quella: a 360x640 la spingeva sotto RIPROVA (PO-068). */}
+            {mancante && !sbloccaIlProssimo ? <p className="pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
           </div>
         )}
 

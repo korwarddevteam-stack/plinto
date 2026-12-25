@@ -13,7 +13,7 @@
  * di celebrazione) senza sapere nulla di come verra' animato.
  */
 
-import { HAND_SIZE, CHAIN_MAX, MODALITA } from '../config/rules.js';
+import { GRID_SIZE, HAND_SIZE, CHAIN_MAX, MODALITA } from '../config/rules.js';
 import {
   createGrid,
   placeShape,
@@ -26,7 +26,7 @@ import {
   eFisso,
   righeDaPosare,
   fillRatio,
-  filledCount,
+  filledCount, rowOf,
 } from './grid.js';
 import { generateHand, generaPezzoSingolo, resetUid } from './generator.js';
 import { conMossa, distribuzioniVuote, normalizzaDistribuzioni } from './distribuzioni.js';
@@ -479,18 +479,19 @@ export function scavaCella(state, index) {
   // La pietra non si scava: con un gettone si annullerebbe la meccanica della Torre, e
   // nell'Arena si disferebbe un gradino gia' vinto.
   if (eFisso(state.grid[index])) return null;
+  if (NIENTE_SCAVO_SOTT_ACQUA && rowOf(index) >= GRID_SIZE - (state.novita?.livello ?? 0)) return null;
   const grid = Uint8Array.from(state.grid);
   grid[index] = 0;
   // Con il blocco se ne va anche il suo spettatore: non si e' seduto, e non deve sedersi dopo.
   const novita = state.novita?.ospiti.includes(index)
     ? { ...state.novita, ospiti: state.novita.ospiti.filter((i) => i !== index) } : state.novita;
-  // Sotto il pelo del fiume la casella liberata si riempie SUBITO: restava un buco asciutto che la
-  // mossa dopo si allagava, e chi l'aveva scavato ci contava (PO-067).
-  const bagnata = SCAVO_NEL_FIUME && novita?.livello ? conAcqua(grid, novita.livello).grid : grid;
-  return { ...state, grid: bagnata, novita };
+  return { ...state, grid, novita };
 }
-/** Spento, lo scavo sotto l'acqua torna a lasciare il buco asciutto. */
-export const SCAVO_NEL_FIUME = true;
+/**
+ * Nelle righe dell'acqua il piccone non scava, e il gettone non si spende (PO-068): la casella
+ * liberata torna acqua, quindi si pagava per niente. Spento, resta il buco asciutto di prima.
+ */
+export const NIENTE_SCAVO_SOTT_ACQUA = true;
 
 /**
  * LA MENSOLA, primo tempo: appoggiare un pezzo della mano.

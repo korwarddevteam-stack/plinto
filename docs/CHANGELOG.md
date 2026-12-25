@@ -7,6 +7,32 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.1.4] — 25 dicembre 2026 — Niente gettoni sprecati
+
+Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.
+
+### Corretto (PO-068, dal collaudo della 2.1.3)
+
+- **Il piccone non funziona più nelle righe dell'acqua, e il gettone resta.** Con la 2.1.3 la casella
+  scavata tornava subito acqua: si pagava per niente. Il gioco lo dice, e lo dice anche l'aiuto.
+- **«Il livello successivo si è aperto lo stesso» si legge sempre a 360x640.** Il consiglio della 2.1.3
+  spingeva la frase sotto RIPROVA: quando c'è la frase, il consiglio le lascia il posto. E chi perdeva
+  un livello già vinto leggeva che restava da superare: non più.
+- **La Catena ha il suo nome sui telefoni bassi** nei livelli che la chiedono (34, 40, 134, 140). Senza
+  nome la barra sembrava il conto alla rovescia del fiume. Il consiglio di quei livelli parlava di un
+  avviso scritto che non esiste più: ora dice di guardare il colore della barra.
+- Riaprendo un livello perso, sotto gli 820 px di altezza, il consiglio non spinge più le regole sotto
+  GIOCA: si legge nella schermata della sconfitta.
+
+### Cambiato
+
+- **Guida al primo avvio più corta** (PO-067): a 360x640 il primo passo nascondeva fino a 242 px, ora
+  ogni passo si legge senza scorrere, in italiano e in inglese.
+- Coi caratteri ingranditi crescono anche gli esempi animati (PO-067): al 200% da 107 a 188 px.
+
+Controlli: N6, N7, N8 e N9 di `npm run e2e-novita`, `tests/novita.test.js`, `tools/caccia-bug.mjs`; rossi
+senza le correzioni.
+
 ## [2.1.3] — 24 dicembre 2026 — Tutto si vede, anche sui telefoni piccoli
 
 Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.

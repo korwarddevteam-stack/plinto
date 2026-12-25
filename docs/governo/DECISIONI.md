@@ -238,3 +238,4 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | PO | PO-058 | La 2.1.0 si pubblica: i progressi restano. | «Sì, pubblica», dopo la prova coi 300 livelli |
 | 2026-12-24 | PO | PO-058 | Le novità si spiegano con una frase e un esempio animato; esce come 2.1.1. | «più semplice e chiare le indicazioni», poi «Si perfetto» sulla prova |
 | 2026-12-24 | PO | PO-064 | La 2.1.2 si pubblica subito, prima delle altre correzioni del collaudo. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-24 | PO | PO-065, PO-066, PO-067 | La 2.1.3 si pubblica quando i controlli sono verdi. | «Sì, fai il push e pubblica», sulla scheda |
