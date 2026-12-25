@@ -45,7 +45,7 @@ export function BarraDuello({ duello, altro, punti, restano, t }) {
   );
 }
 
-export function SchermoDuello({ invito, rotto, sospeso, onRiprendi, onPlinto, onAmico, onAccetta, onIndietro, t }) {
+export function SchermoDuello({ invito, rotto, nuovo, sospeso, onRiprendi, onPlinto, onAmico, onAccetta, onIndietro, t }) {
   return (
     <Pagina titolo={t('duello.titolo')} onIndietro={onIndietro} t={t}>
       <Foglio className="pl-duello-foglio">
@@ -55,6 +55,7 @@ export function SchermoDuello({ invito, rotto, sospeso, onRiprendi, onPlinto, on
             <p className="pl-duello-grande">{t('duello.tiSfida')}</p>
             <p>{t('duello.daBattere', { punti: numero(invito.punti), n: invito.mosse.length })}</p>
             <GrigliaPiccola grid={invito.passi.at(-1).grid} className="pl-piccola--media" />
+            {nuovo ? <p className="pl-duello-regole"><strong>{t('aiuto.titolo')}</strong> {t('guida.trascina')} {t('guida.riempi')}</p> : null}
           </>
         ) : (
           <>
@@ -113,7 +114,7 @@ export function FineDuello({ duello, passi: sue, partita, ritrovato = false, ani
       </div>
     );
   };
-  const testo = `${t('duello.messaggio', { punti: numero(partita.score), n: partita.mosse.length })}\n${SITO}${rottaDuello(codifica(duello.seme, partita.mosse))}`;
+  const testo = `${t('duello.messaggio', { punti: numero(partita.score), n: partita.mosse.length })}\n${SITO}${rottaDuello(codifica(duello.seme, partita.mosse), t('duello.pagina'))}`;
   const verdetto = !sue ? t('duello.fatto') : scarto > 0 ? t('duello.vinto', { n: numero(scarto) }) : scarto < 0 ? t('duello.perso', { n: numero(-scarto) }) : t('duello.pareggio');
   return (
     <div className="pl-screen pl-fine pl-fine-duello">

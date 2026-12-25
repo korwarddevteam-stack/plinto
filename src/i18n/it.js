@@ -69,7 +69,7 @@ export default {
     menu: 'Menu',
   },
   duello: {
-    titolo: 'Duello',
+    titolo: 'Duello', pagina: 'duello',
     regola: '{n} mosse, gli stessi pezzi.',
     spiega: 'Vince chi fa più punti. Mentre giochi vedi la griglia dell\'altro crescere accanto alla tua.',
     controPlinto: 'Sfida Plinto',

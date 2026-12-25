@@ -8,6 +8,7 @@ import { mkdirSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { iniziaDuello, giocaNelDuello, codifica, decodifica } from '../../src/core/duello.js';
+import { rottaDuello } from '../../src/ui/rotta.js';
 import { chooseMove, createRng } from '../../src/sim/player.mjs';
 import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 const URLO = process.env.PLINTO_E2E_URL ?? 'http://localhost:5173/';
@@ -49,6 +50,27 @@ async function daCapoOAMeta(page, grafica) {
   await page.screenshot({ path: `${OUT}/a-meta-${grafica}-${page.viewportSize().width}.png` });
   await riprendi.click();
   return quindici();
+}
+/** Un amico che non ha mai giocato: apre la pagina del duello e trova l'invito, non la guida. */
+async function nuovo() {
+  const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: 'it-IT' });
+  const page = await contesto.newPage();
+  page.on('pageerror', (e) => errori.push(`nuovo: ${e.message}`));
+  await page.goto(new URL(rottaDuello(codice, 'duello'), URLO).href);
+  const accetta = page.getByRole('button', { name: /Accetta il duello/ });
+  if (!await accetta.waitFor({ timeout: 8000 }).then(() => true, () => false)) { errori.push('nuovo: il link non apre subito l\'invito'); await contesto.close(); return; }
+  await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/nuovo.png` });
+  if (!/Trascina i pezzi/.test(await page.locator('.pl-duello-regole').innerText({ timeout: 2000 }).catch(() => ''))) errori.push('nuovo: l\'invito non dice come si gioca');
+  if (/duello/.test(page.url())) errori.push(`nuovo: l'indirizzo resta ${page.url()}`);
+  await accetta.click();
+  await page.waitForSelector('.pl-duello-barra', { timeout: 8000 }).catch(() => errori.push('nuovo: il duello non parte'));
+  // Tornato alla home trova la guida di sempre, e GIOCA porta alla prova con la mano.
+  await page.goBack(); await page.waitForTimeout(300); await page.goBack();
+  await page.waitForSelector('.pl-guida', { timeout: 5000 }).catch(() => errori.push('nuovo: dopo il duello la guida non c\'e\' piu\''));
+  await page.getByRole('button', { name: /^Gioca$/i }).click({ timeout: 5000 }).catch(() => {});
+  await page.waitForSelector('.pl-plancia', { timeout: 6000 }).catch(() => errori.push('nuovo: GIOCA non apre la prova'));
+  await contesto.close();
+  console.log('nuovo: dal link all\'invito, poi la guida al ritorno');
 }
 async function prova(grafica, w, h, lingua) {
   const dove = `${grafica} ${w}x${h} ${lingua}`;
@@ -123,6 +145,7 @@ async function prova(grafica, w, h, lingua) {
 const solo = (process.argv[2] ?? '').split(',').filter(Boolean);
 const prove = [['leggera', 390, 844, 'it'], ['3d', 390, 844, 'it'], ['3d', 360, 640, 'it'], ['leggera', 360, 640, 'en']].filter((p) => solo.every((x) => p.map(String).includes(x)));
 await Promise.all([0, 1].map(async (c) => { for (let i = c; i < prove.length; i += 2) await prova(...prove[i]).catch((e) => errori.push(`${prove[i]}: ${e.message.slice(0, 300)}`)); }));
+if (!solo.length || solo.includes('nuovo')) await nuovo().catch((e) => errori.push(`nuovo: ${e.message.slice(0, 300)}`));
 await browser.close();
 if (errori.length) { console.error(`\n${errori.length} problemi:\n- ${errori.join('\n- ')}`); process.exit(1); }
 console.log('Duello: si apre dal link, si gioca, si vede il film, i salvataggi restano identici.');

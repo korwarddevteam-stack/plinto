@@ -46,3 +46,4 @@ span.pl-duello-rivedi { text-decoration: none; }
 
 /* Una nota sotto un pulsante con lo spessore: senza questo margine ci finiva sotto. */
 .pl-duello-nota { margin-block: 10px 4px; }
+.pl-duello-regole { font-size: 15px; }

@@ -38,6 +38,7 @@
     "comunicazioni": "node tests/e2e/comunicazioni.mjs",
     "installazione": "npm run build && node tests/e2e/installazione.mjs",
     "verifica": "node tools/verifica-tutto.mjs",
+    "immagine-duello": "node tools/immagine-duello.mjs",
     "immagine-store": "node tools/immagine-store.mjs",
     "itch": "node tools/itch.mjs",
     "indietro": "node tests/e2e/indietro.mjs",

@@ -19,8 +19,12 @@ Solo sito: il pacchetto Android resta il 11917. Livelli, record, gettoni e parti
   scelto il PO fra tre idee. Non serve un server: la partita sta nel link, meno di 50 lettere.
 - **Un duello lasciato a metà si ritrova**, e si ritrova anche il risultato se si chiude l'app prima di
   mandare il link. Sta in una chiave a parte, fuori dal file di salvataggio.
+- **Chi riceve un link e non ha mai giocato entra subito nell'invito**, con le due regole scritte lì. La
+  guida e la prova con la mano arrivano quando torna alla home.
+- **In chat il link dice che è una sfida**, con una figura sua: `duello.html` e `duel.html` sono la pagina
+  del gioco con altri tag (`vite.config.js`), perché la parte dopo `#` ai server delle chat non arriva.
 
-Controlli: `npm run e2e-duello` (rosso con `RIPRENDI_DUELLO` spento), `tests/duello.test.js`.
+Controlli: `npm run e2e-duello` (rosso con `RIPRENDI_DUELLO` o `DUELLO_SENZA_GUIDA` spenti), `tests/duello.test.js`.
 
 ## [2.2.0] — 25 dicembre 2026 — Si gioca dal primo tocco
 

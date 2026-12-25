@@ -45,7 +45,7 @@ export default {
     menu: 'Menu',
   },
   duello: {
-    titolo: 'Duel',
+    titolo: 'Duel', pagina: 'duel',
     regola: '{n} moves, the same pieces.',
     spiega: 'The most points wins. As you play, you see the other grid grow next to yours.',
     controPlinto: 'Challenge Plinto',

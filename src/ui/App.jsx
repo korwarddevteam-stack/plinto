@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePartita } from '../state/usePartita.js';
 import { useImpostazioni } from '../state/useImpostazioni.js';
 import { traduttore } from '../i18n/index.js';
@@ -49,6 +49,13 @@ import { leggiDuello } from '../persistence/duello.js';
 import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
+
+/**
+ * Chi riceve un duello e non ha mai giocato entra subito nell'invito, con le due regole scritte li'
+ * (PO-075). La guida e la prova con la mano restano per quando torna alla home. Interruttore per la
+ * prova rosso/verde in `tests/e2e/duello.mjs`.
+ */
+const DUELLO_SENZA_GUIDA = true;
 
 /**
  * PO-008, interruttori per la prova rosso/verde in `tests/e2e/ripresa-livello.mjs`.
@@ -487,9 +494,13 @@ export function App() {
     setSchermata('gioco');
   }, [cePartitaSalvata, riprendi, nuovaSfida, abbandona, sfidaAMeta, t]);
 
-  // Un collegamento a un duello: si rigioca la partita dell'altro e si chiede se accettare.
-  useEffect(() => {
-    if (rotta?.nome !== 'duello' || (!impostazioni.introVista && !guidaSaltata)) return;
+  // Un invito si legge una volta: finire la guida non deve riaprirlo.
+  const rottaLetta = useRef(null);
+  // Un collegamento a un duello: si rigioca la partita dell'altro e si chiede se accettare. Prima del
+  // disegno, se no per un attimo si vedrebbe la guida.
+  useLayoutEffect(() => {
+    if (rotta?.nome !== 'duello' || rottaLetta.current === rotta || (!DUELLO_SENZA_GUIDA && !impostazioni.introVista && !guidaSaltata)) return;
+    rottaLetta.current = rotta;
     scriviRotta('');
     setInvito(decodifica(rotta.codice) ?? 'rotto');
     setSchermata('duello');
@@ -531,6 +542,10 @@ export function App() {
     if (rotta) return;
     const dove = leggiRipresa();
     if (!dove) return;
+    if (dove.dove === 'duello') {
+      if (duello.riprendi()) setSchermata('duello-gioco');
+      return;
+    }
     if (!impostazioni.introVista) {
       if (!RIPRESA_SENZA_GUIDA) return;
       // Vale come «Salta per ora»: per questa sessione e basta, la guida torna al
@@ -540,10 +555,6 @@ export function App() {
 
     if (dove.dove === 'quadro') {
       if (quadri.riprendiSalvato()) setSchermata('quadro');
-      return;
-    }
-    if (dove.dove === 'duello') {
-      if (duello.riprendi()) setSchermata('duello-gioco');
       return;
     }
     const quale = dove.dove === 'sfida' ? 'sfida' : 'libera';
@@ -848,7 +859,7 @@ export function App() {
    * `sbloccaAudio` va chiamato QUI: e' il primo tocco della sessione, e i browser sbloccano
    * l'audio solo dentro un gesto.
    */
-  if (!impostazioni.introVista && !guidaSaltata) {
+  if (!impostazioni.introVista && !guidaSaltata && !(DUELLO_SENZA_GUIDA && schermata.startsWith('duello'))) {
     const esci = () => {
       sbloccaAudio();
       suonoBottone();
@@ -863,7 +874,7 @@ export function App() {
           animazioni={impostazioni.animazioni}
           onGioca={() => {
             esci();
-            if (!GIOCA_DAL_PRIMO_TOCCO || rotta) return;
+            if (!GIOCA_DAL_PRIMO_TOCCO || rotta?.nome === 'sfida') return;
             // Chi ha gia' dei progressi (un salvataggio di prima) riprende da li': la prova e' per chi
             // comincia.
             if (livelloCorrente !== 1 || quadri.numeroSalvato() !== null) { giocaLivelloCorrente(); return; }
@@ -885,7 +896,7 @@ export function App() {
     return (
       <Telaio {...telaio}>
         <SchermoDuello
-          invito={buono} rotto={invito === 'rotto'} t={t}
+          invito={buono} rotto={invito === 'rotto'} nuovo={!impostazioni.introVista} t={t}
           sospeso={salvato ? (salvato.partita.status === 'over' ? 'finito' : 'aMeta') : null}
           onRiprendi={() => { sbloccaAudio(); suonoBottone(); if (duello.riprendi()) setSchermata('duello-gioco'); }}
           onPlinto={() => avviaDuello('plinto')} onAmico={() => avviaDuello(null)}

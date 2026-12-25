@@ -680,7 +680,7 @@ Due partite da 30 mosse (`MOSSE_DUELLO`, PO-075) con gli **stessi pezzi fino in 
 estraggono tutte prima, sulla griglia vuota (`src/core/duello.js`), quindi non dipendono da come si gioca.
 Finisce alla trentesima mossa o quando non entra più niente; vince chi ha più punti, contati come sempre.
 
-Non c'è un server. Seme e mosse stanno in un codice di 48 lettere al massimo dentro `#/duello/<codice>`:
+Non c'è un server. Seme e mosse stanno in un codice di 48 lettere al massimo dentro `duello#/duello/<codice>`:
 chi lo apre rigioca la partita dell'altro e la vede accanto alla sua, mossa per mossa. Un codice rovinato
 si rifiuta. Contro Plinto l'avversario è il giocatore artificiale «normale» del bilanciamento.
 
