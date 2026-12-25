@@ -246,3 +246,4 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-25 | figlia | PO-073 | Il limite della sfida vale per data, dal 1° gennaio 2027. | Una sfida passata deve restare confrontabile col punteggio già salvato |
 | 2026-12-25 | PO | PO-070 … PO-073 | La 2.2.0 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |
 | 2026-12-25 | PO | PO-075 | Fra Duello, livelli disegnati dal giocatore e materiali nuovi: il Duello, dopo la 2.2.0. | «Duello con un amico», sulla scheda |
+| 2026-12-25 | PO | PO-075, PO-077 … PO-081 | Si pubblica la 2.3.1: il Duello e le correzioni del collaudo insieme. | «Sì, fai il push e pubblica», sulla scheda |
