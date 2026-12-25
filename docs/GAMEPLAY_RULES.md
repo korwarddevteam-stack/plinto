@@ -688,6 +688,7 @@ si rifiuta. Chi risponde manda un codice con le due partite (90 lettere al massi
 Il Duello non cambia livelli, record, statistiche e gettoni. Scrive solo l'ultimo duello, nella sua chiave
 (`plinto:duello`), e il posto in cui si era: così si ritrova dopo una chiusura.
 Una partita fatta per un link resta finché non se ne comincia un'altra. Guardare una risposta non scrive niente.
+Delle ultime 30 sfide mandate resta il numero di partenza (`plinto:duelli-mandati`): serve a riconoscere la risposta.
 
 ## La Sfida del Giorno e il suo archivio
 

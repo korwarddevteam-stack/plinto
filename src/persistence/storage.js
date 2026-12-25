@@ -93,6 +93,8 @@ export const KEYS = {
   RIPRESA: 'ripresa',
   // L'ultimo duello: numero di partenza e mosse dei due. Non tocca nessun altro documento (PO-075).
   DUELLO: 'duello',
+  // I numeri di partenza delle ultime sfide mandate: riconoscono la risposta (PO-090).
+  DUELLI_MANDATI: 'duelli-mandati',
   STATS: 'statistiche',
   PROFILO: 'profilo',
   // Gli attrezzi del cantiere: quanti se ne hanno e fin dove si e' gia' convertito.

@@ -46,6 +46,21 @@ export function statoDelDuello(salvato) {
   return perUnLink(salvato.duello) && salvato.duello.mandato === false ? 'daMandare' : 'finito';
 }
 
+/** Quante sfide mandate si ricordano: la risposta puo' arrivare giorni dopo, e altri duelli dopo. */
+const SFIDE_RICORDATE = 30;
+const mandate = () => { const v = read(KEYS.DUELLI_MANDATI, []); return Array.isArray(v) ? v.filter(Number.isInteger) : []; };
+
+/** Una sfida partita da qui. Le risposte no: li' chi ha sfidato e' l'altro. */
+export function ricordaSfida({ seme, chi }) {
+  if (chi !== 'amico') write(KEYS.DUELLI_MANDATI, [seme, ...mandate().filter((s) => s !== seme)].slice(0, SFIDE_RICORDATE));
+}
+
+/** true se la risposta e' a una sfida mandata da questo telefono. */
+export function sfidaMia({ seme, altre }) {
+  const v = leggiDuello();
+  return mandate().includes(seme) || (v !== null && v.duello.chi !== 'amico' && v.duello.seme === seme && v.partita.mosse.join() === altre.join());
+}
+
 export function dimenticaDuello() {
   remove(KEYS.DUELLO);
   dimenticaPosto();

@@ -3,7 +3,7 @@ import { iniziaDuello, giocaNelDuello, daMosse, rigioca, allaMossa, MOSSE_DUELLO
 import { deadPieces } from '../core/engine.js';
 import { randomSeed, createRng } from '../core/rng.js';
 import { chooseMove } from '../sim/player.mjs';
-import { salvaDuello, leggiDuello, dimenticaDuello, lasciaDuello, perUnLink } from '../persistence/duello.js';
+import { salvaDuello, leggiDuello, dimenticaDuello, lasciaDuello, perUnLink, ricordaSfida } from '../persistence/duello.js';
 import { useAnnulla } from './useAnnulla.js';
 
 /** Interruttore per la prova rosso/verde in `tests/e2e/duello.mjs`: un duello da mandare non si butta. */
@@ -27,7 +27,8 @@ function partitaDiPlinto(seme) {
  */
 export function useDuello() {
   // { seme, chi: 'plinto'|'amico'|'vicino'|null, sue: le mosse dell'altro, o null se si gioca per primi,
-  //   mandato: il link e' partito, soloVista: e' la risposta di un amico, non si scrive da nessuna parte }
+  //   mandato: il link e' partito, soloVista: e' la risposta di un amico, non si scrive da nessuna parte,
+  //   estraneo: la sfida non era partita da questo telefono }
   const [duello, setDuello] = useState(null);
   const [partita, setPartita] = useState(null);
   const [ritrovato, setRitrovato] = useState(false);
@@ -43,10 +44,10 @@ export function useDuello() {
     else if (duello && perUnLink(duello) && DUELLO_DA_MANDARE_RESTA) lasciaDuello(); else dimenticaDuello();
     setDuello(null); setPartita(null);
   }, [duello]);
-  const segnaMandato = useCallback(() => setDuello((d) => (d ? { ...d, mandato: true } : d)), []);
+  const segnaMandato = useCallback(() => { if (duello) { ricordaSfida(duello); setDuello({ ...duello, mandato: true }); } }, [duello]);
   /** La risposta di un amico: la sua partita accanto alla mia, gia' finite tutte e due. */
-  const guarda = useCallback(({ seme, mosse, altre }) => {
-    setDuello({ seme, chi: 'amico', sue: mosse, soloVista: true });
+  const guarda = useCallback(({ seme, mosse, altre, estraneo }) => {
+    setDuello({ seme, chi: 'amico', sue: mosse, soloVista: true, estraneo });
     setPartita({ ...daMosse(seme, altre), lastMove: null }); setRitrovato(false);
   }, []);
   const riprendi = useCallback(() => {

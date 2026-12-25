@@ -45,7 +45,7 @@ import {
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
-import { leggiDuello, statoDelDuello } from '../persistence/duello.js';
+import { leggiDuello, statoDelDuello, sfidaMia } from '../persistence/duello.js';
 import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
@@ -56,6 +56,14 @@ import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
  * prova rosso/verde in `tests/e2e/duello.mjs`.
  */
 const DUELLO_SENZA_GUIDA = true;
+
+/**
+ * Collaudo della 2.3.2, prova rosso/verde in `tests/e2e/duello.mjs`.
+ * RIVINCITA_CHIEDE (PO-089): rigiocare prima di mandare il risultato lo cancellava senza dirlo.
+ * RISPOSTA_PER_CHIUNQUE (PO-090): il risultato aperto da un altro telefono non dice «tu».
+ */
+const RIVINCITA_CHIEDE = true;
+const RISPOSTA_PER_CHIUNQUE = true;
 
 /** La prova iniziale non e' un livello: la domanda non dice «il livello 0» (PO-078, `npm run guida`). */
 const PROVA_COL_SUO_NOME = true;
@@ -512,7 +520,9 @@ export function App() {
       setSchermata('duello-gioco');
       return;
     }
-    setInvito(letto ?? 'rotto');
+    // Aperto da chi non aveva sfidato, in un gruppo: «il tuo amico» e «tu» non sarebbero veri.
+    setInvito(letto ? { ...letto, estraneo: RISPOSTA_PER_CHIUNQUE && Boolean(letto.altre) && !sfidaMia(letto) } : 'rotto');
+    setMenuAperto(false); setConferma(null);
     setSchermata('duello');
   }, [rotta, impostazioni.introVista, guidaSaltata]);
 
@@ -928,13 +938,20 @@ export function App() {
               // Dalla risposta di un amico: se c'e' un duello da finire o da mandare, prima si avverte.
               const stato = d.soloVista ? statoDelDuello(leggiDuello()) : null;
               if (stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
-              avviaDuello(d.chi, d.seme, d.sue);
+              const via = () => avviaDuello(d.chi, d.seme, d.sue);
+              if (!RIVINCITA_CHIEDE || d.chi !== 'amico' || d.soloVista || d.mandato !== false) { via(); return; }
+              setConferma({
+                titolo: t('conferma.risultatoTitolo'), testo: t('conferma.risultatoTesto'),
+                etichettaTorna: t('conferma.risultatoTorna'), etichettaContinua: t('duello.rivincita'),
+                onTorna: () => setConferma(null), onContinua: () => { setConferma(null); via(); },
+              });
             }}
             onPassa={(mosse) => avviaDuello('vicino', d.seme, mosse)}
             onMandato={duello.segnaMandato}
             onNuovo={() => avviaDuello('plinto')}
             onHome={() => { duello.chiudi(); setInvito(null); tornaAllaHome(); }}
           />
+          {finestraConferma}
         </Telaio>
       );
     }

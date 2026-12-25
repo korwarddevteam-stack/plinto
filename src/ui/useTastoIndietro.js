@@ -41,6 +41,17 @@ export const ANCORA_NON_E_INDIETRO = true;
  */
 export const PRIMO_GIRO_REGGE_IL_DOPPIO_EFFETTO = true;
 
+/**
+ * Interruttore PO-088 (collaudo 2.3.1): dopo un'ancora aperta mentre si gioca, niente Indietro a vuoto.
+ *
+ * La voce che il browser aggiunge per l'ancora prende il gradino in cui si e' (G1), quindi quel
+ * gradino in cronologia c'e' due volte: risalendo, il secondo Indietro restava sulla home. Acceso,
+ * chi arriva su una voce piu' profonda della schermata scende da solo fino a quella giusta, e sulla
+ * home una voce doppia si salta. `i` conta le voci in ordine: distingue un Indietro da un Avanti.
+ * Spento, `npm run indietro` (caso PO-088) e' rosso.
+ */
+export const NIENTE_VOCI_DOPPIE = true;
+
 /** Il gradino scritto su una voce di cronologia, o null se la voce non e' nostra. */
 function gradinoDi(stato) {
   const n = stato?.plinto;
@@ -112,6 +123,8 @@ export function useTastoIndietro(profondita, passoIndietro, normalizza) {
   const profonditaIniziale = useRef(profondita);
   // Quanti `popstate` in arrivo sono provocati da noi e non dall'utente.
   const daIgnorare = useRef(0);
+  // Il posto in cronologia della voce corrente; null se l'ha scritta una versione di prima.
+  const indice = useRef(null);
   const passo = useRef(passoIndietro);
   passo.current = passoIndietro;
   const rimetti = useRef(normalizza);
@@ -121,11 +134,13 @@ export function useTastoIndietro(profondita, passoIndietro, normalizza) {
     try {
       // G1: anche la voce di partenza e' nostra, cosi' tornarci non sembra un'ancora.
       if (ANCORA_NON_E_INDIETRO && primoGiro.current && gradinoDi(window.history.state) === null) {
-        window.history.replaceState({ ...(window.history.state ?? {}), plinto: messe.current }, '');
+        window.history.replaceState({ ...(window.history.state ?? {}), plinto: messe.current, i: 0 }, '');
       }
+      if (indice.current === null) indice.current = window.history.state?.i ?? null;
       if (profondita > messe.current) {
         for (let i = messe.current; i < profondita; i += 1) {
-          window.history.pushState({ plinto: i + 1 }, '');
+          if (indice.current !== null) indice.current += 1;
+          window.history.pushState({ plinto: i + 1, i: indice.current }, '');
         }
         messe.current = profondita;
       } else if (profondita < messe.current && !primoGiro.current) {
@@ -146,26 +161,44 @@ export function useTastoIndietro(profondita, passoIndietro, normalizza) {
   }, [profondita]);
 
   useEffect(() => {
+    // Una voce piu' profonda della schermata e' un doppione: si scende finche' tornano uguali.
+    const riallinea = (evento) => {
+      const troppi = (gradinoDi(evento?.state) ?? 0) - messe.current;
+      if (!NIENTE_VOCI_DOPPIE || troppi <= 0) return;
+      daIgnorare.current += 1;
+      window.history.go(-troppi);
+    };
     const suIndietro = (evento) => {
       // G1: una voce senza `plinto` l'ha messa il browser per un'ancora nuova, non e' un
       // ritorno su una voce nostra. Si adotta al gradino corrente e non si tocca niente:
       // ne' la schermata, ne' l'ancora, ne' il conto delle voci.
       if (ANCORA_NON_E_INDIETRO && daIgnorare.current === 0 && gradinoDi(evento?.state) === null) {
         try {
-          window.history.replaceState({ plinto: messe.current }, '');
+          if (indice.current !== null) indice.current += 1;
+          window.history.replaceState({ plinto: messe.current, i: indice.current }, '');
         } catch {
           // Senza cronologia scrivibile si perde solo l'adozione della voce.
         }
         return;
       }
+      const eraIn = indice.current;
+      indice.current = evento?.state?.i ?? null;
       if (daIgnorare.current > 0) {
         daIgnorare.current -= 1;
         rimetti.current?.();
+        riallinea(evento);
+        return;
+      }
+      // Gia' sulla home, e sotto c'era un'altra voce della home: chi tocca Indietro vuole uscire.
+      if (NIENTE_VOCI_DOPPIE && messe.current === 0 && gradinoDi(evento?.state) === 0
+        && eraIn !== null && indice.current !== null && indice.current < eraIn) {
+        window.history.back();
         return;
       }
       messe.current = Math.max(0, messe.current - 1);
       rimetti.current?.();
       passo.current();
+      riallinea(evento);
     };
     window.addEventListener('popstate', suIndietro);
     return () => window.removeEventListener('popstate', suIndietro);

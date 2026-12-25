@@ -7,6 +7,20 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [Prossima versione] — sul ramo, non pubblicata
+
+### Corretto
+
+- **«Rivincita» chiede** se il risultato non è ancora partito (PO-089): prima lo cancellava con un tocco, e chi
+  aveva sfidato non sapeva com'era finita.
+- **Il risultato aperto da un altro telefono** (PO-090), in un gruppo o in un post, dice «Chi ha sfidato» e
+  «Chi ha risposto», non «tu» e «il tuo amico», e offre «Gioca anche tu». Chi ha sfidato si riconosce dalle
+  ultime 30 sfide mandate da quel telefono (`plinto:duelli-mandati`, solo numeri di partenza). Chi l'ha
+  mandata con la 2.3.2 e poi ha giocato altri duelli legge la versione per tutti.
+- **Niente Indietro a vuoto** se il link di un duello si apre mentre si gioca (PO-088).
+
+Controlli: `npm run e2e-duello` (giro `amici`) e `npm run indietro`; rossi con gli interruttori spenti.
+
 ## [2.3.2] — 25 dicembre 2026 — Il Duello fra amici, andata e ritorno
 
 Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano. I link mandati con

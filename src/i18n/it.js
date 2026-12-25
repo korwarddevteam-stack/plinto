@@ -90,6 +90,10 @@ export default {
     rivincita: 'Rivincita',
     haRisposto: 'Il tuo amico ha risposto!',
     risultato: 'Avevate gli stessi pezzi: il tuo amico ha fatto {suoi} punti, tu {tuoi}.',
+    finito: 'Duello finito!', sfidante: 'Chi ha sfidato', risponde: 'Chi ha risposto',
+    risultatoAltri: 'Gli stessi pezzi per tutti e due. Chi ha sfidato ha fatto {tuoi} punti, chi ha risposto {suoi}.',
+    vinceSfidante: 'Vince chi ha sfidato!', vinceRisponde: 'Vince chi ha risposto!',
+    giocaAncheTu: 'Gioca anche tu',
     guarda: 'Guarda il film',
     mandaOra: 'Manda il duello', mandaRisposta: 'Manda il risultato',
     daCapo: 'Ricomincia il duello', lascia: 'Lascia il duello',
@@ -838,6 +842,9 @@ export default {
   // pulsante «Continua», e il proprietario l'ha trovata poco chiara (17 ottobre 2026).
   conferma: {
     livelloTitolo: 'Il livello {n} è a metà.',
+    risultatoTitolo: 'Non hai ancora mandato il risultato.',
+    risultatoTesto: 'Se rigiochi adesso, questa partita si perde e il tuo amico non sa com\'è finita.',
+    risultatoTorna: 'Torna al risultato',
     livelloTesto: 'Se giochi il livello {altro}, perdi le mosse fatte nel livello {n}.',
     riprendiLivello: 'Riprendi il livello {n}',
     giocaLivello: 'Gioca il livello {altro}',

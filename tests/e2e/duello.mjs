@@ -206,6 +206,10 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   const rispondi = b.page.locator('.pl-fine-duello .pl-btn--primario');
   if (!await visibile(rispondi)) no('il tasto per rispondere non si vede senza scorrere');
   if (!await visibile(b.page.locator('.pl-duello-lato strong').first())) no('i punti non si vedono senza scorrere');
+  // Rivincita prima di mandare: si chiede, e tornando il risultato c'e' ancora.
+  await tasto(b.page, /^Rivincita/).click();
+  if (!await attendi(b.page.getByText('Non hai ancora mandato il risultato.'))) { no('«Rivincita» cancella il risultato non mandato senza chiedere'); await a.contesto.close(); await b.contesto.close(); return; }
+  await foto(b.page, 'chiede'); await tasto(b.page, /Torna al risultato/).click();
   await rispondi.click(); await b.page.waitForTimeout(300);
   const risposta = (await b.page.evaluate(() => window.mandati))[0] ?? '';
   if (!risposta.includes(`io ${io.p.score} punti, tu ${amico.p.score}`) || !/Ho vinto io!|Hai vinto tu!/.test(risposta)) no(`la risposta dice «${risposta}»`);
@@ -229,6 +233,19 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   await b.page.evaluate((x) => { window.location.hash = x; }, ancora);
   await b.page.waitForTimeout(700);
   if (await tasto(b.page, /Guarda il film/).count()) no('la mia risposta, riaperta, si legge al contrario');
+  // Da un telefono che non c'entra: niente «tu», niente «il tuo amico».
+  const d = await apri(null);
+  await d.page.evaluate((x) => { window.location.hash = x; }, ancora);
+  await tasto(d.page, /Guarda il film/).waitFor({ timeout: 6000 }); await foto(d.page, 'estraneo');
+  const letto = await d.page.locator('.pl-duello-testo').innerText();
+  if (/amico|\btu\b/i.test(letto)) no(`a chi non ha sfidato il risultato dice «${letto.replace(/\s+/g, ' ')}»`);
+  await tasto(d.page, /Guarda il film/).click(); await d.page.waitForSelector('.pl-fine-duello'); await foto(d.page, 'estraneo-fine');
+  if (/amico|\bTu\b/.test(await d.page.locator('.pl-fine-duello').innerText().then((x) => x.replace(/Gioca anche tu/i, '')))) no('il film visto da un altro dice «Tu» o «Il tuo amico»');
+  await d.contesto.close();
+  // Chi ha sfidato e poi ha giocato altri duelli riconosce lo stesso la risposta.
+  await a.page.evaluate(() => { localStorage.removeItem('plinto:duello'); localStorage.removeItem('plinto:ripresa'); }); await a.page.reload(); await a.page.waitForSelector('.pl-home__menu');
+  await a.page.evaluate((x) => { window.location.hash = x; }, ancora); await tasto(a.page, /Guarda il film/).waitFor({ timeout: 6000 });
+  if (!/amico ha risposto/.test(await a.page.locator('.pl-duello-testo').innerText())) no('chi ha sfidato non riconosce la risposta dopo un altro duello');
   await a.contesto.close(); await b.contesto.close();
 
   // 5. Pari: la cornice di chi vince sta su tutti e due.

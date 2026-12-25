@@ -204,6 +204,35 @@ const resta = await g1.evaluate(() => document.querySelector('.pl-home__azioni')
 console.log(`   G1 voci: all inizio ${vociG1}, prima dell uscita ${primaUscita}, ancora sulla home dopo Indietro: ${resta}`);
 await g1.close();
 
+// 6. PO-088: un link di un duello aperto mentre si gioca. Ogni Indietro fa qualcosa, l'ultimo esce.
+const CODICE = 'AQAAAAWieA3KbCKlkwFatR5-zD3akzHmQlXbWhdhrilT1hyd';
+for (const [da, entra, attesi] of [
+  ['la home', async () => {}, ['home', 'fuori']],
+  ['la partita libera', async (p) => { await p.getByRole('button', { name: /^Partita libera/ }).click(); await p.waitForSelector('.pl-plancia'); }, ['home', 'fuori']],
+  ['il menu della partita', async (p) => { await p.getByRole('button', { name: /^Partita libera/ }).click(); await p.waitForSelector('.pl-plancia'); await p.waitForTimeout(300); await p.getByRole('button', { name: /^Menu/ }).first().click(); await p.waitForTimeout(300); }, ['home', 'fuori']],
+]) {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+  const p = await c.newPage();
+  // La pagina di prima: arrivarci vuol dire essere usciti dal gioco.
+  const fuori = new URL('fuori-di-prova', INDIRIZZO).href;
+  await p.route(fuori, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,"><p id="fuori">fuori</p>' }));
+  await p.goto(fuori);
+  await p.evaluate(() => window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni: false, avvisoTorre: true, avvisoArena: true })));
+  await p.goto(INDIRIZZO, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.pl-home__azioni');
+  await entra(p);
+  await p.evaluate((x) => { window.location.hash = `#/duello/${x}`; }, CODICE);
+  await p.getByRole('button', { name: /Accetta il duello/ }).waitFor({ timeout: 6000 });
+  await p.waitForTimeout(500);
+  const visti = [];
+  for (let k = 0; k < attesi.length; k += 1) {
+    await p.goBack().catch(() => {}); await p.waitForTimeout(600);
+    visti.push(await p.evaluate(() => (document.querySelector('#fuori') ? 'fuori' : document.querySelector('.pl-home__azioni') ? 'home' : 'altro')));
+  }
+  verifica(visti.join() === attesi.join(), `PO-088: link aperto da ${da}, poi Indietro: ${visti.join(', ')}`);
+  await c.close();
+}
+
 await browser.close();
 if (server) server.kill();
 
