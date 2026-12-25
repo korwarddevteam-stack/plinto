@@ -37,17 +37,14 @@ describe('l aiuto racconta il gioco di adesso', () => {
    */
   const soloCodice = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const aiuto = leggi('ComeSiGioca.jsx');
-  const guida = leggi('PrimoAvvio.jsx');
 
   it('i numeri della Tinta arrivano dalla funzione che assegna i punti, non da una formula ricopiata', () => {
     // Il segno di riconoscimento del difetto: un'aritmetica sulle costanti dentro la
     // schermata. Finche' l'aiuto chiama `fattoreTinta`, non puo' dire un numero diverso
     // da quello che il giocatore incassa.
-    for (const [nome, sorgente] of [['aiuto', soloCodice(aiuto)], ['guida', soloCodice(guida)]]) {
-      expect(sorgente, `${nome}: la Tinta va chiesta a fattoreTinta`).toMatch(/fattoreTinta\(/);
-      expect(sorgente, `${nome}: c'e ancora una formula della Tinta scritta a mano`)
-        .not.toMatch(/TINTA_PASSO\s*\*/);
-    }
+    const sorgente = soloCodice(aiuto);
+    expect(sorgente, 'la Tinta va chiesta a fattoreTinta').toMatch(/fattoreTinta\(/);
+    expect(sorgente, 'c\'e ancora una formula della Tinta scritta a mano').not.toMatch(/TINTA_PASSO\s*\*/);
   });
 
   it('il massimo della Tinta e quello vero: nove caselle uguali', () => {
@@ -146,20 +143,20 @@ describe('l aiuto racconta il gioco di adesso', () => {
     }
   });
 
-  it('la guida al primo avvio nomina tutte le novita\' delle opere (PO-067)', () => {
+  it('il paragrafo sul percorso nomina tutte le novita\' delle opere (PO-067)', () => {
     for (const [testi, parole] of [
       [testiIt, ['carri', 'fiume', 'crolli', 'vento', 'spettatori', 'sabbia']],
       [testiEn, ['carts', 'river', 'collapses', 'wind', 'spectators', 'sand']],
     ]) for (const p of parole) expect(testi.guida.percorso).toContain(p);
   });
 
-  it('la guida al primo avvio dice che gli attrezzi esistono', () => {
-    // Non un passo in piu' -- la guida deve far cominciare a giocare in fretta -- ma una
-    // riga nel passo che parla dei livelli, che e' dove gli attrezzi si guadagnano.
+  it('il paragrafo sul percorso dice che gli attrezzi esistono', () => {
+    // Una riga dove si parla dei livelli, che e' dove gli attrezzi si guadagnano. Dalla 2.2.0 (PO-072)
+    // sta in «Come si gioca»: il primo avvio e' una schermata sola.
     for (const [lingua, testi] of [['it', testiIt], ['en', testiEn]]) {
       expect(testi.guida.percorso, `${lingua}: il passo del percorso non nomina gli attrezzi`)
         .toContain('{attrezziOgni}');
     }
-    expect(guida).toMatch(/attrezziOgni/);
+    expect(aiuto).toMatch(/attrezziOgni/);
   });
 });

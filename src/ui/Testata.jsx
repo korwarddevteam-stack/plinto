@@ -15,7 +15,7 @@ export function Testata({ quadro, stato, punteggio, record, onMenu, conPunti = t
   return (
     <header className="pl-testata">
       <section className="pl-testata__carta">
-        <h2>{livello ? t('quadri.quadro').replace('{n}', quadro.numero) : t('hud.record')}</h2>
+        <h2>{quadro?.prova ? t('quadri.prova') : livello ? t('quadri.quadro').replace('{n}', quadro.numero) : t('hud.record')}</h2>
         {livello ? (
           <div>
             <strong className="pl-testata__quote" aria-hidden="true">

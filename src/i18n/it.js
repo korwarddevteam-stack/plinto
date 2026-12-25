@@ -80,6 +80,8 @@ export default {
     annulla: 'Rimetti a posto il pezzo',
     tinta: 'TINTA {quante}',
     trascina: 'Trascina un pezzo sulla griglia',
+    trascinaQui: 'Trascina il pezzo sulle caselle segnate',
+    ancora: 'Così! Riempi un\'altra riga',
     tocca: 'Tocca un pezzo, poi tocca dove metterlo',
   },
   /**
@@ -497,6 +499,7 @@ export default {
     eAltri: 'e altri {n}',
     ultimoBloccato: 'Supera prima tutti gli altri livelli',
     quadro: 'Livello {n}',
+    prova: 'Prova',
     riprendiLivello: 'Riprendi il livello {n}',
     mosse: 'Mosse',
     tuoRecord: 'Il tuo record: {mosse} mosse',
@@ -676,19 +679,26 @@ export default {
     esempioBomba: 'nove caselle via',
   },
   guida: {
-    passo: 'Passo {n} di {totale}',
-    avanti: 'Avanti',
-    indietro: 'Indietro',
-    // Due intenzioni diverse: "ho fretta adesso" e "ho deciso". Con un solo pulsante
-    // si costringerebbe a scegliere fra rileggerla per sempre e rinunciarci per sempre.
-    saltaPerOra: 'Salta per ora',
-    nonMostrare: 'Non mostrarmela più',
+    trascina: 'Trascina i pezzi sulla griglia.',
+    riempi: 'Riempi una riga, una colonna o un quadrante 3x3: sparisce.',
+    home: 'Vai alla home',
     catenaTitolo: 'La Catena',
     intreccioTitolo: 'L\'Intreccio',
     tintaTitolo: 'La Tinta',
     percorsoTitolo: 'Il percorso',
     percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte, poi {torre} nella Torre e {arena} nell\'Arena. Ognuno ti dice che cosa fare e in quante mosse. A volte gli obiettivi sono due insieme. Ogni opera ha le sue sorprese: carri e fiume nel Ponte, crolli e vento nella Torre, spettatori e sabbia nell\'Arena. Ogni {attrezziOgni} livelli superati guadagni 1 gettone per usare un attrezzo: la carriola, il gessetto, il piccone o la mensola.',
     altreModalita: 'Ci sono anche la partita libera, che dura finché entra un pezzo, e la Sfida del giorno, che parte uguale per tutti.',
+  },
+  // Le spiegazioni date mentre si gioca, la prima volta che la cosa succede (PO-072).
+  lezione: {
+    bombaTitolo: 'Un pezzo con la bomba!',
+    bomba: 'Quando la sua casella sparisce, spariscono anche le otto intorno.',
+    intreccioTitolo: 'Hai fatto un Intreccio!',
+    intreccio: 'Hai chiuso più gruppi con una mossa sola: i punti si moltiplicano.',
+    tintaTitolo: 'Hai fatto una Tinta!',
+    tinta: 'Un gruppo con almeno {soglia} caselle dello stesso colore vale più punti.',
+    catenaTitolo: 'La Catena sale!',
+    catena: 'Più è alta, più punti fai. Se per un po\' non elimini niente, scende.',
   },
   aiuto: {
     citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',

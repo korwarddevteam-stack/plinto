@@ -115,7 +115,7 @@ async function prepara({ introVista = true } = {}) {
     window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: vista, lingua: 'it' }));
   }, introVista);
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector(introVista ? '.pl-home__menu' : 'text=Salta per ora');
+  await page.waitForSelector(introVista ? '.pl-home__menu' : 'text=Vai alla home');
   return { contesto, page };
 }
 
@@ -125,7 +125,7 @@ const dove = (page) => page.evaluate(() => {
   if (document.querySelector('.pl-apertura')) return 'obiettivo';
   if (document.querySelector('.pl-tappe')) return 'mappa';
   if (document.querySelector('.pl-home')) return 'home';
-  if ([...document.querySelectorAll('button')].some((b) => /Salta per ora/.test(b.innerText))) return 'guida';
+  if ([...document.querySelectorAll('button')].some((b) => /Vai alla home/.test(b.innerText))) return 'guida';
   return '?';
 });
 
@@ -245,7 +245,7 @@ async function entraEGioca(page, mosse = 3) {
 /** Torna nel livello come farebbe il giocatore, da qualunque schermata. */
 async function tornaNelLivello(page) {
   if (await dove(page) === 'guida') {
-    await page.getByRole('button', { name: /Salta per ora/ }).click();
+    await page.getByRole('button', { name: /Vai alla home/ }).click();
     await page.waitForTimeout(300);
   }
   if (await dove(page) === 'home') {
@@ -379,7 +379,7 @@ function registra(caso, { primo, prima, dopo, nota = '' }) {
 // ---------- G ----------
 {
   const { contesto, page } = await prepara({ introVista: false });
-  await page.getByRole('button', { name: /Salta per ora/ }).click();
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.waitForSelector('.pl-home__menu');
   const prima = await entraEGioca(page);
   await page.reload();
@@ -394,7 +394,7 @@ function registra(caso, { primo, prima, dopo, nota = '' }) {
 // ---------- H ----------
 {
   const { contesto, page } = await prepara({ introVista: false });
-  await page.getByRole('button', { name: /Salta per ora/ }).click();
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.waitForSelector('.pl-home__menu');
   await page.getByRole('button', { name: /^Partita libera/ }).click();
   await page.waitForSelector('.pl-plancia .pl-cella');
@@ -404,7 +404,7 @@ function registra(caso, { primo, prima, dopo, nota = '' }) {
   await page.reload();
   await aspetta(page);
   const primo = await dove(page);
-  if (primo === 'guida') await page.getByRole('button', { name: /Salta per ora/ }).click();
+  if (primo === 'guida') await page.getByRole('button', { name: /Vai alla home/ }).click();
   if (await dove(page) === 'home') {
     await page.getByRole('button', { name: /^Partita libera, riprendi/ }).click();
     await page.waitForSelector('.pl-plancia .pl-cella');

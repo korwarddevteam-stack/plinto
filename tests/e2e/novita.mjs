@@ -30,7 +30,6 @@ import { traduttore } from '../../src/i18n/index.js';
 import { ACQUA, SABBIA, eMasso, eGradino, idx } from '../../src/core/grid.js';
 import { tempiDelFilm, conAcqua } from '../../src/core/novita.js';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
-import { PASSI_GUIDA } from '../../src/config/intro.js';
 import { allPlacements } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
 
@@ -480,7 +479,7 @@ await Promise.all(['3d', 'leggera'].map(async (grafica) => {
 }));
 
 // ---------- N9. La guida al primo avvio (PO-068) ----------
-console.log('N9. Ogni passo della guida si legge senza scorrere...');
+console.log('N9. La guida si legge senza scorrere...');
 await Promise.all(['3d', 'leggera'].flatMap((grafica) => ['it', 'en'].map(async (lingua) => {
   const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
@@ -490,14 +489,11 @@ await Promise.all(['3d', 'leggera'].flatMap((grafica) => ['it', 'en'].map(async 
     window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: false, lingua: l, animazioni: false, grafica: g }));
   }, { g: grafica, l: lingua });
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
-  for (let i = 1; i <= PASSI_GUIDA.length; i += 1) {
-    await page.waitForSelector('.pl-guida .pl-scroll', { timeout: 8000 });
-    await page.waitForTimeout(150);
-    const sotto = await page.locator('.pl-guida .pl-scroll').evaluate((s) => s.scrollHeight - s.clientHeight);
-    if (sotto > 1) errori.push(`N9 ${grafica} ${lingua}: passo ${i}, ${sotto} px nascosti`);
-    if (i === 1) await page.screenshot({ path: `${OUT}/n9-${grafica}-${lingua}.png` });
-    await page.locator('.pl-intro__azioni .pl-btn--primario').click();
-  }
+  await page.waitForSelector('.pl-guida .pl-scroll', { timeout: 8000 });
+  await page.waitForTimeout(150);
+  const sotto = await page.locator('.pl-guida .pl-scroll').evaluate((s) => s.scrollHeight - s.clientHeight);
+  if (sotto > 1) errori.push(`N9 ${grafica} ${lingua}: ${sotto} px nascosti`);
+  await page.screenshot({ path: `${OUT}/n9-${grafica}-${lingua}.png` });
   await contesto.close();
 })));
 

@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { createGame, serializeGame } from '../../src/core/engine.js';
 import { gridFromString } from '../../src/core/grid.js';
 import { getShape } from '../../src/core/shapes.js';
-import { REGOLE_INTRO } from '../../src/config/intro.js';
+import { REGOLE_INTRO, REGOLE_GUIDA } from '../../src/config/intro.js';
 import { existsSync } from 'node:fs';
 
 /*
@@ -103,28 +103,13 @@ const punteggio = () => page.locator('.pl-hud__punteggio .pl-hud__valore').inner
 await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
 const introVisibile = await page.locator('.pl-intro__regole li').count();
 await page.screenshot({ path: `${OUT}/00-primo-avvio.png` });
-console.log(`0. guida al primo avvio: regole mostrate al primo passo ${introVisibile}`);
-if (introVisibile !== REGOLE_INTRO.length) {
-  errori.push(`PRIMO AVVIO: il primo passo mostra ${introVisibile} regole invece di ${REGOLE_INTRO.length}`);
+console.log(`0. guida al primo avvio: regole mostrate ${introVisibile}`);
+if (introVisibile !== REGOLE_GUIDA.length) {
+  errori.push(`PRIMO AVVIO: la guida mostra ${introVisibile} regole invece di ${REGOLE_GUIDA.length}`);
 }
-// LA BOMBA NON SI CERCA PIU' QUI, e il commento che lo diceva c'era gia': sotto questa
-// riga stava scritto "la bomba ha un passo tutto suo e viene verificata li'", mentre la
-// riga sopra pretendeva di trovarla lo stesso fra le quattro regole del primo passo.
-// Un controllo e la sua spiegazione che dicevano il contrario, e ha retto finche' le
-// regole di base hanno continuato a nominarla per abitudine.
-//
-// Adesso non la nominano piu', di proposito: le anticipava e poi il quinto passo le
-// rispiegava con il disegno e i numeri veri, cioe' la stessa regola due volte in due
-// minuti. La garanzia non si e' persa, ha solo il posto giusto: `tests/e2e/guida.mjs`
-// controlla che il passo della bomba la NOMINI e la ILLUSTRI, ed e' li' che il
-// giocatore la incontra.
-// Dalla guida si esce nella HOME, non dentro una partita: e' l'unica schermata che
-// mostra la forma del gioco, ed e' quella che al primo avvio non vedeva nessuno. Chi
-// la salta -- verso la partita libera come faceva prima, o verso il livello 1 --
-// lascia il giocatore a farsi un'idea sbagliata di che gioco sia questo.
-// I sei passi della guida hanno una prova tutta loro (`npm run guida`): qui si chiude
-// e basta.
-await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+// La guida e quello che viene dopo «Gioca» hanno una prova tutta loro (`npm run guida`): qui si
+// prende l'altra strada, quella che porta alla home, e si controlla che valga per sempre.
+await page.getByRole('button', { name: /Vai alla home/ }).click();
 await page.waitForSelector('.pl-home');
 if (await page.locator('.pl-plancia').count() > 0) {
   errori.push('PRIMO AVVIO: la presentazione butta dentro una partita invece di mostrare la home');

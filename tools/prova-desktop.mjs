@@ -70,7 +70,7 @@ for (const schermo of SCHERMI) {
   await page.reload({ waitUntil: 'networkidle' });
 
   const misure = await page.evaluate(() => {
-    const esempio = document.querySelector('.pl-intro__esempio');
+    const esempio = document.querySelector('.pl-guida .pl-intro__regole');
     // Il pulsante PRINCIPALE, non il primo che capita: da quando la guida ha anche
     // "Indietro", il primo `.pl-btn` e' quello, e la misura raccontava la sua larghezza
     // al posto di quella dell'azione che il giocatore deve trovare.
@@ -90,9 +90,9 @@ for (const schermo of SCHERMI) {
     errori.push(`${schermo.nome}: ${misure.distanza} px di vuoto fra il contenuto e il pulsante GIOCA`);
   }
 
-  // E si deve poter giocare, non solo guardare. La guida si chiude -- i suoi sei passi
-  // hanno una prova tutta loro -- e dalla home si avvia la partita libera.
-  await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+  // E si deve poter giocare, non solo guardare. La guida si chiude -- ha
+  // una prova tutta sua -- e dalla home si avvia la partita libera.
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.waitForSelector('.pl-home', { timeout: 5000 }).catch(() => errori.push(`${schermo.nome}: la home non compare dopo la guida`));
   // Le voci del menu in fondo alla home non devono sovrapporsi ne' uscire dalla colonna.
   // Da PC si mettevano in fila in 430 px e si accavallavano: segnalato l'8 ottobre 2026.
@@ -287,7 +287,7 @@ const conBarre = await chromium.launch({ executablePath: ESEGUIBILE, ignoreDefau
   await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
   await page.evaluate(() => window.localStorage.clear());
   await page.reload({ waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.locator('.pl-home__menu .pl-btn').first().click();   // Come si gioca: scorre
   await page.waitForTimeout(300);
   const barre = await page.evaluate(() => [...document.querySelectorAll('#root *')]

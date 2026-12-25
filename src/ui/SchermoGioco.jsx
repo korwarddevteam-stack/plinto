@@ -1,3 +1,6 @@
+import { mossaCheChiude } from '../core/lezioni.js';
+import { Lezione, useLezione } from './Lezione.jsx';
+import { ManoGuida } from './ManoGuida.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Plancia } from './Plancia.jsx';
 import { Tray } from './Tray.jsx';
@@ -226,6 +229,9 @@ export function SchermoGioco({
   // La pausa sulla plancia a partita finita (PO-038, App.jsx): `{ nessunoEntra, avanzate, attesa,
   // onAvanti }`. `avanzate` sono le mosse rimaste di un livello vinto (PO-070).
   fine = null,
+  // Il primo minuto (PO-072): `insegna` fa vedere la prima mossa con una mano, `lezioni` sono le
+  // spiegazioni gia' date (null: nessuna da dare) e `onLezione` ne segna una.
+  insegna = false, lezioni = null, onLezione = null,
 }) {
   /*
    * I modi dell'attrezzo in corso:
@@ -260,16 +266,21 @@ export function SchermoGioco({
 
   /* Le caselle che il gesso ha segnato. Si ricavano dal suggerimento e dalla forma del
      pezzo consigliato: il motore dice "questo pezzo, li'", e qui si traduce in caselle. */
+  const primaMossa = useMemo(
+    () => (insegna && partita.stats.moves === 0 ? mossaCheChiude(partita, quadro) : null),
+    [insegna, partita, quadro],
+  );
+  const consiglio = suggerimento ?? primaMossa;
   const segnate = useMemo(() => {
-    if (!suggerimento) return null;
-    const pezzo = partita.hand[suggerimento.handIndex];
+    if (!consiglio) return null;
+    const pezzo = partita.hand[consiglio.handIndex];
     if (!pezzo) return null;
     const celle = new Set();
     for (const [dr, dc] of pezzo.shape.cells) {
-      celle.add(idx(suggerimento.row + dr, suggerimento.col + dc));
+      celle.add(idx(consiglio.row + dr, consiglio.col + dc));
     }
     return celle;
-  }, [suggerimento, partita.hand]);
+  }, [consiglio, partita.hand]);
   const cellRefs = useRef([]);
   const plancia = useRef(null);
   const canvas = useRef(null);
@@ -319,6 +330,9 @@ export function SchermoGioco({
   }, [partita.modalita, velato]);
 
   const conPunti = mostraIPunti(quadro);
+  const lezione = useLezione({
+    partita, conPunti, viste: lezioni, onVista: onLezione, ferma: fine !== null || coperto || primaMossa !== null,
+  });
   const effetti = useEffettiMossa({
     lastMove: partita.lastMove,
     campo,
@@ -545,7 +559,7 @@ export function SchermoGioco({
           restano, trasparenti, e fanno tutto il resto: tocchi, tastiera, lettori di schermo. */}
       {tre ? (
         <Tavolo
-          opera={quadro ? operaDelQuadro(quadro.numero).id : 'ponte'}
+          opera={quadro && !quadro.prova ? operaDelQuadro(quadro.numero).id : 'ponte'}
           partita={partitaASchermo}
           grid={partita.grid}
           lastMove={partita.lastMove}
@@ -794,6 +808,10 @@ export function SchermoGioco({
                 <SegnoAnnulla />
                 {t('gioca.annulla')}
               </button>
+            ) : primaMossa ? (
+              t('gioca.trascinaQui')
+            ) : insegna && partita.stats.moves < MOSSE_CON_ISTRUZIONI ? (
+              t('gioca.ancora')
             ) : partita.stats.moves < MOSSE_CON_ISTRUZIONI ? (
               t('gioca.trascina')
             ) : null}
@@ -838,6 +856,11 @@ export function SchermoGioco({
       {partita.modalita === MODALITA.ANTEPRIMA ? (
         <AnteprimaTerna mano={partita.manoSuccessiva} t={t} />
       ) : null}
+
+      {primaMossa && animazioni && !drag.preso && drag.selezionato === null && !velato ? (
+        <ManoGuida mossa={primaMossa} pezzo={partita.hand[primaMossa.handIndex]} cellRefs={cellRefs} />
+      ) : null}
+      {lezione ? <Lezione nome={lezione} animazioni={animazioni} t={t} /> : null}
 
       {pezzoTrascinato && drag.preso ? (
         <div
