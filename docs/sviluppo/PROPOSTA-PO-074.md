@@ -38,16 +38,15 @@ artificiale per scegliere il tetto e altre 100, diverse, per la verifica.
 
 - Il giocatore artificiale non si annoia e non si arrabbia: **che le onde siano più divertenti non è
   dimostrato**. Serve farle giocare a 3-5 persone, con le due versioni a confronto.
-- Il 50, che doveva essere di riposo, si vince 92 volte su 100 e non 98: con 25 mosse e un carro più dei
-  gruppi va scelto un obiettivo più semplice.
+- Il 50, che doveva essere di riposo, si vince 92 volte su 100 e non 98: va scelto un obiettivo più
+  semplice.
 
 ## Che cosa costa accettarla
 
 - I livelli già usciti cambierebbero. I progressi restano, perché si salvano per numero, ma il record di
   mosse di chi li ha già vinti si riferirebbe a un livello diverso. È già successo con la 2.1.0.
-- Si può fare solo dal punto in cui nessuno è arrivato, ma quel punto non lo conosciamo: il gioco non
-  raccoglie dati.
-- Un'opera si rigenera e si controlla in qualche ora di calcolo.
+- Non possiamo limitarci ai livelli dove nessuno è ancora arrivato: il gioco non raccoglie dati, quindi
+  non sappiamo quali sono.
 
 Pronti da parte anche i livelli 1, 2, 5 e 7 con la griglia quasi piena, da 10, 10, 10 e 17 mosse: chiudono
 la prima riga in poche mosse. Oggi quel compito lo fa la prova della 2.2.0 (PO-072).
