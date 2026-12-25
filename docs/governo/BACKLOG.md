@@ -88,10 +88,10 @@ Stati: **aperta** · **in corso** · **in attesa del PO** · **chiusa**.
 | PO-079 | Collaudo 2.2.0, difetto 3: la spiegazione della bomba copre l'obiettivo appena si apre il livello 1 | online con la 2.3.1 (`3783d32`) | `src/ui/Lezione.jsx`, `npm run guida`, 4b |
 | PO-080 | Collaudo 2.2.0, difetto 4: col telefono coricato le due frasi del primo avvio stanno sotto GIOCA | online con la 2.3.1 (`3783d32`) | `npm run guida`, 4c |
 | PO-081 | Collaudo 2.2.0, difetto 6: una sfida di gennaio già oltre le 30 mosse si riapre con «Restano 0 mosse» | online con la 2.3.1 (`3783d32`) | `src/state/usePartita.js`, `npm run e2e-sfida-mosse` |
-| PO-082 | Proposta del thread della campagna: chi risponde a un duello manda un messaggio col risultato («Ti ho battuto di 87»). Oggi chi ha mandato la sfida non sa com'è finita | fatto sul ramo, versione 2.3.2 | `src/ui/Duello.jsx`, `duello.messaggio` |
-| PO-083 | Collaudo 2.3.1, difetto 1: finita la partita per un amico, «Sfida Plinto» (il tasto grande) e «Torna alla home» la cancellano prima che sia mandata | fatto sul ramo, versione 2.3.2 | `npm run e2e-duello`, giro `amici` |
-| PO-084 | Collaudo 2.3.1, difetto 3: un link con un punto, una parentesi o `?fbclid=` in fondo apre la home senza avvisare; e i codici che finiscono con `-` o `_` | fatto sul ramo, versione 2.3.2 | `tests/duello.test.js` |
-| PO-085 | Collaudo 2.3.1, difetto 4: nel pareggio la cornice del vincitore sta solo su «Tu» | fatto sul ramo, versione 2.3.2 | `src/ui/Duello.jsx` |
-| PO-086 | Collaudo 2.3.1, difetto 5: col telefono coricato «Accetta» e «Manda» stanno sotto lo schermo | fatto sul ramo, versione 2.3.2 | `src/styles/duello.css` |
-| PO-087 | Collaudo 2.3.1, difetto 6: chi arriva dal link senza aver mai giocato può trovare una bomba non spiegata | fatto sul ramo, versione 2.3.2 | `src/ui/Duello.jsx` |
+| PO-082 | Proposta del thread della campagna: chi risponde a un duello manda un messaggio col risultato («Ti ho battuto di 87»). Oggi chi ha mandato la sfida non sa com'è finita | online con la 2.3.2 (`e38b0ee`) | `src/ui/Duello.jsx`, `duello.messaggio` |
+| PO-083 | Collaudo 2.3.1, difetto 1: finita la partita per un amico, «Sfida Plinto» (il tasto grande) e «Torna alla home» la cancellano prima che sia mandata | online con la 2.3.2 (`e38b0ee`) | `npm run e2e-duello`, giro `amici` |
+| PO-084 | Collaudo 2.3.1, difetto 3: un link con un punto, una parentesi o `?fbclid=` in fondo apre la home senza avvisare; e i codici che finiscono con `-` o `_` | online con la 2.3.2 (`e38b0ee`) | `tests/duello.test.js` |
+| PO-085 | Collaudo 2.3.1, difetto 4: nel pareggio la cornice del vincitore sta solo su «Tu» | online con la 2.3.2 (`e38b0ee`) | `src/ui/Duello.jsx` |
+| PO-086 | Collaudo 2.3.1, difetto 5: col telefono coricato «Accetta» e «Manda» stanno sotto lo schermo | online con la 2.3.2 (`e38b0ee`) | `src/styles/duello.css` |
+| PO-087 | Collaudo 2.3.1, difetto 6: chi arriva dal link senza aver mai giocato può trovare una bomba non spiegata | online con la 2.3.2 (`e38b0ee`) | `src/ui/Duello.jsx` |
 | PO-088 | Collaudo 2.3.1, difetto 7: se il link si apre nella stessa scheda mentre si gioca, tornando indietro c'è un tocco a vuoto sulla home | da fare, minore: tocca la cronologia di tutte le schermate | `src/ui/useTastoIndietro.js` |

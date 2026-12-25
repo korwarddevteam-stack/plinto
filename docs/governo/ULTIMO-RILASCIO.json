@@ -1,20 +1,20 @@
 {
-  "versione": "2.3.1",
+  "versione": "2.3.2",
   "data": "2026-12-25",
-  "commit_su_main": "3783d32",
-  "bundle_servito": "assets/index-DklLS2kN.js",
+  "commit_su_main": "e38b0ee",
+  "bundle_servito": "assets/index-CTqp22Ys.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.3.1",
+    "versionName_nel_repo": "2.3.2",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-25T11:47Z",
+  "verificato_il": "2026-12-25T12:55Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 0719cab5, stato success, commit 3783d32",
-    "https://plinto-ccl.pages.dev/ giocato col browser: un duello intero dal link per chi non ha mai giocato, un salvataggio con 57 livelli, il Duello con Plinto senza rete, nessun errore",
-    "/duello e /duel servono i tag dell'anteprima in chat",
-    "Gate a pezzi tutto verde sul commit b947353, 300 livelli vinti nell'app; dopo, solo registri",
-    "CI del merge: run 51780053510, in corso"
+    "Cloudflare Pages: deployment 8eb3be85, commit e38b0ee",
+    "https://plinto-ccl.pages.dev/ giocato col browser (npm run e2e-duello sul sito): duello intero, giro fra amici con la risposta, chi non ha mai giocato; un link della 2.3.1 si apre",
+    "/duello, /duel, /duello-finito e /duel-finished servono i tag dell'anteprima in chat",
+    "Gate a pezzi tutto verde sul commit e38b0ee, 300 livelli vinti nell'app; dopo, solo registri",
+    "CI: run 51788052588, in corso"
   ],
   "prossima_versione": "da scegliere"
 }
