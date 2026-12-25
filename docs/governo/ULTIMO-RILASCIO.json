@@ -13,7 +13,7 @@
     "Cloudflare Pages: deployment 9fdb5bc8, stato success, commit 850ddba",
     "https://plinto-ccl.pages.dev/ aperto col browser: primo avvio e prova guidata, salvataggio con 57 livelli, livello 58 anche senza rete",
     "Gate a pezzi, rossi corretti e rilanciati; 300 livelli vinti nell'app (il 173 rilanciato da solo dopo aver allungato l'attesa della prova)",
-    "CI del merge: run 51756028604, in corso"
+    "CI del merge: run 51756028604, verde (2026-12-25 09:51Z)"
   ],
   "prossima_versione": "2.3.0, il Duello (PO-075)"
 }
