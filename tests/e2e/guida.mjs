@@ -1,15 +1,12 @@
 /**
- * La guida al primo avvio: sei passi, e due modi diversi di saltarla.
+ * Il primo minuto (PO-072): una schermata sola, poi si gioca.
  *
- * Perche' esiste una prova a se'. Questa schermata la vede OGNI giocatore nuovo, una
- * volta sola, ed e' l'unica del gioco in cui un difetto non si scopre mai: chi lo
- * incontra e' nuovo, non sa che sia un difetto, e non torna indietro a raccontarlo.
- * Le altre schermate le riguardi mille volte, questa no.
+ * Perche' esiste una prova a se'. Queste schermate le vede OGNI giocatore nuovo, una volta
+ * sola: chi incontra un difetto qui e' nuovo, non sa che sia un difetto, e non torna indietro
+ * a raccontarlo.
  *
- * La cosa piu' facile da rompere qui non e' il disegno: e' la DIFFERENZA fra i due
- * pulsanti in basso. "Salta per ora" e "Non mostrarmela piu'" fanno la stessa cosa
- * adesso -- ti portano alla home -- e cose opposte domani. Un errore che li rendesse
- * identici non si vedrebbe provando il gioco per cinque minuti.
+ * Interruttori (App.jsx): GIOCA_DAL_PRIMO_TOCCO spento, cade il passo 2; PRIMA_MOSSA_MOSTRATA,
+ * il 3; LEZIONI_QUANDO_SERVONO, il 4.
  *
  * Uso: npm run guida
  */
@@ -18,7 +15,15 @@ import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { PASSI_GUIDA, REGOLE_INTRO } from '../../src/config/intro.js';
+import { REGOLE_GUIDA } from '../../src/config/intro.js';
+import { PROVA } from '../../src/config/prova.js';
+import { QUADRI } from '../../src/config/quadri.js';
+import { iniziaQuadro, giocaNelQuadro, statoQuadro } from '../../src/core/quadro.js';
+import { mossaCheChiude } from '../../src/core/lezioni.js';
+import { createRng } from '../../src/core/rng.js';
+import { preferenze, scegliMossa } from '../../src/sim/giocatore-quadri.mjs';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
+import { origineDaCella } from '../../src/ui/useTrascinamento.js';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -58,121 +63,171 @@ const browser = await chromium.launch({ executablePath: ESEGUIBILE });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
 page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
 
-const conteggio = () => page.locator('.pl-guida__passo').innerText();
-const avanti = () => page.getByRole('button', { name: /^Avanti$/ });
-const indietro = () => page.getByRole('button', { name: /^Indietro$/ });
+const pulsante = (nome) => page.getByRole('button', { name: nome });
+const salvato = (chiave) => page.evaluate((k) => JSON.parse(window.localStorage.getItem(`plinto:${k}`)), chiave);
 
-async function daCapo() {
-  await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
+async function daCapo(ancora = '') {
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  // L'app scrive le impostazioni appena parte: si cancella dopo, non mentre.
+  await page.waitForSelector('#root *');
+  await page.waitForTimeout(200);
   await page.evaluate(() => window.localStorage.clear());
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.goto('about:blank');
+  await page.goto(INDIRIZZO + ancora, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.pl-guida');
 }
 
-// ---------- 1. Tutti i passi, uno per volta ----------
+// ---------- 1. Una schermata, poche parole, la mossa che si vede ----------
 await daCapo();
-console.log(`1. la guida ha ${PASSI_GUIDA.length} passi`);
-for (let i = 0; i < PASSI_GUIDA.length; i += 1) {
-  const detto = (await conteggio()).trim();
-  const atteso = `Passo ${i + 1} di ${PASSI_GUIDA.length}`;
-  if (detto.toLowerCase() !== atteso.toLowerCase()) {
-    errori.push(`PASSI: al passo ${i + 1} il conteggio dice "${detto}" invece di "${atteso}"`);
-  }
-  // Ogni passo deve MOSTRARE qualcosa: un passo vuoto e' l'errore che si fa
-  // aggiungendo una voce a PASSI_GUIDA e dimenticando di disegnarla.
-  const titolo = (await page.locator('.pl-scroll .pl-sezione').innerText().catch(() => '')).trim();
-  const corpo = (await page.locator('.pl-scroll').innerText()).trim();
-  if (!titolo) errori.push(`PASSI: il passo ${i + 1} (${PASSI_GUIDA[i]}) non ha titolo`);
-  if (corpo.length < 60) errori.push(`PASSI: il passo ${i + 1} (${PASSI_GUIDA[i]}) e quasi vuoto`);
-  if (/\{[a-zA-Z]+\}/.test(corpo)) errori.push(`PASSI: il passo ${i + 1} mostra un segnaposto non sostituito`);
-  if (/undefined|NaN|null/.test(corpo)) errori.push(`PASSI: il passo ${i + 1} mostra un valore rotto`);
-  await page.screenshot({ path: `${OUT}/passo-${i + 1}-${PASSI_GUIDA[i]}.png` });
+await page.screenshot({ path: `${OUT}/guida.png` });
+const regole = await page.locator('.pl-intro__regole li').count();
+if (regole !== REGOLE_GUIDA.length) errori.push(`GUIDA: ${regole} frasi invece di ${REGOLE_GUIDA.length}`);
+if (await page.locator('.pl-guida .pl-esempio').count() !== 1) errori.push('GUIDA: manca l esempio animato');
+const testo = (await page.locator('.pl-guida').innerText()).trim();
+const parole = testo.split(/\s+/).length;
+console.log(`1. guida: ${regole} frasi, ${parole} parole in tutto`);
+// Erano 390. Il tetto non e' un gusto: e' la ragione per cui la guida e' stata rifatta.
+if (parole > 45) errori.push(`GUIDA: ${parole} parole, il tetto e' 45`);
+if (/\{[a-zA-Z]+\}|undefined|NaN/.test(testo)) errori.push('GUIDA: un testo e rotto');
 
-  if (i === 0) {
-    const regole = await page.locator('.pl-intro__regole li').count();
-    if (regole !== REGOLE_INTRO.length) {
-      errori.push(`PASSI: il primo passo mostra ${regole} regole invece di ${REGOLE_INTRO.length}`);
+// ---------- 2. «Gioca» porta sulla griglia, senza altri tocchi ----------
+await pulsante(/^Gioca$/).click();
+await page.waitForSelector('.pl-plancia, .pl-home, .pl-apertura', { timeout: 5000 }).catch(() => {});
+const dentro = await page.locator('.pl-plancia').count() === 1;
+console.log(`2. «Gioca» porta sulla griglia: ${dentro}`);
+if (!Array.isArray((await salvato('settings')).lezioni)) errori.push('LEZIONI: chi comincia adesso non le avra');
+if (!dentro) errori.push('GIOCA: dalla guida non si arriva sulla griglia con un tocco');
+
+// ---------- 3. La mano, e la prima mossa che fa sparire una riga ----------
+if (dentro) {
+  const mano = await page.waitForSelector('.pl-mano', { state: 'attached', timeout: 3000 }).then(() => true, () => false);
+  if (!mano) errori.push('MANO: nella prova la mano non mostra la prima mossa');
+  const segnate = await page.locator('.pl-cella--segnata').evaluateAll((cc) => cc.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
+  if (!segnate.length) errori.push('MANO: nessuna casella segnata');
+  else {
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${OUT}/mano.png` });
+    // Il giocatore fa quello che la mano mostra: tocca il pezzo giusto, poi la griglia.
+    const quale = await page.evaluate(() => {
+      const x = parseFloat(document.querySelector('.pl-mano').style.left);
+      return [...document.querySelectorAll('.pl-tray .pl-tray__posto')].findIndex((p) => { const r = p.getBoundingClientRect(); return r.left < x && x < r.right; });
+    });
+    const casa = await page.locator('.pl-tray .pl-pezzo-presa').nth(quale).boundingBox();
+    const centro = { x: (Math.min(...segnate.map((c) => c.x)) + Math.max(...segnate.map((c) => c.x))) / 2, y: (Math.min(...segnate.map((c) => c.y)) + Math.max(...segnate.map((c) => c.y))) / 2 };
+    await page.mouse.move(casa.x + casa.width / 2, casa.y + casa.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(centro.x, centro.y + 60, { steps: 8 });
+    if (await page.locator('.pl-mano').count()) errori.push('MANO: resta a schermo mentre si trascina');
+    // Il pezzo sta sopra il dito: si scende finche' l'anteprima non cade sulle caselle segnate.
+    for (let y = centro.y - 20; y < centro.y + 160; y += 6) {
+      await page.mouse.move(centro.x, y);
+      await page.waitForTimeout(20);
+      if (await page.evaluate(() => [...document.querySelectorAll('.pl-cella--segnata')].every((c) => /anteprima/.test(c.className)))) break;
     }
-    // Al primo passo "Indietro" deve esserci ma non fare niente: se sparisse,
-    // "Avanti" scivolerebbe sotto il pollice in un punto diverso a ogni passo.
-    if (await indietro().count() !== 1) errori.push('PASSI: al primo passo manca il pulsante Indietro');
-    if (!(await indietro().isDisabled())) errori.push('PASSI: al primo passo Indietro non e disabilitato');
-  }
-
-  // La bomba e' l'unica regola che non si puo' dedurre giocando: un blocco appoggiato
-  // si comporta come tutti gli altri finche' non lo elimini, e a quel punto ne porta
-  // via altri otto. Chi non lo sa in anticipo non lo impara osservando: gli succede e
-  // basta. Se sparisce di qui, il giocatore la scopre subendola.
-  if (PASSI_GUIDA[i] === 'bomba') {
-    const disegnata = await page.locator('.pl-intro__bomba .pl-bomba').count();
-    const detta = /bomba|bomb/i.test(corpo);
-    console.log(`   passo della bomba: illustrata ${disegnata === 1}, nominata ${detta}`);
-    if (disegnata !== 1) errori.push('BOMBA: il passo della bomba non la illustra');
-    if (!detta) errori.push('BOMBA: il passo della bomba non la nomina');
-  }
-
-  if (i < PASSI_GUIDA.length - 1) {
-    if (await avanti().count() !== 1) errori.push(`PASSI: al passo ${i + 1} manca il pulsante Avanti`);
-    await avanti().click();
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    // L'obiettivo della prova sono le righe: la prima deve contare subito.
+    const righe = Number(/(\d+)\s*\/\s*3/.exec(await page.locator('.pl-screen--gioco').innerText())?.[1] ?? 0);
+    console.log(`3. la mano mostra il pezzo ${quale + 1}: dopo la mossa, righe sparite ${righe}`);
+    if (righe < 1) errori.push('MANO: seguendola non sparisce nessuna riga');
+    if (await page.locator('.pl-mano').count()) errori.push('MANO: resta anche dopo la prima mossa');
   }
 }
 
-// All'ultimo passo il pulsante grande deve invitare a giocare, non ad andare avanti.
-if (await avanti().count() !== 0) errori.push('PASSI: all ultimo passo c e ancora "Avanti"');
-const gioca = await page.getByRole('button', { name: /^Gioca$/ }).count();
-if (gioca !== 1) errori.push('PASSI: all ultimo passo manca il pulsante per giocare');
-console.log(`   ultimo passo: pulsante per giocare presente ${gioca === 1}`);
-
-// ---------- 2. Si torna indietro ----------
-await indietro().click();
-const tornato = (await conteggio()).trim();
-console.log(`2. dopo Indietro: "${tornato}"`);
-if (!tornato.includes(String(PASSI_GUIDA.length - 1))) {
-  errori.push(`INDIETRO: da ultimo passo si torna a "${tornato}"`);
+// ---------- 4. Vinta la prova si arriva al livello 1, e la prova non conta ----------
+/** Gioca la mossa del motore sulla partita a schermo: tocca il pezzo, poi la casella. */
+async function giocaMossa(m, partita) {
+  const pezzo = partita.hand[m.handIndex].shape;
+  await page.locator('.pl-tray .pl-tray__posto').nth(m.handIndex).locator('.pl-pezzo-presa').click();
+  // Il tocco sulla casella posa il pezzo centrato: si usa la stessa funzione del gioco al contrario.
+  for (let r = 0; r < 9; r += 1) for (let c = 0; c < 9; c += 1) {
+    const o = origineDaCella(pezzo, r, c);
+    if (o.row === m.row && o.col === m.col) { await page.locator('.pl-plancia .pl-cella').nth(r * 9 + c).click(); return; }
+  }
+}
+if (dentro && errori.length === 0) {
+  let partita = iniziaQuadro(PROVA, { now: 0 });
+  const prima = mossaCheChiude(partita, PROVA);
+  partita = giocaNelQuadro(PROVA, partita, prima.handIndex, prima.row, prima.col, 0);
+  const rng = createRng(1);
+  while (!statoQuadro(PROVA, partita).finito) {
+    const m = scegliMossa(partita, preferenze(PROVA), rng);
+    await giocaMossa(m, partita);
+    partita = giocaNelQuadro(PROVA, partita, m.handIndex, m.row, m.col, 0);
+    await page.waitForTimeout(700);
+  }
+  const arrivato = await page.waitForSelector('.pl-apertura', { timeout: 9000 }).then(() => true, () => false);
+  await page.screenshot({ path: `${OUT}/dopo-la-prova.png` });
+  console.log(`4. vinta la prova in ${partita.stats.moves} mosse, si apre il livello 1: ${arrivato}`);
+  if (!arrivato || !/Livello 1\b/i.test(await page.locator('.pl-apertura').innerText().catch(() => ''))) errori.push('PROVA: vinta la prova non si apre il livello 1');
+  const progressi = await page.evaluate(() => Object.keys(window.localStorage).filter((k) => /progress|quadri|attrezzi/.test(k)).map((k) => window.localStorage.getItem(k)).join(' '));
+  if (/"0":/.test(progressi)) errori.push('PROVA: la prova e finita nei progressi');
 }
 
-// ---------- 3. "Salta per ora": la guida TORNA al prossimo avvio ----------
-await daCapo();
-await page.getByRole('button', { name: /Salta per ora/ }).click();
-await page.waitForSelector('.pl-home');
-console.log('3. "Salta per ora" porta alla home');
-await page.reload({ waitUntil: 'networkidle' });
-const tornata = await page.locator('.pl-guida').count();
-console.log(`   dopo un riavvio la guida ricompare: ${tornata === 1}`);
-if (tornata !== 1) {
-  errori.push('SALTA PER ORA: la guida non ricompare al riavvio, quindi si comporta come "non mostrarmela piu"');
+// ---------- 4b. La bomba si spiega quando arriva, una volta, senza fermare il gioco ----------
+{
+  const conBomba = QUADRI.find((q) => iniziaQuadro(q, { now: 0 }).hand.some((p) => p.bombe?.length));
+  const apri = async (lezioni) => {
+    await page.goto('about:blank');
+    await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#root *');
+    await page.evaluate(({ voce, impostazioni }) => {
+      window.localStorage.clear();
+      window.localStorage.setItem('plinto:settings', JSON.stringify(impostazioni));
+      const livelli = Object.fromEntries(Array.from({ length: voce.numero }, (_, i) => [i + 1, { mosse: 12, punteggio: 300, tentativi: 1 }]));
+      window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
+      window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(voce));
+      window.localStorage.setItem('plinto:ripresa', JSON.stringify({ dove: 'quadro', quadro: voce.numero, quando: Date.now() }));
+    }, {
+      impostazioni: { versione: 2, introVista: true, grafica: 'leggera', lingua: 'it', ...(lezioni ? { lezioni } : {}) },
+      voce: voceDelLivello(conBomba, iniziaQuadro(conBomba, { now: 0 }), false),
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.pl-plancia', { timeout: 6000 }).catch(() => errori.push('LEZIONI: il livello con la bomba non si apre'));
+  };
+  await apri([]);
+  const lezione = await page.waitForSelector('.pl-lezione', { timeout: 3000 }).then((e) => e.getAttribute('data-lezione'), () => null);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/lezione.png` });
+  console.log(`4b. livello ${conBomba.numero}, lezione a schermo: ${lezione}`);
+  if (lezione !== 'bomba') errori.push(`LEZIONI: fra i pezzi c'e' una bomba e la lezione e' ${lezione}`);
+  else {
+    if (await page.locator('.pl-lezione').evaluate((l) => getComputedStyle(l).pointerEvents) !== 'none') errori.push('LEZIONI: la scheda prende i tocchi');
+    await page.waitForSelector('.pl-lezione', { state: 'detached', timeout: 9000 }).catch(() => errori.push('LEZIONI: la scheda non se ne va da sola'));
+    if (!(await salvato('settings')).lezioni?.includes('bomba')) errori.push('LEZIONI: la bomba non risulta spiegata');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.pl-plancia');
+    await page.waitForTimeout(800);
+    if (await page.locator('.pl-lezione').count()) errori.push('LEZIONI: dopo un riavvio la bomba si rispiega');
+  }
+  // Chi giocava gia' prima della 2.2.0 non ha il campo `lezioni`: non gli si spiega niente.
+  await apri(null);
+  await page.waitForTimeout(1000);
+  if (await page.locator('.pl-lezione').count()) errori.push('LEZIONI: arrivano anche a chi giocava gia');
 }
 
-// ---------- 4. "Non mostrarmela piu'": non torna ----------
+// ---------- 5. «Vai alla home», per sempre; e le regole restano rileggibili ----------
 await daCapo();
-await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+await pulsante(/Vai alla home/).click();
 await page.waitForSelector('.pl-home');
-await page.reload({ waitUntil: 'networkidle' });
-const risparmiata = await page.locator('.pl-guida').count();
-console.log(`4. "Non mostrarmela piu": dopo un riavvio la guida NON ricompare: ${risparmiata === 0}`);
-if (risparmiata !== 0) errori.push('NON MOSTRARE: la guida ricompare lo stesso');
-
-// ---------- 5. Finirla vale come "non mostrarmela piu'" ----------
-await daCapo();
-for (let i = 0; i < PASSI_GUIDA.length - 1; i += 1) await avanti().click();
-await page.getByRole('button', { name: /^Gioca$/ }).click();
-await page.waitForSelector('.pl-home');
-await page.reload({ waitUntil: 'networkidle' });
-const dopoAverlaFinita = await page.locator('.pl-guida').count();
-console.log(`5. chi la finisce non se la ritrova: ${dopoAverlaFinita === 0}`);
-if (dopoAverlaFinita !== 0) errori.push('FINE GUIDA: chi arriva in fondo se la ritrova al riavvio');
-
-// ---------- 6. Le regole restano rileggibili ----------
-// Una guida che si puo' spegnere per sempre deve lasciare un posto dove tornare,
-// altrimenti "non mostrarmela piu" e' una porta che si chiude alle spalle.
-await page.getByRole('button', { name: /Come si gioca/ }).click();
+await page.reload({ waitUntil: 'domcontentloaded' });
+await page.waitForSelector('.pl-home, .pl-guida');
+if (await page.locator('.pl-guida').count()) errori.push('HOME: la guida ricompare al riavvio');
+await pulsante(/Come si gioca/).click();
 await page.waitForSelector('.pl-pagina__titolo');
-const aiuto = (await page.locator('.pl-scroll').innerText()).trim();
-console.log(`6. "Come si gioca" resta raggiungibile dalla home: ${aiuto.length > 200}`);
-if (aiuto.length < 200) errori.push('AIUTO: la pagina delle regole non e raggiungibile o e vuota');
+const aiuto = await page.locator('.pl-scroll').innerText();
+for (const parola of ['bomba', 'Intreccio', 'Catena', 'Tinta']) if (!aiuto.includes(parola)) errori.push(`AIUTO: «${parola}» non si trova piu`);
+console.log('5. «Vai alla home» porta alla home, e «Come si gioca» ha tutte le regole');
 
-// ---------- 7. I due modi di saltarla si prendono col dito ----------
-// Erano alti 15 px su ogni formato (collaudo 1.21.25, O4; SALTA_COMODO in PrimoAvvio.jsx):
+// ---------- 6. Un collegamento a una sfida ha la precedenza sulla prova ----------
+await daCapo('#/sfida/2026-10-15');
+await pulsante(/^Gioca$/).click();
+const sfida = await page.waitForSelector('.pl-modalita--sfida', { timeout: 5000 }).then(() => true, () => false);
+console.log(`6. dal collegamento a una sfida, «Gioca» apre la sfida: ${sfida}`);
+if (!sfida) errori.push('SFIDA: il collegamento si perde nella guida');
+
+// ---------- 7. I pulsanti si prendono col dito ----------
+// Erano alti 15 px su ogni formato (collaudo 1.21.25, O4):
 // sotto i 44 che il gate chiede a un bersaglio per il dito, sulla prima schermata che
 // vede chi installa. Si misura il pulsante e si controlla che i suoi bordi siano DAVVERO
 // suoi (elementFromPoint), e che «Avanti», sopra, resti intero: un'area di tocco che
@@ -211,7 +266,7 @@ if (server) server.kill();
 
 console.log('\n================ ESITO ================');
 if (errori.length === 0) {
-  console.log(`Guida: ${PASSI_GUIDA.length} passi, si torna indietro, e i due modi di saltarla si comportano in modo diverso.`);
+  console.log('Primo minuto: una schermata, un tocco, e la prima mossa fa sparire una riga.');
 } else {
   errori.forEach((e) => console.error(`PROBLEMA - ${e}`));
   process.exit(1);

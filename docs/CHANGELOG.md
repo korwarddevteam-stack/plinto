@@ -7,6 +7,34 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.2.0] — 25 dicembre 2026 — Si gioca dal primo tocco
+
+Solo sito: il pacchetto Android resta il 11917. I trecento livelli e i progressi non cambiano.
+Nasce dal test critico della 2.1.3 («Prendi spunto dal test critico e correggiamo / evolviamo il gioco»).
+
+### Nuovo
+
+- **La fine di un livello si sente e si conta** (PO-070). Vittoria, sconfitta e gettone erano muti. Se
+  avanzano delle mosse, prima del risultato fanno scoppiare quello che resta sulla griglia, una alla
+  volta, e il risultato dice quante erano. Un tocco salta tutto.
+- **Il primo minuto si gioca** (PO-072). La guida era di sei pagine e circa 390 parole; poi la home, poi
+  la presentazione del livello, e la prima riga si chiudeva all'ottava mossa. Adesso è una schermata di
+  25 parole: GIOCA apre una prova con tre righe quasi piene, una mano mostra la prima mossa, e vinta la
+  prova si apre il livello 1. La prova non conta nei progressi e non dà gettoni.
+- **Bomba, Intreccio, Tinta e Catena si spiegano la prima volta che succedono**, solo a chi comincia
+  adesso. «Come si gioca» ha sempre tutte le regole.
+
+### Cambiato
+
+- **La Sfida del giorno dura 30 mosse dal 1° gennaio 2027** (PO-073). Senza limite durava da 17 a 2056
+  mosse col giocatore artificiale. Le sfide di prima, nell'archivio, restano senza limite, e il loro
+  record non si mescola con quello nuovo.
+- **Catena e punti si vedono solo nei livelli che li chiedono** (PO-071): 39 su 300. Negli altri erano
+  due numeri che non servivano a vincere.
+
+Controlli: `npm run e2e-finale`, `npm run guida`, `npm run e2e-sfida-mosse`, `tests/lezioni.test.js`,
+`tests/sfida-mosse.test.js`; rossi con gli interruttori spenti.
+
 ## [2.1.4] — 25 dicembre 2026 — Niente gettoni sprecati
 
 Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.

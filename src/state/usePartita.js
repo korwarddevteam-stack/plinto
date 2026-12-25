@@ -8,7 +8,7 @@ import { segnaPosto, dimenticaPosto } from '../persistence/ripresa.js';
 import { loadRecords, recordGame } from '../persistence/records.js';
 import { registraPartita } from '../persistence/profilo.js';
 import { registraSfida } from '../persistence/sfide.js';
-import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
+import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida, chiudiAlLimite } from '../core/sfida.js';
 
 /**
  * Collega il motore puro a React.
@@ -23,7 +23,8 @@ import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
 export function usePartita() {
   const [partita, setPartita] = useState(null);
   // 'libera' oppure 'sfida': cambia solo lo slot di salvataggio e la registrazione
-  // del risultato. Le regole sono identiche, ed e' importante che restino tali.
+  // del risultato. Le regole sono identiche, ed e' importante che restino tali; la sfida ha solo
+  // un numero di mosse (core/sfida.js, PO-073).
   const [modalita, setModalita] = useState('libera');
   const [esitoSfida, setEsitoSfida] = useState(null);
   // `record` e' quello della modalita' in gioco (la testata, la fine partita);
@@ -95,13 +96,14 @@ export function usePartita() {
     let esito = null;
     setPartita((prev) => {
       if (!prev) return prev;
-      const dopo = placePiece(prev, handIndex, row, col);
-      if (dopo === prev) return prev;         // mossa illegale: nessun effetto
+      const mossa = placePiece(prev, handIndex, row, col);
+      if (mossa === prev) return prev;         // mossa illegale: nessun effetto
+      const dopo = modalita === 'sfida' ? chiudiAlLimite(mossa) : mossa;
       esito = dopo.lastMove;
       return dopo;
     });
     return esito;
-  }, []);
+  }, [modalita]);
 
   // Salvataggio automatico e registrazione dei record a fine partita.
   useEffect(() => {
@@ -119,7 +121,8 @@ export function usePartita() {
     // Partita finita: non c'e' piu' un posto in cui tornare.
     dimenticaPosto();
     const riepilogo = summarize(partita);
-    const esito = recordGame(riepilogo, modalita);
+    const corta = modalita === 'sfida' && mosseDellaSfida(partita.seedLabel) !== null;
+    const esito = recordGame(riepilogo, corta ? 'sfida-corta' : modalita);
     // Il profilo di gioco: entrano partita libera e sfida, non i livelli. I livelli
     // partono da griglie costruite a mano e falserebbero la mappa degli appoggi
     // facendola somigliare al loro disegno invece che al modo di giocare di chi guarda.

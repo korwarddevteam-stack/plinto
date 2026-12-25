@@ -10,6 +10,16 @@ import { IconaCassetta } from '../Attrezzi.jsx';
 import { MASSIMO as GETTONI_MASSIMO } from '../../persistence/attrezzi.js';
 import { OPERE, livelliDellOpera, operaSuccessiva } from '../../config/quadri.js';
 import { InvitoRecensione } from '../Recensisci.jsx';
+import { useEffect } from 'react';
+import { suonoVittoria, suonoSconfitta, suonoGettone, RITARDO_GETTONE } from '../../audio/suoni.js';
+import { vibraCelebrazione, vibraFinePartita } from '../../feel/vibrazione.js';
+
+/*
+ * ESITO_CHE_SI_SENTE (PO-070): questa schermata era muta, vincendo e perdendo. Il suono parte
+ * quando compare e non nella pausa prima, che un tocco puo' saltare. Spento, `npm run e2e-finale`
+ * e' rosso.
+ */
+export const ESITO_CHE_SI_SENTE = true;
 
 
 /**
@@ -109,6 +119,13 @@ export function SchermoFineQuadro({
   const tre = useGrafica3D();
   const successiva = operaSuccessiva(opera);
   const vinto = esito.completato;
+  const gettone = esito.attrezzoGuadagnato > 0;
+  useEffect(() => {
+    if (!ESITO_CHE_SI_SENTE) return;
+    if (vinto) { suonoVittoria(); vibraCelebrazione(); } else { suonoSconfitta(); vibraFinePartita(); }
+    if (gettone) suonoGettone(RITARDO_GETTONE);
+  }, [vinto, gettone]);
+  const avanzate = vinto ? esito.mosseRimaste ?? 0 : 0;
   const mancante = vinto ? null : esito.progressi.find((p) => !p.completo);
   const motivo = esito.motivo === 'mosse' ? t('quadri.persoMosse') : t('quadri.persoBloccato');
   // Il livello successivo si e' aperto lo stesso, per quante volte ci si e' provati.
@@ -186,7 +203,15 @@ export function SchermoFineQuadro({
 
         {vinto ? (
           <div className="pl-fine__punteggio">
-            <span className="pl-hud__etichetta">{t('quadri.mosse')}</span>
+            {/* Quante ne restavano: sulla riga dell'etichetta, per non allungare la schermata. */}
+            <span className="pl-fine__mosse">
+              <span className="pl-hud__etichetta">{t('quadri.mosse')}</span>
+              {avanzate > 0 ? (
+                <span className="pl-fine__avanzate">
+                  {avanzate === 1 ? t('quadri.avanzataUnaCorta') : t('quadri.avanzateCorta', { n: avanzate })}
+                </span>
+              ) : null}
+            </span>
             <span className="pl-fine__numero">{esito.riepilogo.moves}</span>
             {esito.primaVolta || esito.miglioramento ? (
               <span className="pl-fine__nastro">

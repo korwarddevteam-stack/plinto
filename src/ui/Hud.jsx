@@ -4,9 +4,9 @@ import { chainMultiplier, respiroRimasto } from '../core/scoring.js';
 import { numero } from '../i18n/formato.js';
 
 /** Testata della partita: punteggio, record, accesso al menu. */
-export function Hud({ punteggio, record, onMenu, scatta, t }) {
+export function Hud({ punteggio, record, onMenu, scatta, conPunti = true, t }) {
   return (
-    <header className="pl-hud">
+    <header className={`pl-hud${conPunti ? '' : ' pl-hud--solo-menu'}`}>
       <div className="pl-hud__punteggio">
         <span className="pl-hud__etichetta">{t('hud.punteggio')}</span>
         <span className={`pl-hud__valore ${scatta ? 'pl-hud__valore--scatta' : ''}`}>

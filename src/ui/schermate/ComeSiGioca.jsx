@@ -1,3 +1,4 @@
+import { MOSSE_SFIDA, SFIDA_CORTA_DAL } from '../../core/sfida.js';
 import { Fogli, Pagina } from './Pagina.jsx';
 import { Pezzo } from '../Pezzo.jsx';
 import { Bomba } from '../Bomba.jsx';
@@ -106,8 +107,10 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       <h2 className="pl-sezione">{t('guida.percorsoTitolo')}</h2>
       <p className="pl-testo">{conLivelliDelleOpere(t('guida.percorso')).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
       <p className="pl-testo">{t('aiuto.operaCresce')}</p>
+      <p className="pl-testo">{t('aiuto.avanzate')}</p>
       {TRE_DIMENSIONI ? <p className="pl-testo">{t('aiuto.citta')}</p> : null}
       <p className="pl-testo">{t('guida.altreModalita')}</p>
+      <p className="pl-testo">{t('aiuto.sfidaMosse', { n: MOSSE_SFIDA, anno: SFIDA_CORTA_DAL.slice(0, 4) })}</p>
 
       <h2 className="pl-sezione">{t('aiuto.baseTitolo')}</h2>
       <ol className="pl-intro__regole">

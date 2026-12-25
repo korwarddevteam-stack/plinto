@@ -256,11 +256,11 @@ async function punta(dove, page) {
 const GIRI = {
   async guida() {
     const { page, chiudi } = await apri({ impostazioni: { introVista: false } });
-    for (let i = 1; i < 9; i += 1) {
-      if (!(await page.locator('.pl-guida').count())) break;
-      await guardaTutta(`guida ${i}`, page);
-      await page.locator('.pl-guida__navigazione .pl-btn--primario').click();
-    }
+    await guardaTutta('guida', page);
+    // «Gioca» porta nel livello 1, con la mano che fa vedere la prima mossa (PO-072).
+    await page.locator('.pl-guida__navigazione .pl-btn--primario').click();
+    await page.waitForSelector('.pl-plancia');
+    await guarda('primo livello guidato', page);
     await chiudi();
   },
   async home() {

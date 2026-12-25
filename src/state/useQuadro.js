@@ -190,6 +190,8 @@ export function useQuadro() {
    */
   useEffect(() => {
     if (!quadro || !partita || esito) return;
+    // La prova del primo avvio (config/prova.js) dura un minuto e non si salva.
+    if (quadro.prova) return;
     // Prima la presentazione di Plinto non si salvava, perche' riprendendo da li' il
     // giocatore si sarebbe ritrovato DENTRO il livello senza aver letto l'obiettivo.
     // Ma cosi' chi usciva in quel momento ritrovava la home e il livello spariva
@@ -232,7 +234,8 @@ export function useQuadro() {
       if (stato.finito && !registrato) {
         setRegistrato(true);
         const riepilogo = summarize(dopo);
-        const { miglioramento, primaVolta } = registraTentativo(quadro.numero, {
+        // La prova non e' un livello: non entra nei progressi e non fa guadagnare gettoni.
+        const { miglioramento, primaVolta } = quadro.prova ? { miglioramento: null, primaVolta: false } : registraTentativo(quadro.numero, {
           superato: stato.completato,
           mosse: riepilogo.moves,
           punteggio: riepilogo.score,

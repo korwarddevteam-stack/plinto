@@ -12,6 +12,7 @@
 
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { voceDelLivello } from '../../src/state/livelloAMeta.js';
+import { durataDelFinale } from '../../src/feel/useFinale.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -120,9 +121,14 @@ async function pausaDelLivello(quale, t0, attesaScritta) {
   console.log(`   annuncio: "${foto.annuncio.trim()}"`);
   if (foto.esito !== 0 || foto.plancia !== 1) errori.push(`PO-038 (${quale}): finito il livello si salta subito all'esito, la plancia finale non si vede`);
   if (foto.scritta !== attesaScritta) errori.push(`PO-038 (${quale}): «Nessun pezzo entra» ${foto.scritta} volte invece di ${attesaScritta}`);
-  if (!/Punteggio/.test(foto.annuncio)) errori.push(`PO-038 (${quale}): il lettore di schermo non sente il punteggio finale`);
+  // Dalla 2.2.0 nei livelli che non chiedono punti il punteggio non si vede e non si dice (PO-071): di una
+  // vittoria si dicono le mosse avanzate, di una sconfitta che la partita e' finita.
+  if (/Punteggio/.test(foto.annuncio)) errori.push(`PO-038 (${quale}): il lettore di schermo sente un punteggio che non si vede`);
+  if (quale === 'vinto' && !/avanzat/.test(foto.annuncio)) errori.push('PO-070: il lettore di schermo non sente le mosse avanzate');
+  // Le mosse avanzate si contano prima dell'esito, e la pausa si allunga (PO-070).
+  const tetto = 2500 + (quale === 'vinto' ? durataDelFinale(30) : 0);
   if (!visto) errori.push(`PO-038 (${quale}): l'esito non arriva da solo`);
-  else if (durata < 1200 || durata > 2500) errori.push(`PO-038 (${quale}): l'esito arriva dopo ${durata} ms, fuori da 1200-2500`);
+  else if (durata < 1200 || durata > tetto) errori.push(`PO-038 (${quale}): l'esito arriva dopo ${durata} ms, fuori da 1200-${tetto}`);
 }
 
 function sequenzaVincente(quadro, tentativi = 40) {

@@ -27,9 +27,11 @@ import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
 import { vuole3D, ricordaLenta } from './tre/supporto.js';
 import { alGuasto } from './Tre.jsx';
+import { ATTESA_FINALE, durataDelFinale } from '../feel/useFinale.js';
 import { durataDelFilm } from '../feel/useFilm.js';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
+import { PROVA } from '../config/prova.js';
 import { useQuadro } from '../state/useQuadro.js';
 import {
   QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
@@ -40,7 +42,7 @@ import {
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
-import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
+import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
 
@@ -190,6 +192,17 @@ export const ANCORA_VIA_A_SFIDA_FINITA = true;
  * volte. Spento, nessun avviso: `npm run e2e-torre-aperta` e' rosso.
  */
 export const AVVISO_TORRE = true;
+/*
+ * PO-072, il primo minuto si gioca (test critico della 2.1.3). Interruttori per la prova
+ * rosso/verde in `tests/e2e/guida.mjs`.
+ * GIOCA_DAL_PRIMO_TOCCO: dalla guida si entra nella prova (config/prova.js) e da li' nel livello 1.
+ * PRIMA_MOSSA_MOSTRATA: nella prova una mano fa vedere la prima mossa.
+ * LEZIONI_QUANDO_SERVONO: bomba, Intreccio, Tinta e Catena si spiegano la prima volta che
+ * succedono, solo a chi comincia adesso.
+ */
+export const GIOCA_DAL_PRIMO_TOCCO = true;
+export const PRIMA_MOSSA_MOSTRATA = true;
+export const LEZIONI_QUANDO_SERVONO = true;
 
 /**
  * Radice dell'applicazione.
@@ -298,6 +311,9 @@ export function App() {
    * etichettaTorna, etichettaContinua, onTorna, onContinua }`, oppure null. Una sola per
    * tutta l'app, cosi' il tasto Indietro sa che c'e' e la chiude per prima, come il menu.
    */
+  const segnaLezione = useCallback((nome) => {
+    cambia('lezioni', [...new Set([...(impostazioni.lezioni ?? []), nome])]);
+  }, [cambia, impostazioni.lezioni]);
   const [conferma, setConferma] = useState(null);
   const chiudiConferma = useCallback(() => setConferma(null), []);
   // L'opera da cui si apre la mappa. null: quella del livello corrente (Quadri.jsx).
@@ -344,6 +360,8 @@ export function App() {
   const vaiAlRisultato = useCallback(() => setFineMostrata(fineInCorso), [fineInCorso]);
   // Se l'ultima mossa ha fatto passare un carro o crollare la Torre, prima lo si vede.
   const filmFinale = schermata === 'quadro' ? durataDelFilm(quadri.partita?.lastMove) : 0;
+  // Vinto un livello con mosse avanzate, prima del risultato si contano (PO-070).
+  const avanzate = schermata === 'quadro' && quadri.esito?.completato ? quadri.esito.mosseRimaste ?? 0 : 0;
   // La sfida finita non lascia l'ancora: ricaricando aprirebbe una sfida nuova (PO-039).
   const sfidaFinita = schermata === 'gioco' && modalita === 'sfida' && Boolean(finita);
   useEffect(() => {
@@ -351,9 +369,9 @@ export function App() {
   }, [sfidaFinita]);
   useEffect(() => {
     if (!inPausa) return undefined;
-    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale);
+    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale + durataDelFinale(avanzate));
     return () => window.clearTimeout(timer);
-  }, [inPausa, vaiAlRisultato, filmFinale]);
+  }, [inPausa, vaiAlRisultato, filmFinale, avanzate]);
 
   /**
    * Un collegamento del tipo `#/sfida/2026-09-12` apre quella sfida all'avvio.
@@ -691,6 +709,15 @@ export function App() {
     if (quadri.esito?.completato) setQuadriFatti(quantiSuperati());
   }, [quadri.esito]);
 
+  // Finita la prova si passa al livello 1, con la sua presentazione: «Bravo» l'ha gia' detto il
+  // conto delle mosse avanzate, e una schermata d'esito in piu' sarebbe un'altra cosa da leggere.
+  // Persa (dieci mosse per tre righe, puo' capitare), si ricomincia.
+  useEffect(() => {
+    if (!quadri.quadro?.prova || !quadri.esito || inPausa) return;
+    if (quadri.esito.completato) quadri.apri(quadroNumero(1));
+    else quadri.riprova();
+  }, [quadri, inPausa]);
+
   // --- Tasto Indietro di Android -------------------------------------------
   // Un passo indietro alla volta, nello stesso ordine dei pulsanti sullo schermo: prima
   // si chiude il menu se e' aperto, poi si risale di una schermata. Dalla home non si
@@ -746,10 +773,16 @@ export function App() {
 
   // Partita finita: dopo la pausa sulla plancia si passa da soli al riepilogo.
   const inGioco = partita && partita.status === 'playing';
+  // Quante mosse restano nella sfida a schermo; null se non ha un limite (PO-073).
+  const limiteSfida = modalita === 'sfida' ? mosseDellaSfida(partita?.seedLabel) : null;
+  const mosseSfida = limiteSfida === null ? null : Math.max(0, limiteSfida - partita.stats.moves);
   // Che cosa sa la plancia della fine, finche' resta a schermo (PO-038).
   const fineSullaPlancia = inPausa ? {
-    // Libera e sfida finiscono solo cosi'; un livello anche per le mosse finite o vinto.
-    nessunoEntra: schermata === 'gioco' ? true : quadri.esito?.motivo === 'bloccato',
+    // La libera finisce solo cosi'; la sfida e i livelli anche per le mosse finite.
+    nessunoEntra: schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
+    mosseFinite: schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
+    avanzate,
+    attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
   } : null;
 
@@ -779,51 +812,46 @@ export function App() {
   }
 
   /**
-   * Presentazione al primo avvio: una volta sola, e chi ha gia' giocato non la vede mai.
+   * Il primo avvio: una schermata sola, e chi ha gia' giocato non la vede mai.
    *
-   * "INIZIA" PORTA ALLA HOME, e non dentro una partita. Questa riga e' stata sbagliata a
-   * lungo, e vale la pena scrivere sia il difetto sia la correzione mancata.
+   * «GIOCA» PORTA SULLA GRIGLIA, nella prova di un minuto (PO-072, GIOCA_DAL_PRIMO_TOCCO). Per molte versioni ha
+   * portato alla home, perche' dei tester avevano creduto che PLINTO fosse solo la partita
+   * senza fine e la home era l'unica schermata a mostrare la forma del gioco. Il prezzo pero'
+   * erano altri due tocchi e una presentazione da leggere prima di muovere un pezzo, e quel
+   * malinteso nasceva da «Inizia» che apriva la partita LIBERA: chi comincia dai livelli non
+   * puo' credere che i livelli non esistano. La home resta a un tocco, «Vai alla home», e la
+   * si incontra comunque uscendo dalla mappa. Dopo la prova viene il livello 1.
    *
-   * Il difetto: "Inizia" avviava la PARTITA LIBERA. Dei tester hanno raccontato di non
-   * essersi accorti che esistesse una modalita' a livelli, e di aver creduto che PLINTO
-   * fosse solo il gioco senza fine. Il percorso a cento livelli e' il gioco; la partita
-   * libera e' l'alternativa.
+   * IL COLLEGAMENTO A UNA SFIDA HA LA PRECEDENZA: si va alla home e l'effetto piu' su la apre.
+   * Per questo non si usa `tornaAllaHome`, che cancellerebbe l'ancora.
    *
-   * La correzione mancata: farlo entrare nel LIVELLO 1. Cura il sintomo e crea quello
-   * speculare -- chi parte dentro un livello non vede la partita libera, ne' la sfida
-   * del giorno, ne' l'archivio. Il problema non era in quale modalita' si finiva: era
-   * che al primo avvio LA HOME NON LA VEDEVA NESSUNO, cioe' proprio nel momento in cui
-   * il giocatore si sta facendo un'idea di che cosa sia questo gioco. Saltarla verso una
-   * destinazione diversa resta saltarla.
-   *
-   * La home e' l'unica schermata che mostra la FORMA del gioco: il percorso col livello
-   * a cui sei arrivato nel pulsante piu' grande, la mappa, la partita libera, la sfida
-   * di oggi. Costa un tocco, e quel tocco lo sceglie il giocatore.
-   *
-   * Non si usa `tornaAllaHome`, che sarebbe sembrata la funzione giusta: quella cancella
-   * anche l'ancora dell'indirizzo, e chi arriva da un collegamento a una sfida se la
-   * vedrebbe buttare via proprio mentre la presentazione gliela stava tenendo da parte.
-   * Qui non c'e' niente da abbandonare -- e' il primo avvio -- e basta scegliere dove
-   * mostrarsi.
-   *
-   * `sbloccaAudio` va chiamato QUI perche' questo e' il primo tocco della sessione, e i
-   * browser sbloccano l'audio solo dentro un gesto dell'utente. Prima lo faceva
-   * `iniziaNuova`, che da questa strada non passa piu'.
+   * `sbloccaAudio` va chiamato QUI: e' il primo tocco della sessione, e i browser sbloccano
+   * l'audio solo dentro un gesto.
    */
   if (!impostazioni.introVista && !guidaSaltata) {
-    const esci = (perSempre) => {
+    const esci = () => {
       sbloccaAudio();
       suonoBottone();
-      if (perSempre) cambia('introVista', true);
-      else setGuidaSaltata(true);
+      cambia('introVista', true);
+      if (LEZIONI_QUANDO_SERVONO) cambia('lezioni', impostazioni.lezioni ?? []);
       setSchermata('home');
     };
     return (
       <Telaio {...telaio}>
         <PrimoAvvio
           t={t}
-          onInizia={() => esci(true)}
-          onSaltaPerOra={() => esci(false)}
+          animazioni={impostazioni.animazioni}
+          onGioca={() => {
+            esci();
+            if (!GIOCA_DAL_PRIMO_TOCCO || rotta?.nome === 'sfida') return;
+            // Chi ha gia' dei progressi (un salvataggio di prima) riprende da li': la prova e' per chi
+            // comincia.
+            if (livelloCorrente !== 1 || quadri.numeroSalvato() !== null) { giocaLivelloCorrente(); return; }
+            quadri.apri(PROVA);
+            quadri.avvia();
+            setSchermata('quadro');
+          }}
+          onHome={esci}
         />
       </Telaio>
     );
@@ -831,7 +859,7 @@ export function App() {
 
   // --- Quadro in corso, oppure il suo esito --------------------------------
   if (schermata === 'quadro' && quadri.quadro && quadri.partita) {
-    if (quadri.esito && !inPausa) {
+    if (quadri.esito && !inPausa && !quadri.quadro.prova) {
       // I progressi si leggono DAI PROGRESSI SALVATI, non da `quadriFatti`: quel numero
       // e' uno stato di React aggiornato dopo, e alla prima resa dell'esito racconta
       // ancora il percorso di un istante fa. La festa finale che arriva un livello in
@@ -930,8 +958,9 @@ export function App() {
           coperto={menuAperto || !!conferma}
           animazioni={impostazioni.animazioni}
           quadro={quadri.quadro}
+          insegna={PRIMA_MOSSA_MOSTRATA && quadri.quadro.prova === true}
           statoQuadro={quadri.stato}
-          attrezzi={quadri.attrezzi}
+          attrezzi={quadri.quadro.prova ? null : quadri.attrezzi}
           suggerimento={quadri.suggerimento}
           onCarriola={quadri.usaCarriola}
           onGessetto={quadri.usaGessetto}
@@ -939,6 +968,8 @@ export function App() {
           onMensola={quadri.usaMensola}
           onRiprendiMensola={quadri.riprendiMensola}
           fine={fineSullaPlancia}
+          lezioni={LEZIONI_QUANDO_SERVONO ? impostazioni.lezioni : null}
+          onLezione={segnaLezione}
           t={t}
         />
         {menuAperto ? (
@@ -975,7 +1006,10 @@ export function App() {
           coperto={menuAperto || !!conferma}
           animazioni={impostazioni.animazioni}
           modalita={modalita}
+          mosseSfida={mosseSfida}
           fine={fineSullaPlancia}
+          lezioni={LEZIONI_QUANDO_SERVONO ? impostazioni.lezioni : null}
+          onLezione={segnaLezione}
           t={t}
         />
       ) : null}
@@ -1038,7 +1072,7 @@ export function App() {
         <SchermoStatistiche
           onGioca={iniziaNuova}
           record={loadRecords('libera')}
-          recordSfida={RECORD_SEPARATI ? loadRecords('sfida') : null}
+          recordSfida={RECORD_SEPARATI ? [loadRecords('sfida-corta'), loadRecords('sfida')].find((x) => x.best > 0) ?? null : null}
           stats={statistiche}
           storicoSfide={storicoSfide()}
           onIndietro={() => setSchermata('home')}

@@ -18,6 +18,7 @@ import {
 import { coloreDi, eBomba, eMasso, eGradino, ACQUA, SABBIA } from '../../core/grid.js';
 import { haNovita, tempiDelFilm, ospiteDelPezzo, rampa } from '../../core/novita.js';
 import { ritardoOnda } from '../../feel/onda.js';
+import { VOLO_FINALE } from '../../feel/useFinale.js';
 import { cubo, lastra, cornice, fisso, opaco, posa, aggiornato } from './materia.js';
 
 const ALTO = 0.7;
@@ -207,6 +208,7 @@ export function creaTavolo(ambiente, citta) {
   // Il film di una novita': i passi ancora da mostrare, chi sta scivolando, il carro in viaggio.
   let coda = []; let vista = null; let discese = new Map(); let viaggio = null; let carriVisti = 0;
   let ospiti = []; let seduti = 0; let siedono = [];
+  let finaleVisto = 0;
   let vita = 0; let attivoFino = 0; let dormeDa = 0;
   const c = new Color(); const c2 = new Color();
   const q = [0, 0, 1];
@@ -224,7 +226,7 @@ export function creaTavolo(ambiente, citta) {
       g: r(g), cella: a.w, x0: a.x + a.w / 2, y0: a.y + a.h / 2, passo: (z.x - a.x) / 8,
       posti: posti.map(r), pezzi: posti.map((n) => r(n.querySelector('.pl-pezzo'))),
       coda: r(radice.querySelector('.pl-anteprima__pezzi')), inCoda: [...radice.querySelectorAll('.pl-anteprima__pezzo')].map(r),
-      testata: r(radice.querySelector('.pl-testata')), plinto: r(radice.querySelector('.pl-testata__plinto')), meta: r(radice.querySelector('.pl-testata__carta')),
+      testata: r(radice.querySelector('.pl-testata')), plinto: r(radice.querySelector('.pl-testata__plinto')), meta: r(radice.querySelector('.pl-testata__carta')), mosse: r(radice.querySelector('.pl-testata__carta:last-child')),
     };
     return true;
   }
@@ -371,6 +373,23 @@ export function creaTavolo(ambiente, citta) {
     }
   }
 
+  /**
+   * Il finale di un livello vinto (PO-070, feel/useFinale.js): per ogni mossa avanzata una scintilla
+   * parte dal numero delle mosse e fa scoppiare un po' di blocchi.
+   */
+  function contaFinale(s, t) {
+    const tolte = s.finale?.tolte ?? [];
+    if (tolte.length <= finaleVisto) { finaleVisto = tolte.length; return; }
+    const ora = tolte.slice(finaleVisto);
+    finaleVisto = tolte.length;
+    ora.forEach((i, k) => {
+      morenti.push({ i, colore: coloreDi(griglia[i]) || 4, quando: t + VOLO_FINALE / 1000 + k * 0.02, forza: 1.3 });
+      if (k < 3) volano.push({ i, t0: t, dalle: true });
+    });
+    griglia = s.finale.grid;
+    gioia = t + 2;
+  }
+
   function rompi(x) {
     const [px, py] = centro(x.i); const { cella } = geo;
     const colore = colori[x.colore - 1] ?? BIANCO;
@@ -394,7 +413,7 @@ export function creaTavolo(ambiente, citta) {
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       camera.position.set(W / 2, D, occhioZ); camera.rotation.set(-Math.PI / 2, 0, 0);
     },
-    stato(s) { st = s; const t = performance.now() / 1000; mossaNuova(s, t); attivoFino = t + 2; },
+    stato(s) { st = s; const t = performance.now() / 1000; mossaNuova(s, t); contaFinale(s, t); attivoFino = t + 2; },
     /** Quando si muove solo Plinto bastano trenta immagini al secondo. */
     calma: () => !st?.preso && !coda.length && !discese.size && !siedono.length && !viaggio && !morenti.length && !frammenti.length && !strisce.length && !volano.length && !nati.size,
     passo(dt, t, renderer) {
@@ -585,14 +604,15 @@ export function creaTavolo(ambiente, citta) {
         }
         return true;
       });
-      const arrivo = geo.meta ?? { x: W * 0.2, y: 60, w: 0, h: 0 };
+      const obiettivo = geo.meta ?? { x: W * 0.2, y: 60, w: 0, h: 0 };
       volano = volano.filter((f) => {
-        const u = (t - f.t0) / 0.75;
+        const arrivo = f.dalle ? geo.mosse ?? obiettivo : obiettivo;
+        const u = (t - f.t0) / (f.dalle ? VOLO_FINALE / 1000 : 0.75);
         if (u >= 1) return false;
         if (u < 0) return true;
         const [px, py] = centro(f.i); const e = u * u * (3 - 2 * u); const ex = arrivo.x + arrivo.w / 2; const ey = arrivo.y + arrivo.h * 0.6;
         for (let k = 0; k < 4 && sc < 318; k += 1) {
-          const v = Math.max(0, e - k * 0.035); const curva = Math.sin(v * Math.PI) * W * 0.16; const s = cella * (0.75 - k * 0.14);
+          const w = Math.max(0, e - k * 0.035); const v = f.dalle ? 1 - w : w; const curva = Math.sin(v * Math.PI) * W * 0.16; const s = cella * (0.75 - k * 0.14);
           posa(scintille, sc, px + (ex - px) * v + curva, cella * 2, py + (ey - py) * v, s, 1, s); scintille.setColorAt(sc, c.set('#ffb400')); sc += 1;
         }
         return true;

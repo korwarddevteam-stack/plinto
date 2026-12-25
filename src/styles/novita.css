@@ -40,7 +40,8 @@
 /* Telefoni bassi: una riga sola con la Catena, che diventa la sottolineatura (PO-066). */
 .pl-catena__cartello { display: none; }
 @media (orientation: portrait) and (max-height: 759px) {
-  .pl-cartello { display: none; }
+  /* Nei livelli senza la barra della Catena (PO-071) la riga resta al suo posto. */
+  .pl-cartello:not(.pl-cartello--solo) { display: none; }
   .pl-catena--con-cartello { position: relative; flex-wrap: nowrap; justify-content: center; padding-bottom: 7px; }
   .pl-catena--con-cartello .pl-catena__cartello { display: block; flex: 1; min-width: 0; font-size: min(13px, 3.45vw); font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; color: var(--pl-text); font-variant-numeric: tabular-nums; }
   .pl-tre .pl-catena--con-cartello .pl-catena__cartello { color: var(--carta-testo); }
@@ -69,6 +70,11 @@
   -webkit-text-stroke: 8px #123a86; paint-order: stroke fill;
   animation: pl-colpo-novita 1s ease-out both;
 }
+/* Il conto delle mosse avanzate resta finche' dura il finale (PO-070). Si vede dal primo fotogramma: su un
+   telefono lento, partendo da trasparente, non si leggeva. */
+/* Piu' piccolo delle altre scritte: «10 mosse avanzate!» toccava i due bordi dello schermo. */
+.pl-colpo-novita--finale { font-size: clamp(25px, 8.4vw, 38px); animation: pl-colpo-finale 0.3s ease-out both; }
+@keyframes pl-colpo-finale { 0% { transform: scale(0.6) rotate(-6deg); } 70% { transform: scale(1.15) rotate(-3deg); } 100% { transform: scale(1) rotate(-3deg); } }
 .pl-colpo-novita--fermo { animation: none; }
 @keyframes pl-colpo-novita {
   0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
@@ -202,3 +208,33 @@
 .pl-apertura__fumetto { overflow-wrap: break-word; }
 @media (max-width: 380px) { .pl-apertura__fumetto { padding-inline: 12px; } .pl-apertura__scena { gap: 10px; } }
 @media (max-width: 340px) { .pl-apertura__scena .pl-plinto { width: 64px; height: auto; } }
+
+/* ---- Il primo minuto (PO-072): esempio nella guida, mano della prima mossa, lezioni ---- */
+.pl-guida__esempio { display: grid; place-items: center; margin: 0 0 16px; }
+.pl-guida__esempio .pl-esempio { --lato: min(28px, 7.2vw); }
+.pl-guida .pl-intro__regole li { font-size: 17px; align-items: center; }
+
+.pl-mano { position: fixed; z-index: 30; width: 0; height: 0; pointer-events: none; animation: pl-mano 2.6s ease-in-out infinite; }
+.pl-mano > .pl-pezzo { position: absolute; transform: translate(-50%, -50%); opacity: 0.75; }
+.pl-mano__dito { position: absolute; left: -10px; top: 2px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+@keyframes pl-mano {
+  0% { transform: none; opacity: 0; }
+  12%, 22% { transform: none; opacity: 1; }
+  68%, 88% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+.pl-lezione {
+  position: absolute; z-index: 25; top: 8px; left: 10px; right: 10px; max-width: 460px; margin: 0 auto; padding: 10px 14px 10px 10px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none; border-radius: 16px;
+  background: #fffdf4; color: #1c2b4a; box-shadow: 0 0 0 3px #ffb01f, 0 6px 18px rgba(0, 0, 0, 0.4);
+  animation: pl-lezione 0.28s ease-out both;
+}
+.pl-lezione > :first-child { flex: none; }
+.pl-lezione p { margin: 0; font-size: 15.5px; line-height: 1.3; font-weight: 600; }
+.pl-lezione strong { display: block; font-size: 17px; font-weight: 900; }
+.pl-lezione--ferma { animation: none; }
+@keyframes pl-lezione { from { transform: translateY(-24px); opacity: 0; } }
+/* Coricato la testata e' nella colonna di destra: la lezione sta li', non sopra la griglia. */
+@media (orientation: landscape) and (max-height: 620px) { .pl-lezione { left: auto; width: min(46vw, 400px); } }
+@media (prefers-reduced-motion: reduce) { .pl-mano { display: none; } .pl-lezione { animation: none; } }

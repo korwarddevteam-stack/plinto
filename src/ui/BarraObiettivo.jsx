@@ -9,13 +9,13 @@ import { descriviObiettivi } from './schermate/Quadri.jsx';
  * il tempo smette di allarmare.
  */
 export function BarraObiettivo({ quadro, stato, t }) {
-  const agliSgoccioli = stato.mosseRimaste !== null && stato.mosseRimaste <= 1;
+  const agliSgoccioli = !stato.completato && stato.mosseRimaste !== null && stato.mosseRimaste <= 1;
 
   return (
     <div className="pl-obiettivo">
       <div className="pl-obiettivo__testi">
         <span className="pl-hud__etichetta">
-          {t('quadri.quadro').replace('{n}', quadro.numero)}
+          {quadro.prova ? t('quadri.prova') : t('quadri.quadro').replace('{n}', quadro.numero)}
         </span>
         <span className="pl-obiettivo__frase">{descriviObiettivi(quadro, t)}</span>
       </div>

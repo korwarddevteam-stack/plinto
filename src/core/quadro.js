@@ -76,6 +76,21 @@ export const OBIETTIVI = {
   spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },
 };
 
+/*
+ * CATENA_DOVE_SERVE (PO-071, dal test critico della 2.1.3): 39 livelli su 300 chiedono punti o
+ * Catena; negli altri 261 la barra, i punti e i loro avvisi stavano a schermo senza aiutare a
+ * vincere. Acceso, li' non si vedono e non si sentono: la griglia guadagna spazio e resta solo
+ * l'obiettivo. Il motore li conta come prima. Partita libera e sfida non cambiano.
+ * Spento, `npm run e2e-finale` e' rosso.
+ */
+export const CATENA_DOVE_SERVE = true;
+
+/** Punti e Catena si vedono? Sempre fuori dai livelli; nei livelli solo se l'obiettivo li chiede. */
+export function mostraIPunti(quadro) {
+  return !CATENA_DOVE_SERVE || !quadro
+    || quadro.obiettivi.some(({ tipo }) => tipo === 'punteggio' || tipo === 'catena');
+}
+
 /** Nel livello la riga in fondo diventa un gradino? Solo se lo chiede l'obiettivo. */
 export function haGradinata(quadro) {
   return quadro.obiettivi.some(({ tipo }) => tipo === 'gradini');

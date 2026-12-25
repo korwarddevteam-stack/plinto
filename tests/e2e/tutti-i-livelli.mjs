@@ -223,7 +223,8 @@ for (let n = DA; n <= A; n += 1) {
   }
 
   // PO-038: l'esito arriva dopo la pausa sulla plancia finale (1,5 s): si aspetta l'elemento.
-  await page.waitForSelector('.pl-fine', { timeout: 6000 }).catch(() => {});
+  // Con il film di crollo e vento e dieci mosse avanzate da contare passano piu' di 6 s (livello 173).
+  await page.waitForSelector('.pl-fine', { timeout: 12000 }).catch(() => {});
   await page.waitForTimeout(60);
   const vinto = await page.locator('.pl-quadro-esito--vinto').count() > 0;
   const finito = await page.locator('.pl-fine').count() > 0;

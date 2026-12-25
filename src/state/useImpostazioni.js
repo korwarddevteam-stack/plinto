@@ -55,6 +55,9 @@ function leggiImpostazioni() {
       animazioni: !menoMovimento(),
       lingua: linguaDelBrowser(),
       introVista: false,
+      // PO-072: le spiegazioni gia' date mentre si gioca. null (chi giocava gia', o non e' ancora
+      // uscito dalla guida) vuol dire che non ce ne sono da dare.
+      lezioni: null,
       // O1 (collaudo 1.22.0): l'avviso «La Torre e' aperta» gia' mostrato (o la festa del
       // Ponte, che lo dice gia'). Un campo nuovo con il suo predefinito: un documento
       // scritto da una versione precedente non ce l'ha e lo legge come «non ancora».

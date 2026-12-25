@@ -7,6 +7,7 @@
 import { KEYS, chiaveRecord } from './storage.js';
 import { leggiDocumento, scriviDocumento } from './documenti.js';
 import { caricaSfide } from './sfide.js';
+import { mosseDellaSfida } from '../core/sfida.js';
 import { LETTURA_RIPULITA, numeroBuono } from './salvataggio.js';
 
 /**
@@ -40,19 +41,29 @@ const STATISTICHE_PREDEFINITE = {
  * Non si scrive niente finche' non si chiude una sfida: tornare indietro resta gratis.
  */
 export function recordSfidaIniziale() {
+  return { ...RECORD_PREDEFINITI, best: miglioreFra((giorno) => mosseDellaSfida(giorno) === null) };
+}
+
+/** Il punteggio migliore fra i giorni dell'archivio che passano il filtro. */
+function miglioreFra(filtro) {
   let best = 0;
-  for (const voce of Object.values(caricaSfide())) {
+  for (const [giorno, voce] of Object.entries(caricaSfide())) {
+    if (!filtro(giorno)) continue;
     const punti = voce?.best;
     if (typeof punti === 'number' && Number.isFinite(punti) && punti > best) best = punti;
   }
-  return { ...RECORD_PREDEFINITI, best };
+  return best;
 }
 
 /**
- * @param {'libera'|'sfida'} [modalita]
+ * Il record delle sfide a trenta mosse (PO-073) non ha un documento suo: e' il migliore dei
+ * giorni, che l'archivio ha gia'. Confrontarlo con quello delle sfide senza limite, che
+ * potevano durare un'ora, vorrebbe dire non batterlo mai.
+ * @param {'libera'|'sfida'|'sfida-corta'} [modalita]
  * @returns {{best:number, bestChain:number, bestMove:number, bestGroupsInOneMove:number}}
  */
 export function loadRecords(modalita = 'libera') {
+  if (modalita === 'sfida-corta') return { ...RECORD_PREDEFINITI, best: miglioreFra((g) => mosseDellaSfida(g) !== null) };
   const chiave = chiaveRecord(modalita);
   const predefiniti = chiave === KEYS.RECORDS_SFIDA ? recordSfidaIniziale() : RECORD_PREDEFINITI;
   return ripulito(leggiDocumento(chiave, { versione: VERSIONE, predefiniti }), predefiniti);
@@ -84,7 +95,7 @@ export function loadStats() {
  * Registra una partita conclusa.
  * I record sono della modalita' giocata; le statistiche restano una sola, per tutte e due.
  * @param {object} summary output di summarize() del motore
- * @param {'libera'|'sfida'} [modalita]
+ * @param {'libera'|'sfida'|'sfida-corta'} [modalita]
  * @returns {{records:object, stats:object, nuoviRecord:string[]}}
  */
 export function recordGame(summary, modalita = 'libera') {
@@ -107,7 +118,7 @@ export function recordGame(summary, modalita = 'libera') {
   stats.griglieSvuotate += summary.boardClears;
   stats.tempoTotaleMs += summary.durationMs;
 
-  scriviDocumento(chiaveRecord(modalita), VERSIONE, records);
+  if (modalita !== 'sfida-corta') scriviDocumento(chiaveRecord(modalita), VERSIONE, records);
   scriviDocumento(KEYS.STATS, VERSIONE, stats);
 
   return { records, stats, nuoviRecord };

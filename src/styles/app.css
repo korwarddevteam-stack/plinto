@@ -121,6 +121,9 @@ button {
   color: var(--pl-text-faint);
 }
 
+/* Livelli dove punti e Catena non servono a vincere (PO-071): resta il menu, al suo posto. */
+.pl-hud--solo-menu .pl-hud__punteggio, .pl-hud--solo-menu .pl-hud__record { visibility: hidden; }
+
 .pl-hud__valore {
   display: block;
   font-family: var(--pl-font-num);
@@ -1007,6 +1010,24 @@ button {
 }
 .pl-fine__motivo { margin: 6px auto 16px; max-width: 320px; color: var(--pl-text-dim); font-size: 14px; }
 .pl-fine__punteggio { display: grid; gap: 4px; justify-items: center; margin-bottom: 14px; }
+/* «Mosse» e, accanto, quante ne avanzavano (PO-070). */
+/* La pillola non deve allungare la schermata, che sta giusta giusta nei telefoni bassi: il margine
+   negativo le toglie l'altezza in piu' rispetto all'etichetta. */
+.pl-fine__mosse { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.pl-fine__avanzate {
+  margin-block: -5px 0;
+  padding: 1px 9px 2px;
+  border-radius: 999px;
+  background: #1c7c3a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+/* Atto chiuso e gettone insieme, a 320x700: scorreva di 18 px anche nella 2.1.4. Cede Plinto. */
+@media (max-width: 340px) { .pl-fine--atto-chiuso .pl-fine__plinto svg { width: 34px; height: 34px; } }
+/* Sotto i 340 px non ci sta accanto al resto, e il conto si e' appena visto sulla griglia. */
+@media (max-width: 340px) { .pl-fine__avanzate { display: none; } }
 .pl-fine__numero {
   font-family: var(--pl-font-num);
   font-variant-numeric: tabular-nums;
@@ -1703,8 +1724,8 @@ button {
   cursor: pointer;
 }
 .pl-guida__link:hover { color: var(--pl-text-dim); }
-/* Area di tocco di 45 px senza cambiare il disegno (interruttore SALTA_COMODO in
-   PrimoAvvio.jsx, collaudo 1.21.25 O4): l'imbottitura allarga il pulsante, il margine
+/* Area di tocco di 45 px senza cambiare il disegno (collaudo
+   1.21.25 O4): l'imbottitura allarga il pulsante, il margine
    negativo uguale lo toglie all'impaginazione. Sopra 12 px, quanti ne separano la riga da
    «Avanti», per non rubargli il tocco; sotto 18, dentro i 20 di `.pl-intro__azioni`. */
 .pl-guida__link--comodo {

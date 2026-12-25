@@ -1,3 +1,4 @@
+import { mosseDellaSfida, MOSSE_SFIDA } from '../../core/sfida.js';
 import { numero } from '../../i18n/formato.js';
 import { Condividi } from '../Condividi.jsx';
 import { suonoRecord } from '../../audio/suoni.js';
@@ -52,7 +53,7 @@ export function SchermoFine({
       <div className="pl-scroll">
         <p className="pl-fine__titolo">{eSfida ? t('sfida.titolo') : t('fine.titolo')}</p>
         <p className="pl-fine__motivo">
-          {eSfida ? t('sfida.spiegazione') : t('fine.motivo')}
+          {eSfida ? (mosseDellaSfida(giornoSfida) ? t('sfida.spiegazioneMosse', { n: MOSSE_SFIDA }) : t('sfida.spiegazione')) : t('fine.motivo')}
         </p>
 
         <div className={`pl-fine__punteggio ${eRecord ? 'pl-fine__punteggio--record' : ''}`}>
