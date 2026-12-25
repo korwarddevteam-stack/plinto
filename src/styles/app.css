@@ -1011,8 +1011,11 @@ button {
 .pl-fine__motivo { margin: 6px auto 16px; max-width: 320px; color: var(--pl-text-dim); font-size: 14px; }
 .pl-fine__punteggio { display: grid; gap: 4px; justify-items: center; margin-bottom: 14px; }
 /* «Mosse» e, accanto, quante ne avanzavano (PO-070). */
-.pl-fine__mosse { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; }
+/* La pillola non deve allungare la schermata, che sta giusta giusta nei telefoni bassi: il margine
+   negativo le toglie l'altezza in piu' rispetto all'etichetta. */
+.pl-fine__mosse { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .pl-fine__avanzate {
+  margin-block: -6px;
   padding: 1px 9px 2px;
   border-radius: 999px;
   background: #1c7c3a;
@@ -1021,6 +1024,10 @@ button {
   font-weight: 800;
   line-height: 1.25;
 }
+/* Atto chiuso e gettone insieme, a 320x700: scorreva di 18 px anche nella 2.1.4. Cede Plinto. */
+@media (max-width: 340px) { .pl-fine--atto-chiuso .pl-fine__plinto svg { width: 34px; height: 34px; } }
+/* Sotto i 340 px non ci sta accanto al resto, e il conto si e' appena visto sulla griglia. */
+@media (max-width: 340px) { .pl-fine__avanzate { display: none; } }
 .pl-fine__numero {
   font-family: var(--pl-font-num);
   font-variant-numeric: tabular-nums;

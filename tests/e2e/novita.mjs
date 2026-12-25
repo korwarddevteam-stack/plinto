@@ -216,25 +216,28 @@ console.log('N7. Coi telefoni bassi la riga delle novita\' non rimpicciolisce la
   }
   // La riga piu' lunga che il gioco sa dire, con la Catena accesa accanto.
   const piuLunga = async (page) => {
-    if (!(await page.locator('.pl-catena__cartello').count())) { errori.push('N7: 320 px, la riga delle novita\' non sta con la Catena'); return; }
+    // Dove la Catena non serve la barra non c'e', e la riga delle novita' sta da sola (PO-071).
+    const riga = page.locator('.pl-catena__cartello, .pl-cartello--solo');
+    if ((await riga.count()) !== 1) { errori.push('N7: 320 px, la riga delle novita\' non sta ne\' con la Catena ne\' da sola'); return; }
     for (const lingua of ['it', 'en']) {
       const tl = traduttore(lingua);
       const testo = `${tl('novita.cartello.posti', { n: 12 })} · ${tl('novita.cartello.sabbiaUno')}`;
-      const m = await page.locator('.pl-catena__cartello').evaluate((n, x) => {
-        n.textContent = x; n.closest('.pl-catena').classList.remove('pl-catena--riposo');
+      const m = await riga.evaluate((n, x) => {
+        n.textContent = x; n.closest('.pl-catena')?.classList.remove('pl-catena--riposo');
         return n.scrollWidth - n.clientWidth;
       }, testo);
       if (m > 1) errori.push(`N7: ${page.viewportSize().width} px, «${testo}» tagliata di ${m} px con la Catena accesa`);
     }
   };
   await Promise.all(['3d', 'leggera'].map(async (grafica) => {
-    const senza = await casella(1, { grafica });
-    for (const n of [3, 61, 241]) {
+    // Il confronto e' con un livello senza novita' e con la barra della Catena: il livello 1 non l'ha
+    // piu' (PO-071), e le sue caselle sono piu' grandi per questo.
+    const senza = await casella(16, { grafica });
+    for (const n of [3, 61, 241, 295]) {
       const con = await casella(n, { grafica });
-      if (con < senza - 1.5) /* un obiettivo su due righe ne costa 1,1; la riga in piu' da 3,3 a 5 */ errori.push(`N7: 360x640 ${grafica}, livello ${n}: caselle da ${con.toFixed(1)} px, al livello 1 sono ${senza.toFixed(1)}`);
+      if (con < senza - 1.5) /* un obiettivo su due righe ne costa 1,1; la riga in piu' da 3,3 a 5 */ errori.push(`N7: 360x640 ${grafica}, livello ${n}: caselle da ${con.toFixed(1)} px, al livello 16 sono ${senza.toFixed(1)}`);
     }
-    await casella(241, { grafica, w: 320, h: 568 }, piuLunga);
-    await casella(241, { grafica, w: 360, h: 640 }, piuLunga);
+    for (const n of [241, 295]) for (const [w, h] of [[320, 568], [360, 640]]) await casella(n, { grafica, w, h }, piuLunga);
   }));
 }
 

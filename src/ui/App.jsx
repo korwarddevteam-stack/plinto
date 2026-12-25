@@ -780,7 +780,7 @@ export function App() {
   const fineSullaPlancia = inPausa ? {
     // La libera finisce solo cosi'; la sfida e i livelli anche per le mosse finite.
     nessunoEntra: schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
-    mosseFinite: schermata === 'gioco' && mosseSfida === 0,
+    mosseFinite: schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
     avanzate,
     attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
