@@ -27,6 +27,7 @@ import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
 import { vuole3D, ricordaLenta } from './tre/supporto.js';
 import { alGuasto } from './Tre.jsx';
+import { ATTESA_FINALE, durataDelFinale } from '../feel/useFinale.js';
 import { durataDelFilm } from '../feel/useFilm.js';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
@@ -344,6 +345,8 @@ export function App() {
   const vaiAlRisultato = useCallback(() => setFineMostrata(fineInCorso), [fineInCorso]);
   // Se l'ultima mossa ha fatto passare un carro o crollare la Torre, prima lo si vede.
   const filmFinale = schermata === 'quadro' ? durataDelFilm(quadri.partita?.lastMove) : 0;
+  // Vinto un livello con mosse avanzate, prima del risultato si contano (PO-070).
+  const avanzate = schermata === 'quadro' && quadri.esito?.completato ? quadri.esito.mosseRimaste ?? 0 : 0;
   // La sfida finita non lascia l'ancora: ricaricando aprirebbe una sfida nuova (PO-039).
   const sfidaFinita = schermata === 'gioco' && modalita === 'sfida' && Boolean(finita);
   useEffect(() => {
@@ -351,9 +354,9 @@ export function App() {
   }, [sfidaFinita]);
   useEffect(() => {
     if (!inPausa) return undefined;
-    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale);
+    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale + durataDelFinale(avanzate));
     return () => window.clearTimeout(timer);
-  }, [inPausa, vaiAlRisultato, filmFinale]);
+  }, [inPausa, vaiAlRisultato, filmFinale, avanzate]);
 
   /**
    * Un collegamento del tipo `#/sfida/2026-09-12` apre quella sfida all'avvio.
@@ -750,6 +753,8 @@ export function App() {
   const fineSullaPlancia = inPausa ? {
     // Libera e sfida finiscono solo cosi'; un livello anche per le mosse finite o vinto.
     nessunoEntra: schermata === 'gioco' ? true : quadri.esito?.motivo === 'bloccato',
+    avanzate,
+    attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
   } : null;
 

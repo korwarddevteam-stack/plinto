@@ -106,6 +106,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       <h2 className="pl-sezione">{t('guida.percorsoTitolo')}</h2>
       <p className="pl-testo">{conLivelliDelleOpere(t('guida.percorso')).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
       <p className="pl-testo">{t('aiuto.operaCresce')}</p>
+      <p className="pl-testo">{t('aiuto.avanzate')}</p>
       {TRE_DIMENSIONI ? <p className="pl-testo">{t('aiuto.citta')}</p> : null}
       <p className="pl-testo">{t('guida.altreModalita')}</p>
 

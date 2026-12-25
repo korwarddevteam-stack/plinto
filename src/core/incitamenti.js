@@ -70,7 +70,7 @@ export const TRAGUARDI_CATENA = [5, CHAIN_MAX];
  * @param {object|null} lastMove il campo `lastMove` dello stato dopo la mossa
  * @returns {null|{categoria: string, livello: 1|2|3|4}}
  */
-export function incitamento(lastMove) {
+export function incitamento(lastMove, conCatena = true) {
   if (!lastMove) return null;
   if ((lastMove.groups?.length ?? 0) <= 0) return null;
 
@@ -87,7 +87,7 @@ export function incitamento(lastMove) {
   //    tocca il tetto, cala di un livello alla prima mossa a vuoto e risale subito
   //    dopo. Misurato, festeggiare ogni risalita voleva dire festeggiare una volta
   //    ogni ventuno mosse -- cioe' trasformare il traguardo piu' alto in sottofondo.
-  if (lastMove.chainAfter >= CHAIN_MAX && (lastMove.catenaMigliorePrima ?? 0) < CHAIN_MAX) {
+  if (conCatena && lastMove.chainAfter >= CHAIN_MAX && (lastMove.catenaMigliorePrima ?? 0) < CHAIN_MAX) {
     return { categoria: 'catenaMassima', livello: 4 };
   }
 
@@ -103,7 +103,8 @@ export function incitamento(lastMove) {
 
   // 5. Gli altri traguardi di Catena, quelli intermedi. Stesso criterio: la prima
   //    volta della partita, non ogni volta che ci si ripassa.
-  const traguardo = TRAGUARDI_CATENA.find(
+  // Dove la Catena non si vede (PO-071) non si festeggia nemmeno.
+  const traguardo = !conCatena ? undefined : TRAGUARDI_CATENA.find(
     (soglia) => lastMove.chainAfter >= soglia && (lastMove.catenaMigliorePrima ?? 0) < soglia,
   );
   if (traguardo !== undefined) return { categoria: 'catena', livello: 2, catena: traguardo };

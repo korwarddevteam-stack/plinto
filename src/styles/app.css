@@ -121,6 +121,9 @@ button {
   color: var(--pl-text-faint);
 }
 
+/* Livelli dove punti e Catena non servono a vincere (PO-071): resta il menu, al suo posto. */
+.pl-hud--solo-menu .pl-hud__punteggio, .pl-hud--solo-menu .pl-hud__record { visibility: hidden; }
+
 .pl-hud__valore {
   display: block;
   font-family: var(--pl-font-num);
@@ -1007,6 +1010,17 @@ button {
 }
 .pl-fine__motivo { margin: 6px auto 16px; max-width: 320px; color: var(--pl-text-dim); font-size: 14px; }
 .pl-fine__punteggio { display: grid; gap: 4px; justify-items: center; margin-bottom: 14px; }
+/* «Mosse» e, accanto, quante ne avanzavano (PO-070). */
+.pl-fine__mosse { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; }
+.pl-fine__avanzate {
+  padding: 1px 9px 2px;
+  border-radius: 999px;
+  background: #1c7c3a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
 .pl-fine__numero {
   font-family: var(--pl-font-num);
   font-variant-numeric: tabular-nums;

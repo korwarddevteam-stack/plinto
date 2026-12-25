@@ -9,9 +9,9 @@ import { numero } from '../i18n/formato.js';
  * Plinto lo disegna la tela dentro `.pl-testata__plinto`, che e' anche il pulsante del menu:
  * le tre righe in un angolo lo dicono, perche' una faccia da sola non sembra un pulsante.
  */
-export function Testata({ quadro, stato, punteggio, record, onMenu, t }) {
+export function Testata({ quadro, stato, punteggio, record, onMenu, conPunti = true, t }) {
   const livello = Boolean(quadro && stato);
-  const poche = livello && stato.mosseRimaste !== null && stato.mosseRimaste <= 3;
+  const poche = livello && !stato.completato && stato.mosseRimaste !== null && stato.mosseRimaste <= 3;
   return (
     <header className="pl-testata">
       <section className="pl-testata__carta">
@@ -32,7 +32,7 @@ export function Testata({ quadro, stato, punteggio, record, onMenu, t }) {
           <circle cx="14" cy="14" r="12" />
           <path d="M8.5 10h11M8.5 14h11M8.5 18h11" />
         </svg>
-        {livello ? <span className="pl-testata__punti">{numero(punteggio)}</span> : null}
+        {livello && conPunti ? <span className="pl-testata__punti">{numero(punteggio)}</span> : null}
       </button>
       <section className={`pl-testata__carta ${poche ? 'pl-testata__carta--poche' : ''}`}>
         <h2>{livello ? t('quadri.mosse') : t('hud.punteggio')}</h2>

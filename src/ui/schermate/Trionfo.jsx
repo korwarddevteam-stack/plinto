@@ -6,6 +6,8 @@ import { useGrafica3D } from '../tre/supporto.js';
 import { OPERE } from '../../config/quadri.js';
 import { CondividiTrionfo } from '../Condividi.jsx';
 import { InvitoRecensione } from '../Recensisci.jsx';
+import { suonoTrionfo } from '../../audio/suoni.js';
+import { vibraCelebrazione } from '../../feel/vibrazione.js';
 
 /**
  * La schermata di chi ha finito TUTTI i livelli di un'opera.
@@ -74,7 +76,7 @@ export function SchermoTrionfo({
 }) {
   const tre = useGrafica3D();
   // Chi la vede ha gia' saputo che l'opera dopo e' aperta (App.jsx, AVVISO_TORRE).
-  useEffect(() => { onMostrata?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onMostrata?.(); suonoTrionfo(); vibraCelebrazione(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`pl-screen pl-trionfo${TRIONFO_CORICATO ? ' pl-trionfo--coricabile' : ''}${tre ? ' pl-trionfo--tre' : ''}`}>
       {tre ? (

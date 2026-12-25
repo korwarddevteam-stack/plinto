@@ -10,6 +10,8 @@ import { operaDelQuadro } from '../config/quadri.js';
 import { haNovita, strada, rampa, ospiteDelPezzo } from '../core/novita.js';
 import { testoCartello } from './Novita.jsx';
 import { useFilm } from '../feel/useFilm.js';
+import { useFinale } from '../feel/useFinale.js';
+import { mostraIPunti } from '../core/quadro.js';
 import { useTrascinamento, origineDaCella } from './useTrascinamento.js';
 import { useTastiera } from './useTastiera.js';
 import { Annunci, frasePerMossa } from './Annunci.jsx';
@@ -221,7 +223,8 @@ export function SchermoGioco({
   onPiccone = null, onMensola = null, onRiprendiMensola = null, t,
   // Vero mentre sopra la partita c'e' il menu o una domanda: il velo copre la griglia.
   coperto = false,
-  // La pausa sulla plancia a partita finita (PO-038, App.jsx): `{ nessunoEntra, onAvanti }`.
+  // La pausa sulla plancia a partita finita (PO-038, App.jsx): `{ nessunoEntra, avanzate, attesa,
+  // onAvanti }`. `avanzate` sono le mosse rimaste di un livello vinto (PO-070).
   fine = null,
 }) {
   /*
@@ -315,13 +318,21 @@ export function SchermoGioco({
     return () => window.removeEventListener('keydown', ascolta);
   }, [partita.modalita, velato]);
 
+  const conPunti = mostraIPunti(quadro);
   const effetti = useEffettiMossa({
     lastMove: partita.lastMove,
     campo,
     cellRefs,
     plancia,
     animazioni,
+    conPunti,
+    inLivello: quadro !== null,
   });
+  const finale = useFinale({
+    quante: fine?.avanzate ?? 0, attesa: fine?.attesa ?? 0, grid: partita.grid, animazioni,
+    campo: tre ? null : campo, cellRefs, plancia,
+  });
+  const statoMostrato = finale ? { ...statoQuadro, mosseRimaste: fine.avanzate - finale.contate } : statoQuadro;
 
   // Le novita' dell'opera (PO-058): la scritta grande, e nella grafica leggera i passi del film.
   const film = useFilm({ partita, animazioni, t });
@@ -546,16 +557,18 @@ export function SchermoGioco({
           animazioni={animazioni}
           coda={partita.manoSuccessiva}
           mosse={statoQuadro?.mosseRimaste ?? null}
+          finale={finale}
           novita={partita.novita ?? null}
         />
       ) : null}
       {tre ? (
-        <Testata quadro={quadro} stato={statoQuadro} punteggio={partita.score} record={record.best} onMenu={onMenu} t={t} />
+        <Testata quadro={quadro} stato={statoMostrato} conPunti={conPunti} punteggio={partita.score} record={record.best} onMenu={onMenu} t={t} />
       ) : (
         <Hud
           punteggio={partita.score}
           record={record.best}
           onMenu={onMenu}
+          conPunti={conPunti}
           scatta={Boolean(puntiVolanti)}
           t={t}
         />
@@ -572,8 +585,8 @@ export function SchermoGioco({
           si legge. */}
       {quadro && statoQuadro ? (
         <>
-          {tre ? null : <BarraObiettivo quadro={quadro} stato={statoQuadro} t={t} />}
-          {cartello ? <p className="pl-modalita pl-cartello">{cartello}</p> : null}
+          {tre ? null : <BarraObiettivo quadro={quadro} stato={statoMostrato} t={t} />}
+          {cartello ? <p className={`pl-modalita pl-cartello${conPunti ? '' : ' pl-cartello--solo'}`}>{cartello}</p> : null}
         </>
       ) : modalita === 'sfida' ? (
         <IntestazioneSfida giorno={partita.seedLabel} t={t} />
@@ -586,8 +599,10 @@ export function SchermoGioco({
           tre buchi scollegati fra elementi che parlano della stessa cosa. */}
       <div className="pl-plancia-area">
         <div className="pl-tavolo">
-          <BarraCatena livello={partita.chain} digiuno={partita.chainDigiuno ?? 0} cartello={cartello} t={t}
-                       colNome={quadro?.obiettivi.some((o) => o.tipo === 'catena')} />
+          {conPunti ? (
+            <BarraCatena livello={partita.chain} digiuno={partita.chainDigiuno ?? 0} cartello={cartello} t={t}
+                         colNome={quadro?.obiettivi.some((o) => o.tipo === 'catena')} />
+          ) : null}
 
           <div className={`pl-plancia-involucro ${modoAttrezzo === 'piccone' ? 'pl-plancia-scavo' : ''}`}>
             <Plancia
@@ -595,7 +610,7 @@ export function SchermoGioco({
               grid={partita.grid}
               rigaDiTurno={rigaDiTurno}
               novita={partita.novita ?? null}
-              vista={tre ? null : film.vista}
+              vista={tre ? null : finale ? { ...partita.novita, tipo: 'finale', grid: finale.grid } : film.vista}
               disegnaNovita={!tre}
               inPietra={anteprima?.inPietra}
               anteprima={anteprima?.celle}
@@ -669,10 +684,15 @@ export function SchermoGioco({
                 chi ha chiesto meno movimento al sistema operativo; questa classe serve
                 per chi l'ha chiesto qui dentro, dove il CSS non puo' saperlo. */}
             {/* Una scritta grande per volta: se la novita' ha qualcosa da dire, parla lei. */}
-            {film.colpo ? (
+            {finale ? (
+              <p className={`pl-colpo-novita pl-colpo-novita--finale${animazioni ? '' : ' pl-colpo-novita--fermo'}`} aria-hidden="true">
+                {fine.avanzate === 1 ? t('quadri.avanzataUna') : t('quadri.avanzate', { n: fine.avanzate })}
+              </p>
+            ) : null}
+            {film.colpo && !finale ? (
               <p key={`colpo-${film.colpo.chiave}`} className={`pl-colpo-novita${animazioni ? '' : ' pl-colpo-novita--fermo'}`} aria-hidden="true">{film.colpo.testo}</p>
             ) : null}
-            {effetti.incita && !partita.lastMove?.film?.length ? (
+            {effetti.incita && !finale && !partita.lastMove?.film?.length ? (
               <p
                 key={`frase-${effetti.incita.chiave}`}
                 className={
@@ -870,11 +890,12 @@ export function SchermoGioco({
           // La fine si annuncia con la mossa, in un annuncio solo: il perche' e il
           // punteggio finale, che e' il numero che la pausa vuole far leggere.
           ? [
-            frasePerMossa(partita.lastMove, t),
+            frasePerMossa(partita.lastMove, t, conPunti),
             fine.nessunoEntra ? `${t('fine.nessunoEntra')}.` : '',
-            `${t('fine.punteggio')} ${numero(partita.score)}.`,
+            fine.avanzate > 0 ? (fine.avanzate === 1 ? t('quadri.avanzataUna') : t('quadri.avanzate', { n: fine.avanzate })) : '',
+            conPunti ? `${t('fine.punteggio')} ${numero(partita.score)}.` : '',
           ].filter(Boolean).join(' ')
-          : frasePerMossa(partita.lastMove, t)}
+          : frasePerMossa(partita.lastMove, t, conPunti)}
       />
     </div>
   );

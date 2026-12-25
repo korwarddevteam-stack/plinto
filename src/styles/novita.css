@@ -40,7 +40,8 @@
 /* Telefoni bassi: una riga sola con la Catena, che diventa la sottolineatura (PO-066). */
 .pl-catena__cartello { display: none; }
 @media (orientation: portrait) and (max-height: 759px) {
-  .pl-cartello { display: none; }
+  /* Nei livelli senza la barra della Catena (PO-071) la riga resta al suo posto. */
+  .pl-cartello:not(.pl-cartello--solo) { display: none; }
   .pl-catena--con-cartello { position: relative; flex-wrap: nowrap; justify-content: center; padding-bottom: 7px; }
   .pl-catena--con-cartello .pl-catena__cartello { display: block; flex: 1; min-width: 0; font-size: min(13px, 3.45vw); font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; color: var(--pl-text); font-variant-numeric: tabular-nums; }
   .pl-tre .pl-catena--con-cartello .pl-catena__cartello { color: var(--carta-testo); }
@@ -69,6 +70,9 @@
   -webkit-text-stroke: 8px #123a86; paint-order: stroke fill;
   animation: pl-colpo-novita 1s ease-out both;
 }
+/* Il conto delle mosse avanzate resta finche' dura il finale (PO-070). */
+.pl-colpo-novita--finale { animation: pl-colpo-finale 0.3s ease-out both; }
+@keyframes pl-colpo-finale { 0% { transform: scale(0.3) rotate(-6deg); opacity: 0; } 70% { transform: scale(1.15) rotate(-3deg); } 100% { transform: scale(1) rotate(-3deg); opacity: 1; } }
 .pl-colpo-novita--fermo { animation: none; }
 @keyframes pl-colpo-novita {
   0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }

@@ -58,6 +58,7 @@
     "e2e-schermi": "node tests/e2e/schermi.mjs",
     "e2e-torre-aperta": "node tests/e2e/torre-aperta.mjs",
     "e2e-arena": "node tests/e2e/arena.mjs",
+    "e2e-finale": "node tests/e2e/finale.mjs",
     "e2e-novita": "node tests/e2e/novita.mjs",
     "e2e-po041": "node tests/e2e/pulsante-livello.mjs",
     "versione-servita": "node tools/versione-servita.mjs"
