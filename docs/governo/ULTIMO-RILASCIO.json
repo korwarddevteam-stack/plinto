@@ -1,19 +1,19 @@
 {
-  "versione": "2.1.4",
+  "versione": "2.2.0",
   "data": "2026-12-25",
-  "commit_su_main": "547b57b",
-  "bundle_servito": "assets/index-DNLGpMZb.js",
+  "commit_su_main": "850ddba",
+  "bundle_servito": "assets/index-BKvQWx2a.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.1.4",
+    "versionName_nel_repo": "2.2.0",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-25T08:11Z",
+  "verificato_il": "2026-12-25T08:35Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment ba17c77a",
-    "https://plinto-ccl.pages.dev/ aperto col browser: 2.1.4, livello 58 in 3D anche senza rete",
-    "Gate: tutti i controlli verdi fra 1363127 (300 livelli, soak, po008) e 4ad8ece (quelli toccati dall'ultimo ritocco di stile)",
-    "CI del merge: run 51752766473, in corso al momento della scrittura"
+    "Cloudflare Pages: deployment 9fdb5bc8, stato success, commit 850ddba",
+    "https://plinto-ccl.pages.dev/ aperto col browser: primo avvio e prova guidata, salvataggio con 57 livelli, livello 58 anche senza rete",
+    "Gate a pezzi, rossi corretti e rilanciati; 300 livelli vinti nell'app (il 173 rilanciato da solo dopo aver allungato l'attesa della prova)",
+    "CI del merge: run 51756028604, in corso"
   ],
-  "prossima_versione": "si decide al rilascio: 2.1.5 per sole correzioni, 2.2.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
+  "prossima_versione": "2.3.0, il Duello (PO-075)"
 }
