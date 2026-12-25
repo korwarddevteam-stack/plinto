@@ -1,19 +1,20 @@
 {
-  "versione": "2.2.0",
+  "versione": "2.3.1",
   "data": "2026-12-25",
-  "commit_su_main": "850ddba",
-  "bundle_servito": "assets/index-BKvQWx2a.js",
+  "commit_su_main": "3783d32",
+  "bundle_servito": "assets/index-DklLS2kN.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.2.0",
+    "versionName_nel_repo": "2.3.1",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-25T08:35Z",
+  "verificato_il": "2026-12-25T11:50Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 9fdb5bc8, stato success, commit 850ddba",
-    "https://plinto-ccl.pages.dev/ aperto col browser: primo avvio e prova guidata, salvataggio con 57 livelli, livello 58 anche senza rete",
-    "Gate a pezzi, rossi corretti e rilanciati; 300 livelli vinti nell'app (il 173 rilanciato da solo dopo aver allungato l'attesa della prova)",
-    "CI del merge: run 51756028604, verde (2026-12-25 09:51Z)"
+    "Cloudflare Pages: deployment 0719cab5, stato success, commit 3783d32",
+    "https://plinto-ccl.pages.dev/ giocato col browser: un duello intero dal link per chi non ha mai giocato, un salvataggio con 57 livelli, il Duello con Plinto senza rete, nessun errore",
+    "/duello e /duel servono i tag dell'anteprima in chat",
+    "Gate a pezzi tutto verde sul commit b947353, 300 livelli vinti nell'app; dopo, solo registri",
+    "CI del merge: run 51780053510, in corso"
   ],
-  "prossima_versione": "2.3.0, il Duello (PO-075)"
+  "prossima_versione": "da scegliere"
 }
