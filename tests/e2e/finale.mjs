@@ -53,15 +53,16 @@ async function apri(quadro, partita, { grafica = 'leggera', animazioni = true, w
     window.plNote = [];
     const avvia = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function start(...a) { window.plNote.push(performance.now()); return avvia.apply(this, a); };
-    // Il numero delle mosse e l'istante in cui compare l'esito, guardati a ogni fotogramma.
+    // Il numero delle mosse e l'istante in cui compare l'esito, guardati a ogni cambio della
+    // pagina e non a ogni fotogramma: la schermata di prova ferma i fotogrammi, e a computer carico i
+    // numeri sparivano e il suono sembrava mancare.
     window.plMosse = []; window.plEsito = null;
     const guarda = () => {
       const n = document.querySelector('.pl-pausa-fine') && document.querySelector('.pl-testata__mosse, .pl-obiettivo__mosse strong')?.textContent;
       if (n && window.plMosse.at(-1) !== n) window.plMosse.push(n);
       if (!window.plEsito && document.querySelector('.pl-quadro-esito')) window.plEsito = performance.now();
-      requestAnimationFrame(guarda);
     };
-    requestAnimationFrame(guarda);
+    new MutationObserver(guarda).observe(document, { subtree: true, childList: true, characterData: true });
   });
   const vuota = new URL('vuota-di-prova', INDIRIZZO).href;
   await page.route(vuota, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }));
@@ -190,7 +191,7 @@ async function catena(numero, grafica) {
   if (!(await visibile('.pl-hud__menu, .pl-testata__plinto'))) errori.push(`${dove}: il menu e' sparito coi punti`);
   await page.screenshot({ path: `${OUT}/f3-${numero}-${grafica}.png` });
   await gioca(page, v.ultima);
-  const volano = await page.waitForSelector('.pl-punti-volanti', { timeout: 900 }).then(() => true, () => false);
+  const volano = await page.waitForSelector('.pl-punti-volanti', { timeout: attesi ? 3000 : 900 }).then(() => true, () => false);
   if (volano !== attesi) errori.push(`${dove}: i punti della mossa ${attesi ? 'non volano' : 'volano'}`);
   await contesto.close();
 }
