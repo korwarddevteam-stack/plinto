@@ -582,11 +582,11 @@ export function SchermoGioco({
         />
       ) : null}
       {tre ? (
-        <Testata quadro={quadro} stato={statoMostrato} mosse={mosseSfida} conPunti={conPunti} punteggio={partita.score} record={record.best} onMenu={onMenu} t={t} />
+        <Testata quadro={quadro} stato={statoMostrato} mosse={mosseSfida} conPunti={conPunti} punteggio={partita.score} record={record?.best ?? null} onMenu={onMenu} t={t} />
       ) : (
         <Hud
           punteggio={partita.score}
-          record={record.best}
+          record={record?.best ?? null}
           onMenu={onMenu}
           conPunti={conPunti}
           scatta={Boolean(puntiVolanti)}

@@ -42,3 +42,4 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | 2.1.4 | 2026-12-25 | Piccone che non spreca gettoni nel fiume, Catena col suo nome sui telefoni bassi, guida iniziale più corta | PO-068, PO-067 | pubblicata (`547b57b`): Cloudflare `ba17c77a`, `assets/index-DNLGpMZb.js`; CI 51752766473 verde |
 | 2.2.0 | 2026-12-25 | Fine dei livelli che si sente, primo minuto giocato, Sfida del giorno a 30 mosse, Catena e punti solo dove servono | PO-070 … PO-073 | pubblicata (`850ddba`): Cloudflare `9fdb5bc8`, `assets/index-BKvQWx2a.js`; CI 51756028604 verde |
 | 2.3.0 | da pubblicare | Il Duello: 30 mosse con gli stessi pezzi, contro Plinto o contro un amico con un link | PO-075 | sul ramo, in attesa del PO |
+| 2.3.1 | da pubblicare | I sei difetti trovati dal collaudo della 2.2.0; il record della Sfida va corretto prima del 1° gennaio 2027 | PO-077 … PO-081 | sul ramo, sopra la 2.3.0, in attesa del PO |

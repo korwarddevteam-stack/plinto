@@ -5,7 +5,10 @@
  *     dice «Mosse finite», poi arriva il risultato con il punteggio di oggi. Grafica leggera e 3D.
  *  B  La sfida del 30 dicembre 2026, dall'archivio, alla trentesima mossa va avanti.
  *
- * Interruttore: SFIDA_A_MOSSE in src/core/sfida.js; spento, A e' rosso.
+ *  C, D, E  Dal collaudo della 2.2.0: il record in alto, i due record in Statistiche, una sfida oltre il limite.
+ *
+ * Interruttori: SFIDA_A_MOSSE in src/core/sfida.js; spento, A e' rosso. RECORD_DELLA_SFIDA_GIUSTO (C) e
+ * SFIDA_OLTRE_SI_CHIUDE (E) in src/state/usePartita.js, DUE_RECORD_DELLA_SFIDA (D) in Statistiche.jsx.
  * Uso: npm run e2e-sfida-mosse
  */
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
@@ -131,6 +134,68 @@ async function casoB() {
   await contesto.close();
 }
 
+/** Un giocatore con una sfida senza limite da 8000 e una da trenta mosse da 434. */
+async function conArchivio(sfide, mosse = 5) {
+  const contesto = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+  const page = await contesto.newPage();
+  page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
+  await page.clock.install({ time: new Date('2027-01-03T12:00:00') });
+  const vuota = new URL('vuota-di-prova', INDIRIZZO).href;
+  await page.route(vuota, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }));
+  await page.goto(vuota);
+  await page.evaluate(({ giorni, p }) => {
+    const s = (k, v) => window.localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
+    s('settings', { versione: 2, introVista: true, lingua: 'it', grafica: 'leggera' });
+    s('sfide', { versione: 1, giorni });
+    s('statistiche', { versione: 1, partite: 9, punteggioTotale: 9000, mosseTotali: 300, gruppiTotali: 100, griglieSvuotate: 0, tempoTotaleMs: 60000 });
+    if (p) s('partita-sfida', p);
+  }, { giorni: sfide, p: mosse ? serializeGame(sfidaA('2027-01-03', mosse).partita) : null });
+  return { contesto, page };
+}
+const VECCHIA = { '2026-12-20': { best: 8000, partite: 1 } };
+const NUOVA = { '2027-01-02': { best: 434, partite: 1 } };
+
+/** C: il record in alto e' quello delle sfide a trenta mosse, ripresa o appena aperta (PO-077). */
+async function casoC() {
+  for (const [nome, sfide, atteso] of [['nuovo', NUOVA, '434'], ['di prima', { ...VECCHIA, ...NUOVA }, '434'], ['prima sfida corta', VECCHIA, '0']]) {
+    for (const mosse of [5, 0]) {
+      const { contesto, page } = await conArchivio(sfide, mosse);
+      await page.goto(`${INDIRIZZO}#/sfida/2027-01-03`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.pl-hud__record');
+      const letto = await page.locator('.pl-hud__record .pl-hud__valore').innerText();
+      if (letto !== atteso) errori.push(`C ${nome}, ${mosse ? 'ripresa' : 'appena aperta'}: il record in alto e' ${letto}, doveva essere ${atteso}`);
+      await contesto.close();
+    }
+  }
+  console.log('C: il record in alto e\' quello delle sfide a trenta mosse');
+}
+
+/** D: in Statistiche si leggono tutti e due i record (PO-077). */
+async function casoD() {
+  const { contesto, page } = await conArchivio({ ...VECCHIA, ...NUOVA }, 0);
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /^Statistiche/ }).first().click();
+  const testo = await page.locator('.pl-lista').first().innerText();
+  if (!/30 mosse\s+434/.test(testo) || !/senza limite\s+8.?000/.test(testo)) errori.push(`D: in Statistiche i due record della Sfida non ci sono: «${testo.replace(/\s+/g, ' ').slice(0, 160)}»`);
+  await page.screenshot({ path: `${OUT}/d-statistiche.png` });
+  await contesto.close();
+  console.log('D: Statistiche, i due record della Sfida');
+}
+
+/** E: una sfida gia' a 36 mosse, giocata con una versione vecchia, si chiude appena riaperta (PO-081). */
+async function casoE() {
+  const { contesto, page } = await conArchivio({}, MOSSE_SFIDA + 6);
+  await page.goto(`${INDIRIZZO}#/sfida/2027-01-03`, { waitUntil: 'domcontentloaded' });
+  const finita = await page.waitForSelector('.pl-fine__numero', { timeout: 6000 }).then(() => true, () => false);
+  await page.screenshot({ path: `${OUT}/e-oltre.png` });
+  if (!finita) errori.push('E: una sfida oltre le trenta mosse si riapre invece di finire');
+  const best = await page.evaluate(() => JSON.parse(window.localStorage.getItem('plinto:sfide')).giorni['2027-01-03']?.best ?? null);
+  if (finita && !(best > 0)) errori.push(`E: il punteggio non e' stato registrato (${best})`);
+  await contesto.close();
+  console.log(`E: oltre il limite, chiusa ${finita}, ${best} punti`);
+}
+
+await Promise.all([casoC(), casoD(), casoE()]);
 await Promise.all([casoA('leggera'), casoA('3d'), casoB()]);
 await browser.close();
 if (errori.length) {

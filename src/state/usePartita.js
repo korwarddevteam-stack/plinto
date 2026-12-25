@@ -11,6 +11,24 @@ import { registraSfida } from '../persistence/sfide.js';
 import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida, chiudiAlLimite } from '../core/sfida.js';
 
 /**
+ * Interruttori per la prova rosso/verde (collaudo della 2.2.0), in `tests/e2e/sfida-mosse.mjs`.
+ *
+ * RECORD_DELLA_SFIDA_GIUSTO (PO-077): il record che si legge mentre si gioca e' quello delle sfide dello
+ * stesso tipo. Prima, nelle sfide a trenta mosse si leggeva quello delle sfide senza limite: 8000 da
+ * battere in trenta mosse, o 0 a chi e' nuovo.
+ * SFIDA_OLTRE_SI_CHIUDE (PO-081): una sfida gia' oltre il limite, giocata con una versione vecchia, si
+ * chiude appena la si riapre invece di dire «Restano 0 mosse» e finire alla mossa dopo.
+ */
+const RECORD_DELLA_SFIDA_GIUSTO = true;
+const SFIDA_OLTRE_SI_CHIUDE = true;
+
+/** Il record da mostrare e battere in questa partita. */
+function recordDi(modalita, giorno) {
+  const corta = RECORD_DELLA_SFIDA_GIUSTO && modalita === 'sfida' && mosseDellaSfida(giorno) !== null;
+  return loadRecords(corta ? 'sfida-corta' : modalita);
+}
+
+/**
  * Collega il motore puro a React.
  *
  * Il motore non sa nulla di React e React non conosce le regole: qui c'e' l'unico
@@ -51,7 +69,7 @@ export function usePartita() {
     setNuoviRecord([]);
     setEsitoSfida(null);
     setModalita(quale);
-    setRecord(loadRecords(quale));
+    setRecord(recordDi(quale, opzioni.seed));
     const stato = createGame(opzioni);
     setPartita(stato);
     write(chiavePartita(quale), serializeGame(stato));
@@ -79,8 +97,10 @@ export function usePartita() {
     setNuoviRecord([]);
     setEsitoSfida(null);
     setModalita(quale);
-    setRecord(loadRecords(quale));
-    setPartita(stato);
+    setRecord(recordDi(quale, stato.seedLabel));
+    const chiusa = SFIDA_OLTRE_SI_CHIUDE && quale === 'sfida' ? chiudiAlLimite(stato) : stato;
+    // Senza `lastMove`: nessuna mossa e' stata fatta adesso, e non deve scoppiare niente.
+    setPartita(chiusa === stato ? stato : { ...chiusa, lastMove: null });
     return stato;
   }, [partitaSalvata]);
 

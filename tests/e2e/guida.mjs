@@ -186,6 +186,15 @@ if (dentro && errori.length === 0) {
     await page.waitForSelector('.pl-plancia', { timeout: 6000 }).catch(() => errori.push('LEZIONI: il livello con la bomba non si apre'));
   };
   await apri([]);
+  await page.waitForTimeout(1000);
+  if (await page.locator('.pl-lezione').count()) errori.push('LEZIONI: la bomba si spiega prima della prima mossa, sopra l obiettivo');
+  // La prima mossa con un pezzo senza bomba: la bomba resta fra i pezzi, e adesso si spiega.
+  const senza = iniziaQuadro(conBomba, { now: 0 }).hand.findIndex((p) => !p.bombe?.length);
+  await page.locator('.pl-tray .pl-tray__posto').nth(senza).locator('.pl-pezzo-presa').click();
+  for (const cella of await page.locator('.pl-plancia .pl-cella').all()) {
+    await cella.click();
+    if (await page.locator('.pl-annulla').count()) break;
+  }
   const lezione = await page.waitForSelector('.pl-lezione', { timeout: 3000 }).then((e) => e.getAttribute('data-lezione'), () => null);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/lezione.png` });
@@ -204,6 +213,45 @@ if (dentro && errori.length === 0) {
   await apri(null);
   await page.waitForTimeout(1000);
   if (await page.locator('.pl-lezione').count()) errori.push('LEZIONI: arrivano anche a chi giocava gia');
+}
+
+// ---------- 4c. Coricato si leggono le due frasi senza scorrere ----------
+for (const misura of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
+  for (const grafica of ['leggera', '3d']) {
+    await daCapo();
+    await page.evaluate((g) => window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: false, lingua: 'it', grafica: g })), grafica);
+    await page.setViewportSize(misura);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.pl-guida');
+    await page.waitForTimeout(400);
+    const avanzo = await page.locator('.pl-guida .pl-scroll').evaluate((n) => n.scrollHeight - n.clientHeight);
+    await page.screenshot({ path: `${OUT}/guida-${misura.width}-${grafica}.png` });
+    console.log(`4c. ${misura.width}x${misura.height} ${grafica}: ${avanzo} px da scorrere`);
+    const sopra = await page.evaluate(() => { const [a, b] = ['.pl-esempio', '.pl-intro__regole'].map((q) => document.querySelector(q).getBoundingClientRect()); return Math.min(a.right - b.left, a.bottom - b.top); });
+    if (sopra > 0) errori.push(`GUIDA: a ${misura.width}x${misura.height} ${grafica} l'esempio copre le frasi di ${Math.round(sopra)} px`);
+    if (avanzo > 0) errori.push(`GUIDA: a ${misura.width}x${misura.height} ${grafica} restano ${avanzo} px da scorrere`);
+  }
+}
+await page.setViewportSize({ width: 390, height: 844 });
+
+// ---------- 4d. Nella prova «Riprova» non parla del livello 0 ----------
+await daCapo();
+await pulsante(/^Gioca$/).click();
+await page.waitForSelector('.pl-plancia');
+{
+  const m = mossaCheChiude(iniziaQuadro(PROVA, { now: 0 }), PROVA);
+  const forma = iniziaQuadro(PROVA, { now: 0 }).hand[m.handIndex].shape;
+  await page.locator('.pl-tray .pl-tray__posto').nth(m.handIndex).locator('.pl-pezzo-presa').click();
+  for (let i = 0; i < 81; i += 1) {
+    const o = origineDaCella(forma, Math.floor(i / 9), i % 9);
+    if (o.row === m.row && o.col === m.col) { await page.locator('.pl-plancia .pl-cella').nth(i).click(); break; }
+  }
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: /^Menu$/ }).first().click();
+  await pulsante(/^Riprova$/).first().click();
+  const domanda = await page.getByText(/Vuoi ricominciare/).first().innerText({ timeout: 3000 }).catch(() => 'nessuna domanda');
+  console.log(`4d. la prova chiede: «${domanda}»`);
+  if (domanda !== 'Vuoi ricominciare la prova?') errori.push(`PROVA: il menu chiede «${domanda}»`);
 }
 
 // ---------- 5. «Vai alla home», per sempre; e le regole restano rileggibili ----------

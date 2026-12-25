@@ -20,11 +20,14 @@ export function Hud({ punteggio, record, onMenu, scatta, conPunti = true, t }) {
           <rect x="2" y="14" width="16" height="2" rx="1" fill="currentColor" />
         </svg>
       </button>
+      {/* Senza record (il Duello) la colonna resta, vuota: il menu non si sposta. */}
       <div className="pl-hud__record">
-        <span className="pl-hud__etichetta">{t('hud.record')}</span>
-        <span className="pl-hud__valore pl-hud__valore--piccolo">
-          {numero(record)}
-        </span>
+        {record === null ? null : (
+          <>
+            <span className="pl-hud__etichetta">{t('hud.record')}</span>
+            <span className="pl-hud__valore pl-hud__valore--piccolo">{numero(record)}</span>
+          </>
+        )}
       </div>
     </header>
   );

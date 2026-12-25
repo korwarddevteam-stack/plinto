@@ -57,6 +57,9 @@ import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
  */
 const DUELLO_SENZA_GUIDA = true;
 
+/** La prova iniziale non e' un livello: la domanda non dice «il livello 0» (PO-078, `npm run guida`). */
+const PROVA_COL_SUO_NOME = true;
+
 /**
  * PO-008, interruttori per la prova rosso/verde in `tests/e2e/ripresa-livello.mjs`.
  *
@@ -669,7 +672,7 @@ export function App() {
     if (CONFERMA_RIPROVA && !quadri.esito && quadri.partita?.stats.moves > 0) {
       const n = quadri.quadro.numero;
       setConferma({
-        titolo: t('conferma.riprovaTitolo').replace('{n}', n),
+        titolo: PROVA_COL_SUO_NOME && quadri.quadro.prova ? t('conferma.riprovaProva') : t('conferma.riprovaTitolo').replace('{n}', n),
         testo: t('conferma.riprovaTesto'),
         etichettaTorna: t('comune.tornaAllaPartita'),
         etichettaContinua: t('conferma.riprovaSi'),
@@ -925,7 +928,7 @@ export function App() {
       <Telaio {...telaio} conOpera>
         <SchermoGioco
           partita={p} siPuoAnnullare={duello.siPuoAnnullare} onAnnulla={duello.annulla}
-          record={recordLibera} pezziMorti={duello.pezziMorti} onGioca={duello.gioca}
+          record={null} pezziMorti={duello.pezziMorti} onGioca={duello.gioca}
           onMenu={() => setMenuAperto(true)} coperto={menuAperto} animazioni={impostazioni.animazioni}
           modalita="duello" mosseSfida={duello.restano} fine={fineSullaPlancia}
           intestazione={<BarraDuello duello={d} altro={duello.altro} punti={p.score} restano={duello.restano} t={t} />}
@@ -1157,7 +1160,8 @@ export function App() {
         <SchermoStatistiche
           onGioca={iniziaNuova}
           record={loadRecords('libera')}
-          recordSfida={RECORD_SEPARATI ? [loadRecords('sfida-corta'), loadRecords('sfida')].find((x) => x.best > 0) ?? null : null}
+          recordSfida={RECORD_SEPARATI ? loadRecords('sfida') : null}
+          recordSfidaCorta={RECORD_SEPARATI ? loadRecords('sfida-corta') : null}
           stats={statistiche}
           storicoSfide={storicoSfide()}
           onIndietro={() => setSchermata('home')}
