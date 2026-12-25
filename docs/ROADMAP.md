@@ -39,3 +39,4 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | 2.1.1 | 2026-12-24 | Le novità spiegate con un esempio animato, la punta del fumetto attaccata, numeri inglesi nella home | PO-058, PO-063 | pubblicata (`c826456`): Cloudflare `844276f5`, `assets/index-Lc_b1QjB.js`; CI 51647095333 verde |
 | 2.1.2 | 2026-12-24 | Un livello a metà di prima della 2.1.0 ricomincia invece di restare fermo | PO-064 | pubblicata (`fca4b37`): Cloudflare `617d2131`, `assets/index-BnDvFFdO.js`; CI 51656615896 verde |
 | 2.1.3 | 2026-12-24 | Presentazione tutta visibile e griglia più grande sui telefoni bassi, consiglio dopo una sconfitta, piccone nel fiume | PO-065, PO-066, PO-067 | pubblicata (`17a65cb`): Cloudflare `41485841`, `assets/index-yT4Pghya.js`; CI 51664494012 verde |
+| 2.2.0 | da pubblicare | Fine dei livelli che si sente, primo minuto giocato, Sfida del giorno a 30 mosse, Catena e punti solo dove servono | PO-070 … PO-073 | sul ramo, in attesa del PO |

@@ -676,6 +676,9 @@ ritrova quei giorni nella durata né nel «Tempo di gioco» delle statistiche.
 
 ## La Sfida del Giorno e il suo archivio
 
+**Dal 1° gennaio 2027 dura 30 mosse** (`MOSSE_SFIDA`, PO-073): alla trentesima finisce, anche se i pezzi
+entrano ancora. Le sfide dei giorni precedenti non hanno un limite, nemmeno rigiocate dall'archivio.
+
 Ogni giorno la partita **parte uguale per tutti**: il seme del generatore è la data
 (`semeDaData` in `src/core/sfida.js`), quindi griglia iniziale e primi pezzi coincidono per
 chiunque giochi quel giorno. Non c'è nessun limite di tentativi, niente da sbloccare, nessuna
