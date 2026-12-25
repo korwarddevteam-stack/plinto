@@ -137,8 +137,10 @@ async function prova(grafica, w, h, lingua) {
   await page.screenshot({ path: `${OUT}/fine-${grafica}-${w}.png` });
   if (await foto() !== prima) errori.push(`${dove}: il duello ha cambiato i salvataggi`);
   // Chi chiude l'app prima di mandare il link ritrova il risultato; uscendo, non resta niente.
+  // Tempo largo: sulla CI, in 3D, la pagina ricaricata ci ha messo piu' di 9 s e il risultato c'era
+  // (corsa 51788052588, il tocco su «Torna alla home» dopo e' riuscito). Se e' perso davvero resta rosso.
   await page.reload();
-  await page.waitForSelector('.pl-fine-duello', { timeout: 9000 }).catch(() => errori.push(`${dove}: dopo una ricarica il risultato e' perso`));
+  await page.waitForSelector('.pl-fine-duello', { timeout: 40000 }).catch(() => errori.push(`${dove}: dopo una ricarica il risultato e' perso`));
   await page.getByRole('button', { name: /^(Home|Torna alla home|Back to home)/i }).click({ timeout: 5000 }).catch(() => errori.push(`${dove}: non si torna alla home`));
   await page.waitForSelector('.pl-home__menu');
   // Accettato da un link e non ancora mandato: resta il duello, e basta.

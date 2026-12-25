@@ -20,6 +20,7 @@ La versione è dichiarata in un solo posto — il campo `version` di `package.js
 - **Niente Indietro a vuoto** se il link di un duello si apre mentre si gioca (PO-088).
 
 Controlli: `npm run e2e-duello` (giro `amici`) e `npm run indietro`; rossi con gli interruttori spenti.
+L'attesa del risultato dopo una ricarica passa da 9 a 40 secondi: sulla CI, in 3D, arrivava dopo.
 
 ## [2.3.2] — 25 dicembre 2026 — Il Duello fra amici, andata e ritorno
 
