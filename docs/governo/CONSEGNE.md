@@ -84,7 +84,7 @@ cd "$(dirname "$0")"   # oppure: cd <cartella del clone>
 OUT=./gate-uscite; mkdir -p "$OUT"; : > "$OUT/riepilogo.txt"
 echo "commit $(git rev-parse --short HEAD)" >> "$OUT/riepilogo.txt"
 for s in versione-servita test contrasti build comunicazioni e2e e2e-quadri e2e-trionfo \
-  e2e-torre-aperta e2e-arena e2e-novita e2e-finale e2e-po041 e2e-ripresa e2e-po008 e2e-salvataggio e2e-sicurezza \
+  e2e-torre-aperta e2e-arena e2e-novita e2e-finale e2e-sfida-mosse e2e-po041 e2e-ripresa e2e-po008 e2e-salvataggio e2e-sicurezza \
   e2e-attrezzi e2e-scenografie e2e-scene e2e-omogenea e2e-tre guida annulla incitamenti archivio condivisione recensione \
   correzioni anteprima indietro impaginazione home-spiegazione geometria precisione \
   prova-pages installazione prova-desktop e2e-schermi soak; do

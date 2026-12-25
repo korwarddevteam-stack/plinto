@@ -42,7 +42,7 @@ import {
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
-import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
+import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
 
@@ -773,10 +773,14 @@ export function App() {
 
   // Partita finita: dopo la pausa sulla plancia si passa da soli al riepilogo.
   const inGioco = partita && partita.status === 'playing';
+  // Quante mosse restano nella sfida a schermo; null se non ha un limite (PO-073).
+  const limiteSfida = modalita === 'sfida' ? mosseDellaSfida(partita?.seedLabel) : null;
+  const mosseSfida = limiteSfida === null ? null : Math.max(0, limiteSfida - partita.stats.moves);
   // Che cosa sa la plancia della fine, finche' resta a schermo (PO-038).
   const fineSullaPlancia = inPausa ? {
-    // Libera e sfida finiscono solo cosi'; un livello anche per le mosse finite o vinto.
-    nessunoEntra: schermata === 'gioco' ? true : quadri.esito?.motivo === 'bloccato',
+    // La libera finisce solo cosi'; la sfida e i livelli anche per le mosse finite.
+    nessunoEntra: schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
+    mosseFinite: schermata === 'gioco' && mosseSfida === 0,
     avanzate,
     attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
@@ -1002,6 +1006,7 @@ export function App() {
           coperto={menuAperto || !!conferma}
           animazioni={impostazioni.animazioni}
           modalita={modalita}
+          mosseSfida={mosseSfida}
           fine={fineSullaPlancia}
           lezioni={LEZIONI_QUANDO_SERVONO ? impostazioni.lezioni : null}
           onLezione={segnaLezione}
@@ -1067,7 +1072,7 @@ export function App() {
         <SchermoStatistiche
           onGioca={iniziaNuova}
           record={loadRecords('libera')}
-          recordSfida={RECORD_SEPARATI ? loadRecords('sfida') : null}
+          recordSfida={RECORD_SEPARATI ? [loadRecords('sfida-corta'), loadRecords('sfida')].find((x) => x.best > 0) ?? null : null}
           stats={statistiche}
           storicoSfide={storicoSfide()}
           onIndietro={() => setSchermata('home')}

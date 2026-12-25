@@ -53,6 +53,7 @@ const VERIFICHE = [
   { nome: 'l Arena: avviso, tre schede, livelli vinti nel browser, aiuto', comando: 'npm', argomenti: ['run', 'e2e-arena'] },
   { nome: 'le novita\' delle opere: griglia uguale al motore, spiegate, annullate, partite vecchie', comando: 'npm', argomenti: ['run', 'e2e-novita'] },
   { nome: 'la fine di un livello si sente, le mosse avanzate si contano, la Catena solo dove serve (PO-070, PO-071)', comando: 'npm', argomenti: ['run', 'e2e-finale'] },
+  { nome: 'la Sfida del giorno finisce a trenta mosse, dal 2027; quelle di prima no (PO-073)', comando: 'npm', argomenti: ['run', 'e2e-sfida-mosse'] },
   { nome: 'il pulsante della home porta al livello corrente, non a uno gia superato o chiuso; la domanda sul livello a meta (PO-041, PO-042, PO-043)', comando: 'npm', argomenti: ['run', 'e2e-po041'] },
   { nome: 'ripresa dopo l interruzione (partita e livello)', comando: 'npm', argomenti: ['run', 'e2e-ripresa'] },
   { nome: 'un livello lasciato a meta non riparte da zero (PO-008)', comando: 'npm', argomenti: ['run', 'e2e-po008'] },

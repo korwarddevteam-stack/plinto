@@ -75,6 +75,8 @@ export default {
     sfidaDelGiorno: 'Sfida del {giorno}',
     sfidaCosa: 'Oggi la partita parte uguale per tutti. Fai più punti che puoi.',
     sfidaCosaPassata: 'Parte come quel giorno. Fai più punti che puoi.',
+    sfidaMosse: 'Restano {n} mosse. Fai più punti che puoi.',
+    sfidaUltima: 'Resta 1 mossa. Fai più punti che puoi.',
   },
   gioca: {
     annulla: 'Rimetti a posto il pezzo',
@@ -147,6 +149,7 @@ export default {
     motivo: 'Nessuno dei pezzi rimasti entra più sulla griglia.',
     // Sotto la griglia, nella pausa prima del risultato (PO-038).
     nessunoEntra: 'Nessun pezzo entra',
+    mosseFinite: 'Mosse finite',
     punteggio: 'Punteggio',
     nuovoRecord: 'Nuovo record!',
     recordCatena: 'Nuovo record di Catena!',
@@ -664,6 +667,7 @@ export default {
     titolo: 'Sfida del giorno',
     breve: 'Sfida del giorno',
     spiegazione: 'Oggi la partita parte uguale per tutti: stessa griglia, stessi primi pezzi. Poi i pezzi cambiano secondo come giochi.',
+    spiegazioneMosse: 'Oggi la partita parte uguale per tutti: stessa griglia, stessi primi pezzi e {n} mosse a testa. Poi i pezzi cambiano secondo come giochi.',
     tuoRecordOggi: 'Il tuo record di oggi',
     tentativi: 'Tentativi',
     nuovoRecordOggi: 'Nuovo record di giornata!',
@@ -701,6 +705,7 @@ export default {
     catena: 'Più è alta, più punti fai. Se per un po\' non elimini niente, scende.',
   },
   aiuto: {
+    sfidaMosse: 'Dal {anno} la Sfida del giorno dura {n} mosse, uguali per tutti: conta come le usi. Le sfide di prima, nell\'archivio, non hanno un limite.',
     citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
     operaCresce: 'Il Ponte, la Torre e l\'Arena si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',
     titolo: 'Come si gioca',

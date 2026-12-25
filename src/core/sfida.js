@@ -45,6 +45,35 @@ import { seedFromString } from './rng.js';
  */
 export const PRIMA_SFIDA = '2026-09-06';
 
+/**
+ * LA SFIDA DURA TRENTA MOSSE (PO-073, test critico della 2.1.3). Senza un limite la stessa
+ * sfida durava da 17 a 2056 mosse col giocatore artificiale: il punteggio diceva quanto a
+ * lungo si era resistito, e una partita «di oggi» poteva portare via un'ora. Con le mosse
+ * contate tutti hanno lo stesso numero di occasioni, e il punteggio dice come le hanno usate.
+ *
+ * VALE DAI GIORNI NUOVI, per data e non per versione: una sfida passata rigiocata
+ * dall'archivio resta senza limite, come il giorno in cui era quella di oggi, e il suo
+ * punteggio resta confrontabile con quello gia' salvato.
+ */
+export const SFIDA_A_MOSSE = true;
+export const MOSSE_SFIDA = 30;
+export const SFIDA_CORTA_DAL = '2027-01-01';
+
+/** Quante mosse dura la sfida di quel giorno; null se non ha un limite. */
+export function mosseDellaSfida(giorno) {
+  return SFIDA_A_MOSSE && giornoValido(giorno) && giorno >= SFIDA_CORTA_DAL ? MOSSE_SFIDA : null;
+}
+
+/**
+ * La partita dopo una mossa della sfida: finita, se le mosse sono finite. Il motore non sa
+ * niente di sfide, quindi il limite si applica qui sopra, come fanno i livelli col loro.
+ */
+export function chiudiAlLimite(partita) {
+  const limite = mosseDellaSfida(partita.seedLabel);
+  if (limite === null || partita.status !== 'playing' || partita.stats.moves < limite) return partita;
+  return { ...partita, status: 'over', lastMove: { ...partita.lastMove, gameOver: true } };
+}
+
 /** Formato accettato: AAAA-MM-GG. */
 const FORMATO = /^(\d{4})-(\d{2})-(\d{2})$/;
 

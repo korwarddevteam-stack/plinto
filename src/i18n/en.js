@@ -51,6 +51,8 @@ export default {
     sfidaDelGiorno: 'Challenge of {giorno}',
     sfidaCosa: 'Today the game starts the same for everyone. Score as much as you can.',
     sfidaCosaPassata: 'It starts the same as on that day. Score as much as you can.',
+    sfidaMosse: '{n} moves left. Score as much as you can.',
+    sfidaUltima: '1 move left. Score as much as you can.',
   },
   gioca: {
     annulla: 'Put the piece back',
@@ -110,6 +112,7 @@ export default {
     motivo: 'None of the remaining pieces fits on the grid.',
     // Sotto la griglia, nella pausa prima del risultato (PO-038).
     nessunoEntra: 'No piece fits',
+    mosseFinite: 'No moves left',
     punteggio: 'Score',
     nuovoRecord: 'New best score!',
     recordCatena: 'New Chain record!',
@@ -565,6 +568,7 @@ export default {
     titolo: 'Daily challenge',
     breve: 'Daily challenge',
     spiegazione: 'Today the game starts the same for everyone: same grid, same first pieces. Then the pieces change with how you play.',
+    spiegazioneMosse: 'Today the game starts the same for everyone: same grid, same first pieces and {n} moves each. After that the pieces change with how you play.',
     tuoRecordOggi: 'Your best today',
     tentativi: 'Attempts',
     nuovoRecordOggi: 'New best of the day!',
@@ -601,6 +605,7 @@ export default {
     catena: 'The higher it is, the more points you score. If you clear nothing for a while, it drops.',
   },
   aiuto: {
+    sfidaMosse: 'From {anno} the Daily challenge lasts {n} moves, the same for everyone: what counts is how you use them. Earlier challenges, in the archive, have no limit.',
     citta: 'With 3D graphics the level map is a city. Drag to look around, use two fingers to zoom, tap a work to look at it. A new house appears every 3 levels you clear. While you play, tap Plinto at the top to open the menu. Each colour has its own building-site symbol, like the helmet or the hammer: it only helps you tell colours apart. If the game stutters, choose Light graphics in the settings.',
     operaCresce: 'The Bridge, the Tower and the Arena are built as you play: every level you beat adds a small piece. The dashed lines show what is still missing. The drawing is at the top of the level map.',
     titolo: 'How to play',

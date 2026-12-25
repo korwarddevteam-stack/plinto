@@ -57,7 +57,7 @@ import { dataDistesa, numero } from '../i18n/formato.js';
  * prime sei mani coincidono, poi divergono). "Stessi pezzi per tutti" sarebbe stata la
  * frase comoda ed e' falsa; "parte uguale per tutti" e' vera.
  */
-function IntestazioneSfida({ giorno, t }) {
+function IntestazioneSfida({ giorno, mosse, t }) {
   const oggi = giornoDiOggi();
   const eOggi = !giorno || giorno === oggi;
   const quando = dataDistesa(giorno ?? oggi);
@@ -67,7 +67,9 @@ function IntestazioneSfida({ giorno, t }) {
         {t(eOggi ? 'modo.sfidaOggi' : 'modo.sfidaDelGiorno').replace('{giorno}', quando)}
       </span>
       <span className="pl-modalita__nota">
-        {t(eOggi ? 'modo.sfidaCosa' : 'modo.sfidaCosaPassata')}
+        {mosse === null
+          ? t(eOggi ? 'modo.sfidaCosa' : 'modo.sfidaCosaPassata')
+          : mosse === 1 ? t('modo.sfidaUltima') : t('modo.sfidaMosse', { n: mosse })}
       </span>
     </div>
   );
@@ -219,6 +221,8 @@ function SegnoAnnulla() {
 export function SchermoGioco({
   partita, record, pezziMorti, onGioca, onMenu, animazioni,
   quadro = null, statoQuadro = null, modalita = 'libera',
+  // Le mosse che restano nella Sfida del giorno; null dove non sono contate (PO-073).
+  mosseSfida = null,
   siPuoAnnullare = false, onAnnulla = null,
   // Gli attrezzi arrivano solo dai livelli: negli altri modi questi restano a zero e
   // la pastiglia non compare.
@@ -576,7 +580,7 @@ export function SchermoGioco({
         />
       ) : null}
       {tre ? (
-        <Testata quadro={quadro} stato={statoMostrato} conPunti={conPunti} punteggio={partita.score} record={record.best} onMenu={onMenu} t={t} />
+        <Testata quadro={quadro} stato={statoMostrato} mosse={mosseSfida} conPunti={conPunti} punteggio={partita.score} record={record.best} onMenu={onMenu} t={t} />
       ) : (
         <Hud
           punteggio={partita.score}
@@ -603,7 +607,7 @@ export function SchermoGioco({
           {cartello ? <p className={`pl-modalita pl-cartello${conPunti ? '' : ' pl-cartello--solo'}`}>{cartello}</p> : null}
         </>
       ) : modalita === 'sfida' ? (
-        <IntestazioneSfida giorno={partita.seedLabel} t={t} />
+        <IntestazioneSfida giorno={partita.seedLabel} mosse={mosseSfida} t={t} />
       ) : (
         <p className="pl-modalita">{t(`modo.${modalita}`)}</p>
       )}
@@ -774,6 +778,8 @@ export function SchermoGioco({
                 <span className={`pl-nessuno-entra${animazioni ? '' : ' pl-nessuno-entra--fermo'}`}>
                   {t('fine.nessunoEntra')}
                 </span>
+              ) : fine.mosseFinite ? (
+                <span className={`pl-nessuno-entra${animazioni ? '' : ' pl-nessuno-entra--fermo'}`}>{t('fine.mosseFinite')}</span>
               ) : null
             ) : modoAttrezzo === 'scambio' ? (
               <span className="pl-attrezzi__invito">
@@ -914,7 +920,7 @@ export function SchermoGioco({
           // punteggio finale, che e' il numero che la pausa vuole far leggere.
           ? [
             frasePerMossa(partita.lastMove, t, conPunti),
-            fine.nessunoEntra ? `${t('fine.nessunoEntra')}.` : '',
+            fine.nessunoEntra ? `${t('fine.nessunoEntra')}.` : fine.mosseFinite ? `${t('fine.mosseFinite')}.` : '',
             fine.avanzate > 0 ? (fine.avanzate === 1 ? t('quadri.avanzataUna') : t('quadri.avanzate', { n: fine.avanzate })) : '',
             conPunti ? `${t('fine.punteggio')} ${numero(partita.score)}.` : '',
           ].filter(Boolean).join(' ')
