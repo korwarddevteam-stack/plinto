@@ -7,6 +7,36 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.3.2] — 25 dicembre 2026 — Il Duello fra amici, andata e ritorno
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano. I link mandati con
+la 2.3.1 si aprono come prima. Rapporto del collaudo: nessun difetto grave, due medi e cinque minori.
+
+### Nuovo
+
+- **Chi ha sfidato sa com'è finita** (PO-082). Chi accetta un duello da un link alla fine tocca «Manda il
+  risultato»: il messaggio dice i punti di tutti e due e chi ha vinto, e il link apre le due partite una
+  accanto all'altra. Prima la risposta era un'altra sfida, uguale alla prima. In chat l'anteprima dice
+  «Duello finito», non «Ti sfidano». Il codice della risposta porta le due partite, 90 lettere al massimo.
+
+### Corretto
+
+- **Il duello per un amico non si perde** (PO-083). Finita la partita, il tasto grande era «Sfida Plinto» e
+  un tocco la cancellava; la cancellava anche «Torna alla home». Adesso il tasto grande è «Manda il duello»,
+  uscendo la partita resta, e chi ne comincia un'altra senza averla mandata viene avvisato prima.
+- **Il link con qualcosa in fondo** (PO-084), un punto, una parentesi o `?fbclid=…`, si apre. Se il codice
+  manca, il gioco lo dice invece di aprire la home. Se una chat lascia fuori l'ultimo `-` o `_` (3 codici su
+  100 finiscono così) il codice si completa da solo.
+- **Nel pareggio** la cornice d'oro sta su tutti e due (PO-085).
+- **Col telefono coricato** «Accetta il duello» e i pulsanti per mandare si vedono senza scorrere (PO-086):
+  mancavano da 157 a 259 px.
+- **La bomba spiegata a chi arriva dal link** senza aver mai giocato, se nel duello ce n'è una (PO-087).
+
+Resta aperto PO-088: un Indietro a vuoto se il link si apre nella stessa scheda mentre si gioca.
+
+Controlli: `npm run e2e-duello` (giro `amici`, e `nuovo`), `tests/duello.test.js`, che apre anche un codice
+vero della 2.3.1; rossi con gli interruttori spenti.
+
 ## [2.3.1] — 25 dicembre 2026 — I difetti del collaudo della 2.2.0
 
 Solo sito: il pacchetto Android resta il 11917. Livelli e progressi non cambiano. Rapporto del collaudo:

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { iniziaDuello, giocaNelDuello, codifica, decodifica, maniDelDuello, MOSSE_DUELLO } from '../src/core/duello.js';
-import { salvaDuello, leggiDuello, dimenticaDuello } from '../src/persistence/duello.js';
+import { leggiRotta, rottaDuello } from '../src/ui/rotta.js';
+import { salvaDuello, leggiDuello, dimenticaDuello, statoDelDuello } from '../src/persistence/duello.js';
 import { chooseMove, createRng } from '../src/sim/player.mjs';
 
 function gioca(seme, profilo, seme2) {
@@ -42,6 +43,47 @@ describe('duello', () => {
       if (d) expect(codifica(d.seme, d.mosse)).toBe(altro);
     }
     for (const x of ['', null, 'ciao', codice.slice(0, 20), `${codice}AAAA`, '<script>', codifica(9, [])]) expect(decodifica(x)).toBeNull();
+  });
+  it('i link mandati con la 2.3.1 si aprono ancora, uguali', () => {
+    // Un codice vero, scritto dalla 2.3.1: se il formato vecchio smette di leggersi, qui si vede.
+    const vecchio = 'AQAAAAWieA3KbCKlkwFatR5-zD3akzHmQlXbWhdhrilT1hyd';
+    const d = decodifica(vecchio);
+    expect(d).not.toBeNull();
+    expect(d.altre).toBeNull();
+    expect(codifica(d.seme, d.mosse)).toBe(vecchio);
+  });
+  it('la risposta porta tutte e due le partite (PO-082)', () => {
+    for (let s = 1; s <= 25; s += 1) {
+      const io = gioca(s * 1e8, 'normale', s); const altro = gioca(s * 1e8, 'casuale', s + 1);
+      const codice = codifica(s * 1e8, io.mosse, altro.mosse);
+      expect(codice.length).toBeLessThanOrEqual(100);
+      const d = decodifica(leggiRotta(rottaDuello(codice)).codice);
+      expect([d.punti, d.altriPunti]).toEqual([io.score, altro.score]);
+      expect(d.altre).toEqual(altro.mosse);
+    }
+    const mosse = gioca(9, 'normale', 1).mosse;
+    // Una delle due a meta', o piu' di trenta mosse: si rifiuta.
+    for (const x of [codifica(9, mosse, mosse.slice(0, 4)), codifica(9, mosse.slice(0, 4), mosse), codifica(9, mosse, []), codifica(9, mosse, [...mosse, 1])]) expect(decodifica(x)).toBeNull();
+  });
+  it('quello che una chat attacca al link non lo rompe, e un segno tolto si rimette', () => {
+    const mosse = gioca(9, 'normale', 1).mosse; const codice = codifica(9, mosse);
+    for (const coda of ['.', ')', ' ', '?fbclid=abc', '%20', '/']) expect(leggiRotta(`#/duello/${codice}${coda}`)).toEqual({ nome: 'duello', codice });
+    for (const vuoto of ['#/duello', '#/duello/', '#/duello/.']) expect(leggiRotta(vuoto)).toEqual({ nome: 'duello', codice: '' });
+    expect(decodifica('')).toBeNull();
+    expect(leggiRotta('#/duellone/x')).toBeNull();
+    let provati = 0;
+    for (let s = 1; s <= 120; s += 1) {
+      const p = gioca(s, 'normale', s); const c = codifica(s, p.mosse); const corto = decodifica(c.slice(0, -1));
+      if (/[-_]$/.test(c)) { provati += 1; expect(corto?.mosse).toEqual(p.mosse); } else if (corto) expect(corto.mosse).toEqual(p.mosse);
+    }
+    expect(provati).toBeGreaterThan(1);
+  }, 30000);
+  it('un duello da mandare si riconosce; di quelli vecchi non si dice niente', () => {
+    const finita = gioca(7, 'normale', 1); const meta = { status: 'playing' };
+    const stato = (chi, mandato, partita = finita) => statoDelDuello({ duello: { chi, ...(mandato === undefined ? {} : { mandato }) }, partita });
+    expect(statoDelDuello(null)).toBeNull();
+    expect([stato(null, false, meta), stato(null, false), stato('amico', false)]).toEqual(['aMeta', 'daMandare', 'daMandare']);
+    expect([stato(null, true), stato(null), stato('plinto', false), stato('vicino', false)]).toEqual(['finito', 'finito', 'finito', 'finito']);
   });
   it('lasciato a meta\' si ritrova uguale, e un documento guasto si ignora', () => {
     const dati = new Map();

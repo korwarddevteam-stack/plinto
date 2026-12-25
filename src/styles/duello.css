@@ -34,7 +34,7 @@ span.pl-duello-rivedi { text-decoration: none; }
 /* In 3D i pulsanti hanno colori loro: il collegamento sta sulla carta chiara. */
 .pl-tre .pl-screen button.pl-duello-rivedi { background: none; box-shadow: none; color: #1f4f9f; text-shadow: none; -webkit-text-stroke: 0; }
 .pl-tre .pl-quadro-esito.pl-duello-film { color: var(--carta-testo); text-shadow: none; -webkit-text-stroke: 0; }
-.pl-fine-duello .pl-condividi { margin: 0; }
+.pl-fine-duello .pl-condividi, .pl-tre .pl-fine-duello .pl-fine__azioni .pl-condividi { margin: 0; }
 /* Telefoni bassi: tutto il risultato senza scorrere. */
 @media (max-height: 700px) {
   .pl-duello-lati { margin: 8px 0 0; }
@@ -47,3 +47,23 @@ span.pl-duello-rivedi { text-decoration: none; }
 /* Una nota sotto un pulsante con lo spessore: senza questo margine ci finiva sotto. */
 .pl-duello-nota { margin-block: 10px 4px; }
 .pl-duello-regole { font-size: 15px; }
+/* In 3D sotto i pulsanti c'e' il paesaggio: «Condiviso.» sta su un foglietto. */
+.pl-tre .pl-fine-duello .pl-fine__azioni .pl-nota { margin: 10px 0 0; padding: 6px 12px; border-radius: 10px; background: var(--carta); color: var(--carta-testo); }
+.pl-duello-testo { margin-bottom: 14px; }
+.pl-tre .pl-duello-testo { margin-bottom: 0; }
+.pl-duello-lati--pari .pl-duello-lato { transform: none; }
+
+/* Telefono coricato: il pulsante per accettare e quello per mandare si vedono senza scorrere. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pl-duello-foglio { margin-bottom: 8px; }
+  .pl-duello-testo { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: center; }
+  .pl-duello-testo .pl-duello-plinto { display: none; }
+  .pl-duello-testo p { grid-column: 1; margin: 2px 0 0; }
+  .pl-duello-testo .pl-piccola--media { grid-column: 2; grid-row: 1 / span 4; margin: 0; width: 96px; height: 96px; }
+  .pl-fine-duello .pl-duello-lato .pl-piccola { max-width: 58px; }
+  .pl-fine-duello .pl-duello-lato { padding: 4px 8px 6px; gap: 1px; }
+  .pl-fine-duello .pl-duello-lato strong { font-size: 19px; line-height: 1.1; }
+  .pl-fine-duello .pl-fine__azioni, .pl-tre .pl-fine-duello .pl-fine__azioni { grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; padding-bottom: 10px; align-items: start; }
+  .pl-screen.pl-fine-duello .pl-fine__azioni:has(> :last-child:nth-child(2)) { grid-template-columns: 1.7fr 1fr; }
+  .pl-fine-duello .pl-fine__azioni > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
+}

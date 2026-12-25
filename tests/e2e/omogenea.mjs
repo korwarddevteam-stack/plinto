@@ -373,6 +373,9 @@ const GIRI = {
     await page.evaluate((c) => { window.location.hash = `#/duello/${c}`; }, codifica(seme, p.mosse));
     await page.waitForSelector('.pl-piccola--media');
     await guardaTutta('duello, invito', page);
+    await page.evaluate((c) => { window.location.hash = `#/duello/${c}`; }, codifica(seme, p.mosse, p.mosse));
+    await nome(page, /^Guarda il film/).waitFor();
+    await guardaTutta('duello, risposta', page);
     await chiudi();
     const fine = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: 'amico', sue: p.mosse, mosse: p.mosse } } });
     await nome(fine.page, /^Duello/).click();
@@ -380,6 +383,13 @@ const GIRI = {
     await fine.page.waitForSelector('.pl-duello-lati');
     await guardaTutta('duello finito', fine.page);
     await fine.chiudi();
+    const manda = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: null, sue: null, mosse: p.mosse, mandato: false } } });
+    await nome(manda.page, /^Duello/).click();
+    await guardaTutta('duello da mandare', manda.page);
+    await nome(manda.page, /^Duello da mandare/).click();
+    await manda.page.waitForSelector('.pl-duello-lati');
+    await guardaTutta('duello, manda', manda.page);
+    await manda.chiudi();
   },
   async pagine() {
     const stat = { partite: 84, punteggioTotale: 268400, mosseTotali: 9120, gruppiTotali: 3180, griglieSvuotate: 6, tempoTotaleMs: 27_600_000 };

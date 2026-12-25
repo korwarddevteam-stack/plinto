@@ -77,15 +77,17 @@ function indirizzoDelGioco(giorno) {
  *
  * @param {string} testo      la scheda gia' composta
  * @param {string} etichetta  il testo del pulsante
+ * @param {boolean} [primario] e' l'azione principale della schermata
+ * @param {() => void} [onFatto] il testo e' partito, o sta negli appunti
  */
-export function CondividiTesto({ testo, etichetta, t }) {
+export function CondividiTesto({ testo, etichetta, primario = false, onFatto, t }) {
   const [esito, setEsito] = useState(null);   // null | 'condiviso' | 'copiato' | 'manuale'
 
   async function condividi() {
     try {
       if (navigator.share) {
         await navigator.share({ text: testo });
-        setEsito('condiviso');
+        setEsito('condiviso'); onFatto?.();
         return;
       }
     } catch (errore) {
@@ -95,7 +97,7 @@ export function CondividiTesto({ testo, etichetta, t }) {
     }
     try {
       await navigator.clipboard.writeText(testo);
-      setEsito('copiato');
+      setEsito('copiato'); onFatto?.();
     } catch {
       setEsito('manuale');
     }
@@ -103,7 +105,7 @@ export function CondividiTesto({ testo, etichetta, t }) {
 
   return (
     <div className="pl-condividi">
-      <button type="button" className="pl-btn pl-btn--largo" onClick={condividi}>
+      <button type="button" className={`pl-btn pl-btn--largo${primario ? ' pl-btn--primario' : ''}`} onClick={condividi}>
         {etichetta}
       </button>
 

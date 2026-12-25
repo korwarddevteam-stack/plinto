@@ -1,6 +1,8 @@
 /**
  * Il Duello nel browser: un link si apre, si gioca, si finisce, e i salvataggi non cambiano.
  * A meta' si ricarica e si esce: il duello si ritrova com'era. Rosso con RIPRENDI_DUELLO spento.
+ * Dalla 2.3.2 anche il giro fra amici: la partita da mandare non si perde, la risposta dice com'e'
+ * finita, il pareggio, il telefono coricato. Rosso con gli interruttori di Duello.jsx e useDuello.js.
  * Uso: npm run e2e-duello
  */
 import { chromium } from 'playwright';
@@ -61,6 +63,7 @@ async function nuovo() {
   if (!await accetta.waitFor({ timeout: 8000 }).then(() => true, () => false)) { errori.push('nuovo: il link non apre subito l\'invito'); await contesto.close(); return; }
   await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/nuovo.png` });
   if (!/Trascina i pezzi/.test(await page.locator('.pl-duello-regole').innerText({ timeout: 2000 }).catch(() => ''))) errori.push('nuovo: l\'invito non dice come si gioca');
+  if (!/bomba/.test(await page.locator('.pl-duello-regole').innerText({ timeout: 2000 }).catch(() => ''))) errori.push('nuovo: nel duello c\'e\' una bomba e l\'invito non la spiega');
   if (/duello/.test(page.url())) errori.push(`nuovo: l'indirizzo resta ${page.url()}`);
   await accetta.click();
   await page.waitForSelector('.pl-duello-barra', { timeout: 8000 }).catch(() => errori.push('nuovo: il duello non parte'));
@@ -138,14 +141,118 @@ async function prova(grafica, w, h, lingua) {
   await page.waitForSelector('.pl-fine-duello', { timeout: 9000 }).catch(() => errori.push(`${dove}: dopo una ricarica il risultato e' perso`));
   await page.getByRole('button', { name: /^(Home|Torna alla home|Back to home)/i }).click({ timeout: 5000 }).catch(() => errori.push(`${dove}: non si torna alla home`));
   await page.waitForSelector('.pl-home__menu');
-  if (await foto(true) !== primaTutto) errori.push(`${dove}: finito il duello, nell'archivio resta qualcosa`);
+  // Accettato da un link e non ancora mandato: resta il duello, e basta.
+  const resta = JSON.parse(await foto(true)).map(([k]) => k).filter((k) => !primaTutto.includes(k));
+  if (resta.join() !== 'plinto:duello') errori.push(`${dove}: uscendo dal risultato nell'archivio c'e' «${resta.join()}», ci deve stare il duello da mandare`);
   await contesto.close();
+}
+/**
+ * Il giro fra amici, dal 2.3.2: finita la partita il tasto grande la manda, uscire non la butta, e
+ * chi ha sfidato apre la risposta e vede chi ha vinto.
+ */
+async function fraAmici(w, h, grafica, rifiutaTutto = false) {
+  const dove = `amici ${grafica} ${w}x${h}`;
+  const apri = async (duello) => {
+    const contesto = await browser.newContext({ viewport: { width: w, height: h }, locale: 'it-IT' });
+    const page = await contesto.newPage();
+    page.on('pageerror', (e) => errori.push(`${dove}: ${e.message}`));
+    await page.addInitScript(([d, g, no]) => {
+      window.mandati = [];
+      Object.defineProperty(navigator, 'share', { configurable: true, value: no ? undefined : async ({ text }) => { window.mandati.push(text); } });
+      if (no) Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('no'); } } });
+      if (sessionStorage.pronto) return; sessionStorage.pronto = '1';
+      const s = (k, v) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
+      s('settings', { versione: 2, introVista: true, lingua: 'it', audio: false, grafica: g, animazioni: false, avvisoTorre: true, avvisoArena: true });
+      if (d) s('duello', { versione: 1, seme: d.seme, chi: d.chi, sue: d.sue, mosse: d.mosse, mandato: d.mandato });
+    }, [duello, grafica, rifiutaTutto]);
+    await page.goto(URLO); await page.waitForSelector('.pl-home__menu');
+    return { page, contesto };
+  };
+  const tasto = (page, nome) => page.getByRole('button', { name: nome });
+  const attendi = (l) => l.waitFor({ timeout: 6000 }).then(() => true, () => false);
+  const visibile = (l) => l.evaluate((n) => { const b = n.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && n.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); }).catch(() => false);
+  const foto = (page, nome) => page.waitForTimeout(500).then(() => page.screenshot({ path: `${OUT}/amici-${nome}-${grafica}-${w}x${h}.png` }));
+  const no = (cosa) => errori.push(`${dove}: ${cosa}`);
+
+  // 1. Ho giocato per primo, il link non e' ancora partito.
+  const a = await apri({ seme, chi: null, sue: null, mosse: amico.p.mosse, mandato: false });
+  await tasto(a.page, /^Duello/).click();
+  const torna = tasto(a.page, /Duello da mandare/);
+  if (!await attendi(torna)) { no('il duello da mandare non si ritrova'); await a.contesto.close(); return; }
+  await foto(a.page, 'da-mandare');
+  if (!/non hai ancora mandato/.test(await a.page.locator('.pl-duello-nota').first().innerText())) no('non avverte che un altro duello lo cancella');
+  await torna.click(); await a.page.waitForSelector('.pl-fine-duello'); await foto(a.page, 'finita');
+  const grande = a.page.locator('.pl-fine-duello .pl-btn--primario');
+  if (!/Manda il duello/i.test(await grande.innerText().catch(() => ''))) no(`il tasto grande e' «${await grande.innerText().catch(() => 'nessuno')}», doveva mandare il duello`);
+  if (!await visibile(grande)) no('il tasto per mandare non si vede senza scorrere');
+  await tasto(a.page, /Torna alla home/).click(); await a.page.waitForSelector('.pl-home__menu');
+  await tasto(a.page, /^Duello/).click();
+  if (!await attendi(torna)) { no('dopo «Torna alla home» il duello da mandare e\' perso'); await a.contesto.close(); return; }
+  await torna.click(); await grande.click(); await a.page.waitForTimeout(300); await foto(a.page, 'mandato');
+  if (rifiutaTutto) {
+    // Ne' condividere ne' copiare: il testo si deve poter leggere, e il duello non risulta mandato.
+    if (!await visibile(a.page.locator('.pl-scheda'))) no('il testo da copiare a mano non si vede');
+    await a.contesto.close(); return;
+  }
+  const sfida = (await a.page.evaluate(() => window.mandati))[0] ?? '';
+  await tasto(a.page, /Torna alla home/).click(); await tasto(a.page, /^Duello/).click();
+  if (!await attendi(tasto(a.page, /Rivedi l'ultimo duello/)) || await torna.count()) no('mandato il duello, chiede ancora di mandarlo');
+  await foto(a.page, 'dopo');
+
+  // 2. L'amico ha giocato: la risposta porta il risultato.
+  const b = await apri({ seme, chi: 'amico', sue: decodifica(/duello\/([\w-]+)$/.exec(sfida)?.[1])?.mosse ?? amico.p.mosse, mosse: io.p.mosse, mandato: false });
+  await tasto(b.page, /^Duello/).click();
+  await tasto(b.page, /Duello da mandare/).click({ timeout: 6000 }); await b.page.waitForSelector('.pl-fine-duello'); await foto(b.page, 'risposta');
+  const rispondi = b.page.locator('.pl-fine-duello .pl-btn--primario');
+  if (!await visibile(rispondi)) no('il tasto per rispondere non si vede senza scorrere');
+  if (!await visibile(b.page.locator('.pl-duello-lato strong').first())) no('i punti non si vedono senza scorrere');
+  await rispondi.click(); await b.page.waitForTimeout(300);
+  const risposta = (await b.page.evaluate(() => window.mandati))[0] ?? '';
+  if (!risposta.includes(`io ${io.p.score} punti, tu ${amico.p.score}`) || !/Ho vinto io!|Hai vinto tu!/.test(risposta)) no(`la risposta dice «${risposta}»`);
+
+  // 3. Chi ha sfidato la apre: vede com'e' finita, dal suo lato, e il suo duello salvato non cambia.
+  const ancora = `#/duello/${/duello\/([\w-]+)$/.exec(risposta)?.[1]}).`;
+  const salvato = () => a.page.evaluate(() => localStorage.getItem('plinto:duello') + localStorage.getItem('plinto:ripresa'));
+  const prima = await salvato();
+  await a.page.evaluate((x) => { window.location.hash = x; }, ancora);
+  const guarda = tasto(a.page, /Guarda il film/);
+  if (!await attendi(guarda)) { no('la risposta non dice com\'e\' finita'); await a.contesto.close(); await b.contesto.close(); return; }
+  await foto(a.page, 'ha-risposto');
+  if (!await visibile(guarda)) no('«Guarda il film» non si vede senza scorrere');
+  await guarda.click(); await a.page.waitForSelector('.pl-fine-duello'); await foto(a.page, 'com-e-finita');
+  const scarto = amico.p.score - io.p.score;
+  const esito = await a.page.locator('.pl-quadro-esito').innerText();
+  if (!esito.includes(String(Math.abs(scarto))) || !(scarto > 0 ? /vinto/ : /perso/).test(esito)) no(`chi ha sfidato legge «${esito}», lo scarto e' ${scarto}`);
+  if (await salvato() !== prima) no('guardare la risposta ha cambiato il duello salvato');
+  await tasto(a.page, /^Rivincita/).click(); await a.page.waitForSelector('.pl-duello-barra', { timeout: 6000 }).catch(() => no('la rivincita non parte'));
+  // 4. Chi l'ha mandata e la riapre la vede dal suo lato, non rovesciata.
+  await b.page.evaluate((x) => { window.location.hash = x; }, ancora);
+  await b.page.waitForTimeout(700);
+  if (await tasto(b.page, /Guarda il film/).count()) no('la mia risposta, riaperta, si legge al contrario');
+  await a.contesto.close(); await b.contesto.close();
+
+  // 5. Pari: la cornice di chi vince sta su tutti e due.
+  const c = await apri({ seme, chi: 'amico', sue: amico.p.mosse, mosse: amico.p.mosse, mandato: true });
+  await tasto(c.page, /^Duello/).click(); await tasto(c.page, /Rivedi l'ultimo duello/).click(); await c.page.waitForSelector('.pl-fine-duello');
+  await foto(c.page, 'pari');
+  const cornici = await c.page.locator('.pl-duello-lato--vince').count();
+  if (cornici !== 2) no(`pareggio: la cornice sta su ${cornici}`);
+  // 6. L'invito: accettare si vede senza scorrere.
+  await c.page.evaluate((x) => { window.location.hash = `#/duello/${x}`; }, codice);
+  await tasto(c.page, /Accetta il duello/).waitFor({ timeout: 6000 }); await foto(c.page, 'invito');
+  if (!await visibile(tasto(c.page, /Accetta il duello/))) no('«Accetta il duello» non si vede senza scorrere');
+  await c.contesto.close();
+  console.log(`${dove}: mandata, risposta, vista`);
 }
 // Una sola prova: npm run e2e-duello -- 3d,360
 const solo = (process.argv[2] ?? '').split(',').filter(Boolean);
 const prove = [['leggera', 390, 844, 'it'], ['3d', 390, 844, 'it'], ['3d', 360, 640, 'it'], ['leggera', 360, 640, 'en']].filter((p) => solo.every((x) => p.map(String).includes(x)));
 await Promise.all([0, 1].map(async (c) => { for (let i = c; i < prove.length; i += 2) await prova(...prove[i]).catch((e) => errori.push(`${prove[i]}: ${e.message.slice(0, 300)}`)); }));
 if (!solo.length || solo.includes('nuovo')) await nuovo().catch((e) => errori.push(`nuovo: ${e.message.slice(0, 300)}`));
+if (!solo.length || solo.includes('amici')) {
+  const giri = [[360, 640, 'leggera'], [360, 640, '3d'], [844, 390, 'leggera'], [640, 360, '3d'], [360, 640, 'leggera', true]];
+  await Promise.all([0, 1, 2].map(async (k) => { for (let i = k; i < giri.length; i += 3) await fraAmici(...giri[i]).catch((e) => errori.push(`amici ${giri[i]}: ${e.message.slice(0, 300)}`)); }));
+}
 await browser.close();
 if (errori.length) { console.error(`\n${errori.length} problemi:\n- ${errori.join('\n- ')}`); process.exit(1); }
 console.log('Duello: si apre dal link, si gioca, si vede il film, i salvataggi restano identici.');

@@ -105,6 +105,9 @@ function politicaDiSicurezza() {
 export const PAGINE_DUELLO = {
   duello: { lingua: 'it', locale: 'it_IT', titolo: 'Ti sfidano a PLINTO!', frase: '30 mosse, gli stessi pezzi. Riesci a fare più punti? Gratis, senza pubblicità e senza account.', figura: 'Due griglie di PLINTO, una contro l\'altra.' },
   duel: { lingua: 'en', locale: 'en_US', titolo: 'You are challenged on PLINTO!', frase: '30 moves, the same pieces. Can you score more? Free, no ads, no account.', figura: 'Two PLINTO grids, one against the other.' },
+  // Le risposte (PO-082): il duello e' gia' giocato, dire «ti sfidano» sarebbe falso.
+  'duello-finito': { lingua: 'it', locale: 'it_IT', titolo: 'Duello finito su PLINTO!', frase: 'Stessi pezzi, 30 mosse: guarda le due partite una accanto all\'altra.', figura: 'Due griglie di PLINTO, una contro l\'altra.' },
+  'duel-finished': { lingua: 'en', locale: 'en_US', titolo: 'The PLINTO duel is over!', frase: 'Same pieces, 30 moves: watch the two games side by side.', figura: 'Two PLINTO grids, one against the other.' },
 };
 
 export function paginaDuello(html, nome) {

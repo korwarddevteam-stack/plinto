@@ -682,10 +682,12 @@ Finisce alla trentesima mossa o quando non entra più niente; vince chi ha più 
 
 Non c'è un server. Seme e mosse stanno in un codice di 48 lettere al massimo dentro `duello#/duello/<codice>`:
 chi lo apre rigioca la partita dell'altro e la vede accanto alla sua, mossa per mossa. Un codice rovinato
-si rifiuta. Contro Plinto l'avversario è il giocatore artificiale «normale» del bilanciamento.
+si rifiuta. Chi risponde manda un codice con le due partite (90 lettere al massimo) dentro
+`duello-finito#/duello/<codice>`: chi aveva sfidato vede chi ha vinto. Contro Plinto l'avversario è il giocatore artificiale «normale» del bilanciamento.
 
 Il Duello non cambia livelli, record, statistiche e gettoni. Scrive solo l'ultimo duello, nella sua chiave
 (`plinto:duello`), e il posto in cui si era: così si ritrova dopo una chiusura.
+Una partita fatta per un link resta finché non se ne comincia un'altra. Guardare una risposta non scrive niente.
 
 ## La Sfida del Giorno e il suo archivio
 

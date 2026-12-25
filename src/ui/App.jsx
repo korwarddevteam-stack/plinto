@@ -45,7 +45,7 @@ import {
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
-import { leggiDuello } from '../persistence/duello.js';
+import { leggiDuello, statoDelDuello } from '../persistence/duello.js';
 import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
@@ -505,7 +505,14 @@ export function App() {
     if (rotta?.nome !== 'duello' || rottaLetta.current === rotta || (!DUELLO_SENZA_GUIDA && !impostazioni.introVista && !guidaSaltata)) return;
     rottaLetta.current = rotta;
     scriviRotta('');
-    setInvito(decodifica(rotta.codice) ?? 'rotto');
+    const letto = decodifica(rotta.codice);
+    // La risposta che ho mandato io, riaperta dalla chat: si rivede dal mio lato.
+    const mio = letto?.altre ? leggiDuello() : null;
+    if (mio?.duello.chi === 'amico' && mio.duello.seme === letto.seme && mio.partita.mosse.join() === letto.mosse.join() && duello.riprendi()) {
+      setSchermata('duello-gioco');
+      return;
+    }
+    setInvito(letto ?? 'rotto');
     setSchermata('duello');
   }, [rotta, impostazioni.introVista, guidaSaltata]);
 
@@ -895,15 +902,16 @@ export function App() {
   const avviaDuello = (...a) => { sbloccaAudio(); suonoBottone(); duello.avvia(...a); setMenuAperto(false); setSchermata('duello-gioco'); };
   if (schermata === 'duello') {
     const buono = invito && invito !== 'rotto' ? invito : null;
-    const salvato = leggiDuello();
+    const sospeso = statoDelDuello(leggiDuello());
     return (
       <Telaio {...telaio}>
         <SchermoDuello
           invito={buono} rotto={invito === 'rotto'} nuovo={!impostazioni.introVista} t={t}
-          sospeso={salvato ? (salvato.partita.status === 'over' ? 'finito' : 'aMeta') : null}
+          sospeso={sospeso}
           onRiprendi={() => { sbloccaAudio(); suonoBottone(); if (duello.riprendi()) setSchermata('duello-gioco'); }}
           onPlinto={() => avviaDuello('plinto')} onAmico={() => avviaDuello(null)}
           onAccetta={() => avviaDuello('amico', buono.seme, buono.mosse)}
+          onGuarda={() => { sbloccaAudio(); suonoBottone(); duello.guarda(buono); setSchermata('duello-gioco'); }}
           onIndietro={() => setSchermata('home')}
         />
       </Telaio>
@@ -916,8 +924,14 @@ export function App() {
         <Telaio {...telaio}>
           <FineDuello
             duello={d} passi={duello.passi} partita={p} ritrovato={duello.ritrovato} animazioni={impostazioni.animazioni} t={t}
-            onRivincita={() => avviaDuello(d.chi, d.seme, d.sue)}
-            onPassa={(mosse) => avviaDuello('amico', d.seme, mosse)}
+            onRivincita={() => {
+              // Dalla risposta di un amico: se c'e' un duello da finire o da mandare, prima si avverte.
+              const stato = d.soloVista ? statoDelDuello(leggiDuello()) : null;
+              if (stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
+              avviaDuello(d.chi, d.seme, d.sue);
+            }}
+            onPassa={(mosse) => avviaDuello('vicino', d.seme, mosse)}
+            onMandato={duello.segnaMandato}
             onNuovo={() => avviaDuello('plinto')}
             onHome={() => { duello.chiudi(); setInvito(null); tornaAllaHome(); }}
           />

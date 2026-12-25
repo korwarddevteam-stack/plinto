@@ -20,6 +20,14 @@ import { HAND_SIZE, GRID_SIZE } from '../config/rules.js';
 export const MOSSE_DUELLO = 30;
 /** Cambia se cambiano le regole dei punti o il formato: un codice vecchio si riconosce e si rifiuta. */
 const VERSIONE = 1;
+/**
+ * LA RISPOSTA (PO-082): dentro ci sono tutte e due le partite, quella di chi risponde e quella di chi
+ * aveva sfidato. Prima il link di risposta era un'altra sfida: chi aveva sfidato non sapeva com'era
+ * finita. I codici con una partita sola restano quelli di prima, e si leggono come prima.
+ */
+const VERSIONE_RISPOSTA = 2;
+/** Interruttore per la prova rosso/verde in `tests/duello.test.js`. */
+export const CODICE_SENZA_ULTIMO_SEGNO = true;
 
 /** Tutte le mani del duello: dipendono solo dal seme. */
 export function maniDelDuello(seme) {
@@ -82,21 +90,40 @@ function impronta(byte) {
   return h;
 }
 
-/** La partita in un codice da mettere in un collegamento. */
-export function codifica(seme, mosse) {
-  const corpo = [VERSIONE, (seme >>> 24) & 255, (seme >>> 16) & 255, (seme >>> 8) & 255, seme & 255, ...mosse];
+/**
+ * La partita in un codice da mettere in un collegamento.
+ * @param {number[]|null} altre le mosse di chi aveva sfidato, se questa e' una risposta
+ */
+export function codifica(seme, mosse, altre = null) {
+  const partenza = [(seme >>> 24) & 255, (seme >>> 16) & 255, (seme >>> 8) & 255, seme & 255];
+  const corpo = altre ? [VERSIONE_RISPOSTA, ...partenza, mosse.length, ...mosse, ...altre] : [VERSIONE, ...partenza, ...mosse];
   return btoa(String.fromCharCode(...corpo, impronta(corpo))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** @returns {{seme:number, mosse:number[], passi:object[], punti:number}|null} */
-export function decodifica(codice) {
-  if (!/^[A-Za-z0-9_-]{10,64}$/.test(String(codice ?? ''))) return null;
+function leggiCodice(codice) {
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(codice)) return null;
   let byte;
   try { byte = [...atob(codice.replace(/-/g, '+').replace(/_/g, '/'))].map((c) => c.charCodeAt(0)); } catch { return null; }
   const fine = byte.pop();
-  if (byte[0] !== VERSIONE || fine !== impronta(byte) || byte.length > 5 + MOSSE_DUELLO) return null;
+  if (fine !== impronta(byte)) return null;
   const seme = ((byte[1] << 24) | (byte[2] << 16) | (byte[3] << 8) | byte[4]) >>> 0;
-  const mosse = byte.slice(5);
+  let mosse; let altre = null;
+  if (byte[0] === VERSIONE) mosse = byte.slice(5);
+  else if (byte[0] === VERSIONE_RISPOSTA) { mosse = byte.slice(6, 6 + byte[5]); altre = byte.slice(6 + byte[5]); } else return null;
+  if (mosse.length > MOSSE_DUELLO || altre?.length > MOSSE_DUELLO) return null;
   const passi = rigioca(seme, mosse);
-  return passi ? { seme, mosse, passi, punti: passi.at(-1).punti } : null;
+  const altriPassi = altre && rigioca(seme, altre);
+  if (!passi || (altre && !altriPassi)) return null;
+  return { seme, mosse, passi, punti: passi.at(-1).punti, altre, altriPunti: altriPassi?.at(-1).punti ?? null };
+}
+
+/**
+ * Tre codici su cento finiscono con `-` o `_`, e un'app di chat puo' lasciare quel segno fuori dal
+ * link. L'ultima lettera porta solo pezzi dell'impronta, quindi rimettere il segno sbagliato non fa
+ * partire un'altra partita: o torna quella giusta o il codice si rifiuta.
+ * @returns {{seme:number, mosse:number[], passi:object[], punti:number, altre:number[]|null, altriPunti:number|null}|null}
+ */
+export function decodifica(codice) {
+  const c = String(codice ?? '');
+  return leggiCodice(c) ?? (CODICE_SENZA_ULTIMO_SEGNO ? leggiCodice(`${c}-`) ?? leggiCodice(`${c}_`) : null);
 }

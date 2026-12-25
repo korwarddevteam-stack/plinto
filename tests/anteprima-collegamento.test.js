@@ -109,10 +109,10 @@ describe('anteprima dei collegamenti: il numero dei livelli (D1)', () => {
 describe('anteprima di un duello (PO-075)', () => {
   const leggi = (pagina, chiave) => pagina.match(new RegExp(`(?:property|name)="${chiave}" content="([^"]*)"`))?.[1];
   it('ogni lingua ha la sua pagina, che dice che e\' una sfida', () => {
-    expect(Object.keys(PAGINE_DUELLO).sort()).toEqual([en_.duello.pagina, it_.duello.pagina].sort());
+    expect(Object.keys(PAGINE_DUELLO).sort()).toEqual([en_, it_].flatMap((l) => [l.duello.pagina, l.duello.paginaRisposta]).sort());
     for (const nome of Object.keys(PAGINE_DUELLO)) {
       const pagina = paginaDuello(html, nome);
-      expect(leggi(pagina, 'og:title')).toMatch(/sfidano|challenged/);
+      expect(leggi(pagina, 'og:title')).toMatch(/finito|finished/.test(nome) ? /finito|over/ : /sfidano|challenged/);
       expect(leggi(pagina, 'twitter:title')).toBe(leggi(pagina, 'og:title'));
       expect(leggi(pagina, 'og:description')).toContain(String(MOSSE_DUELLO));
       expect(leggi(pagina, 'og:url')).toBe(`${SITO}${nome}`);

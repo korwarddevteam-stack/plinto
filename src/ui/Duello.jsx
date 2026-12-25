@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { coloreDi } from '../core/grid.js';
-import { rigioca, codifica, allaMossa, MOSSE_DUELLO } from '../core/duello.js';
+import { rigioca, codifica, allaMossa, maniDelDuello, MOSSE_DUELLO } from '../core/duello.js';
 import { numero } from '../i18n/formato.js';
 import { suonoVittoria, suonoSconfitta, suonoMossaAvanzata, suonoBottone, sbloccaAudio } from '../audio/suoni.js';
 import { vibraCelebrazione } from '../feel/vibrazione.js';
@@ -9,6 +9,19 @@ import { Plinto } from './Plinto.jsx';
 import { CondividiTesto } from './Condividi.jsx';
 import { rottaDuello } from './rotta.js';
 import { SITO } from '../config/progetto.js';
+
+/**
+ * Interruttori per la prova rosso/verde in `tests/e2e/duello.mjs` (collaudo della 2.3.1).
+ * MANDARLO_E_IL_PASSO: finita una partita fatta per un amico, il tasto grande la manda. Prima era
+ * «Sfida Plinto», e un tocco cancellava la partita appena giocata.
+ * RISPOSTA_COL_RISULTATO (PO-082): chi ha accettato un link risponde col risultato, non con un'altra sfida.
+ * PAREGGIO_ALLA_PARI: la cornice di chi vince sta su tutti e due.
+ * BOMBA_SPIEGATA: a chi non ha mai giocato si dice che cosa fa, se nel duello ce n'e' una.
+ */
+export const MANDARLO_E_IL_PASSO = true;
+export const RISPOSTA_COL_RISULTATO = true;
+export const PAREGGIO_ALLA_PARI = true;
+export const BOMBA_SPIEGATA = true;
 
 /** Una partita vista da lontano: ottantuno caselle colorate, senza numeri. */
 export function GrigliaPiccola({ grid, className = '' }) {
@@ -45,17 +58,28 @@ export function BarraDuello({ duello, altro, punti, restano, t }) {
   );
 }
 
-export function SchermoDuello({ invito, rotto, nuovo, sospeso, onRiprendi, onPlinto, onAmico, onAccetta, onIndietro, t }) {
+export function SchermoDuello({ invito, rotto, nuovo, sospeso, onRiprendi, onPlinto, onAmico, onAccetta, onGuarda, onIndietro, t }) {
+  const conBomba = useMemo(() => BOMBA_SPIEGATA && nuovo && invito && maniDelDuello(invito.seme).flat().some((p) => p.bombe?.length), [nuovo, invito]);
+  const risposta = Boolean(invito?.altre);
+  // Cominciando un altro duello questo si perderebbe: prima si offre di finirlo o di mandarlo.
+  const daSalvare = sospeso === 'aMeta' || sospeso === 'daMandare';
   return (
     <Pagina titolo={t('duello.titolo')} onIndietro={onIndietro} t={t}>
       <Foglio className="pl-duello-foglio">
+        <div className="pl-duello-testo">
         <div className="pl-duello-plinto"><Plinto espressione="contento" dimensione={92} className="pl-plinto--vivo" /></div>
-        {invito ? (
+        {risposta ? (
+          <>
+            <p className="pl-duello-grande">{t('duello.haRisposto')}</p>
+            <p>{t('duello.risultato', { suoi: numero(invito.punti), tuoi: numero(invito.altriPunti) })}</p>
+            <GrigliaPiccola grid={invito.passi.at(-1).grid} className="pl-piccola--media" />
+          </>
+        ) : invito ? (
           <>
             <p className="pl-duello-grande">{t('duello.tiSfida')}</p>
             <p>{t('duello.daBattere', { punti: numero(invito.punti), n: invito.mosse.length })}</p>
             <GrigliaPiccola grid={invito.passi.at(-1).grid} className="pl-piccola--media" />
-            {nuovo ? <p className="pl-duello-regole"><strong>{t('aiuto.titolo')}</strong> {t('guida.trascina')} {t('guida.riempi')}</p> : null}
+            {nuovo ? <p className="pl-duello-regole"><strong>{t('aiuto.titolo')}</strong> {t('guida.trascina')} {t('guida.riempi')}{conBomba ? ` ${t('duello.bomba')}` : ''}</p> : null}
           </>
         ) : (
           <>
@@ -64,15 +88,17 @@ export function SchermoDuello({ invito, rotto, nuovo, sospeso, onRiprendi, onPli
             <p>{t('duello.spiega')}</p>
           </>
         )}
+        </div>
       </Foglio>
-      {sospeso && !invito ? <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onRiprendi}>{sospeso === 'finito' ? t('duello.rivediUltimo') : t('duello.riprendi')}</button> : null}
-      {sospeso === 'aMeta' ? <p className="pl-nota pl-duello-nota">{t('duello.siPerde')}</p> : null}
+      {daSalvare && !invito ? <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onRiprendi}>{sospeso === 'aMeta' ? t('duello.riprendi') : t('duello.daMandare')}</button> : null}
+      {daSalvare && !risposta ? <p className="pl-nota pl-duello-nota">{sospeso === 'aMeta' ? t('duello.siPerde') : t('duello.siPerdeDaMandare')}</p> : null}
       {invito ? (
-        <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onAccetta}>{t('duello.accetta')}</button>
+        <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={risposta ? onGuarda : onAccetta}>{risposta ? t('duello.guarda') : t('duello.accetta')}</button>
       ) : (
-        <button type="button" className={`pl-btn pl-btn--largo ${sospeso ? 'pl-duello-secondo' : 'pl-btn--primario'}`} onClick={onPlinto}>{t('duello.controPlinto')}</button>
+        <button type="button" className={`pl-btn pl-btn--largo ${daSalvare ? 'pl-duello-secondo' : 'pl-btn--primario'}`} onClick={onPlinto}>{t('duello.controPlinto')}</button>
       )}
-      <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={invito ? onPlinto : onAmico}>{invito ? t('duello.controPlinto') : t('duello.controAmico')}</button>
+      {risposta ? null : <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={invito ? onPlinto : onAmico}>{invito ? t('duello.controPlinto') : t('duello.controAmico')}</button>}
+      {sospeso === 'finito' && !invito ? <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={onRiprendi}>{t('duello.rivediUltimo')}</button> : null}
       {invito ? null : <p className="pl-nota pl-duello-nota">{t('duello.comeAmico')}</p>}
     </Pagina>
   );
@@ -82,7 +108,7 @@ export function SchermoDuello({ invito, rotto, nuovo, sospeso, onRiprendi, onPli
 const PASSO_FILM = 170;
 
 /** Il risultato: le due partite scorrono insieme dall'inizio, poi si dice chi ha vinto. */
-export function FineDuello({ duello, passi: sue, partita, ritrovato = false, animazioni, onRivincita, onPassa, onNuovo, onHome, t }) {
+export function FineDuello({ duello, passi: sue, partita, ritrovato = false, animazioni, onRivincita, onPassa, onNuovo, onMandato, onHome, t }) {
   const mie = useMemo(() => rigioca(duello.seme, partita.mosse), [duello.seme, partita.mosse]);
   const ultima = Math.max(mie.length, sue?.length ?? 0) - 1;
   const [passo, setPasso] = useState(animazioni && !ritrovato ? 0 : ultima);
@@ -114,7 +140,16 @@ export function FineDuello({ duello, passi: sue, partita, ritrovato = false, ani
       </div>
     );
   };
-  const testo = `${t('duello.messaggio', { punti: numero(partita.score), n: partita.mosse.length })}\n${SITO}${rottaDuello(codifica(duello.seme, partita.mosse), t('duello.pagina'))}`;
+  // Chi ha accettato un link risponde con le due partite; negli altri casi si manda una sfida.
+  const risponde = RISPOSTA_COL_RISULTATO && duello.chi === 'amico';
+  const punti = { miei: numero(partita.score), suoi: numero(sue?.at(-1).punti ?? 0) };
+  const messaggio = !risponde ? t('duello.messaggio', { punti: punti.miei, n: partita.mosse.length })
+    : scarto > 0 ? t('duello.rispostaVinto', punti) : scarto < 0 ? t('duello.rispostaPerso', punti) : t('duello.rispostaPari', punti);
+  const codice = codifica(duello.seme, partita.mosse, risponde ? duello.sue : null);
+  const testo = `${messaggio}\n${SITO}${rottaDuello(codice, risponde ? t('duello.paginaRisposta') : t('duello.pagina'))}`;
+  // Il link e' il passo che manca: lo aspetta un amico lontano.
+  const daMandare = MANDARLO_E_IL_PASSO && !duello.soloVista && (risponde || !sue);
+  const manda = <CondividiTesto testo={testo} etichetta={risponde ? t('duello.mandaRisposta') : daMandare ? t('duello.mandaOra') : t('duello.manda')} primario={daMandare} onFatto={onMandato} t={t} />;
   const verdetto = !sue ? t('duello.fatto') : scarto > 0 ? t('duello.vinto', { n: numero(scarto) }) : scarto < 0 ? t('duello.perso', { n: numero(-scarto) }) : t('duello.pareggio');
   return (
     <div className="pl-screen pl-fine pl-fine-duello">
@@ -122,16 +157,17 @@ export function FineDuello({ duello, passi: sue, partita, ritrovato = false, ani
         <p className="pl-fine__titolo">{t('duello.titolo')}</p>
         {finito ? <p className={`pl-quadro-esito${scarto >= 0 ? ' pl-quadro-esito--vinto' : ''}`} role="status">{verdetto}</p>
           : <p className="pl-quadro-esito pl-duello-film">{t('duello.film')}</p>}
-        <div className="pl-duello-lati">
+        <div className={`pl-duello-lati${sue && scarto === 0 ? ' pl-duello-lati--pari' : ''}`}>
           {lato(t('duello.tu'), mie, scarto >= 0)}
-          {sue ? lato(nomeDi(duello.chi, t), sue, scarto < 0) : null}
+          {sue ? lato(nomeDi(duello.chi, t), sue, scarto < 0 || (PAREGGIO_ALLA_PARI && scarto === 0)) : null}
         </div>
         {finito && animazioni ? <button type="button" className="pl-duello-rivedi" onClick={() => setGiro((g) => g + 1)}>{t('duello.rivedi')}</button> : <span className="pl-duello-rivedi" aria-hidden="true">&nbsp;</span>}
-        <CondividiTesto testo={testo} etichetta={t('duello.manda')} t={t} />
-        <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={() => { sbloccaAudio(); suonoBottone(); onPassa(partita.mosse); }}>{t('duello.passa')}</button>
+        {duello.soloVista || daMandare ? null : manda}
+        {duello.soloVista || risponde ? null : <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={() => { sbloccaAudio(); suonoBottone(); onPassa(partita.mosse); }}>{t('duello.passa')}</button>}
       </div>
       <div className="pl-fine__azioni">
-        <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={sue ? onRivincita : onNuovo}>{sue ? t('duello.rivincita') : t('duello.controPlinto')}</button>
+        {daMandare ? manda : null}
+        {!sue && daMandare ? null : <button type="button" className={`pl-btn pl-btn--largo${daMandare ? '' : ' pl-btn--primario'}`} onClick={sue ? onRivincita : onNuovo}>{sue ? t('duello.rivincita') : t('duello.controPlinto')}</button>}
         <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={onHome}>{t('fine.home')}</button>
       </div>
     </div>

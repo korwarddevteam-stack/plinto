@@ -8,7 +8,7 @@
     "versionName_nel_repo": "2.3.1",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-25T11:50Z",
+  "verificato_il": "2026-12-25T11:47Z",
   "come_e_stato_verificato": [
     "Cloudflare Pages: deployment 0719cab5, stato success, commit 3783d32",
     "https://plinto-ccl.pages.dev/ giocato col browser: un duello intero dal link per chi non ha mai giocato, un salvataggio con 57 livelli, il Duello con Plinto senza rete, nessun errore",

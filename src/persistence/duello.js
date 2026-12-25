@@ -14,21 +14,36 @@ export const RIPRENDI_DUELLO = true;
 
 const sonoMosse = (v) => Array.isArray(v) && v.every((m) => Number.isInteger(m) && m >= 0);
 
-export function salvaDuello({ seme, chi, sue }, mosse) {
+/** 'plinto'; 'amico' = da un link, aspetta la risposta; 'vicino' = gli si e' passato il telefono. */
+const CHI = ['plinto', 'amico', 'vicino'];
+
+export function salvaDuello({ seme, chi, sue, mandato }, mosse) {
   if (!RIPRENDI_DUELLO) return;
-  write(KEYS.DUELLO, { versione: 1, seme, chi, sue: sue ?? null, mosse });
+  write(KEYS.DUELLO, { versione: 1, seme, chi, sue: sue ?? null, mosse, ...(typeof mandato === 'boolean' ? { mandato } : {}) });
   segnaPosto('duello');
 }
 
-/** @returns {{duello:{seme:number, chi:string|null, sue:number[]|null}, partita:object}|null} */
+/** @returns {{duello:{seme:number, chi:string|null, sue:number[]|null, mandato?:boolean}, partita:object}|null} */
 export function leggiDuello() {
   const v = read(KEYS.DUELLO, null);
   if (!v || !Number.isInteger(v.seme) || !sonoMosse(v.mosse)) return null;
   if (v.sue !== null && (!sonoMosse(v.sue) || !rigioca(v.seme, v.sue))) return null;
   const partita = daMosse(v.seme, v.mosse);
-  const chi = v.chi === 'plinto' || v.chi === 'amico' ? v.chi : null;
+  const chi = CHI.includes(v.chi) ? v.chi : null;
+  // I duelli scritti prima della 2.3.2 non dicono se sono partiti: non si indovina.
+  const mandato = typeof v.mandato === 'boolean' ? { mandato: v.mandato } : {};
   // Senza `lastMove`: e' una mossa di prima, e non deve scoppiare di nuovo quando si riapre.
-  return partita ? { duello: { seme: v.seme, chi, sue: v.sue }, partita: { ...partita, lastMove: null } } : null;
+  return partita ? { duello: { seme: v.seme, chi, sue: v.sue, ...mandato }, partita: { ...partita, lastMove: null } } : null;
+}
+
+/** Un duello che aspetta di essere letto da un amico lontano: si gioca per primi, o si risponde. */
+export const perUnLink = (duello) => duello.chi === null || duello.chi === 'amico';
+
+/** @returns {'aMeta'|'daMandare'|'finito'|null} che cosa si perderebbe cominciando un altro duello */
+export function statoDelDuello(salvato) {
+  if (!salvato) return null;
+  if (salvato.partita.status !== 'over') return 'aMeta';
+  return perUnLink(salvato.duello) && salvato.duello.mandato === false ? 'daMandare' : 'finito';
 }
 
 export function dimenticaDuello() {
