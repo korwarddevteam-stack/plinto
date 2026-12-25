@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePartita } from '../state/usePartita.js';
 import { useImpostazioni } from '../state/useImpostazioni.js';
 import { traduttore } from '../i18n/index.js';
@@ -33,6 +33,9 @@ import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { PROVA } from '../config/prova.js';
 import { useQuadro } from '../state/useQuadro.js';
+import { useDuello } from '../state/useDuello.js';
+import { decodifica } from '../core/duello.js';
+import { SchermoDuello, BarraDuello, FineDuello } from './Duello.jsx';
 import {
   QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
   livelliDellOpera,
@@ -42,9 +45,20 @@ import {
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
+import { leggiDuello } from '../persistence/duello.js';
 import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
+
+/**
+ * Chi riceve un duello e non ha mai giocato entra subito nell'invito, con le due regole scritte li'
+ * (PO-075). La guida e la prova con la mano restano per quando torna alla home. Interruttore per la
+ * prova rosso/verde in `tests/e2e/duello.mjs`.
+ */
+const DUELLO_SENZA_GUIDA = true;
+
+/** La prova iniziale non e' un livello: la domanda non dice «il livello 0» (PO-078, `npm run guida`). */
+const PROVA_COL_SUO_NOME = true;
 
 /**
  * PO-008, interruttori per la prova rosso/verde in `tests/e2e/ripresa-livello.mjs`.
@@ -273,6 +287,8 @@ export function App() {
   );
 
   const quadri = useQuadro();
+  const duello = useDuello();
+  const [invito, setInvito] = useState(null);
   // Il 3D (PO-054). Se si rompe o non sta dietro si passa alla grafica leggera senza fermare
   // la partita: la griglia vera e' sempre rimasta li' sotto. Solo la lentezza si ricorda.
   const [senza3D, setSenza3D] = useState(false);
@@ -354,6 +370,7 @@ export function App() {
   const [fineMostrata, setFineMostrata] = useState(null);
   const finita = partita && partita.status === 'over';
   const fineInCorso = schermata === 'gioco' && finita ? partita
+    : schermata === 'duello-gioco' && duello.partita?.status === 'over' ? duello.partita
     : schermata === 'quadro' && quadri.partita && quadri.esito ? quadri.esito
       : null;
   const inPausa = PAUSA_SULLA_PLANCIA && fineInCorso !== null && fineMostrata !== fineInCorso;
@@ -480,6 +497,18 @@ export function App() {
     setSchermata('gioco');
   }, [cePartitaSalvata, riprendi, nuovaSfida, abbandona, sfidaAMeta, t]);
 
+  // Un invito si legge una volta: finire la guida non deve riaprirlo.
+  const rottaLetta = useRef(null);
+  // Un collegamento a un duello: si rigioca la partita dell'altro e si chiede se accettare. Prima del
+  // disegno, se no per un attimo si vedrebbe la guida.
+  useLayoutEffect(() => {
+    if (rotta?.nome !== 'duello' || rottaLetta.current === rotta || (!DUELLO_SENZA_GUIDA && !impostazioni.introVista && !guidaSaltata)) return;
+    rottaLetta.current = rotta;
+    scriviRotta('');
+    setInvito(decodifica(rotta.codice) ?? 'rotto');
+    setSchermata('duello');
+  }, [rotta, impostazioni.introVista, guidaSaltata]);
+
   useEffect(() => {
     if (!rotta || rotta.nome !== 'sfida') return;
     // Basta essere USCITI dalla guida, non averla conclusa: chi arriva da un
@@ -513,9 +542,13 @@ export function App() {
    * La finestra di due ore e il perche' stanno in persistence/ripresa.js.
    */
   useEffect(() => {
-    if (rotta && rotta.nome === 'sfida') return;
+    if (rotta) return;
     const dove = leggiRipresa();
     if (!dove) return;
+    if (dove.dove === 'duello') {
+      if (duello.riprendi()) setSchermata('duello-gioco');
+      return;
+    }
     if (!impostazioni.introVista) {
       if (!RIPRESA_SENZA_GUIDA) return;
       // Vale come «Salta per ora»: per questa sessione e basta, la guida torna al
@@ -639,7 +672,7 @@ export function App() {
     if (CONFERMA_RIPROVA && !quadri.esito && quadri.partita?.stats.moves > 0) {
       const n = quadri.quadro.numero;
       setConferma({
-        titolo: t('conferma.riprovaTitolo').replace('{n}', n),
+        titolo: PROVA_COL_SUO_NOME && quadri.quadro.prova ? t('conferma.riprovaProva') : t('conferma.riprovaTitolo').replace('{n}', n),
         testo: t('conferma.riprovaTesto'),
         etichettaTorna: t('comune.tornaAllaPartita'),
         etichettaContinua: t('conferma.riprovaSi'),
@@ -731,6 +764,7 @@ export function App() {
     if (menuAperto) { setMenuAperto(false); return; }
     if (schermata === 'quadro') { tornaAiQuadri(); return; }
     if (schermata === 'gioco') { tornaAllaHome(); return; }
+    if (schermata.startsWith('duello-')) { setInvito(null); duello.lascia(); setSchermata('duello'); return; }
     if (schermata === 'sostieni') { setSchermata(sostieniDa); return; }
     setSchermata(GENITORE[schermata] ?? 'home');
   }, [inPausa, vaiAlRisultato, conferma, menuAperto, schermata, sostieniDa, tornaAiQuadri, tornaAllaHome]);
@@ -779,8 +813,8 @@ export function App() {
   // Che cosa sa la plancia della fine, finche' resta a schermo (PO-038).
   const fineSullaPlancia = inPausa ? {
     // La libera finisce solo cosi'; la sfida e i livelli anche per le mosse finite.
-    nessunoEntra: schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
-    mosseFinite: schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
+    nessunoEntra: schermata === 'duello-gioco' ? duello.restano > 0 : schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
+    mosseFinite: schermata === 'duello-gioco' ? duello.restano === 0 : schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
     avanzate,
     attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
@@ -828,7 +862,7 @@ export function App() {
    * `sbloccaAudio` va chiamato QUI: e' il primo tocco della sessione, e i browser sbloccano
    * l'audio solo dentro un gesto.
    */
-  if (!impostazioni.introVista && !guidaSaltata) {
+  if (!impostazioni.introVista && !guidaSaltata && !(DUELLO_SENZA_GUIDA && schermata.startsWith('duello'))) {
     const esci = () => {
       sbloccaAudio();
       suonoBottone();
@@ -853,6 +887,59 @@ export function App() {
           }}
           onHome={esci}
         />
+      </Telaio>
+    );
+  }
+
+  // --- Duello --------------------------------------------------------------
+  const avviaDuello = (...a) => { sbloccaAudio(); suonoBottone(); duello.avvia(...a); setMenuAperto(false); setSchermata('duello-gioco'); };
+  if (schermata === 'duello') {
+    const buono = invito && invito !== 'rotto' ? invito : null;
+    const salvato = leggiDuello();
+    return (
+      <Telaio {...telaio}>
+        <SchermoDuello
+          invito={buono} rotto={invito === 'rotto'} nuovo={!impostazioni.introVista} t={t}
+          sospeso={salvato ? (salvato.partita.status === 'over' ? 'finito' : 'aMeta') : null}
+          onRiprendi={() => { sbloccaAudio(); suonoBottone(); if (duello.riprendi()) setSchermata('duello-gioco'); }}
+          onPlinto={() => avviaDuello('plinto')} onAmico={() => avviaDuello(null)}
+          onAccetta={() => avviaDuello('amico', buono.seme, buono.mosse)}
+          onIndietro={() => setSchermata('home')}
+        />
+      </Telaio>
+    );
+  }
+  if (schermata === 'duello-gioco' && duello.partita) {
+    const { duello: d, partita: p } = duello;
+    if (p.status === 'over' && !inPausa) {
+      return (
+        <Telaio {...telaio}>
+          <FineDuello
+            duello={d} passi={duello.passi} partita={p} ritrovato={duello.ritrovato} animazioni={impostazioni.animazioni} t={t}
+            onRivincita={() => avviaDuello(d.chi, d.seme, d.sue)}
+            onPassa={(mosse) => avviaDuello('amico', d.seme, mosse)}
+            onNuovo={() => avviaDuello('plinto')}
+            onHome={() => { duello.chiudi(); setInvito(null); tornaAllaHome(); }}
+          />
+        </Telaio>
+      );
+    }
+    return (
+      <Telaio {...telaio} conOpera>
+        <SchermoGioco
+          partita={p} siPuoAnnullare={duello.siPuoAnnullare} onAnnulla={duello.annulla}
+          record={null} pezziMorti={duello.pezziMorti} onGioca={duello.gioca}
+          onMenu={() => setMenuAperto(true)} coperto={menuAperto} animazioni={impostazioni.animazioni}
+          modalita="duello" mosseSfida={duello.restano} fine={fineSullaPlancia}
+          intestazione={<BarraDuello duello={d} altro={duello.altro} punti={p.score} restano={duello.restano} t={t} />}
+          t={t}
+        />
+        {menuAperto ? (
+          <MenuPartita etichetta={t('hud.menu')} etichettaTorna={t('comune.tornaAllaPartita')} onChiudi={chiudiMenu} coperto={false}>
+            <button type="button" className="pl-btn pl-btn--largo" onClick={() => avviaDuello(d.chi, d.seme, d.sue)}>{t('duello.daCapo')}</button>
+            <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={() => { setMenuAperto(false); setInvito(null); duello.lascia(); setSchermata('duello'); }}>{t('duello.lascia')}</button>
+          </MenuPartita>
+        ) : null}
       </Telaio>
     );
   }
@@ -1035,6 +1122,7 @@ export function App() {
           onRiprendi={riprendiPartita}
           onSfida={() => apriSfida()}
           onArchivio={() => setSchermata('archivio')}
+          onDuello={() => { sbloccaAudio(); suonoBottone(); setInvito(null); setSchermata('duello'); }}
           onVai={setSchermata}
           onSostieni={() => { setSostieniDa('home'); setSchermata('sostieni'); }}
           t={t}
@@ -1072,7 +1160,8 @@ export function App() {
         <SchermoStatistiche
           onGioca={iniziaNuova}
           record={loadRecords('libera')}
-          recordSfida={RECORD_SEPARATI ? [loadRecords('sfida-corta'), loadRecords('sfida')].find((x) => x.best > 0) ?? null : null}
+          recordSfida={RECORD_SEPARATI ? loadRecords('sfida') : null}
+          recordSfidaCorta={RECORD_SEPARATI ? loadRecords('sfida-corta') : null}
           stats={statistiche}
           storicoSfide={storicoSfide()}
           onIndietro={() => setSchermata('home')}

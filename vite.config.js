@@ -95,6 +95,47 @@ function politicaDiSicurezza() {
   };
 }
 
+/**
+ * Le pagine dei duelli: `dist/duello.html` e `dist/duel.html` (PO-075).
+ *
+ * WhatsApp disegna l'anteprima leggendo i tag della pagina, e la parte dopo `#` al server non arriva:
+ * senza una pagina apposta un duello sembrerebbe il solito link al gioco. E' la stessa pagina, quindi
+ * chi la apre gioca subito; cambiano titolo, frase e figura. Cloudflare le serve senza `.html`.
+ */
+export const PAGINE_DUELLO = {
+  duello: { lingua: 'it', locale: 'it_IT', titolo: 'Ti sfidano a PLINTO!', frase: '30 mosse, gli stessi pezzi. Riesci a fare più punti? Gratis, senza pubblicità e senza account.', figura: 'Due griglie di PLINTO, una contro l\'altra.' },
+  duel: { lingua: 'en', locale: 'en_US', titolo: 'You are challenged on PLINTO!', frase: '30 moves, the same pieces. Can you score more? Free, no ads, no account.', figura: 'Two PLINTO grids, one against the other.' },
+};
+
+export function paginaDuello(html, nome) {
+  const { lingua, locale, titolo, frase, figura } = PAGINE_DUELLO[nome];
+  const nuovi = {
+    'og:title': titolo, 'twitter:title': titolo, 'og:description': frase, 'twitter:description': frase,
+    'og:image:alt': figura, 'og:locale': locale,
+  };
+  let pagina = html.replace('<html lang="it">', `<html lang="${lingua}">`)
+    .replaceAll('anteprima-social.png', 'anteprima-duello.png')
+    .replace(/(property="og:url" content="[^"]*)"/, `$1${nome}"`);
+  for (const [chiave, valore] of Object.entries(nuovi)) {
+    const dove = new RegExp(`((?:property|name)="${chiave}" content=")[^"]*"`);
+    if (!dove.test(pagina)) throw new Error(`index.html non ha piu' il tag ${chiave}: l'anteprima dei duelli sarebbe vuota`);
+    pagina = pagina.replace(dove, (_, inizio) => `${inizio}${valore}"`);
+  }
+  return pagina;
+}
+
+function pagineDeiDuelli() {
+  return {
+    name: 'plinto-pagine-duelli',
+    apply: 'build',
+    async closeBundle() {
+      const { readFile, writeFile } = await import('node:fs/promises');
+      const html = await readFile(new URL('./dist/index.html', import.meta.url), 'utf8');
+      for (const nome of Object.keys(PAGINE_DUELLO)) await writeFile(new URL(`./dist/${nome}.html`, import.meta.url), paginaDuello(html, nome));
+    },
+  };
+}
+
 export default defineConfig({
   // Percorsi RELATIVI invece che assoluti: cosi' la stessa build funziona sia servita
   // dalla radice di un dominio, sia da una sottocartella come
@@ -104,7 +145,7 @@ export default defineConfig({
   // three si carica con import() solo col 3D acceso: senza questa riga il server di sviluppo lo
   // scopre a meta' strada e ricarica tutte le pagine aperte, anche quelle delle altre prove.
   optimizeDeps: { include: ['three'] },
-  plugins: [react(), politicaDiSicurezza(), precaricaNelServiceWorker()],
+  plugins: [react(), politicaDiSicurezza(), precaricaNelServiceWorker(), pagineDeiDuelli()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

@@ -7,6 +7,47 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.3.1] — 25 dicembre 2026 — I difetti del collaudo della 2.2.0
+
+Solo sito: il pacchetto Android resta il 11917. Livelli e progressi non cambiano. Rapporto del collaudo:
+nessun difetto grave, uno medio e cinque minori.
+
+### Corretto
+
+- **Il record giusto nella Sfida da 30 mosse** (PO-077). Mentre si giocava, con la grafica leggera, si
+  leggeva quello delle sfide senza limite: 8000 da battere in trenta mosse, o 0 a chi era nuovo e ne aveva
+  già fatti 434. In Statistiche adesso i due record della Sfida ci sono tutti e due, ognuno col suo nome.
+  Nel Duello, dove un record non c'è, non se ne mostra uno di un altro gioco.
+- **La prova iniziale non è il «livello 0»** (PO-078): il menu chiede «Vuoi ricominciare la prova?».
+- **La spiegazione della bomba aspetta la prima mossa** (PO-079): appena aperto il livello 1 copriva
+  l'obiettivo per 6,5 secondi.
+- **Il primo avvio col telefono coricato** (PO-080): le due frasi stavano sotto GIOCA, a 844x390 c'erano 110
+  px da scorrere (171 in 3D). Adesso stanno accanto all'esempio, 0 px anche a 640x360.
+- **Una sfida già oltre le 30 mosse**, giocata con una versione vecchia, si chiude appena riaperta e il
+  punteggio resta (PO-081). Diceva «Restano 0 mosse» e finiva alla mossa dopo.
+
+Controlli: `npm run e2e-sfida-mosse` (casi C, D, E) e `npm run guida` (4b, 4c, 4d); rossi con gli
+interruttori spenti.
+
+## [2.3.0] — 25 dicembre 2026 — Il Duello
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record, gettoni e partite in corso non cambiano.
+
+### Nuovo
+
+- **Duello** (PO-075): 30 mosse, gli stessi pezzi per tutti e due, vince chi fa più punti. Si sfida Plinto,
+  si passa il telefono, oppure si gioca per primi e si manda un link. Mentre si gioca si vede la griglia
+  dell'altro crescere accanto alla propria, e alla fine le due partite scorrono insieme. Il Duello l'ha
+  scelto il PO fra tre idee. Non serve un server: la partita sta nel link, meno di 50 lettere.
+- **Un duello lasciato a metà si ritrova**, e si ritrova anche il risultato se si chiude l'app prima di
+  mandare il link. Sta in una chiave a parte, fuori dal file di salvataggio.
+- **Chi riceve un link e non ha mai giocato entra subito nell'invito**, con le due regole scritte lì. La
+  guida e la prova con la mano arrivano quando torna alla home.
+- **In chat il link dice che è una sfida**, con una figura sua: `duello.html` e `duel.html` sono la pagina
+  del gioco con altri tag (`vite.config.js`), perché la parte dopo `#` ai server delle chat non arriva.
+
+Controlli: `npm run e2e-duello` (rosso con `RIPRENDI_DUELLO` o `DUELLO_SENZA_GUIDA` spenti), `tests/duello.test.js`.
+
 ## [2.2.0] — 25 dicembre 2026 — Si gioca dal primo tocco
 
 Solo sito: il pacchetto Android resta il 11917. I trecento livelli e i progressi non cambiano.

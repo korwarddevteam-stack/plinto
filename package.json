@@ -1,6 +1,6 @@
 {
   "name": "plinto",
-  "version": "2.2.0",
+  "version": "2.3.1",
   "private": true,
   "type": "module",
   "description": "PLINTO — puzzle game a blocchi originale, gratuito e senza pubblicita.",
@@ -38,6 +38,7 @@
     "comunicazioni": "node tests/e2e/comunicazioni.mjs",
     "installazione": "npm run build && node tests/e2e/installazione.mjs",
     "verifica": "node tools/verifica-tutto.mjs",
+    "immagine-duello": "node tools/immagine-duello.mjs",
     "immagine-store": "node tools/immagine-store.mjs",
     "itch": "node tools/itch.mjs",
     "indietro": "node tests/e2e/indietro.mjs",
@@ -59,6 +60,7 @@
     "e2e-torre-aperta": "node tests/e2e/torre-aperta.mjs",
     "e2e-arena": "node tests/e2e/arena.mjs",
     "e2e-finale": "node tests/e2e/finale.mjs",
+    "e2e-duello": "node tests/e2e/duello.mjs",
     "e2e-sfida-mosse": "node tests/e2e/sfida-mosse.mjs",
     "e2e-novita": "node tests/e2e/novita.mjs",
     "e2e-po041": "node tests/e2e/pulsante-livello.mjs",

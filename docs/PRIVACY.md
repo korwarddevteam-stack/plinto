@@ -72,6 +72,8 @@ sarebbe tracciarti.
 L'unica eccezione alla frase qui sopra è il collegamento della **sfida del giorno**, che
 porta scritta la data della sfida. Non è un dato su di te: serve a far giocare a chi lo
 riceve la stessa identica partita, ed è la ragione per cui quel collegamento esiste.
+Anche il collegamento di un **duello** porta qualcosa: i pezzi e le mosse di quella partita,
+così chi lo riceve può giocarci contro. Non dice chi sei, e parte solo se lo mandi tu.
 
 **Il collegamento per recensire il gioco.** Solo se giochi dall'app scaricata dal Play
 Store, nel menu della schermata iniziale e quando chiudi un tratto del percorso c'è

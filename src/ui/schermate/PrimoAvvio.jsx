@@ -4,6 +4,9 @@ import { Plinto } from '../Plinto.jsx';
 import { Esempio } from '../Esempio.jsx';
 import { REGOLE_GUIDA } from '../../config/intro.js';
 
+/** Coricato, l'esempio e le due frasi stanno affiancati (PO-080, `npm run guida`). */
+const GUIDA_CORICATA_AFFIANCATA = true;
+
 /**
  * Il primo avvio: una schermata sola, due frasi e la mossa che si vede (PO-072).
  *
@@ -31,17 +34,19 @@ export function PrimoAvvio({ onGioca, onHome, animazioni, t }) {
         </div>
         <Foglio className="pl-foglio--passo">
           <h2 className="pl-sezione">{t('aiuto.titolo')}</h2>
-          <div className="pl-guida__esempio" aria-hidden="true">
-            <Esempio tipo="righe" animazioni={animazioni} />
+          <div className={GUIDA_CORICATA_AFFIANCATA ? 'pl-guida__corpo' : undefined}>
+            <div className="pl-guida__esempio" aria-hidden="true">
+              <Esempio tipo="righe" animazioni={animazioni} />
+            </div>
+            <ol className="pl-intro__regole">
+              {REGOLE_GUIDA.map((chiave, i) => (
+                <li key={chiave}>
+                  <span className="pl-intro__numero">{i + 1}</span>
+                  <span>{t(`guida.${chiave}`)}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="pl-intro__regole">
-            {REGOLE_GUIDA.map((chiave, i) => (
-              <li key={chiave}>
-                <span className="pl-intro__numero">{i + 1}</span>
-                <span>{t(`guida.${chiave}`)}</span>
-              </li>
-            ))}
-          </ol>
         </Foglio>
       </div>
 

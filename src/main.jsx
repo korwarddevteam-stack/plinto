@@ -12,6 +12,7 @@ import './styles/tre.css';
 import './styles/cantiere.css';
 import './styles/novita.css';
 import './styles/cantiere-pagine.css'; // PO-061: tolta questa riga, `npm run e2e-omogenea` e' rosso
+import './styles/duello.css';
 
 /**
  * La rete di sicurezza sta FUORI da App e usa un traduttore proprio.

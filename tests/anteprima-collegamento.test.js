@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { PLAY_URL, SITO } from '../src/config/progetto.js';
+import { paginaDuello, PAGINE_DUELLO } from '../vite.config.js';
+import { MOSSE_DUELLO } from '../src/core/duello.js';
+import { rottaDuello, leggiRotta } from '../src/ui/rotta.js';
+import it_ from '../src/i18n/it.js';
+import en_ from '../src/i18n/en.js';
 import { TOTALE_QUADRI } from '../src/config/quadri.js';
 
 /**
@@ -98,5 +103,27 @@ describe('anteprima dei collegamenti: il numero dei livelli (D1)', () => {
   it('il controllo riconosce i numeri scritti in lettere (sa fallire)', () => {
     expect(numeriDeiLivelli('Cento livelli, ognuno con il suo obiettivo.')).toEqual([100]);
     expect(numeriDeiLivelli('200 livelli e una sfida')).toEqual([200]);
+  });
+});
+
+describe('anteprima di un duello (PO-075)', () => {
+  const leggi = (pagina, chiave) => pagina.match(new RegExp(`(?:property|name)="${chiave}" content="([^"]*)"`))?.[1];
+  it('ogni lingua ha la sua pagina, che dice che e\' una sfida', () => {
+    expect(Object.keys(PAGINE_DUELLO).sort()).toEqual([en_.duello.pagina, it_.duello.pagina].sort());
+    for (const nome of Object.keys(PAGINE_DUELLO)) {
+      const pagina = paginaDuello(html, nome);
+      expect(leggi(pagina, 'og:title')).toMatch(/sfidano|challenged/);
+      expect(leggi(pagina, 'twitter:title')).toBe(leggi(pagina, 'og:title'));
+      expect(leggi(pagina, 'og:description')).toContain(String(MOSSE_DUELLO));
+      expect(leggi(pagina, 'og:url')).toBe(`${SITO}${nome}`);
+      expect(leggi(pagina, 'og:image')).toBe(`${SITO}anteprima-duello.png`);
+      expect(pagina).toContain('/src/main.jsx');
+    }
+    expect(existsSync(new URL('../public/anteprima-duello.png', import.meta.url))).toBe(true);
+  });
+  it('il collegamento porta alla pagina e il gioco lo riconosce', () => {
+    const indirizzo = new URL(rottaDuello('AQAAAAWieA3K', 'duello'), SITO);
+    expect(indirizzo.href).toBe(`${SITO}duello#/duello/AQAAAAWieA3K`);
+    expect(leggiRotta(indirizzo.hash)).toEqual({ nome: 'duello', codice: 'AQAAAAWieA3K' });
   });
 });

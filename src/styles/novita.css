@@ -238,3 +238,16 @@
 /* Coricato la testata e' nella colonna di destra: la lezione sta li', non sopra la griglia. */
 @media (orientation: landscape) and (max-height: 620px) { .pl-lezione { left: auto; width: min(46vw, 400px); } }
 @media (prefers-reduced-motion: reduce) { .pl-mano { display: none; } .pl-lezione { animation: none; } }
+
+/* Il primo avvio coricato: una sopra l'altra, le due frasi finivano sotto GIOCA (PO-080). Il titolo
+   «Come si gioca» se ne va: a 640x360 lo spazio serve alle frasi. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .pl-guida .pl-scroll:has(.pl-guida__corpo) .pl-sezione { display: none; }
+  .pl-guida__corpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+  .pl-guida__corpo .pl-esempio { --lato: 14px; }
+  .pl-guida__corpo .pl-guida__esempio { margin: 0; }
+  .pl-guida.pl-intro .pl-guida__corpo .pl-intro__regole { gap: 6px; margin: 0; }
+  .pl-guida.pl-intro.pl-screen .pl-foglio--passo { padding-block: 8px; margin-bottom: 0; }
+  .pl-guida.pl-intro.pl-screen .pl-scroll { padding-block: 4px; }
+  .pl-guida .pl-guida__corpo .pl-intro__regole li { line-height: 1.35; }
+}

@@ -191,6 +191,8 @@ export const PROFONDITA = {
   aiuto: 1,
   info: 1,
   sostieni: 2,
+  duello: 1,
+  'duello-gioco': 2,
 };
 
 /** Da quale schermata si torna a quale. */
@@ -205,4 +207,6 @@ export const GENITORE = {
   aiuto: 'home',
   info: 'home',
   sostieni: 'info',
+  duello: 'home',
+  'duello-gioco': 'duello',
 };

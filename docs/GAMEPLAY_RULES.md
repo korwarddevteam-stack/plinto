@@ -674,6 +674,19 @@ pausa fra due mosse conta al massimo due minuti (`PAUSA_MASSIMA_MS` in `core/eng
 Chi chiude l'app e riprende la partita giorni dopo, o la lascia in secondo piano, non si
 ritrova quei giorni nella durata né nel «Tempo di gioco» delle statistiche.
 
+## Il Duello
+
+Due partite da 30 mosse (`MOSSE_DUELLO`, PO-075) con gli **stessi pezzi fino in fondo**: le mani si
+estraggono tutte prima, sulla griglia vuota (`src/core/duello.js`), quindi non dipendono da come si gioca.
+Finisce alla trentesima mossa o quando non entra più niente; vince chi ha più punti, contati come sempre.
+
+Non c'è un server. Seme e mosse stanno in un codice di 48 lettere al massimo dentro `duello#/duello/<codice>`:
+chi lo apre rigioca la partita dell'altro e la vede accanto alla sua, mossa per mossa. Un codice rovinato
+si rifiuta. Contro Plinto l'avversario è il giocatore artificiale «normale» del bilanciamento.
+
+Il Duello non cambia livelli, record, statistiche e gettoni. Scrive solo l'ultimo duello, nella sua chiave
+(`plinto:duello`), e il posto in cui si era: così si ritrova dopo una chiusura.
+
 ## La Sfida del Giorno e il suo archivio
 
 **Dal 1° gennaio 2027 dura 30 mosse** (`MOSSE_SFIDA`, PO-073): alla trentesima finisce, anche se i pezzi

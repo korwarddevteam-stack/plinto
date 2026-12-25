@@ -25,11 +25,26 @@ export function rottaSfida(giorno) {
 }
 
 /**
+ * Il collegamento a un duello: dentro c'e' tutta la partita da battere.
+ *
+ * La pagina davanti all'ancora serve solo a chi disegna l'anteprima in chat: `duello.html` e
+ * `duel.html` sono la stessa pagina del gioco con altri tag (vite.config.js), perche' l'ancora ai
+ * server di WhatsApp non arriva e la home direbbe «puzzle a blocchi» invece di «ti sfidano».
+ * @param {'duello'|'duel'|''} pagina
+ */
+export const rottaDuello = (codice, pagina = '') => `${pagina}#/duello/${codice}`;
+
+/** Letto il duello, l'indirizzo torna quello del gioco. */
+const senzaPaginaDuello = (percorso) => percorso.replace(/\/(duello|duel)(\.html)?$/, '/');
+
+/**
  * Che cosa chiede l'indirizzo corrente.
  * @returns {{nome:'sfida', giorno:string}|null} null se non chiede niente di sensato
  */
 export function leggiRotta(ancora) {
   const testo = String(ancora ?? '').replace(/^#/, '');
+  const d = /^\/duello\/([A-Za-z0-9_-]{1,80})$/.exec(testo);
+  if (d) return { nome: 'duello', codice: d[1] };
   const m = /^\/sfida\/([0-9-]{1,20})$/.exec(testo);
   if (!m) return null;
   // La data si valida QUI: l'indirizzo lo puo' scrivere chiunque a mano, e una data
@@ -47,7 +62,7 @@ export function leggiRotta(ancora) {
  */
 export function scriviRotta(ancora) {
   try {
-    const nuovo = `${window.location.pathname}${window.location.search}${ancora || ''}`;
+    const nuovo = `${senzaPaginaDuello(window.location.pathname)}${window.location.search}${ancora || ''}`;
     window.history.replaceState(ANCORA_NON_E_INDIETRO ? window.history.state : null, '', nuovo);
   } catch {
     // Un browser che non permette di riscrivere l'indirizzo non deve rompere il gioco:
