@@ -286,7 +286,9 @@ if (await page.locator('.pl-cella--cursore').count() !== 0) {
 }
 
 // L'annuncio per i lettori di schermo deve descrivere la mossa.
-const annuncio = await page.locator('[role="status"]').innerText();
+// Solo la regione degli annunci: se fra i pezzi capita una bomba, anche la sua spiegazione e' un
+// `role=status`, e la prova cadeva a caso (corsa 51788052588, secondo giro).
+const annuncio = await page.locator('.pl-sr[role="status"]').innerText();
 console.log(`   annuncio per lettore di schermo: "${annuncio.trim()}"`);
 if (!annuncio.trim()) errori.push('ACCESSIBILITA: la regione di annuncio resta vuota dopo una mossa');
 

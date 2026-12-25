@@ -14,7 +14,7 @@
     "https://plinto-ccl.pages.dev/ giocato col browser (npm run e2e-duello sul sito): duello intero, giro fra amici con la risposta, chi non ha mai giocato; un link della 2.3.1 si apre",
     "/duello, /duel, /duello-finito e /duel-finished servono i tag dell'anteprima in chat",
     "Gate a pezzi tutto verde sul commit e38b0ee, 300 livelli vinti nell'app; dopo, solo registri",
-    "CI: run 51788052588 rossa al primo giro (42 su 43): l'attesa del controllo del Duello era corta, il gioco era giusto; rilanciata"
+    "CI: run 51788052588 rossa due volte per due prove, non per il gioco: attesa corta nel Duello al primo giro, verde al secondo; «partita completa» verde al primo, al secondo una bomba capitata per caso confondeva la prova. Ogni controllo è passato almeno una volta; prove corrette sul ramo, verde da rivedere col prossimo push su main"
   ],
   "prossima_versione": "da scegliere"
 }
