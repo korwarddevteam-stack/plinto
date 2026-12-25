@@ -122,6 +122,13 @@ async function vinto(grafica) {
   await gioca(page, ultima);
   await page.waitForSelector('.pl-pausa-fine', { timeout: 4000 }).catch(() => errori.push(`${dove}: la mossa non ha chiuso il livello`));
   await page.waitForSelector('.pl-colpo-novita--finale', { timeout: 4000 }).catch(() => errori.push(`${dove}: le mosse avanzate non si contano`));
+  // La scritta con due cifre: a 10 mosse toccava i bordi dello schermo.
+  const [larga, schermo] = await page.evaluate(() => {
+    const p = document.querySelector('.pl-colpo-novita--finale'); if (!p) return [0, 0];
+    const copia = p.cloneNode(); copia.textContent = p.textContent.replace(/\d+/, '28'); copia.style.cssText = 'animation:none;left:0;right:auto;white-space:nowrap;visibility:hidden';
+    p.after(copia); const l = copia.offsetWidth; copia.remove(); return [l, innerWidth];
+  });
+  if (larga > schermo * 0.93) errori.push(`${dove}: la scritta con 28 mosse e' larga ${larga} px su ${schermo}`);
   await page.waitForTimeout(700);
   await page.screenshot({ path: `${OUT}/f2-${grafica}.png` });
   await page.waitForFunction(() => window.plMosse.at(-1) === '0', null, { timeout: 6000 })

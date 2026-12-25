@@ -1015,7 +1015,7 @@ button {
    negativo le toglie l'altezza in piu' rispetto all'etichetta. */
 .pl-fine__mosse { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .pl-fine__avanzate {
-  margin-block: -6px;
+  margin-block: -5px 0;
   padding: 1px 9px 2px;
   border-radius: 999px;
   background: #1c7c3a;
