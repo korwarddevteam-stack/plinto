@@ -33,6 +33,9 @@ import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { PROVA } from '../config/prova.js';
 import { useQuadro } from '../state/useQuadro.js';
+import { useDuello } from '../state/useDuello.js';
+import { decodifica } from '../core/duello.js';
+import { SchermoDuello, BarraDuello, FineDuello } from './Duello.jsx';
 import {
   QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
   livelliDellOpera,
@@ -273,6 +276,8 @@ export function App() {
   );
 
   const quadri = useQuadro();
+  const duello = useDuello();
+  const [invito, setInvito] = useState(null);
   // Il 3D (PO-054). Se si rompe o non sta dietro si passa alla grafica leggera senza fermare
   // la partita: la griglia vera e' sempre rimasta li' sotto. Solo la lentezza si ricorda.
   const [senza3D, setSenza3D] = useState(false);
@@ -354,6 +359,7 @@ export function App() {
   const [fineMostrata, setFineMostrata] = useState(null);
   const finita = partita && partita.status === 'over';
   const fineInCorso = schermata === 'gioco' && finita ? partita
+    : schermata === 'duello-gioco' && duello.partita?.status === 'over' ? duello.partita
     : schermata === 'quadro' && quadri.partita && quadri.esito ? quadri.esito
       : null;
   const inPausa = PAUSA_SULLA_PLANCIA && fineInCorso !== null && fineMostrata !== fineInCorso;
@@ -480,6 +486,14 @@ export function App() {
     setSchermata('gioco');
   }, [cePartitaSalvata, riprendi, nuovaSfida, abbandona, sfidaAMeta, t]);
 
+  // Un collegamento a un duello: si rigioca la partita dell'altro e si chiede se accettare.
+  useEffect(() => {
+    if (rotta?.nome !== 'duello' || (!impostazioni.introVista && !guidaSaltata)) return;
+    scriviRotta('');
+    setInvito(decodifica(rotta.codice) ?? 'rotto');
+    setSchermata('duello');
+  }, [rotta, impostazioni.introVista, guidaSaltata]);
+
   useEffect(() => {
     if (!rotta || rotta.nome !== 'sfida') return;
     // Basta essere USCITI dalla guida, non averla conclusa: chi arriva da un
@@ -513,7 +527,7 @@ export function App() {
    * La finestra di due ore e il perche' stanno in persistence/ripresa.js.
    */
   useEffect(() => {
-    if (rotta && rotta.nome === 'sfida') return;
+    if (rotta) return;
     const dove = leggiRipresa();
     if (!dove) return;
     if (!impostazioni.introVista) {
@@ -731,6 +745,7 @@ export function App() {
     if (menuAperto) { setMenuAperto(false); return; }
     if (schermata === 'quadro') { tornaAiQuadri(); return; }
     if (schermata === 'gioco') { tornaAllaHome(); return; }
+    if (schermata.startsWith('duello-')) { duello.chiudi(); setSchermata('duello'); return; }
     if (schermata === 'sostieni') { setSchermata(sostieniDa); return; }
     setSchermata(GENITORE[schermata] ?? 'home');
   }, [inPausa, vaiAlRisultato, conferma, menuAperto, schermata, sostieniDa, tornaAiQuadri, tornaAllaHome]);
@@ -779,8 +794,8 @@ export function App() {
   // Che cosa sa la plancia della fine, finche' resta a schermo (PO-038).
   const fineSullaPlancia = inPausa ? {
     // La libera finisce solo cosi'; la sfida e i livelli anche per le mosse finite.
-    nessunoEntra: schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
-    mosseFinite: schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
+    nessunoEntra: schermata === 'duello-gioco' ? duello.restano > 0 : schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
+    mosseFinite: schermata === 'duello-gioco' ? duello.restano === 0 : schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
     avanzate,
     attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
@@ -843,7 +858,7 @@ export function App() {
           animazioni={impostazioni.animazioni}
           onGioca={() => {
             esci();
-            if (!GIOCA_DAL_PRIMO_TOCCO || rotta?.nome === 'sfida') return;
+            if (!GIOCA_DAL_PRIMO_TOCCO || rotta) return;
             // Chi ha gia' dei progressi (un salvataggio di prima) riprende da li': la prova e' per chi
             // comincia.
             if (livelloCorrente !== 1 || quadri.numeroSalvato() !== null) { giocaLivelloCorrente(); return; }
@@ -853,6 +868,56 @@ export function App() {
           }}
           onHome={esci}
         />
+      </Telaio>
+    );
+  }
+
+  // --- Duello --------------------------------------------------------------
+  const avviaDuello = (...a) => { sbloccaAudio(); suonoBottone(); duello.avvia(...a); setMenuAperto(false); setSchermata('duello-gioco'); };
+  if (schermata === 'duello') {
+    const buono = invito && invito !== 'rotto' ? invito : null;
+    return (
+      <Telaio {...telaio}>
+        <SchermoDuello
+          invito={buono} rotto={invito === 'rotto'} t={t}
+          onPlinto={() => avviaDuello('plinto')} onAmico={() => avviaDuello(null)}
+          onAccetta={() => avviaDuello('amico', buono.seme, buono.passi)}
+          onIndietro={() => setSchermata('home')}
+        />
+      </Telaio>
+    );
+  }
+  if (schermata === 'duello-gioco' && duello.partita) {
+    const { duello: d, partita: p } = duello;
+    if (p.status === 'over' && !inPausa) {
+      return (
+        <Telaio {...telaio}>
+          <FineDuello
+            duello={d} partita={p} animazioni={impostazioni.animazioni} t={t}
+            onRivincita={() => avviaDuello(d.chi, d.seme, d.passi)}
+            onPassa={(passi) => avviaDuello('amico', d.seme, passi)}
+            onNuovo={() => avviaDuello('plinto')}
+            onHome={() => { duello.chiudi(); setInvito(null); tornaAllaHome(); }}
+          />
+        </Telaio>
+      );
+    }
+    return (
+      <Telaio {...telaio} conOpera>
+        <SchermoGioco
+          partita={p} siPuoAnnullare={duello.siPuoAnnullare} onAnnulla={duello.annulla}
+          record={recordLibera} pezziMorti={duello.pezziMorti} onGioca={duello.gioca}
+          onMenu={() => setMenuAperto(true)} coperto={menuAperto} animazioni={impostazioni.animazioni}
+          modalita="duello" mosseSfida={duello.restano} fine={fineSullaPlancia}
+          intestazione={<BarraDuello duello={d} altro={duello.altro} punti={p.score} restano={duello.restano} t={t} />}
+          t={t}
+        />
+        {menuAperto ? (
+          <MenuPartita etichetta={t('hud.menu')} etichettaTorna={t('comune.tornaAllaPartita')} onChiudi={chiudiMenu} coperto={false}>
+            <button type="button" className="pl-btn pl-btn--largo" onClick={() => avviaDuello(d.chi, d.seme, d.passi)}>{t('duello.daCapo')}</button>
+            <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={() => { setMenuAperto(false); duello.chiudi(); setSchermata('duello'); }}>{t('duello.lascia')}</button>
+          </MenuPartita>
+        ) : null}
       </Telaio>
     );
   }
@@ -1035,6 +1100,7 @@ export function App() {
           onRiprendi={riprendiPartita}
           onSfida={() => apriSfida()}
           onArchivio={() => setSchermata('archivio')}
+          onDuello={() => { sbloccaAudio(); suonoBottone(); setInvito(null); setSchermata('duello'); }}
           onVai={setSchermata}
           onSostieni={() => { setSostieniDa('home'); setSchermata('sostieni'); }}
           t={t}

@@ -223,6 +223,8 @@ export function SchermoGioco({
   quadro = null, statoQuadro = null, modalita = 'libera',
   // Le mosse che restano nella Sfida del giorno; null dove non sono contate (PO-073).
   mosseSfida = null,
+  // La riga sopra la griglia, se la porta chi chiama (il Duello).
+  intestazione = null,
   siPuoAnnullare = false, onAnnulla = null,
   // Gli attrezzi arrivano solo dai livelli: negli altri modi questi restano a zero e
   // la pastiglia non compare.
@@ -606,11 +608,11 @@ export function SchermoGioco({
           {tre ? null : <BarraObiettivo quadro={quadro} stato={statoMostrato} t={t} />}
           {cartello ? <p className={`pl-modalita pl-cartello${conPunti ? '' : ' pl-cartello--solo'}`}>{cartello}</p> : null}
         </>
-      ) : modalita === 'sfida' ? (
+      ) : intestazione ?? (modalita === 'sfida' ? (
         <IntestazioneSfida giorno={partita.seedLabel} mosse={mosseSfida} t={t} />
       ) : (
         <p className="pl-modalita">{t(`modo.${modalita}`)}</p>
-      )}
+      ))}
 
       {/* Catena, plancia e suggerimento formano un blocco unico centrato: su schermi
           alti lo spazio che avanza diventa respiro attorno al tavolo da gioco, non

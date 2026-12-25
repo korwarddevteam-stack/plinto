@@ -160,7 +160,7 @@ const RIPRENDI_ANGOLI_DELLA_CARD = true;
 export function SchermoHome({
   record, cePartitaSalvata, sfidaOggi, sfidaInCorso, quadriFatti, quadriTotali,
   livelloCorrente, operaCorrente = 'ponte', livelloInSospeso = null, versione, animazioni = true,
-  onGioca, onRiprendi, onSfida, onArchivio, onQuadri, onGiocaLivello, onVai, onSostieni, t,
+  onGioca, onRiprendi, onSfida, onArchivio, onDuello, onQuadri, onGiocaLivello, onVai, onSostieni, t,
 }) {
   const tre = useGrafica3D();
   // Con piu' di un'opera il numero da solo non dice di che cosa: "12 di 100" puo' essere
@@ -301,9 +301,12 @@ export function SchermoHome({
         {/* L'archivio sta SOTTO la sfida di oggi e non accanto: oggi e' la sfida che
             conta, quella che stanno giocando tutti. I giorni passati sono un di piu'
             che si va a cercare, non un'alternativa messa sullo stesso piano. */}
-        <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={onArchivio}>
-          {t('archivio.titolo')}
-        </button>
+        <div className="pl-home__coppia">
+          <button type="button" className="pl-btn pl-btn--largo" onClick={onDuello}>{t('duello.titolo')}</button>
+          <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={onArchivio}>
+            {t('archivio.titolo')}
+          </button>
+        </div>
       </div>
 
       {/* Sta fra le azioni e il menu: si vede scorrendo, ma non compete con il

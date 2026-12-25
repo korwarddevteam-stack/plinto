@@ -24,12 +24,17 @@ export function rottaSfida(giorno) {
   return `#/sfida/${giorno}`;
 }
 
+/** Il collegamento a un duello: dentro c'e' tutta la partita da battere. */
+export const rottaDuello = (codice) => `#/duello/${codice}`;
+
 /**
  * Che cosa chiede l'indirizzo corrente.
  * @returns {{nome:'sfida', giorno:string}|null} null se non chiede niente di sensato
  */
 export function leggiRotta(ancora) {
   const testo = String(ancora ?? '').replace(/^#/, '');
+  const d = /^\/duello\/([A-Za-z0-9_-]{1,80})$/.exec(testo);
+  if (d) return { nome: 'duello', codice: d[1] };
   const m = /^\/sfida\/([0-9-]{1,20})$/.exec(testo);
   if (!m) return null;
   // La data si valida QUI: l'indirizzo lo puo' scrivere chiunque a mano, e una data
