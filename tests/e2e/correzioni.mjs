@@ -46,6 +46,7 @@ import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { createRng, seedFromString } from '../../src/core/rng.js';
 import { preferenze, scegliMossa } from '../../src/sim/giocatore-quadri.mjs';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 /** Le mosse che vincono un livello: lo stesso giocatore e gli stessi semi di `npm run livelli`. */
 function lineaVincente(quadro) {
@@ -101,7 +102,7 @@ async function apri({ dati = {}, orologio = null, viewport = { width: 360, heigh
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
   if (orologio) await page.clock.install({ time: new Date(orologio) });
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await apriVuota(page, INDIRIZZO);
   await page.evaluate((d) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it' }));

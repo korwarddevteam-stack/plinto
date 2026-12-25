@@ -25,6 +25,8 @@ aprono come prima.
 Controlli: `npm run e2e-duello` (giro `amici`) e `npm run indietro`; rossi con gli interruttori spenti.
 L'attesa del risultato dopo una ricarica passa da 9 a 40 secondi: sulla CI, in 3D, arrivava dopo.
 `npm run e2e` legge l'annuncio giusto anche quando fra i pezzi capita una bomba: prima cadeva a caso.
+Sei prove preparano i salvataggi da una pagina vuota (`tools/pagina-vuota.mjs`): dentro il gioco appena
+aperto, 6 volte su 55 le sue impostazioni passavano sopra a quelle della prova.
 
 ## [2.3.2] — 25 dicembre 2026 — Il Duello fra amici, andata e ritorno
 

@@ -72,6 +72,7 @@ import { existsSync } from 'node:fs';
 import { FINESTRA_RIPRESA } from '../../src/persistence/ripresa.js';
 import { sequenzaVincente, posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { quadroNumero, TOTALE_QUADRI, OPERE } from '../../src/config/quadri.js';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -109,11 +110,7 @@ async function prepara({ introVista = true } = {}) {
   const contesto = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-  // Da una pagina vuota dello stesso indirizzo: il gioco scrive le sue impostazioni di partenza un
-  // quarto di secondo dopo l'apertura, e ogni tanto passavano sopra a queste (guida invece della home).
-  const vuota = new URL('vuota-di-prova', INDIRIZZO).href;
-  await page.route(vuota, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,">' }));
-  await page.goto(vuota);
+  await apriVuota(page, INDIRIZZO);
   await page.evaluate((vista) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: vista, lingua: 'it' }));
@@ -1224,7 +1221,7 @@ for (const conLibera of [false, true]) {
     const contesto = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
     const page = await contesto.newPage();
     page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-    await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+    await apriVuota(page, INDIRIZZO);
     await page.evaluate(() => {
       window.localStorage.clear();
       window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', animazioni: false }));

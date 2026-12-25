@@ -24,6 +24,7 @@ import { traduttore } from '../../src/i18n/index.js';
 import { gradiniPosati } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -55,7 +56,7 @@ async function apri({ fino, lingua = 'it', w = 360, h = 640, impostazioni = {} }
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await apriVuota(page, INDIRIZZO);
   await page.evaluate(({ n, l, extra }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({

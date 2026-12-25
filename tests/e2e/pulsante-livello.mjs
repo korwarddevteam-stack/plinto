@@ -38,6 +38,7 @@ import { iniziaQuadro } from '../../src/core/quadro.js';
 import { allPlacements } from '../../src/core/grid.js';
 import { giocaNelQuadro } from '../../src/core/quadro.js';
 import { impronta } from '../../src/persistence/salvataggio.js';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -82,7 +83,7 @@ async function apri(superati, aMeta, { lingua = 'it', conUnaMossa = false } = {}
   const contesto = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await apriVuota(page, INDIRIZZO);
   await page.evaluate(({ numeri, voce, lingua: l }) => {
     window.localStorage.clear();
     // avvisoTorre: la finestra della Torre (PO-040) e' gia' stata vista: qui conta il pulsante.

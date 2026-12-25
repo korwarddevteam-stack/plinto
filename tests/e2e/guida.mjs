@@ -24,6 +24,7 @@ import { createRng } from '../../src/core/rng.js';
 import { preferenze, scegliMossa } from '../../src/sim/giocatore-quadri.mjs';
 import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { origineDaCella } from '../../src/ui/useTrascinamento.js';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -168,9 +169,7 @@ if (dentro && errori.length === 0) {
 {
   const conBomba = QUADRI.find((q) => iniziaQuadro(q, { now: 0 }).hand.some((p) => p.bombe?.length));
   const apri = async (lezioni) => {
-    await page.goto('about:blank');
-    await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#root *');
+    await apriVuota(page, INDIRIZZO);
     await page.evaluate(({ voce, impostazioni }) => {
       window.localStorage.clear();
       window.localStorage.setItem('plinto:settings', JSON.stringify(impostazioni));
@@ -182,7 +181,7 @@ if (dentro && errori.length === 0) {
       impostazioni: { versione: 2, introVista: true, grafica: 'leggera', lingua: 'it', ...(lezioni ? { lezioni } : {}) },
       voce: voceDelLivello(conBomba, iniziaQuadro(conBomba, { now: 0 }), false),
     });
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.pl-plancia', { timeout: 6000 }).catch(() => errori.push('LEZIONI: il livello con la bomba non si apre'));
   };
   await apri([]);
