@@ -1,9 +1,12 @@
 /**
  * Il Duello nel browser: un link si apre, si gioca, si finisce, e i salvataggi non cambiano.
- * Uso: node tests/e2e/duello.mjs
+ * A meta' si ricarica e si esce: il duello si ritrova com'era. Rosso con RIPRENDI_DUELLO spento.
+ * Uso: npm run e2e-duello
  */
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { iniziaDuello, giocaNelDuello, codifica, decodifica } from '../../src/core/duello.js';
 import { chooseMove, createRng } from '../../src/sim/player.mjs';
 import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
@@ -18,7 +21,35 @@ function gioco(seme, profilo, seme2) {
 const seme = 20261225;
 const amico = gioco(seme, 'normale', 3); const io = gioco(seme, 'esperto', 9);
 const codice = codifica(seme, amico.p.mosse);
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+async function risponde() {
+  try { return (await fetch(URLO, { signal: AbortSignal.timeout(1500) })).ok; } catch { return false; }
+}
+if (!(await risponde())) {
+  const server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', '5173'],
+    { cwd: new URL('../..', import.meta.url).pathname, stdio: 'ignore', detached: true });
+  chiudiAllUscita(server);
+  const scadenza = Date.now() + 30000;
+  while (Date.now() < scadenza && !(await risponde())) await new Promise((r) => setTimeout(r, 400));
+}
+const ESEGUIBILE = [process.env.PLINTO_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
+const browser = await chromium.launch({ executablePath: ESEGUIBILE, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+/** Alla quindicesima mossa: si ricarica la pagina, poi si esce e si riprende. Restano quindici mosse. */
+async function daCapoOAMeta(page, grafica) {
+  const quindici = async () => {
+    const ok = await page.waitForSelector('.pl-duello-barra', { timeout: 6000 }).then(() => true, () => false);
+    if (ok) await page.waitForTimeout(grafica === '3d' ? 1500 : 300);
+    return ok && /15/.test(await page.locator('.pl-duello-barra span').innerText());
+  };
+  await page.reload();
+  if (!await quindici()) return false;
+  await page.goBack();
+  const riprendi = page.getByRole('button', { name: /Riprendi il duello|Resume the duel/ });
+  if (!await riprendi.waitFor({ timeout: 4000 }).then(() => true, () => false)) return false;
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/a-meta-${grafica}-${page.viewportSize().width}.png` });
+  await riprendi.click();
+  return quindici();
+}
 async function prova(grafica, w, h, lingua) {
   const dove = `${grafica} ${w}x${h} ${lingua}`;
   const contesto = await browser.newContext({ viewport: { width: w, height: h }, locale: lingua === 'it' ? 'it-IT' : 'en-GB' });
@@ -41,7 +72,10 @@ async function prova(grafica, w, h, lingua) {
   const avanzo = await page.locator('.pl-home').evaluate((n) => n.scrollHeight - n.clientHeight);
   if (avanzo > 0) errori.push(`${dove}: la home scorre di ${avanzo} px`);
   await page.screenshot({ path: `${OUT}/home-${grafica}-${w}.png` });
-  const foto = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+  // `duello` e `ripresa` sono le due chiavi che un duello in corso puo' scrivere.
+  const foto = (tutto = false) => page.evaluate((t) => JSON.stringify(Object.keys(localStorage).sort()
+    .filter((k) => t || !['plinto:duello', 'plinto:ripresa'].includes(k)).map((k) => [k, localStorage.getItem(k)])), tutto);
+  const primaTutto = await foto(true);
   const prima = await foto();
   await page.evaluate((c) => { window.location.hash = `#/duello/${c}`; }, codice);
   await page.waitForSelector('.pl-piccola--media');
@@ -62,6 +96,8 @@ async function prova(grafica, w, h, lingua) {
       const lato = (await page.locator('.pl-plancia .pl-cella').first().boundingBox()).width;
       console.log(`${dove}: caselle da ${lato.toFixed(1)} px`);
       await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/gioco-${grafica}-${w}.png` });
+      if (!await daCapoOAMeta(page, grafica)) throw new Error('il duello lasciato a meta\' non si ritrova');
+      if (await foto() !== prima) errori.push(`${dove}: il duello a meta' ha cambiato i salvataggi`);
     }
   }
   await page.waitForSelector('.pl-fine-duello', { timeout: 9000 }).catch(() => errori.push(`${dove}: il risultato non arriva`));
@@ -75,9 +111,17 @@ async function prova(grafica, w, h, lingua) {
   if (sotto > 0) errori.push(`${dove}: il risultato scorre di ${sotto} px`);
   await page.screenshot({ path: `${OUT}/fine-${grafica}-${w}.png` });
   if (await foto() !== prima) errori.push(`${dove}: il duello ha cambiato i salvataggi`);
+  // Chi chiude l'app prima di mandare il link ritrova il risultato; uscendo, non resta niente.
+  await page.reload();
+  await page.waitForSelector('.pl-fine-duello', { timeout: 9000 }).catch(() => errori.push(`${dove}: dopo una ricarica il risultato e' perso`));
+  await page.getByRole('button', { name: /^(Home|Torna alla home|Back to home)/i }).click({ timeout: 5000 }).catch(() => errori.push(`${dove}: non si torna alla home`));
+  await page.waitForSelector('.pl-home__menu');
+  if (await foto(true) !== primaTutto) errori.push(`${dove}: finito il duello, nell'archivio resta qualcosa`);
   await contesto.close();
 }
-const prove = [['leggera', 390, 844, 'it'], ['3d', 390, 844, 'it'], ['3d', 360, 640, 'it'], ['leggera', 360, 640, 'en']];
+// Una sola prova: npm run e2e-duello -- 3d,360
+const solo = (process.argv[2] ?? '').split(',').filter(Boolean);
+const prove = [['leggera', 390, 844, 'it'], ['3d', 390, 844, 'it'], ['3d', 360, 640, 'it'], ['leggera', 360, 640, 'en']].filter((p) => solo.every((x) => p.map(String).includes(x)));
 await Promise.all([0, 1].map(async (c) => { for (let i = c; i < prove.length; i += 2) await prova(...prove[i]).catch((e) => errori.push(`${prove[i]}: ${e.message.slice(0, 300)}`)); }));
 await browser.close();
 if (errori.length) { console.error(`\n${errori.length} problemi:\n- ${errori.join('\n- ')}`); process.exit(1); }

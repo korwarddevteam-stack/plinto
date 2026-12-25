@@ -1,5 +1,5 @@
 /**
- * IL DUELLO (prova, 25 dicembre 2026): due partite di trenta mosse con gli stessi pezzi, una contro
+ * IL DUELLO (PO-075, 25 dicembre 2026): due partite di trenta mosse con gli stessi pezzi, una contro
  * l'altra, senza rete e senza account.
  *
  * COME FA A NON AVERE UN SERVER. Il motore e' puro: stesso seme e stesse mosse danno la stessa
@@ -47,22 +47,30 @@ export function giocaNelDuello(partita, handIndex, row, col, now = Date.now()) {
   return { ...dopo, hand, mani: partita.mani, mosse, status: finita ? 'over' : 'playing', lastMove: { ...dopo.lastMove, gameOver: finita } };
 }
 
+/** Rimette in piedi un duello dalle sue mosse, anche a meta'. null se una mossa non e' legale. */
+export function daMosse(seme, mosse, now = Date.now(), adOgniMossa = null) {
+  let p = iniziaDuello(seme, now);
+  adOgniMossa?.(p);
+  for (const m of mosse) {
+    const cella = m % (GRID_SIZE * GRID_SIZE);
+    const dopo = p.status === 'playing'
+      ? giocaNelDuello(p, Math.floor(m / (GRID_SIZE * GRID_SIZE)), Math.floor(cella / GRID_SIZE), cella % GRID_SIZE, now) : p;
+    if (dopo === p) return null;
+    p = dopo;
+    adOgniMossa?.(p);
+  }
+  return p;
+}
+
 /**
  * Rigioca una partita. Restituisce la griglia e i punti dopo ogni mossa (la posizione 0 e' la
  * partenza), oppure null se una mossa non e' legale: il codice e' rovinato o inventato.
  */
 export function rigioca(seme, mosse) {
-  let p = iniziaDuello(seme, 0);
-  const passi = [{ grid: p.grid, punti: 0 }];
-  for (const m of mosse) {
-    const cella = m % (GRID_SIZE * GRID_SIZE);
-    const dopo = p.status === 'playing'
-      ? giocaNelDuello(p, Math.floor(m / (GRID_SIZE * GRID_SIZE)), Math.floor(cella / GRID_SIZE), cella % GRID_SIZE, 0) : p;
-    if (dopo === p) return null;
-    p = dopo; passi.push({ grid: p.grid, punti: p.score });
-  }
+  const passi = [];
+  const p = daMosse(seme, mosse, 0, (q) => passi.push({ grid: q.grid, punti: q.score }));
   // Una partita lasciata a meta' non e' un duello.
-  return p.status === 'over' ? passi : null;
+  return p?.status === 'over' ? passi : null;
 }
 
 /** Quanti punti e quale griglia aveva l'altro alla stessa mossa. Finita prima, resta com'era. */

@@ -38,7 +38,7 @@ import { KEYS, read, write, remove } from './storage.js';
 export const FINESTRA_RIPRESA = 2 * 60 * 60 * 1000;
 
 /** I posti in cui ha senso riportare il giocatore. */
-const POSTI = ['gioco', 'sfida', 'quadro'];
+const POSTI = ['gioco', 'sfida', 'quadro', 'duello'];
 
 /**
  * Segna dove si sta giocando adesso. Si chiama a ogni mossa: costa una scrittura in

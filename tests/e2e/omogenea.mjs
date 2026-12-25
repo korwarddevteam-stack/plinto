@@ -17,6 +17,7 @@ import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { quadroNumero } from '../../src/config/quadri.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { createGame, placePiece, serializeGame } from '../../src/core/engine.js';
+import { iniziaDuello, giocaNelDuello, codifica } from '../../src/core/duello.js';
 import { allPlacements } from '../../src/core/grid.js';
 import { createRng } from '../../src/core/rng.js';
 import { preferenze, scegliMossa } from '../../src/sim/giocatore-quadri.mjs';
@@ -357,6 +358,28 @@ const GIRI = {
     await page.waitForSelector('.pl-plancia');
     await guarda('sfida', page);
     await chiudi();
+  },
+  async duello() {
+    const seme = 20261225;
+    let p = iniziaDuello(seme, 0);
+    const rng = createRng(3);
+    while (p.status === 'playing') { const m = chooseMove(p, 'normale', rng); p = giocaNelDuello(p, m.handIndex, m.row, m.col, 0); }
+    const { page, chiudi } = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: 'amico', sue: p.mosse, mosse: p.mosse.slice(0, 9) } } });
+    await nome(page, /^Duello/).click();
+    await guardaTutta('duello', page);
+    await nome(page, /^Riprendi il duello/).click();
+    await page.waitForSelector('.pl-plancia');
+    await guarda('duello in corso', page);
+    await page.evaluate((c) => { window.location.hash = `#/duello/${c}`; }, codifica(seme, p.mosse));
+    await page.waitForSelector('.pl-piccola--media');
+    await guardaTutta('duello, invito', page);
+    await chiudi();
+    const fine = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: 'amico', sue: p.mosse, mosse: p.mosse } } });
+    await nome(fine.page, /^Duello/).click();
+    await nome(fine.page, /^Rivedi l/).click();
+    await fine.page.waitForSelector('.pl-duello-lati');
+    await guardaTutta('duello finito', fine.page);
+    await fine.chiudi();
   },
   async pagine() {
     const stat = { partite: 84, punteggioTotale: 268400, mosseTotali: 9120, gruppiTotali: 3180, griglieSvuotate: 6, tempoTotaleMs: 27_600_000 };

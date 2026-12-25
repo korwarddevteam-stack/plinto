@@ -1,3 +1,4 @@
+import { MOSSE_DUELLO } from '../../core/duello.js';
 import { MOSSE_SFIDA, SFIDA_CORTA_DAL } from '../../core/sfida.js';
 import { Fogli, Pagina } from './Pagina.jsx';
 import { Pezzo } from '../Pezzo.jsx';
@@ -111,6 +112,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       {TRE_DIMENSIONI ? <p className="pl-testo">{t('aiuto.citta')}</p> : null}
       <p className="pl-testo">{t('guida.altreModalita')}</p>
       <p className="pl-testo">{t('aiuto.sfidaMosse', { n: MOSSE_SFIDA, anno: SFIDA_CORTA_DAL.slice(0, 4) })}</p>
+      <p className="pl-testo">{t('aiuto.duello', { n: MOSSE_DUELLO })}</p>
 
       <h2 className="pl-sezione">{t('aiuto.baseTitolo')}</h2>
       <ol className="pl-intro__regole">

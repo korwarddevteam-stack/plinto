@@ -65,6 +65,8 @@ export default {
     passa: 'Pass the phone to a friend',
     rivincita: 'Rematch',
     daCapo: 'Restart the duel', lascia: 'Leave the duel',
+    riprendi: 'Resume the duel', rivediUltimo: 'See the last duel again',
+    siPerde: 'You have an unfinished duel. If you start another one, it is lost.',
     messaggio: 'I challenge you on PLINTO: {punti} points in {n} moves. You get the same pieces, can you beat me?',
   },
   modo: {
@@ -628,6 +630,7 @@ export default {
     catena: 'The higher it is, the more points you score. If you clear nothing for a while, it drops.',
   },
   aiuto: {
+    duello: 'A Duel is for two: {n} moves, the same pieces, the most points wins. You can challenge Plinto, pass the phone to someone near you, or play first and send the link to a friend. A Duel does not change your levels, records or tokens.',
     sfidaMosse: 'From {anno} the Daily challenge lasts {n} moves, the same for everyone: what counts is how you use them. Earlier challenges, in the archive, have no limit.',
     citta: 'With 3D graphics the level map is a city. Drag to look around, use two fingers to zoom, tap a work to look at it. A new house appears every 3 levels you clear. While you play, tap Plinto at the top to open the menu. Each colour has its own building-site symbol, like the helmet or the hammer: it only helps you tell colours apart. If the game stutters, choose Light graphics in the settings.',
     operaCresce: 'The Bridge, the Tower and the Arena are built as you play: every level you beat adds a small piece. The dashed lines show what is still missing. The drawing is at the top of the level map.',

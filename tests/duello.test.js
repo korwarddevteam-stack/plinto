@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { iniziaDuello, giocaNelDuello, codifica, decodifica, maniDelDuello, MOSSE_DUELLO } from '../src/core/duello.js';
+import { salvaDuello, leggiDuello, dimenticaDuello } from '../src/persistence/duello.js';
 import { chooseMove, createRng } from '../src/sim/player.mjs';
 
 function gioca(seme, profilo, seme2) {
@@ -41,5 +42,27 @@ describe('duello', () => {
       if (d) expect(codifica(d.seme, d.mosse)).toBe(altro);
     }
     for (const x of ['', null, 'ciao', codice.slice(0, 20), `${codice}AAAA`, '<script>', codifica(9, [])]) expect(decodifica(x)).toBeNull();
+  });
+  it('lasciato a meta\' si ritrova uguale, e un documento guasto si ignora', () => {
+    const dati = new Map();
+    vi.stubGlobal('window', { localStorage: {
+      getItem: (k) => dati.get(k) ?? null, setItem: (k, v) => dati.set(k, String(v)), removeItem: (k) => dati.delete(k),
+      key: (i) => [...dati.keys()][i] ?? null, get length() { return dati.size; },
+    } });
+    const sue = gioca(7, 'casuale', 2).mosse; const mie = gioca(7, 'normale', 1).mosse.slice(0, 11);
+    salvaDuello({ seme: 7, chi: 'amico', sue }, mie);
+    const letto = leggiDuello();
+    expect(letto.duello).toEqual({ seme: 7, chi: 'amico', sue });
+    expect(letto.partita.mosse).toEqual(mie);
+    expect(letto.partita.status).toBe('playing');
+    // Solo le sue due chiavi: niente livelli, record o gettoni.
+    expect([...dati.keys()].sort()).toEqual(['plinto:duello', 'plinto:ripresa']);
+    for (const guasto of [{ mosse: [9999] }, { mosse: 'x' }, { sue: [1, 2] }, { seme: null }]) {
+      dati.set('plinto:duello', JSON.stringify({ versione: 1, seme: 7, chi: 'amico', sue, mosse: mie, ...guasto }));
+      expect(leggiDuello()).toBeNull();
+    }
+    dimenticaDuello();
+    expect(dati.size).toBe(0);
+    vi.unstubAllGlobals();
   });
 });

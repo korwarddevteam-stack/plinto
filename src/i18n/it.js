@@ -89,6 +89,8 @@ export default {
     passa: 'Passa il telefono a un amico',
     rivincita: 'Rivincita',
     daCapo: 'Ricomincia il duello', lascia: 'Lascia il duello',
+    riprendi: 'Riprendi il duello', rivediUltimo: 'Rivedi l\'ultimo duello',
+    siPerde: 'Hai un duello a metà. Se ne cominci un altro, quello si perde.',
     messaggio: 'Ti sfido a PLINTO: {punti} punti in {n} mosse. Hai gli stessi pezzi, riesci a battermi?',
   },
   modo: {
@@ -728,6 +730,7 @@ export default {
     catena: 'Più è alta, più punti fai. Se per un po\' non elimini niente, scende.',
   },
   aiuto: {
+    duello: 'Nel Duello si gioca in due: {n} mosse, gli stessi pezzi, vince chi fa più punti. Puoi sfidare Plinto, passare il telefono a chi ti sta vicino, o giocare per primo e mandare il link a un amico. Il Duello non cambia i tuoi livelli, i record e i gettoni.',
     sfidaMosse: 'Dal {anno} la Sfida del giorno dura {n} mosse, uguali per tutti: conta come le usi. Le sfide di prima, nell\'archivio, non hanno un limite.',
     citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
     operaCresce: 'Il Ponte, la Torre e l\'Arena si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',

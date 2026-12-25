@@ -45,6 +45,7 @@ import {
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
+import { leggiDuello } from '../persistence/duello.js';
 import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
@@ -541,6 +542,10 @@ export function App() {
       if (quadri.riprendiSalvato()) setSchermata('quadro');
       return;
     }
+    if (dove.dove === 'duello') {
+      if (duello.riprendi()) setSchermata('duello-gioco');
+      return;
+    }
     const quale = dove.dove === 'sfida' ? 'sfida' : 'libera';
     if (riprendi(quale)) setSchermata('gioco');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -745,7 +750,7 @@ export function App() {
     if (menuAperto) { setMenuAperto(false); return; }
     if (schermata === 'quadro') { tornaAiQuadri(); return; }
     if (schermata === 'gioco') { tornaAllaHome(); return; }
-    if (schermata.startsWith('duello-')) { duello.chiudi(); setSchermata('duello'); return; }
+    if (schermata.startsWith('duello-')) { setInvito(null); duello.lascia(); setSchermata('duello'); return; }
     if (schermata === 'sostieni') { setSchermata(sostieniDa); return; }
     setSchermata(GENITORE[schermata] ?? 'home');
   }, [inPausa, vaiAlRisultato, conferma, menuAperto, schermata, sostieniDa, tornaAiQuadri, tornaAllaHome]);
@@ -876,12 +881,15 @@ export function App() {
   const avviaDuello = (...a) => { sbloccaAudio(); suonoBottone(); duello.avvia(...a); setMenuAperto(false); setSchermata('duello-gioco'); };
   if (schermata === 'duello') {
     const buono = invito && invito !== 'rotto' ? invito : null;
+    const salvato = leggiDuello();
     return (
       <Telaio {...telaio}>
         <SchermoDuello
           invito={buono} rotto={invito === 'rotto'} t={t}
+          sospeso={salvato ? (salvato.partita.status === 'over' ? 'finito' : 'aMeta') : null}
+          onRiprendi={() => { sbloccaAudio(); suonoBottone(); if (duello.riprendi()) setSchermata('duello-gioco'); }}
           onPlinto={() => avviaDuello('plinto')} onAmico={() => avviaDuello(null)}
-          onAccetta={() => avviaDuello('amico', buono.seme, buono.passi)}
+          onAccetta={() => avviaDuello('amico', buono.seme, buono.mosse)}
           onIndietro={() => setSchermata('home')}
         />
       </Telaio>
@@ -893,9 +901,9 @@ export function App() {
       return (
         <Telaio {...telaio}>
           <FineDuello
-            duello={d} partita={p} animazioni={impostazioni.animazioni} t={t}
-            onRivincita={() => avviaDuello(d.chi, d.seme, d.passi)}
-            onPassa={(passi) => avviaDuello('amico', d.seme, passi)}
+            duello={d} passi={duello.passi} partita={p} ritrovato={duello.ritrovato} animazioni={impostazioni.animazioni} t={t}
+            onRivincita={() => avviaDuello(d.chi, d.seme, d.sue)}
+            onPassa={(mosse) => avviaDuello('amico', d.seme, mosse)}
             onNuovo={() => avviaDuello('plinto')}
             onHome={() => { duello.chiudi(); setInvito(null); tornaAllaHome(); }}
           />
@@ -914,8 +922,8 @@ export function App() {
         />
         {menuAperto ? (
           <MenuPartita etichetta={t('hud.menu')} etichettaTorna={t('comune.tornaAllaPartita')} onChiudi={chiudiMenu} coperto={false}>
-            <button type="button" className="pl-btn pl-btn--largo" onClick={() => avviaDuello(d.chi, d.seme, d.passi)}>{t('duello.daCapo')}</button>
-            <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={() => { setMenuAperto(false); duello.chiudi(); setSchermata('duello'); }}>{t('duello.lascia')}</button>
+            <button type="button" className="pl-btn pl-btn--largo" onClick={() => avviaDuello(d.chi, d.seme, d.sue)}>{t('duello.daCapo')}</button>
+            <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={() => { setMenuAperto(false); setInvito(null); duello.lascia(); setSchermata('duello'); }}>{t('duello.lascia')}</button>
           </MenuPartita>
         ) : null}
       </Telaio>

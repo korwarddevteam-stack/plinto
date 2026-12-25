@@ -33,7 +33,7 @@ describe('F3: la Sfida parte uguale per tutti, non e\' la stessa partita', () =>
     it(`${lingua}: nessun testo promette la stessa partita o gli stessi pezzi`, () => {
       // Nel Duello i pezzi sono davvero gli stessi per tutti e due (tests/duello.test.js).
       const sbagliati = testiDi(testi)
-        .filter(([k]) => !k.startsWith('duello.'))
+        .filter(([k]) => !k.startsWith('duello.') && k !== 'aiuto.duello')
         .filter(([, s]) => VIETATE[lingua].some((r) => r.test(s)))
         .map(([k, s]) => `${k}: ${s}`);
       expect(sbagliati).toEqual([]);

@@ -45,7 +45,7 @@ export function BarraDuello({ duello, altro, punti, restano, t }) {
   );
 }
 
-export function SchermoDuello({ invito, rotto, onPlinto, onAmico, onAccetta, onIndietro, t }) {
+export function SchermoDuello({ invito, rotto, sospeso, onRiprendi, onPlinto, onAmico, onAccetta, onIndietro, t }) {
   return (
     <Pagina titolo={t('duello.titolo')} onIndietro={onIndietro} t={t}>
       <Foglio className="pl-duello-foglio">
@@ -64,13 +64,15 @@ export function SchermoDuello({ invito, rotto, onPlinto, onAmico, onAccetta, onI
           </>
         )}
       </Foglio>
+      {sospeso && !invito ? <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onRiprendi}>{sospeso === 'finito' ? t('duello.rivediUltimo') : t('duello.riprendi')}</button> : null}
+      {sospeso === 'aMeta' ? <p className="pl-nota pl-duello-nota">{t('duello.siPerde')}</p> : null}
       {invito ? (
         <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onAccetta}>{t('duello.accetta')}</button>
       ) : (
-        <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onPlinto}>{t('duello.controPlinto')}</button>
+        <button type="button" className={`pl-btn pl-btn--largo ${sospeso ? 'pl-duello-secondo' : 'pl-btn--primario'}`} onClick={onPlinto}>{t('duello.controPlinto')}</button>
       )}
       <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={invito ? onPlinto : onAmico}>{invito ? t('duello.controPlinto') : t('duello.controAmico')}</button>
-      {invito ? null : <p className="pl-nota">{t('duello.comeAmico')}</p>}
+      {invito ? null : <p className="pl-nota pl-duello-nota">{t('duello.comeAmico')}</p>}
     </Pagina>
   );
 }
@@ -79,20 +81,21 @@ export function SchermoDuello({ invito, rotto, onPlinto, onAmico, onAccetta, onI
 const PASSO_FILM = 170;
 
 /** Il risultato: le due partite scorrono insieme dall'inizio, poi si dice chi ha vinto. */
-export function FineDuello({ duello, partita, animazioni, onRivincita, onPassa, onNuovo, onHome, t }) {
+export function FineDuello({ duello, passi: sue, partita, ritrovato = false, animazioni, onRivincita, onPassa, onNuovo, onHome, t }) {
   const mie = useMemo(() => rigioca(duello.seme, partita.mosse), [duello.seme, partita.mosse]);
-  const sue = duello.passi;
   const ultima = Math.max(mie.length, sue?.length ?? 0) - 1;
-  const [passo, setPasso] = useState(animazioni ? 0 : ultima);
-  const [giro, setGiro] = useState(0);
+  const [passo, setPasso] = useState(animazioni && !ritrovato ? 0 : ultima);
+  // Un risultato ritrovato si mostra fermo: chi riapre l'app non ha ancora toccato niente, e il
+  // browser rifiuta suoni e vibrazione. Il film resta sul suo pulsante.
+  const [giro, setGiro] = useState(ritrovato ? 1 : 0);
   const scarto = sue ? partita.score - sue.at(-1).punti : 0;
   const finito = passo >= ultima;
   useEffect(() => {
-    if (!animazioni) return undefined;
+    if (!animazioni || (ritrovato && giro === 1)) return undefined;
     setPasso(0);
     const orologio = window.setInterval(() => setPasso((p) => { if (p >= ultima) { window.clearInterval(orologio); return p; } return p + 1; }), PASSO_FILM);
     return () => window.clearInterval(orologio);
-  }, [ultima, giro, animazioni]);
+  }, [ultima, giro, animazioni, ritrovato]);
   useEffect(() => { if (passo > 0 && !finito && passo % 3 === 0) suonoMossaAvanzata(Math.floor(passo / 3)); }, [passo, finito]);
   useEffect(() => {
     if (!finito || giro > 0) return;
@@ -124,7 +127,7 @@ export function FineDuello({ duello, partita, animazioni, onRivincita, onPassa, 
         </div>
         {finito && animazioni ? <button type="button" className="pl-duello-rivedi" onClick={() => setGiro((g) => g + 1)}>{t('duello.rivedi')}</button> : <span className="pl-duello-rivedi" aria-hidden="true">&nbsp;</span>}
         <CondividiTesto testo={testo} etichetta={t('duello.manda')} t={t} />
-        <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={() => { sbloccaAudio(); suonoBottone(); onPassa(mie); }}>{t('duello.passa')}</button>
+        <button type="button" className="pl-btn pl-btn--largo pl-duello-secondo" onClick={() => { sbloccaAudio(); suonoBottone(); onPassa(partita.mosse); }}>{t('duello.passa')}</button>
       </div>
       <div className="pl-fine__azioni">
         <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={sue ? onRivincita : onNuovo}>{sue ? t('duello.rivincita') : t('duello.controPlinto')}</button>

@@ -7,6 +7,21 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [2.3.0] — 25 dicembre 2026 — Il Duello
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record, gettoni e partite in corso non cambiano.
+
+### Nuovo
+
+- **Duello** (PO-075): 30 mosse, gli stessi pezzi per tutti e due, vince chi fa più punti. Si sfida Plinto,
+  si passa il telefono, oppure si gioca per primi e si manda un link. Mentre si gioca si vede la griglia
+  dell'altro crescere accanto alla propria, e alla fine le due partite scorrono insieme. Il Duello l'ha
+  scelto il PO fra tre idee. Non serve un server: la partita sta nel link, meno di 50 lettere.
+- **Un duello lasciato a metà si ritrova**, e si ritrova anche il risultato se si chiude l'app prima di
+  mandare il link. Sta in una chiave a parte, fuori dal file di salvataggio.
+
+Controlli: `npm run e2e-duello` (rosso con `RIPRENDI_DUELLO` spento), `tests/duello.test.js`.
+
 ## [2.2.0] — 25 dicembre 2026 — Si gioca dal primo tocco
 
 Solo sito: il pacchetto Android resta il 11917. I trecento livelli e i progressi non cambiano.

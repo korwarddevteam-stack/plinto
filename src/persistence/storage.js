@@ -91,6 +91,8 @@ export const KEYS = {
   // La partita di un livello lasciata a meta', e il posto in cui il giocatore era.
   CURRENT_LEVEL: 'partita-quadro',
   RIPRESA: 'ripresa',
+  // L'ultimo duello: numero di partenza e mosse dei due. Non tocca nessun altro documento (PO-075).
+  DUELLO: 'duello',
   STATS: 'statistiche',
   PROFILO: 'profilo',
   // Gli attrezzi del cantiere: quanti se ne hanno e fin dove si e' gia' convertito.
