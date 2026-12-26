@@ -36,6 +36,37 @@ export function Bandiera() {
     </svg>
   );
 }
+/** La Piazza (PO-092): fontana, mattone e piccione, per la griglia leggera e per gli esempi. */
+export function Fontana({ accesa = false }) {
+  return (
+    <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8.6" fill="#f1e6d2" stroke="#3a1d0a" strokeWidth="1.2" />
+      <circle cx="10" cy="10" r="6" fill={accesa ? '#1f9bff' : '#a99f8f'} />
+      <circle cx="10" cy="10" r="2.6" fill={accesa ? '#d8f3ff' : '#f1e6d2'} stroke="#3a1d0a" strokeWidth="0.9" />
+      {accesa ? <path d="M10 4.6 V5.6 M10 14.4 V15.4 M4.6 10 H5.6 M14.4 10 H15.4 M6.2 6.2 L6.9 6.9 M13.1 13.1 L13.8 13.8 M13.8 6.2 L13.1 6.9 M6.9 13.1 L6.2 13.8" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" /> : null}
+    </svg>
+  );
+}
+export function Mattone({ crepato = false }) {
+  return (
+    <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="0.6" y="0.6" width="18.8" height="18.8" rx="2" fill={crepato ? '#5d4a40' : '#efe2cb'} stroke="#3a1d0a" strokeWidth="1.1" />
+      {[[2, 2, 7.4], [10.6, 2, 7.4], [2, 7.8, 3.6], [6.8, 7.8, 6.4], [14.4, 7.8, 3.6], [2, 13.6, 7.4], [10.6, 13.6, 7.4]]
+        .filter((_, k) => !crepato || ![1, 3, 5].includes(k))
+        .map(([x, y, w]) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height="4.4" rx="0.8" fill="#b4623f" />)}
+    </svg>
+  );
+}
+export function Piccione() {
+  return (
+    <svg className="pl-novita-segno pl-novita-segno--piccione" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M2 14.5 L7 9 Q12 7 13.6 11.6 Q12.6 16.4 7.4 16 Z" fill="#dfe5f2" stroke="#1d2436" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M5.4 13.4 Q8.6 9.6 11.4 12.4 Q9 14.8 5.4 13.4Z" fill="#8e9cbd" />
+      <circle cx="14" cy="7.2" r="3.4" fill="#7f91c0" stroke="#1d2436" strokeWidth="1.1" /><path d="M17 6.8 L19.4 7.8 L17 8.6Z" fill="#ff9a2e" />
+      <circle cx="14.7" cy="6.5" r="0.9" fill="#fff" />
+    </svg>
+  );
+}
 const TRATTI = {
   fiume: 'M2 8 Q5 5 8 8 T14 8 T20 8 M2 13 Q5 10 8 13 T14 13 T20 13',
   vento: 'M2 7 H12 Q16 7 15 4.4 Q13.6 2.8 12.2 4.4 M2 11 H16 Q19 11.4 17.6 14 M2 15 H10',
@@ -70,7 +101,8 @@ export function testoCartello(partita, t) {
   if (haNovita(n, 'fiume')) parti.push(conta('fiume'));
   if (haNovita(n, 'vento')) parti.push(`${n.verso > 0 ? '→' : '←'} ${conta(n.verso > 0 ? 'ventoDestra' : 'ventoSinistra')}`);
   if (haNovita(n, 'sabbia')) parti.push(conta('sabbia'));
-  if (!parti.length) parti.push(c(haNovita(n, 'carro') ? 'carro' : 'crollo'));
+  if (haNovita(n, 'piccioni')) parti.push(conta('piccioni'));
+  if (!parti.length) parti.push(c(['carro', 'mosaico', 'fontane', 'mattoni'].find((x) => haNovita(n, x)) ?? 'crollo'));
   return parti.join(' · ');
 }
 

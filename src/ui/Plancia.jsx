@@ -1,10 +1,10 @@
 import { forwardRef, useMemo } from 'react';
 import { GRID_SIZE, QUADRANT_SIZE } from '../config/rules.js';
-import { idx, coloreDi, eBomba, eMasso, eGradino, ACQUA, SABBIA } from '../core/grid.js';
+import { idx, coloreDi, eBomba, eMasso, eGradino, eMattone, ACQUA, SABBIA, FONTANA, CREPATO, PICCIONE } from '../core/grid.js';
 import { Bomba } from './Bomba.jsx';
 import { Masso } from './Masso.jsx';
 import { Gradino } from './Gradino.jsx';
-import { NovitaSullaGriglia, Spettatore } from './Novita.jsx';
+import { NovitaSullaGriglia, Spettatore, Fontana, Mattone, Piccione } from './Novita.jsx';
 import { haNovita, rampa } from '../core/novita.js';
 import { ritardoOnda } from '../feel/onda.js';
 
@@ -62,6 +62,8 @@ export const Plancia = forwardRef(function Plancia(
     const out = [];
     const cadute = new Map(vista?.cadute?.map(([da, a]) => [a, da]));
     const ospiti = haNovita(novita, 'spettatori') ? new Set(vista?.ospiti ?? novita.ospiti) : null;
+    const disegno = disegnaNovita && haNovita(novita, 'mosaico') ? novita.disegno : null;
+    const messe = new Set(novita?.messe); const accese = new Set(novita?.accese);
     const [da, a] = haNovita(novita, 'carro') ? rampa(novita) : [];
     for (let r = 0; r < GRID_SIZE; r += 1) {
       for (let c = 0; c < GRID_SIZE; c += 1) {
@@ -102,12 +104,17 @@ export const Plancia = forwardRef(function Plancia(
               ? `${t('a11y.cella').replace('{r}', r + 1).replace('{c}', c + 1)}, ${
                 vero === 0 ? t('a11y.cellaLibera') : (eMasso(vero) ? t('a11y.cellaMasso')
                   : (eGradino(vero) ? t('a11y.cellaGradino') : vero === ACQUA ? t('a11y.cellaAcqua')
+                    : vero === FONTANA ? t('a11y.cellaFontana') : vero === PICCIONE ? t('a11y.cellaPiccione') : eMattone(vero) ? (vero === CREPATO ? t('a11y.cellaCrepato') : t('a11y.cellaMattone'))
                     : vero === SABBIA ? t('a11y.cellaSabbia') : novita?.ospiti?.includes(i) ? t('a11y.cellaSpettatore')
                       : t('a11y.cellaOccupata')))}${
                 c === 0 && r === da ? `, ${t('a11y.partenza')}` : c === GRID_SIZE - 1 && r === a ? `, ${t('a11y.arrivo')}` : ''}`
               : undefined}
             onPointerUp={onCellPointerUp ? (e) => onCellPointerUp(e, r, c) : undefined}
           >
+            {disegno?.[i] ? <span className={`pl-tessera pl-blocco--${disegno[i]}${messe.has(i) ? ' pl-tessera--messa' : ''}`} aria-hidden="true" /> : null}
+            {valore === FONTANA ? <div className="pl-blocco pl-blocco--cosa"><Fontana accesa={accese.has(i)} /></div> : null}
+            {eMattone(valore) ? <div className="pl-blocco pl-blocco--cosa"><Mattone crepato={valore === CREPATO} /></div> : null}
+            {valore === PICCIONE ? <div className="pl-blocco pl-blocco--cosa"><Piccione /></div> : null}
             {/* Il masso della Torre non ha colore (`coloreDi` da' zero), quindi non puo'
                 passare dal ramo dei blocchi: avrebbe la classe di un colore che non c'e'
                 e nessun fondo. Ha un disegno suo, grigio e scolpito, che si distingue dai
@@ -119,7 +126,7 @@ export const Plancia = forwardRef(function Plancia(
               <div className="pl-blocco pl-blocco--gradino"><Gradino /></div>
             ) : null}
             {speciale ? <div className={`pl-blocco pl-blocco--${speciale}`} /> : null}
-            {valore !== 0 && !masso && !gradino && !speciale ? (
+            {colore !== 0 ? (
               <div
                 className={`pl-blocco pl-blocco--${colore} ${appenaPosata ? 'pl-blocco--posato' : ''}${caduta !== undefined ? ' pl-blocco--caduto' : ''}`}
                 style={caduta !== undefined ? { '--dx': (caduta % GRID_SIZE) - c, '--dy': Math.floor(caduta / GRID_SIZE) - r } : undefined}

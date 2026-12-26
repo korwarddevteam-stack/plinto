@@ -247,3 +247,5 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-25 | PO | PO-070 … PO-073 | La 2.2.0 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |
 | 2026-12-25 | PO | PO-075 | Fra Duello, livelli disegnati dal giocatore e materiali nuovi: il Duello, dopo la 2.2.0. | «Duello con un amico», sulla scheda |
 | 2026-12-25 | PO | PO-075, PO-077 … PO-081 | Si pubblica la 2.3.1: il Duello e le correzioni del collaudo insieme. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-26 | PO | PO-092, PO-003 | La novità di inizio febbraio è la Piazza: 100 livelli (301-400) e due regole nuove, aperta a chi ha superato i 300. | «La Piazza, dopo l'Arena», sulla scheda |
+| 2026-12-26 | figlia | PO-092 | Le regole candidate sono quattro (mosaico, fontane, vecchi mattoni, piccioni) e il PO ne sceglie due giocando. | Ogni opera ha due regole, tutte sulle costruzioni; una prova giocata si giudica meglio di una scheda |

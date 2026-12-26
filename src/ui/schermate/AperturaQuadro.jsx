@@ -6,7 +6,7 @@ import { Masso } from '../Masso.jsx';
 import { descriviObiettivi } from './Quadri.jsx';
 
 /** L'obiettivo che spiega gia' da solo la sua novita': la regola non si dice due volte. */
-const OBIETTIVO_DI = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori' };
+const OBIETTIVO_DI = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori', mosaico: 'tessere', fontane: 'fontane', mattoni: 'mattoni' };
 
 /**
  * Apertura di un Quadro: Plinto spiega l'obiettivo prima che si cominci.

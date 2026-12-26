@@ -251,3 +251,15 @@
   .pl-guida.pl-intro.pl-screen .pl-scroll { padding-block: 4px; }
   .pl-guida .pl-guida__corpo .pl-intro__regole li { line-height: 1.35; }
 }
+
+/* ---- La Piazza (PO-092, prototipo): il mosaico sotto la griglia, fontana, mattone, piccione ---- */
+.pl-tessera { background-color: var(--blocco); position: absolute; inset: 31%; transform: rotate(45deg); border-radius: 12%; }
+.pl-tessera--messa {
+  inset: 3%; transform: none;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.75) 0 5%, transparent 5% 95%, rgba(255, 255, 255, 0.75) 95%), linear-gradient(rgba(255, 255, 255, 0.75) 0 5%, transparent 5% 95%, rgba(255, 255, 255, 0.75) 95%);
+  background-size: 33.4% 33.4%;
+}
+.pl-blocco.pl-blocco--cosa { background: none; box-shadow: none; }
+.pl-esempio__cosa { position: absolute; inset: 0; z-index: 2; }
+/* Il piccione e' piu' grande della casella: nell'esempio, a misura giusta, era una macchia. */
+.pl-novita-segno--piccione { transform: scale(1.45); }

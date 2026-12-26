@@ -10,7 +10,7 @@ import { Tavolo } from './Tre.jsx';
 import { useGrafica3D } from './tre/supporto.js';
 import { Testata } from './Testata.jsx';
 import { operaDelQuadro } from '../config/quadri.js';
-import { haNovita, strada, rampa, ospiteDelPezzo } from '../core/novita.js';
+import { haNovita, strada, rampa, ospiteDelPezzo, fontanePronte, intorno } from '../core/novita.js';
 import { testoCartello } from './Novita.jsx';
 import { useFilm } from '../feel/useFilm.js';
 import { useFinale } from '../feel/useFinale.js';
@@ -530,6 +530,9 @@ export function SchermoGioco({
       // Con questa mossa la strada e' finita e il carro passa: si accende tutta.
       const via = haNovita(partita.novita, 'carro') ? strada(dopo, rampa(partita.novita)) : null;
       if (via) incandidate = new Set([...(incandidate ?? []), ...via]);
+      // Le caselle intorno a una fontana che questa mossa accende.
+      const pronte = haNovita(partita.novita, 'fontane') ? fontanePronte(partita.novita, dopo) : [];
+      if (pronte.length) incandidate = new Set([...(incandidate ?? []), ...pronte.flatMap(intorno).filter((c) => !eFisso(dopo[c]))]);
     }
     return { celle: new Set(celle), colore: pezzo.color, valida, incandidate, inPietra };
   }, [drag.preso, drag.destinazione, drag.selezionato, tastiera.cursore,

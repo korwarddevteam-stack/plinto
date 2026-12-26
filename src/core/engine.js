@@ -116,8 +116,8 @@ export function createGame(options = {}) {
         ? options.seed >>> 0
         : randomSeed();
 
-  const novita = creaNovita(options.novita);
   const vuota = options.grigliaIniziale ? Uint8Array.from(options.grigliaIniziale) : createGrid();
+  const novita = creaNovita(options.novita, vuota);
   const grid = novita?.livello ? conAcqua(vuota, novita.livello).grid : vuota;
   const modalita = options.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE;
   const dealt = generateHand(grid, seed, []);
@@ -290,7 +290,7 @@ export function placePiece(state, handIndex, row, col, now = Date.now()) {
   const ospite = haNovita(state.novita, 'spettatori') ? ospiteDelPezzo(piece) : -1;
   const extra = state.novita ? dopoLaMossa(state.novita, {
     posata: placed.grid, svuotata: cleared.grid, gruppi: groups, posate, gradinata: state.gradinata,
-    ospite: ospite >= 0 ? placed.cells[ospite] : -1, mosse: state.stats.moves + 1,
+    ospite: ospite >= 0 ? placed.cells[ospite] : -1, celle: placed.cells, mosse: state.stats.moves + 1,
   }) : null;
   const tutti = extra ? [...groups, ...extra.gruppi] : groups;
   const boardCleared = groups.length > 0 && isEmpty(extra?.grid ?? cleared.grid);

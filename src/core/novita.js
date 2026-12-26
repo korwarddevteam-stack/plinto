@@ -15,10 +15,18 @@
  *   fiume       Ponte. L'acqua sale di una riga ogni tanto; scende se chiudi qualcosa o passa il carro.
  *   vento       Torre. Ogni tanto tutti i blocchi si spostano di una casella.
  *   sabbia      Arena. Ogni tanto la sabbia riempie due caselle vuote.
+ *
+ * Candidate per la Piazza (PO-092): il proprietario ne sceglie due provandole. Finche' non ha scelto
+ * non stanno in NOVITA, quindi l'aiuto non le racconta e nessun livello le ha.
+ *   mosaico     Sotto la griglia c'e' un disegno: dove sparisce un blocco compare la sua tessera.
+ *   fontane     Riempi le otto caselle intorno a una fontana: si accende e quelle si svuotano.
+ *   mattoni     Se ne vanno in due volte: la prima si crepano (lo fa `svuotaCelle` in grid.js).
+ *   piccioni    Ogni tanto un piccione si posa su una casella vuota; vola via se gli appoggi accanto.
  */
 import { GRID_SIZE, GROUP_BASE_POINTS } from '../config/rules.js';
 import {
-  idx, rowOf, colOf, eFisso, findCompletedGroups, svuotaCelle, gradiniPosati, righeDaPosare, ACQUA, SABBIA,
+  idx, rowOf, colOf, eFisso, eMattone, findCompletedGroups, svuotaCelle, gradiniPosati, righeDaPosare,
+  ACQUA, SABBIA, FONTANA, PICCIONE,
 } from './grid.js';
 
 const N = GRID_SIZE;
@@ -28,17 +36,41 @@ export const NOVITA = ['carro', 'fiume', 'crollo', 'vento', 'spettatori', 'sabbi
 export const POSTI_PER_GRADINO = N;
 const PUNTI_CARRO = 60;
 const PUNTI_SPETTATORE = 10;
+const PUNTI_FONTANA = 60;
+const PUNTI_TESSERA = 5;
 
 /** Il livello ha questa novita'? */
 export const haNovita = (n, tipo) => n?.tipi.includes(tipo) ?? false;
 
-/** Lo stato di partenza. `definizione` e' `quadro.novita`: `{ tipi, rampe?, ogni?, livello?, ospiti? }`. */
-export function creaNovita(definizione) {
+/**
+ * Lo stato di partenza. `definizione` e' `quadro.novita`: `{ tipi, rampe?, ogni?, livello?, ospiti?,
+ * disegno? }`. `disegno` e' il mosaico: 81 colori in fila, 0 dove non c'e' niente. `grid` serve solo
+ * a contare i mattoni di partenza.
+ */
+export function creaNovita(definizione, grid = null) {
   if (!definizione) return null;
   return {
     carri: 0, crolli: 0, seduti: 0, ospiti: [], livello: 0, ...definizione,
     fra: definizione.ogni ?? 0, verso: definizione.verso ?? 1,
+    ...(definizione.tipi.includes('mosaico') ? { messe: [] } : {}),
+    ...(definizione.tipi.includes('fontane') ? { accese: [] } : {}),
+    ...(definizione.tipi.includes('mattoni') ? { mattoni: grid?.reduce((s, v) => s + (eMattone(v) ? 1 : 0), 0) ?? 0 } : {}),
   };
+}
+
+/** Le otto caselle intorno a una casella che non sta sul bordo. */
+export function intorno(i) {
+  return [i - N - 1, i - N, i - N + 1, i - 1, i + 1, i + N - 1, i + N, i + N + 1];
+}
+
+/** Le fontane spente che hanno intorno otto caselle piene. L'acqua e i piccioni non riempiono. */
+export function fontanePronte(novita, grid) {
+  const pronte = [];
+  grid.forEach((v, i) => {
+    if (v === FONTANA && !novita.accese.includes(i)
+      && intorno(i).every((k) => grid[k] !== 0 && grid[k] !== ACQUA && grid[k] !== PICCIONE)) pronte.push(i);
+  });
+  return pronte;
 }
 
 /** Da quale riga a quale riga deve passare il prossimo carro. */
@@ -134,7 +166,7 @@ const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x
  * @param {object} n lo stato della novita'
  * @param {object} m `posata` la griglia col pezzo appoggiato, `svuotata` dopo le eliminazioni di
  *   sempre, `gruppi` chiusi, `tolte` le caselle svuotate, `posate` le righe diventate gradino,
- *   `gradinata` se la riga in fondo diventa un gradino, `ospite` la casella dello spettatore appena arrivato (o -1), `mosse` il numero della mossa
+ *   `celle` le caselle del pezzo appena appoggiato, `gradinata` se la riga in fondo diventa un gradino, `ospite` la casella dello spettatore appena arrivato (o -1), `mosse` il numero della mossa
  * @returns {{novita:object, grid:Uint8Array, film:object[], gruppi:object[], tolte:number[], punti:number}}
  */
 export function dopoLaMossa(n, m) {
@@ -183,6 +215,35 @@ export function dopoLaMossa(n, m) {
 
   if (haNovita(n, 'crollo') && m.gruppi.length) crolla(1);
 
+  // Si guarda la griglia col pezzo appena appoggiato: chiudere il quadrante della fontana la accende.
+  if (haNovita(n, 'fontane')) {
+    const pronte = fontanePronte(n, m.posata);
+    if (pronte.length) {
+      nuova.accese = [...n.accese, ...pronte]; punti += pronte.length * PUNTI_FONTANA;
+      const via = svuotaCelle(grid, pronte.flatMap(intorno).filter((i) => grid[i]));
+      film.push({ tipo: 'fontana', prima: grid, grid: via.grid, accese: pronte, morti: via.clearedCells });
+      grid = via.grid; tolte.push(...via.clearedCells);
+    }
+  }
+
+  if (haNovita(n, 'mosaico')) {
+    const nate = n.disegno.flatMap((c, i) => (c && !n.messe.includes(i) && m.posata[i] && !eFisso(m.posata[i]) && !grid[i] ? [i] : []));
+    if (nate.length) {
+      nuova.messe = [...n.messe, ...nate]; punti += nate.length * PUNTI_TESSERA;
+      film.push({ tipo: 'tessere', grid, tessere: nate, finito: nuova.messe.length === n.disegno.filter(Boolean).length });
+    }
+  }
+
+  if (haNovita(n, 'piccioni')) {
+    // Prima volano via quelli disturbati, poi, piu' sotto, ne arriva uno.
+    const accanto = new Set((m.celle ?? []).flatMap(vicine));
+    const volano = [...accanto].filter((i) => grid[i] === PICCIONE);
+    if (volano.length) {
+      grid = grid.slice(); for (const i of volano) grid[i] = 0;
+      film.push({ tipo: 'vola', grid, volano });
+    }
+  }
+
   if (n.ogni) {
     nuova.fra = n.fra - 1;
     const ora = nuova.fra <= 0;
@@ -201,6 +262,16 @@ export function dopoLaMossa(n, m) {
         grid = v.grid;
         film.push({ tipo: 'vento', grid, cadute: v.cadute, verso: n.verso });
         if (chiudi(1) && haNovita(n, 'crollo')) crolla(2);
+      }
+    }
+    if (haNovita(n, 'piccioni') && ora) {
+      // Mai accanto al pezzo appena posato: sembrerebbe che la mossa non lo abbia spaventato.
+      const vicino = new Set((m.celle ?? []).flatMap(vicine));
+      const libere = []; grid.forEach((v, i) => { if (!v && !vicino.has(i)) libere.push(i); });
+      if (libere.length > 12) {
+        const dove = libere[Math.floor(caso(m.mosse * 5 + 2) * libere.length)];
+        grid = grid.slice(); grid[dove] = PICCIONE;
+        film.push({ tipo: 'posa', grid, posano: [dove] });
       }
     }
     if (haNovita(n, 'sabbia') && ora) {
@@ -230,7 +301,7 @@ export function dopoLaMossa(n, m) {
 }
 
 /** Quanto dura il film, in millisecondi, e quando comincia ogni passo. */
-const DURATE = { carro: 1150, sparisce: 250, cade: 430, chiude: 420, siedono: 750, acqua: 350, vento: 480, sabbia: 350 };
+const DURATE = { carro: 1150, sparisce: 250, cade: 430, chiude: 420, siedono: 750, acqua: 350, vento: 480, sabbia: 350, fontana: 900, tessere: 350, vola: 250, posa: 450 };
 export function tempiDelFilm(film, primaChiusura) {
   let t = primaChiusura ? 420 : 200;
   const quando = film.map((p) => { const q = t; t += DURATE[p.tipo]; return q; });
