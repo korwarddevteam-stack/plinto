@@ -64,6 +64,11 @@ const DUELLO_SENZA_GUIDA = true;
  */
 const RIVINCITA_CHIEDE = true;
 const RISPOSTA_PER_CHIUNQUE = true;
+/**
+ * PO-091 (collaudo 2.3.3): «Gioca anche tu», toccato da chi non ha mai giocato, passa dall'invito, dove
+ * ci sono le regole. Prima apriva subito la griglia. Prova rosso/verde in `tests/e2e/duello.mjs`.
+ */
+const REGOLE_ANCHE_DAL_RISULTATO = true;
 
 /** La prova iniziale non e' un livello: la domanda non dice «il livello 0» (PO-078, `npm run guida`). */
 const PROVA_COL_SUO_NOME = true;
@@ -937,7 +942,8 @@ export function App() {
             onRivincita={() => {
               // Dalla risposta di un amico: se c'e' un duello da finire o da mandare, prima si avverte.
               const stato = d.soloVista ? statoDelDuello(leggiDuello()) : null;
-              if (stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
+              const senzaRegole = REGOLE_ANCHE_DAL_RISULTATO && d.soloVista && !impostazioni.introVista;
+              if (senzaRegole || stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
               const via = () => avviaDuello(d.chi, d.seme, d.sue);
               if (!RIVINCITA_CHIEDE || d.chi !== 'amico' || d.soloVista || d.mandato !== false) { via(); return; }
               setConferma({

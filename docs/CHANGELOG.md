@@ -7,6 +7,14 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [Prossima versione] — sul ramo, non pubblicata
+
+### Corretto
+
+- **Le regole anche da «Gioca anche tu»** (PO-091): chi non ha mai giocato e apre il link di un risultato passa
+  dall'invito, che spiega come si gioca; prima si apriva subito la griglia. Controllo: `npm run e2e-duello`,
+  giro `nuovo`, rosso con l'interruttore spento.
+
 ## [2.3.3] — 25 dicembre 2026 — Rifiniture del Duello
 
 Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano; i link già mandati si
