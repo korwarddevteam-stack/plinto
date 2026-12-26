@@ -1,20 +1,19 @@
 {
-  "versione": "2.3.2",
-  "data": "2026-12-25",
-  "commit_su_main": "e38b0ee",
-  "bundle_servito": "assets/index-CTqp22Ys.js",
+  "versione": "2.3.3",
+  "data": "2026-12-26",
+  "commit_su_main": "c90c368",
+  "bundle_servito": "assets/index-2__2tzWq.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.3.2",
+    "versionName_nel_repo": "2.3.3",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-25T12:55Z",
+  "verificato_il": "2026-12-26T08:42Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 8eb3be85, commit e38b0ee",
-    "https://plinto-ccl.pages.dev/ giocato col browser (npm run e2e-duello sul sito): duello intero, giro fra amici con la risposta, chi non ha mai giocato; un link della 2.3.1 si apre",
-    "/duello, /duel, /duello-finito e /duel-finished servono i tag dell'anteprima in chat",
-    "Gate a pezzi tutto verde sul commit e38b0ee, 300 livelli vinti nell'app; dopo, solo registri",
-    "CI: run 51788052588 rossa due volte per due prove, non per il gioco: attesa corta nel Duello al primo giro, verde al secondo; «partita completa» verde al primo, al secondo una bomba capitata per caso confondeva la prova. Ogni controllo è passato almeno una volta; prove corrette sul ramo, verde da rivedere col prossimo push su main"
+    "Cloudflare Pages: deployment b0fe0c98, commit c90c368",
+    "https://plinto-ccl.pages.dev/ giocato col browser: duello intero, giro fra amici, chi non ha mai giocato, tasto Indietro; un link della 2.3.1 si apre",
+    "Gate a pezzi verde: il gioco sul commit 4494a5f, le sei prove corrette dopo su c90c368 (nessun file del gioco cambiato in mezzo); 300 livelli vinti",
+    "CI: run 51922804183, in corso. La 2.3.2 (run 51788052588) e' rimasta rossa 42 su 43 in due giri, per due prove diverse"
   ],
   "prossima_versione": "da scegliere"
 }
