@@ -16,15 +16,15 @@ La versione è dichiarata in un solo posto — il campo `version` di `package.js
 
 ## [2.4.1] — 27 dicembre 2026 — Icona nuova
 
-Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano.
+Il pacchetto Android 11918, con la stessa icona, è pronto e non ancora caricato. Livelli, record e gettoni non cambiano.
 
 ### Cambiato
 
 - **L'icona è il «Marchio a blocchi»** (PO-060), scelto dal proprietario fra tre proposte e già inviato a Google
   Play: le stesse quattro tessere, con i blocchi e il cielo del gioco. Quella di prima era scura, di prima del 3D.
   Vale per il browser e per chi installa il gioco dal sito; stessi nomi di file, manifest invariato. Chi l'ha già
-  installato la vede quando il sistema la aggiorna: i tempi non sono misurati. Per l'app di Google Play serve un
-  pacchetto nuovo. Si rifà con `npm run icone`.
+  installato la vede quando il sistema la aggiorna: i tempi non sono misurati. All'app di Google Play
+  l'icona arriva col pacchetto 11918. Si rifà con `npm run icone`.
 
 ### Corretto, dal collaudo della 2.4.0
 
