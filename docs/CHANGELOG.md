@@ -14,10 +14,21 @@ La versione è dichiarata in un solo posto — il campo `version` di `package.js
 - **La vittoria col piccone** (PO-092): se il piccone toglie l'ultimo mattone o scopre l'ultima tessera il livello
   finisce e si salva. Controllo: `npm run e2e-piazza`, P2.
 
-### Corretto: i cinque minori del collaudo 2.4.0
+## [2.4.1] — 27 dicembre 2026 — Icona nuova
 
-Controllo: `npm run e2e-torre-aperta`, rosso sulla 2.4.0 con le stesse misure del collaudo. Escono con la prossima
-versione del sito, anche se arriva prima della Piazza.
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano.
+
+### Cambiato
+
+- **L'icona è il «Marchio a blocchi»** (PO-060), scelto dal proprietario fra tre proposte e già inviato a Google
+  Play: le stesse quattro tessere, con i blocchi e il cielo del gioco. Quella di prima era scura, di prima del 3D.
+  Vale per il browser e per chi installa il gioco dal sito; stessi nomi di file, manifest invariato. Chi l'ha già
+  installato la vede quando il sistema la aggiorna: i tempi non sono misurati. Per l'app di Google Play serve un
+  pacchetto nuovo. Si rifà con `npm run icone`.
+
+### Corretto, dal collaudo della 2.4.0
+
+Controllo: `npm run e2e-torre-aperta`, rosso sulla 2.4.0 con le stesse misure del collaudo.
 
 - **Mappa del Ponte col telefono coricato, in 3D** (PO-094): la riga di PLINTO Expert spingeva «Tutti i livelli»
   15-45 px sotto il bordo. I due pulsanti stanno affiancati, e si vede tutto.
