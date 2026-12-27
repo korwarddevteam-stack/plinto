@@ -118,6 +118,9 @@
 /* In cima alla mappa, da bordo a bordo sotto le schede. */
 .pl-mappa__scena { height: 190px; margin: -18px -20px 6px; }
 @media (orientation: landscape) and (max-height: 620px) { .pl-mappa__scena { height: 130px; } }
+/* Opera chiusa, telefono coricato: la regola di PLINTO Expert vale piu' del disegno, che la
+   spingeva sotto il bordo (PO-098). */
+@media (orientation: landscape) and (max-height: 480px) { .pl-mappa__scena--chiusa { display: none; } }
 /* A livello vinto: si restringe lei prima di qualunque altra cosa, e sotto i 780 px non c'e'. */
 .pl-fine__scena { flex: 0 9999 200px; min-height: 0; margin-bottom: 4px; }
 @media (max-height: 779px) { .pl-fine__scena { display: none; } }

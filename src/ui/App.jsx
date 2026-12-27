@@ -363,14 +363,23 @@ export function App() {
    * cui si mostra: «una volta sola» vuol dire anche se si chiude senza scegliere.
    */
   const guidaFatta = impostazioni.introVista || guidaSaltata;
+  /*
+   * ALL'AVVIO SI ASPETTA DI SAPERE DOVE CI SI APRE (PO-095). La prima schermata e' «home» anche
+   * quando il gioco sta per riaprirsi su una partita a meta' o su un collegamento, e la finestra
+   * finiva sopra la griglia. `avviato` diventa vero insieme alla schermata scelta dalla ripresa:
+   * chi e' tornato in partita trova l'avviso quando rientra in home. Un ritardo a tempo non
+   * bastava: provato, la finestra vinceva la corsa.
+   */
+  const [avviato, setAvviato] = useState(false);
   useEffect(() => {
-    if (!AVVISO_TORRE || schermata !== 'home' || !guidaFatta || conferma) return;
+    if (!AVVISO_TORRE || schermata !== 'home' || !guidaFatta || !avviato || conferma) return;
     if (eExpert() && !impostazioni[AVVISO_EXPERT]) {
       avvisiVistiConExpert().forEach((chiave) => cambia(chiave, true));
       setConferma({
         icona: <Galloni />,
         titolo: t('expert.sei'),
-        testo: t('expert.aperte'),
+        // A chi ha gia' finito anche le altre non si dice «giocale» (PO-096).
+        testo: t(operaDaFare(OPERE[0]) ? 'expert.aperte' : 'expert.tutte'),
         etichettaTorna: t('expert.vaiMappa'),
         etichettaContinua: t('avvisoOpera.nonOra'),
         onTorna: () => { setConferma(null); setOperaMappa(operaDaFare(OPERE[0])?.id ?? null); setSchermata('quadri'); },
@@ -389,7 +398,7 @@ export function App() {
       onTorna: () => { setConferma(null); setOperaMappa(nuova.id); setSchermata('quadri'); },
       onContinua: () => setConferma(null),
     });
-  }, [schermata, guidaFatta, conferma, impostazioni, quadriFatti, cambia, t]);
+  }, [schermata, guidaFatta, avviato, conferma, impostazioni, quadriFatti, cambia, t]);
 
   /*
    * La pausa sulla plancia finale (PO-038). La fine "in corso" e' la partita finita (libera
@@ -583,6 +592,7 @@ export function App() {
    * La finestra di due ore e il perche' stanno in persistence/ripresa.js.
    */
   useEffect(() => {
+    setAvviato(true);
     if (rotta) return;
     const dove = leggiRipresa();
     if (!dove) return;

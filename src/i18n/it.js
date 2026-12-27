@@ -425,6 +425,8 @@ export default {
     punto: 'Sei a {n} su {ponte}.',
     breve: 'Finisci i {ponte} livelli e diventi PLINTO Expert: si aprono Torre e Arena.',
     aperte: 'Hai finito il Ponte e hai ricevuto i galloni. La Torre e l\'Arena sono aperte: giocale nell\'ordine che vuoi.',
+    tutte: 'Hai finito il Ponte e hai ricevuto i galloni. E hai già finito anche tutte le altre opere: complimenti!',
+    perdi: 'Perdi anche i galloni di PLINTO Expert: le altre opere si richiudono finché non rifai tutto il Ponte.',
     vaiMappa: 'Vai alla mappa',
   },
 

@@ -63,7 +63,7 @@ if (!(await serverRisponde())) {
   while (Date.now() < scadenza && !(await serverRisponde())) await new Promise((r) => setTimeout(r, 400));
 }
 
-const browser = await chromium.launch({ executablePath: ESEGUIBILE });
+const browser = await chromium.launch({ executablePath: ESEGUIBILE, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 
 /*
  * LEGGI_DA_COPIA (PO-042, collaudo 1.22.1 O2): il controllo «l'esportazione porta
@@ -457,6 +457,117 @@ console.log('O3. Torre chiusa: nessun atto dice «Si apre quando arrivi al livel
     errori.push(`O3: con la Torre aperta gli atti chiusi non dicono piu' da quale livello si aprono (${secondo ?? '?'}): ${JSON.stringify(righe)}`);
   }
   await contesto.close();
+}
+
+// ---------- I cinque minori del collaudo 2.4.0 (PO-094 ... PO-098) ----------
+const VISTI = { avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true };
+/** L'elemento sta tutto nello schermo, senza scorrere? Quanti px restano fuori in basso. */
+const fuori = (luogo) => luogo.evaluate((el) => Math.max(0, Math.ceil(el.getBoundingClientRect().bottom - window.innerHeight)));
+
+console.log('PO-094. Coricato e in 3D, sulla mappa del Ponte «Tutti i livelli» si vede intero...');
+for (const lingua of ['it', 'en']) {
+  for (const [w, h] of [[844, 390], [740, 360], [640, 360]]) {
+    const t = lingua === 'it' ? it : en;
+    const { contesto, page } = await apri({ superati: da(1, 57), lingua, viewport: { width: w, height: h }, impostazioni: { grafica: '3d' } });
+    await page.locator('.pl-sfida-avvio--mappa').click();
+    const tasto = page.locator('.pl-mappa-tre__pannello').getByRole('button', { name: t('quadri.tuttiLivelli') });
+    if (!await tasto.waitFor({ timeout: 40000 }).then(() => true, () => false)) { errori.push(`PO-094 ${lingua} ${w}x${h}: la mappa in 3D non si apre`); await contesto.close(); continue; }
+    if (!await page.locator('.pl-mappa-tre .pl-regola-expert').count()) errori.push(`PO-094 ${lingua} ${w}x${h}: manca la riga di PLINTO Expert`);
+    const px = await fuori(tasto);
+    if (px) errori.push(`PO-094 ${lingua} ${w}x${h}: «${t('quadri.tuttiLivelli')}» sta ${px} px sotto il bordo`);
+    if (await tasto.evaluate((el) => el.scrollWidth > el.clientWidth)) errori.push(`PO-094 ${lingua} ${w}x${h}: il testo del pulsante non ci sta`);
+    await page.screenshot({ path: `${OUT}/po094-${lingua}-${w}.png` });
+    await contesto.close();
+  }
+}
+
+console.log('PO-095. Il gioco che si riapre su un livello a meta\' non mostra l\'avviso sopra la griglia; in home arriva...');
+{
+  const { contesto, page } = await apri({ superati: ponteFinito(), impostazioni: VISTI });
+  await page.getByRole('button', { name: /^Livello 101$/i }).click();
+  const gioca = page.getByRole('button', { name: /^Gioca/ });
+  if (await gioca.count()) await gioca.first().click();
+  await page.waitForSelector('.pl-plancia .pl-cella');
+  const punti = await posizioneMossa(page, lineaVincente(quadroNumero(101))[0]);
+  await page.mouse.move(punti.px, punti.py); await page.mouse.down();
+  await page.mouse.move(punti.cx, punti.cy, { steps: 5 }); await page.mouse.up();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('plinto:settings'));
+    for (const k of Object.keys(s)) if (k.startsWith('avviso')) delete s[k];
+    localStorage.setItem('plinto:settings', JSON.stringify(s));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const ripreso = await page.waitForSelector('.pl-plancia .pl-cella', { timeout: 8000 }).then(() => true, () => false);
+  await page.waitForTimeout(400);
+  if (!ripreso) errori.push('PO-095: il livello a meta\' non si riapre: la prova non prova nulla');
+  if (await finestra(page).count()) errori.push('PO-095: l\'avviso di PLINTO Expert compare sopra una partita ripresa');
+  else {
+    // Dalla partita «Indietro» passa dal menu della pausa e dalla mappa: si torna fin alla home.
+    for (let i = 0; i < 4 && !(await page.locator('.pl-home__menu').count()); i += 1) {
+      const casa = page.getByRole('button', { name: /^(Torna alla home|Home|Indietro)$/ });
+      if (await casa.count()) await casa.first().click(); else await page.goBack();
+      await page.waitForTimeout(400);
+    }
+    if (await page.locator('.pl-home__menu').count() && !(await finestra(page).count())) errori.push('PO-095: tornando in home l\'avviso non arriva piu\'');
+    else if (!(await page.locator('.pl-home__menu').count())) errori.push('PO-095: Indietro non porta in home: la prova non prova nulla');
+  }
+  await contesto.close();
+}
+
+console.log('PO-095. Lo stesso aprendo il link di una sfida...');
+{
+  const { contesto, page } = await apri({ superati: ponteFinito(), impostazioni: VISTI });
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('plinto:settings'));
+    for (const k of Object.keys(s)) if (k.startsWith('avviso')) delete s[k];
+    localStorage.setItem('plinto:settings', JSON.stringify(s));
+  });
+  await page.goto('about:blank');
+  await page.goto(new URL(`#/sfida/${new Date().toISOString().slice(0, 10)}`, INDIRIZZO).href, { waitUntil: 'domcontentloaded' });
+  if (!await page.waitForSelector('.pl-plancia .pl-cella', { timeout: 8000 }).then(() => true, () => false)) errori.push('PO-095 sfida: il link non apre la partita: la prova non prova nulla');
+  await page.waitForTimeout(400);
+  if (await finestra(page).count()) errori.push('PO-095 sfida: l\'avviso compare sopra la sfida aperta da un link');
+  await contesto.close();
+}
+
+console.log('PO-096. Chi ha gia\' finito tutte le opere non si sente dire «giocale»...');
+for (const [lingua, t] of [['it', it], ['en', en]]) {
+  const { contesto, page } = await apri({ superati: da(1, OPERE[OPERE.length - 1].a), lingua });
+  const testo = await finestra(page).innerText().catch(() => '');
+  if (!testo.includes(t('expert.tutte')) || testo.includes(t('expert.aperte'))) errori.push(`PO-096 (${lingua}): l'avviso dice «${testo}»`);
+  await page.screenshot({ path: `${OUT}/po096-${lingua}.png` });
+  await contesto.close();
+}
+
+console.log('PO-097. «Ricomincia dal livello 1» dice che si perdono i galloni, solo a chi li ha...');
+for (const [superati, deve] of [[ponteFinito(), true], [da(1, 57), false]]) {
+  const { contesto, page } = await apri({ superati, impostazioni: VISTI });
+  await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
+  await page.waitForSelector('.pl-tappe');
+  await page.getByRole('button', { name: it('quadri.ricomincia') }).click();
+  const testo = await finestra(page).innerText();
+  if (testo.includes(it('expert.perdi')) !== deve) errori.push(`PO-097: con ${superati.length} livelli la domanda dice «${testo}»`);
+  const px = await fuori(finestra(page));
+  if (px) errori.push(`PO-097: la domanda esce di ${px} px dallo schermo`);
+  await page.screenshot({ path: `${OUT}/po097-${superati.length}.png` });
+  await contesto.close();
+}
+
+console.log('PO-098. Coricato, grafica leggera: su un\'opera chiusa la regola si legge tutta senza scorrere...');
+for (const lingua of ['it', 'en']) {
+  for (const [w, h] of [[844, 390], [640, 360]]) {
+    const t = lingua === 'it' ? it : en;
+    const { contesto, page } = await apri({ superati: da(1, 57), lingua, viewport: { width: w, height: h }, impostazioni: { grafica: 'leggera' } });
+    await page.locator('.pl-sfida-avvio--mappa').click();
+    await page.waitForSelector('.pl-tappe');
+    await page.getByRole('tab', { name: new RegExp(t('opere.torre')) }).click();
+    await page.waitForTimeout(200);
+    const px = await fuori(page.locator('.pl-opera-chiusa'));
+    if (px) errori.push(`PO-098 ${lingua} ${w}x${h}: la regola finisce ${px} px sotto il bordo`);
+    await page.screenshot({ path: `${OUT}/po098-${lingua}-${w}.png` });
+    await contesto.close();
+  }
 }
 
 await browser.close();

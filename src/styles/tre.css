@@ -80,6 +80,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mondo) 40%, transparent), 0 12px 40px rgba(0, 0, 0, 0.45);
 }
 .pl-mappa-tre__pannello p { margin: 0; }
+.pl-mappa-tre__tasti { display: grid; gap: inherit; }
 .pl-mappa-tre__obiettivo { color: var(--pl-text); font-size: 15px; line-height: 1.4; }
 
 /* A livello vinto: la citta' in alto, le parole in un pannello loro in basso. Il Plinto

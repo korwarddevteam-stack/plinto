@@ -37,9 +37,11 @@ if (!(await risponde())) {
 const ESEGUIBILE = [process.env.PLINTO_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
 const browser = await chromium.launch({ executablePath: ESEGUIBILE, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 /** Alla quindicesima mossa: si ricarica la pagina, poi si esce e si riprende. Restano quindici mosse. */
+// Tempo largo, come per il risultato ricaricato piu' sotto: in 3D, col processore che disegna al posto della
+// scheda video, la pagina ricaricata ci mette 9-11 s (misurato il 27 dicembre 2026, PO-099) e il duello c'e'.
 async function daCapoOAMeta(page, grafica) {
   const quindici = async () => {
-    const ok = await page.waitForSelector('.pl-duello-barra', { timeout: 6000 }).then(() => true, () => false);
+    const ok = await page.waitForSelector('.pl-duello-barra', { timeout: 40000 }).then(() => true, () => false);
     if (ok) await page.waitForTimeout(grafica === '3d' ? 1500 : 300);
     return ok && /15/.test(await page.locator('.pl-duello-barra span').innerText());
   };
@@ -47,7 +49,7 @@ async function daCapoOAMeta(page, grafica) {
   if (!await quindici()) return false;
   await page.goBack();
   const riprendi = page.getByRole('button', { name: /Riprendi il duello|Resume the duel/ });
-  if (!await riprendi.waitFor({ timeout: 4000 }).then(() => true, () => false)) return false;
+  if (!await riprendi.waitFor({ timeout: 40000 }).then(() => true, () => false)) return false;
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/a-meta-${grafica}-${page.viewportSize().width}.png` });
   await riprendi.click();
