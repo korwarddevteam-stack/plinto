@@ -113,7 +113,7 @@ async function prepara({ introVista = true } = {}) {
   await apriVuota(page, INDIRIZZO);
   await page.evaluate((vista) => {
     window.localStorage.clear();
-    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: vista, lingua: 'it' }));
+    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: vista, lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true }));
   }, introVista);
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector(introVista ? '.pl-home__menu' : 'text=Vai alla home');
@@ -1224,7 +1224,7 @@ for (const conLibera of [false, true]) {
     await apriVuota(page, INDIRIZZO);
     await page.evaluate(() => {
       window.localStorage.clear();
-      window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', animazioni: false }));
+      window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, animazioni: false }));
       const v = {};
       for (let k = 1; k <= 12; k += 1) v[k] = { mosse: 12, punteggio: 300, tentativi: 1 };
       window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli: v }));
