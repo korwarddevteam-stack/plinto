@@ -375,8 +375,6 @@ await Promise.all([
   giro('ponte', 57, { width: 390, height: 844 }).then(() => giro('torre', 140, { width: 844, height: 390 })),
   giro('torre', 157, { width: 390, height: 700 }).then(leggera),
   giro('arena', 257, { width: 360, height: 640 }).then(() => vittoria(12)),
-  // Il 357, senza mosaico: le sue tessere si vedono apposta nelle caselle vuote.
-  giro('piazza', 356, { width: 390, height: 844 }),
   riposo(),
 ]);
 

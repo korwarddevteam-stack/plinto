@@ -78,7 +78,7 @@ async function misura(dove, page) {
 }
 
 const GRANDE = { width: 390, height: 844 };
-await Promise.all([['ponte', 0], ['torre', 100], ['arena', 200], ['piazza', 300]].map(async ([opera, base]) => {
+await Promise.all([['ponte', 0], ['torre', 100], ['arena', 200]].map(async ([opera, base]) => {
   for (const fatti of [0, 47, 95]) {
     const { page, chiudi } = await apri(base + fatti, GRANDE);
     const dove = `${opera} ${fatti}`;

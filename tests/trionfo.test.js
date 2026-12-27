@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { formattaSchedaTrionfo, FIRMA_TRIONFO, RIGA_DISEGNATA, LIMITE } from '../src/core/scheda.js';
+import { ATTI as ATTI_PIAZZA } from '../src/config/opere/piazza.js';
 import { ATTI, OPERE, TOTALE_QUADRI, attoDelQuadro } from '../src/config/quadri.js';
 import { traduttore, LINGUE } from '../src/i18n/index.js';
 
@@ -171,7 +172,7 @@ describe('chiusura di un atto', () => {
     for (const lingua of Object.keys(LINGUE)) {
       // Per nome dell'atto, non per posizione: con due opere "il primo atto" sono due.
       const frasi = LINGUE[lingua].strings.quadri.attoFrasi;
-      expect(Object.keys(frasi).sort(), lingua).toEqual(ATTI.map((a) => a.id).sort());
+      expect(Object.keys(frasi).sort(), lingua).toEqual([...ATTI, ...ATTI_PIAZZA].map((a) => a.id).sort());
       for (const f of Object.values(frasi)) expect(f.trim().length, `${lingua}: "${f}"`).toBeGreaterThan(10);
     }
   });
