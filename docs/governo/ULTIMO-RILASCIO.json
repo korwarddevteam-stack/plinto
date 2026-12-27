@@ -13,7 +13,7 @@
     "Cloudflare Pages: deployment 0ffbbd6c, success, commit c83e4a4",
     "https://plinto-ccl.pages.dev/ aperto col browser: chi ha finito il Ponte vede l'avviso e apre Torre e Arena, il livello 201 parte; chi e' a 57 le trova chiuse con la regola; chi e' nuovo parte dal livello 1; nessun errore",
     "Gate a pezzi verde, 43 controlli su 43 (e2e-quadri rosso una volta insieme ad altre prove, verde alla ripetizione); 300 livelli vinti; 14 prove sui testi rifatte senza il carattere Inter",
-    "CI: run 52109253524, in attesa",
+    "CI: run 52109253524, verde: 43 controlli su 43",
     "Non provata su telefoni veri"
   ],
   "prossima_versione": "la Piazza, 2 febbraio 2027 (PO-092)"
