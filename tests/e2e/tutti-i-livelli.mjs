@@ -38,6 +38,7 @@ import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { QUADRI, operaDelQuadro } from '../../src/config/quadri.js';
+import { avvisiVistiConExpert } from '../../src/persistence/progressi.js';
 import { traduttore } from '../../src/i18n/index.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { createRng, seedFromString } from '../../src/core/rng.js';
@@ -128,9 +129,10 @@ page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.
 await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
 // Tutti i livelli sbloccati: qui non si sta provando la progressione (ha gia' il suo
 // scenario) ma che ogni livello, aperto, si possa vincere con le dita.
-await page.evaluate((totale) => {
+// L'avviso di PLINTO Expert (PO-093) e' gia' visto: se no copre la home e nessun livello parte.
+await page.evaluate(({ totale, avvisi }) => {
   window.localStorage.setItem('plinto:settings', JSON.stringify({
-    introVista: true, lingua: 'it', tema: 'scuro', animazioni: false, aiutoVisivo: true,
+    introVista: true, lingua: 'it', tema: 'scuro', animazioni: false, aiutoVisivo: true, ...avvisi,
   }));
   window.localStorage.setItem('plinto:quadri', JSON.stringify({
     versione: 1,
@@ -138,7 +140,7 @@ await page.evaluate((totale) => {
       Array.from({ length: totale }, (_, i) => [i + 1, { mosse: 9, punteggio: 100, tentativi: 1 }]),
     ),
   }));
-}, QUADRI.length);
+}, { totale: QUADRI.length, avvisi: Object.fromEntries(avvisiVistiConExpert().map((k) => [k, true])) });
 
 console.log(`\nPLINTO — i livelli da ${DA} a ${A}, giocati nell'app\n`);
 console.log('   #  mosse  esito');
@@ -223,7 +225,8 @@ for (let n = DA; n <= A; n += 1) {
   }
 
   // PO-038: l'esito arriva dopo la pausa sulla plancia finale (1,5 s): si aspetta l'elemento.
-  await page.waitForSelector('.pl-fine', { timeout: 6000 }).catch(() => {});
+  // Con il film di crollo e vento e dieci mosse avanzate da contare passano piu' di 6 s (livello 173).
+  await page.waitForSelector('.pl-fine', { timeout: 12000 }).catch(() => {});
   await page.waitForTimeout(60);
   const vinto = await page.locator('.pl-quadro-esito--vinto').count() > 0;
   const finito = await page.locator('.pl-fine').count() > 0;

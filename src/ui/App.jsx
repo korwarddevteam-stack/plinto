@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePartita } from '../state/usePartita.js';
 import { useImpostazioni } from '../state/useImpostazioni.js';
 import { traduttore } from '../i18n/index.js';
@@ -27,22 +27,53 @@ import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
 import { vuole3D, ricordaLenta } from './tre/supporto.js';
 import { alGuasto } from './Tre.jsx';
+import { ATTESA_FINALE, durataDelFinale } from '../feel/useFinale.js';
 import { durataDelFilm } from '../feel/useFilm.js';
+import { Galloni } from './Galloni.jsx';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
+import { PROVA } from '../config/prova.js';
 import { useQuadro } from '../state/useQuadro.js';
+import { useDuello } from '../state/useDuello.js';
+import { decodifica } from '../core/duello.js';
+import { SchermoDuello, BarraDuello, FineDuello } from './Duello.jsx';
 import {
-  QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
+  QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, OPERE, operaDelQuadro,
   livelliDellOpera,
 } from '../config/quadri.js';
 import {
+  eExpert, operaDaFare, operaCompletata, avvisiVistiConExpert, AVVISO_EXPERT,
   quantiSuperati, prossimoQuadro, quadroDopo, riepilogoPercorso, riepilogoAtto, quadroSbloccato,
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
 import { leggiRipresa } from '../persistence/ripresa.js';
-import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
+import { leggiDuello, statoDelDuello, sfidaMia } from '../persistence/duello.js';
+import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida } from '../core/sfida.js';
 import { usaRotta, rottaSfida, scriviRotta } from './rotta.js';
 import { useTastoIndietro, GENITORE, PROFONDITA } from './useTastoIndietro.js';
+
+/**
+ * Chi riceve un duello e non ha mai giocato entra subito nell'invito, con le due regole scritte li'
+ * (PO-075). La guida e la prova con la mano restano per quando torna alla home. Interruttore per la
+ * prova rosso/verde in `tests/e2e/duello.mjs`.
+ */
+const DUELLO_SENZA_GUIDA = true;
+
+/**
+ * Collaudo della 2.3.2, prova rosso/verde in `tests/e2e/duello.mjs`.
+ * RIVINCITA_CHIEDE (PO-089): rigiocare prima di mandare il risultato lo cancellava senza dirlo.
+ * RISPOSTA_PER_CHIUNQUE (PO-090): il risultato aperto da un altro telefono non dice «tu».
+ */
+const RIVINCITA_CHIEDE = true;
+const RISPOSTA_PER_CHIUNQUE = true;
+/**
+ * PO-091 (collaudo 2.3.3): «Gioca anche tu», toccato da chi non ha mai giocato, passa dall'invito, dove
+ * ci sono le regole. Prima apriva subito la griglia. Prova rosso/verde in `tests/e2e/duello.mjs`.
+ */
+const REGOLE_ANCHE_DAL_RISULTATO = true;
+
+/** La prova iniziale non e' un livello: la domanda non dice «il livello 0» (PO-078, `npm run guida`). */
+const PROVA_COL_SUO_NOME = true;
 
 /**
  * PO-008, interruttori per la prova rosso/verde in `tests/e2e/ripresa-livello.mjs`.
@@ -177,6 +208,10 @@ export const DURATA_PAUSA_FINE = 1500;
  */
 export const ANCORA_VIA_A_SFIDA_FINITA = true;
 /*
+ * Dal 27 dicembre 2026 (PO-093) l'avviso e' uno solo e annuncia il titolo: «Sei un PLINTO
+ * Expert!», con tutte le opere aperte insieme. Lo vede una volta chi ha finito il Ponte, anche
+ * mesi fa. Le opere che arriveranno dopo si annunciano da sole, come faceva la Torre.
+ *
  * AVVISO_TORRE (collaudo 1.22.0, O1; decisione del PO del 3 novembre 2026): chi aveva gia'
  * finito il Ponte prima della 1.22.0 non vedeva nessuna festa e nessun avviso della Torre,
  * perche' la festa si mostra solo alla vittoria che chiude il Ponte (misurato dal collaudo:
@@ -190,6 +225,17 @@ export const ANCORA_VIA_A_SFIDA_FINITA = true;
  * volte. Spento, nessun avviso: `npm run e2e-torre-aperta` e' rosso.
  */
 export const AVVISO_TORRE = true;
+/*
+ * PO-072, il primo minuto si gioca (test critico della 2.1.3). Interruttori per la prova
+ * rosso/verde in `tests/e2e/guida.mjs`.
+ * GIOCA_DAL_PRIMO_TOCCO: dalla guida si entra nella prova (config/prova.js) e da li' nel livello 1.
+ * PRIMA_MOSSA_MOSTRATA: nella prova una mano fa vedere la prima mossa.
+ * LEZIONI_QUANDO_SERVONO: bomba, Intreccio, Tinta e Catena si spiegano la prima volta che
+ * succedono, solo a chi comincia adesso.
+ */
+export const GIOCA_DAL_PRIMO_TOCCO = true;
+export const PRIMA_MOSSA_MOSTRATA = true;
+export const LEZIONI_QUANDO_SERVONO = true;
 
 /**
  * Radice dell'applicazione.
@@ -254,12 +300,14 @@ export function App() {
   // Il livello a cui il giocatore e' arrivato. Dipende dai progressi salvati, non dal
   // conteggio: un livello puo' essere stato superato fuori ordine tornando indietro.
   const livelloCorrente = useMemo(
-    () => prossimoQuadro(TOTALE_QUADRI),
+    () => prossimoQuadro(TOTALE_QUADRI, undefined, impostazioni.operaInCorso),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quadriFatti],
+    [quadriFatti, impostazioni.operaInCorso],
   );
 
   const quadri = useQuadro();
+  const duello = useDuello();
+  const [invito, setInvito] = useState(null);
   // Il 3D (PO-054). Se si rompe o non sta dietro si passa alla grafica leggera senza fermare
   // la partita: la griglia vera e' sempre rimasta li' sotto. Solo la lentezza si ricorda.
   const [senza3D, setSenza3D] = useState(false);
@@ -298,6 +346,9 @@ export function App() {
    * etichettaTorna, etichettaContinua, onTorna, onContinua }`, oppure null. Una sola per
    * tutta l'app, cosi' il tasto Indietro sa che c'e' e la chiude per prima, come il menu.
    */
+  const segnaLezione = useCallback((nome) => {
+    cambia('lezioni', [...new Set([...(impostazioni.lezioni ?? []), nome])]);
+  }, [cambia, impostazioni.lezioni]);
   const [conferma, setConferma] = useState(null);
   const chiudiConferma = useCallback(() => setConferma(null), []);
   // L'opera da cui si apre la mappa. null: quella del livello corrente (Quadri.jsx).
@@ -314,6 +365,19 @@ export function App() {
   const guidaFatta = impostazioni.introVista || guidaSaltata;
   useEffect(() => {
     if (!AVVISO_TORRE || schermata !== 'home' || !guidaFatta || conferma) return;
+    if (eExpert() && !impostazioni[AVVISO_EXPERT]) {
+      avvisiVistiConExpert().forEach((chiave) => cambia(chiave, true));
+      setConferma({
+        icona: <Galloni />,
+        titolo: t('expert.sei'),
+        testo: t('expert.aperte'),
+        etichettaTorna: t('expert.vaiMappa'),
+        etichettaContinua: t('avvisoOpera.nonOra'),
+        onTorna: () => { setConferma(null); setOperaMappa(operaDaFare(OPERE[0])?.id ?? null); setSchermata('quadri'); },
+        onContinua: () => setConferma(null),
+      });
+      return;
+    }
     const nuova = operaDaAnnunciare(impostazioni);
     if (!nuova) return;
     cambia(chiaveAvviso(nuova.id), true);
@@ -338,12 +402,15 @@ export function App() {
   const [fineMostrata, setFineMostrata] = useState(null);
   const finita = partita && partita.status === 'over';
   const fineInCorso = schermata === 'gioco' && finita ? partita
+    : schermata === 'duello-gioco' && duello.partita?.status === 'over' ? duello.partita
     : schermata === 'quadro' && quadri.partita && quadri.esito ? quadri.esito
       : null;
   const inPausa = PAUSA_SULLA_PLANCIA && fineInCorso !== null && fineMostrata !== fineInCorso;
   const vaiAlRisultato = useCallback(() => setFineMostrata(fineInCorso), [fineInCorso]);
   // Se l'ultima mossa ha fatto passare un carro o crollare la Torre, prima lo si vede.
   const filmFinale = schermata === 'quadro' ? durataDelFilm(quadri.partita?.lastMove) : 0;
+  // Vinto un livello con mosse avanzate, prima del risultato si contano (PO-070).
+  const avanzate = schermata === 'quadro' && quadri.esito?.completato ? quadri.esito.mosseRimaste ?? 0 : 0;
   // La sfida finita non lascia l'ancora: ricaricando aprirebbe una sfida nuova (PO-039).
   const sfidaFinita = schermata === 'gioco' && modalita === 'sfida' && Boolean(finita);
   useEffect(() => {
@@ -351,9 +418,9 @@ export function App() {
   }, [sfidaFinita]);
   useEffect(() => {
     if (!inPausa) return undefined;
-    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale);
+    const timer = window.setTimeout(vaiAlRisultato, DURATA_PAUSA_FINE + filmFinale + durataDelFinale(avanzate));
     return () => window.clearTimeout(timer);
-  }, [inPausa, vaiAlRisultato, filmFinale]);
+  }, [inPausa, vaiAlRisultato, filmFinale, avanzate]);
 
   /**
    * Un collegamento del tipo `#/sfida/2026-09-12` apre quella sfida all'avvio.
@@ -462,6 +529,27 @@ export function App() {
     setSchermata('gioco');
   }, [cePartitaSalvata, riprendi, nuovaSfida, abbandona, sfidaAMeta, t]);
 
+  // Un invito si legge una volta: finire la guida non deve riaprirlo.
+  const rottaLetta = useRef(null);
+  // Un collegamento a un duello: si rigioca la partita dell'altro e si chiede se accettare. Prima del
+  // disegno, se no per un attimo si vedrebbe la guida.
+  useLayoutEffect(() => {
+    if (rotta?.nome !== 'duello' || rottaLetta.current === rotta || (!DUELLO_SENZA_GUIDA && !impostazioni.introVista && !guidaSaltata)) return;
+    rottaLetta.current = rotta;
+    scriviRotta('');
+    const letto = decodifica(rotta.codice);
+    // La risposta che ho mandato io, riaperta dalla chat: si rivede dal mio lato.
+    const mio = letto?.altre ? leggiDuello() : null;
+    if (mio?.duello.chi === 'amico' && mio.duello.seme === letto.seme && mio.partita.mosse.join() === letto.mosse.join() && duello.riprendi()) {
+      setSchermata('duello-gioco');
+      return;
+    }
+    // Aperto da chi non aveva sfidato, in un gruppo: «il tuo amico» e «tu» non sarebbero veri.
+    setInvito(letto ? { ...letto, estraneo: RISPOSTA_PER_CHIUNQUE && Boolean(letto.altre) && !sfidaMia(letto) } : 'rotto');
+    setMenuAperto(false); setConferma(null);
+    setSchermata('duello');
+  }, [rotta, impostazioni.introVista, guidaSaltata]);
+
   useEffect(() => {
     if (!rotta || rotta.nome !== 'sfida') return;
     // Basta essere USCITI dalla guida, non averla conclusa: chi arriva da un
@@ -495,9 +583,13 @@ export function App() {
    * La finestra di due ore e il perche' stanno in persistence/ripresa.js.
    */
   useEffect(() => {
-    if (rotta && rotta.nome === 'sfida') return;
+    if (rotta) return;
     const dove = leggiRipresa();
     if (!dove) return;
+    if (dove.dove === 'duello') {
+      if (duello.riprendi()) setSchermata('duello-gioco');
+      return;
+    }
     if (!impostazioni.introVista) {
       if (!RIPRESA_SENZA_GUIDA) return;
       // Vale come «Salta per ora»: per questa sessione e basta, la guida torna al
@@ -590,8 +682,12 @@ export function App() {
       && quadri.numeroSalvato() === definizione.numero
       && quadri.riprendiSalvato();
     if (!riprende) quadri.apri(definizione);
+    // L'opera in cui si sta giocando (PO-093): da li' riparte la home. Rigiocare un livello di
+    // un'opera gia' finita non la cambia.
+    const opera = definizione.prova ? null : operaDelQuadro(definizione.numero);
+    if (opera && !operaCompletata(opera)) cambia('operaInCorso', opera.id);
     setSchermata('quadro');
-  }, [quadri]);
+  }, [quadri, cambia]);
 
   /** «Gioca» sull'obiettivo: se c'e' un ALTRO livello a meta', prima si chiede (PO-008, E1). */
   const avviaQuadro = useCallback(() => {
@@ -621,7 +717,7 @@ export function App() {
     if (CONFERMA_RIPROVA && !quadri.esito && quadri.partita?.stats.moves > 0) {
       const n = quadri.quadro.numero;
       setConferma({
-        titolo: t('conferma.riprovaTitolo').replace('{n}', n),
+        titolo: PROVA_COL_SUO_NOME && quadri.quadro.prova ? t('conferma.riprovaProva') : t('conferma.riprovaTitolo').replace('{n}', n),
         testo: t('conferma.riprovaTesto'),
         etichettaTorna: t('comune.tornaAllaPartita'),
         etichettaContinua: t('conferma.riprovaSi'),
@@ -691,6 +787,15 @@ export function App() {
     if (quadri.esito?.completato) setQuadriFatti(quantiSuperati());
   }, [quadri.esito]);
 
+  // Finita la prova si passa al livello 1, con la sua presentazione: «Bravo» l'ha gia' detto il
+  // conto delle mosse avanzate, e una schermata d'esito in piu' sarebbe un'altra cosa da leggere.
+  // Persa (dieci mosse per tre righe, puo' capitare), si ricomincia.
+  useEffect(() => {
+    if (!quadri.quadro?.prova || !quadri.esito || inPausa) return;
+    if (quadri.esito.completato) quadri.apri(quadroNumero(1));
+    else quadri.riprova();
+  }, [quadri, inPausa]);
+
   // --- Tasto Indietro di Android -------------------------------------------
   // Un passo indietro alla volta, nello stesso ordine dei pulsanti sullo schermo: prima
   // si chiude il menu se e' aperto, poi si risale di una schermata. Dalla home non si
@@ -704,6 +809,7 @@ export function App() {
     if (menuAperto) { setMenuAperto(false); return; }
     if (schermata === 'quadro') { tornaAiQuadri(); return; }
     if (schermata === 'gioco') { tornaAllaHome(); return; }
+    if (schermata.startsWith('duello-')) { setInvito(null); duello.lascia(); setSchermata('duello'); return; }
     if (schermata === 'sostieni') { setSchermata(sostieniDa); return; }
     setSchermata(GENITORE[schermata] ?? 'home');
   }, [inPausa, vaiAlRisultato, conferma, menuAperto, schermata, sostieniDa, tornaAiQuadri, tornaAllaHome]);
@@ -732,6 +838,7 @@ export function App() {
 
   const finestraConferma = conferma ? (
     <ConfermaPerdita
+      icona={conferma.icona}
       titolo={conferma.titolo}
       testo={conferma.testo}
       etichettaTorna={conferma.etichettaTorna}
@@ -746,10 +853,16 @@ export function App() {
 
   // Partita finita: dopo la pausa sulla plancia si passa da soli al riepilogo.
   const inGioco = partita && partita.status === 'playing';
+  // Quante mosse restano nella sfida a schermo; null se non ha un limite (PO-073).
+  const limiteSfida = modalita === 'sfida' ? mosseDellaSfida(partita?.seedLabel) : null;
+  const mosseSfida = limiteSfida === null ? null : Math.max(0, limiteSfida - partita.stats.moves);
   // Che cosa sa la plancia della fine, finche' resta a schermo (PO-038).
   const fineSullaPlancia = inPausa ? {
-    // Libera e sfida finiscono solo cosi'; un livello anche per le mosse finite o vinto.
-    nessunoEntra: schermata === 'gioco' ? true : quadri.esito?.motivo === 'bloccato',
+    // La libera finisce solo cosi'; la sfida e i livelli anche per le mosse finite.
+    nessunoEntra: schermata === 'duello-gioco' ? duello.restano > 0 : schermata === 'gioco' ? pezziMorti.length > 0 && pezziMorti.length === partita.hand.filter(Boolean).length : quadri.esito?.motivo === 'bloccato',
+    mosseFinite: schermata === 'duello-gioco' ? duello.restano === 0 : schermata === 'gioco' ? mosseSfida === 0 : quadri.esito?.motivo === 'mosse',
+    avanzate,
+    attesa: filmFinale + ATTESA_FINALE,
     onAvanti: vaiAlRisultato,
   } : null;
 
@@ -779,59 +892,122 @@ export function App() {
   }
 
   /**
-   * Presentazione al primo avvio: una volta sola, e chi ha gia' giocato non la vede mai.
+   * Il primo avvio: una schermata sola, e chi ha gia' giocato non la vede mai.
    *
-   * "INIZIA" PORTA ALLA HOME, e non dentro una partita. Questa riga e' stata sbagliata a
-   * lungo, e vale la pena scrivere sia il difetto sia la correzione mancata.
+   * «GIOCA» PORTA SULLA GRIGLIA, nella prova di un minuto (PO-072, GIOCA_DAL_PRIMO_TOCCO). Per molte versioni ha
+   * portato alla home, perche' dei tester avevano creduto che PLINTO fosse solo la partita
+   * senza fine e la home era l'unica schermata a mostrare la forma del gioco. Il prezzo pero'
+   * erano altri due tocchi e una presentazione da leggere prima di muovere un pezzo, e quel
+   * malinteso nasceva da «Inizia» che apriva la partita LIBERA: chi comincia dai livelli non
+   * puo' credere che i livelli non esistano. La home resta a un tocco, «Vai alla home», e la
+   * si incontra comunque uscendo dalla mappa. Dopo la prova viene il livello 1.
    *
-   * Il difetto: "Inizia" avviava la PARTITA LIBERA. Dei tester hanno raccontato di non
-   * essersi accorti che esistesse una modalita' a livelli, e di aver creduto che PLINTO
-   * fosse solo il gioco senza fine. Il percorso a cento livelli e' il gioco; la partita
-   * libera e' l'alternativa.
+   * IL COLLEGAMENTO A UNA SFIDA HA LA PRECEDENZA: si va alla home e l'effetto piu' su la apre.
+   * Per questo non si usa `tornaAllaHome`, che cancellerebbe l'ancora.
    *
-   * La correzione mancata: farlo entrare nel LIVELLO 1. Cura il sintomo e crea quello
-   * speculare -- chi parte dentro un livello non vede la partita libera, ne' la sfida
-   * del giorno, ne' l'archivio. Il problema non era in quale modalita' si finiva: era
-   * che al primo avvio LA HOME NON LA VEDEVA NESSUNO, cioe' proprio nel momento in cui
-   * il giocatore si sta facendo un'idea di che cosa sia questo gioco. Saltarla verso una
-   * destinazione diversa resta saltarla.
-   *
-   * La home e' l'unica schermata che mostra la FORMA del gioco: il percorso col livello
-   * a cui sei arrivato nel pulsante piu' grande, la mappa, la partita libera, la sfida
-   * di oggi. Costa un tocco, e quel tocco lo sceglie il giocatore.
-   *
-   * Non si usa `tornaAllaHome`, che sarebbe sembrata la funzione giusta: quella cancella
-   * anche l'ancora dell'indirizzo, e chi arriva da un collegamento a una sfida se la
-   * vedrebbe buttare via proprio mentre la presentazione gliela stava tenendo da parte.
-   * Qui non c'e' niente da abbandonare -- e' il primo avvio -- e basta scegliere dove
-   * mostrarsi.
-   *
-   * `sbloccaAudio` va chiamato QUI perche' questo e' il primo tocco della sessione, e i
-   * browser sbloccano l'audio solo dentro un gesto dell'utente. Prima lo faceva
-   * `iniziaNuova`, che da questa strada non passa piu'.
+   * `sbloccaAudio` va chiamato QUI: e' il primo tocco della sessione, e i browser sbloccano
+   * l'audio solo dentro un gesto.
    */
-  if (!impostazioni.introVista && !guidaSaltata) {
-    const esci = (perSempre) => {
+  if (!impostazioni.introVista && !guidaSaltata && !(DUELLO_SENZA_GUIDA && schermata.startsWith('duello'))) {
+    const esci = () => {
       sbloccaAudio();
       suonoBottone();
-      if (perSempre) cambia('introVista', true);
-      else setGuidaSaltata(true);
+      cambia('introVista', true);
+      if (LEZIONI_QUANDO_SERVONO) cambia('lezioni', impostazioni.lezioni ?? []);
       setSchermata('home');
     };
     return (
       <Telaio {...telaio}>
         <PrimoAvvio
           t={t}
-          onInizia={() => esci(true)}
-          onSaltaPerOra={() => esci(false)}
+          animazioni={impostazioni.animazioni}
+          onGioca={() => {
+            esci();
+            if (!GIOCA_DAL_PRIMO_TOCCO || rotta?.nome === 'sfida') return;
+            // Chi ha gia' dei progressi (un salvataggio di prima) riprende da li': la prova e' per chi
+            // comincia.
+            if (livelloCorrente !== 1 || quadri.numeroSalvato() !== null) { giocaLivelloCorrente(); return; }
+            quadri.apri(PROVA);
+            quadri.avvia();
+            setSchermata('quadro');
+          }}
+          onHome={esci}
         />
+      </Telaio>
+    );
+  }
+
+  // --- Duello --------------------------------------------------------------
+  const avviaDuello = (...a) => { sbloccaAudio(); suonoBottone(); duello.avvia(...a); setMenuAperto(false); setSchermata('duello-gioco'); };
+  if (schermata === 'duello') {
+    const buono = invito && invito !== 'rotto' ? invito : null;
+    const sospeso = statoDelDuello(leggiDuello());
+    return (
+      <Telaio {...telaio}>
+        <SchermoDuello
+          invito={buono} rotto={invito === 'rotto'} nuovo={!impostazioni.introVista} t={t}
+          sospeso={sospeso}
+          onRiprendi={() => { sbloccaAudio(); suonoBottone(); if (duello.riprendi()) setSchermata('duello-gioco'); }}
+          onPlinto={() => avviaDuello('plinto')} onAmico={() => avviaDuello(null)}
+          onAccetta={() => avviaDuello('amico', buono.seme, buono.mosse)}
+          onGuarda={() => { sbloccaAudio(); suonoBottone(); duello.guarda(buono); setSchermata('duello-gioco'); }}
+          onIndietro={() => setSchermata('home')}
+        />
+      </Telaio>
+    );
+  }
+  if (schermata === 'duello-gioco' && duello.partita) {
+    const { duello: d, partita: p } = duello;
+    if (p.status === 'over' && !inPausa) {
+      return (
+        <Telaio {...telaio}>
+          <FineDuello
+            duello={d} passi={duello.passi} partita={p} ritrovato={duello.ritrovato} animazioni={impostazioni.animazioni} t={t}
+            onRivincita={() => {
+              // Dalla risposta di un amico: se c'e' un duello da finire o da mandare, prima si avverte.
+              const stato = d.soloVista ? statoDelDuello(leggiDuello()) : null;
+              const senzaRegole = REGOLE_ANCHE_DAL_RISULTATO && d.soloVista && !impostazioni.introVista;
+              if (senzaRegole || stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
+              const via = () => avviaDuello(d.chi, d.seme, d.sue);
+              if (!RIVINCITA_CHIEDE || d.chi !== 'amico' || d.soloVista || d.mandato !== false) { via(); return; }
+              setConferma({
+                titolo: t('conferma.risultatoTitolo'), testo: t('conferma.risultatoTesto'),
+                etichettaTorna: t('conferma.risultatoTorna'), etichettaContinua: t('duello.rivincita'),
+                onTorna: () => setConferma(null), onContinua: () => { setConferma(null); via(); },
+              });
+            }}
+            onPassa={(mosse) => avviaDuello('vicino', d.seme, mosse)}
+            onMandato={duello.segnaMandato}
+            onNuovo={() => avviaDuello('plinto')}
+            onHome={() => { duello.chiudi(); setInvito(null); tornaAllaHome(); }}
+          />
+          {finestraConferma}
+        </Telaio>
+      );
+    }
+    return (
+      <Telaio {...telaio} conOpera>
+        <SchermoGioco
+          partita={p} siPuoAnnullare={duello.siPuoAnnullare} onAnnulla={duello.annulla}
+          record={null} pezziMorti={duello.pezziMorti} onGioca={duello.gioca}
+          onMenu={() => setMenuAperto(true)} coperto={menuAperto} animazioni={impostazioni.animazioni}
+          modalita="duello" mosseSfida={duello.restano} fine={fineSullaPlancia}
+          intestazione={<BarraDuello duello={d} altro={duello.altro} punti={p.score} restano={duello.restano} t={t} />}
+          t={t}
+        />
+        {menuAperto ? (
+          <MenuPartita etichetta={t('hud.menu')} etichettaTorna={t('comune.tornaAllaPartita')} onChiudi={chiudiMenu} coperto={false}>
+            <button type="button" className="pl-btn pl-btn--largo" onClick={() => avviaDuello(d.chi, d.seme, d.sue)}>{t('duello.daCapo')}</button>
+            <button type="button" className="pl-btn pl-btn--fantasma pl-btn--largo" onClick={() => { setMenuAperto(false); setInvito(null); duello.lascia(); setSchermata('duello'); }}>{t('duello.lascia')}</button>
+          </MenuPartita>
+        ) : null}
       </Telaio>
     );
   }
 
   // --- Quadro in corso, oppure il suo esito --------------------------------
   if (schermata === 'quadro' && quadri.quadro && quadri.partita) {
-    if (quadri.esito && !inPausa) {
+    if (quadri.esito && !inPausa && !quadri.quadro.prova) {
       // I progressi si leggono DAI PROGRESSI SALVATI, non da `quadriFatti`: quel numero
       // e' uno stato di React aggiornato dopo, e alla prima resa dell'esito racconta
       // ancora il percorso di un istante fa. La festa finale che arriva un livello in
@@ -843,7 +1019,13 @@ export function App() {
       // arriva quando e' finito il Ponte, quella della Torre quando e' finita la Torre.
       const opera = operaDelQuadro(quadri.quadro.numero);
       const percorso = riepilogoPercorso(undefined, livelliDellOpera(opera), opera.da);
-      const successiva = operaSuccessiva(opera);
+      const successiva = operaDaFare(opera);
+      const diventaExpert = opera.id === OPERE[0].id;
+      const entra = (o) => {
+        const primo = o ? quadroNumero(prossimoQuadro(TOTALE_QUADRI, undefined, o.id)) : null;
+        if (primo) apriQuadro(primo);
+        else tornaAiQuadri();
+      };
       const atto = appenaVinto
         ? riepilogoAtto(attoDelQuadro(quadri.quadro.numero), appenaVinto)
         : null;
@@ -860,13 +1042,12 @@ export function App() {
               opera={opera}
               successiva={successiva}
               // La festa di un'opera annuncia gia' la successiva: l'avviso non deve ripeterlo.
+              // Quella del Ponte annuncia il titolo di PLINTO Expert e tutte le opere aperte.
               onMostrata={successiva && AVVISO_TORRE
-                ? () => cambia(chiaveAvviso(successiva.id), true) : undefined}
-              onSuccessiva={() => {
-                const primo = successiva ? quadroNumero(successiva.da) : null;
-                if (primo) apriQuadro(primo);
-                else tornaAiQuadri();
-              }}
+                ? () => (diventaExpert ? avvisiVistiConExpert() : [chiaveAvviso(successiva.id)])
+                  .forEach((chiave) => cambia(chiave, true)) : undefined}
+              expert={diventaExpert}
+              onEntra={entra}
               animazioni={impostazioni.animazioni}
               onLibera={iniziaNuova}
               onElenco={tornaAiQuadri}
@@ -930,8 +1111,9 @@ export function App() {
           coperto={menuAperto || !!conferma}
           animazioni={impostazioni.animazioni}
           quadro={quadri.quadro}
+          insegna={PRIMA_MOSSA_MOSTRATA && quadri.quadro.prova === true}
           statoQuadro={quadri.stato}
-          attrezzi={quadri.attrezzi}
+          attrezzi={quadri.quadro.prova ? null : quadri.attrezzi}
           suggerimento={quadri.suggerimento}
           onCarriola={quadri.usaCarriola}
           onGessetto={quadri.usaGessetto}
@@ -939,6 +1121,8 @@ export function App() {
           onMensola={quadri.usaMensola}
           onRiprendiMensola={quadri.riprendiMensola}
           fine={fineSullaPlancia}
+          lezioni={LEZIONI_QUANDO_SERVONO ? impostazioni.lezioni : null}
+          onLezione={segnaLezione}
           t={t}
         />
         {menuAperto ? (
@@ -975,7 +1159,10 @@ export function App() {
           coperto={menuAperto || !!conferma}
           animazioni={impostazioni.animazioni}
           modalita={modalita}
+          mosseSfida={mosseSfida}
           fine={fineSullaPlancia}
+          lezioni={LEZIONI_QUANDO_SERVONO ? impostazioni.lezioni : null}
+          onLezione={segnaLezione}
           t={t}
         />
       ) : null}
@@ -993,6 +1180,7 @@ export function App() {
           operaCorrente={operaDelQuadro(livelloCorrente).id}
           livelloCorrente={livelloCorrente}
           livelloInSospeso={livelloInSospeso}
+          expert={eExpert()}
           versione={__APP_VERSION__}
           animazioni={impostazioni.animazioni}
           onQuadri={() => setSchermata('quadri')}
@@ -1001,6 +1189,7 @@ export function App() {
           onRiprendi={riprendiPartita}
           onSfida={() => apriSfida()}
           onArchivio={() => setSchermata('archivio')}
+          onDuello={() => { sbloccaAudio(); suonoBottone(); setInvito(null); setSchermata('duello'); }}
           onVai={setSchermata}
           onSostieni={() => { setSostieniDa('home'); setSchermata('sostieni'); }}
           t={t}
@@ -1024,6 +1213,7 @@ export function App() {
           onApri={apriQuadro}
           operaIniziale={operaMappa}
           onOpera={setOperaGuardata}
+          operaInCorso={impostazioni.operaInCorso}
           animazioni={impostazioni.animazioni}
           onIndietro={() => setSchermata('home')}
           // Dopo l'azzeramento il conteggio va riletto: la mappa si ridisegna da sola
@@ -1039,6 +1229,7 @@ export function App() {
           onGioca={iniziaNuova}
           record={loadRecords('libera')}
           recordSfida={RECORD_SEPARATI ? loadRecords('sfida') : null}
+          recordSfidaCorta={RECORD_SEPARATI ? loadRecords('sfida-corta') : null}
           stats={statistiche}
           storicoSfide={storicoSfide()}
           onIndietro={() => setSchermata('home')}

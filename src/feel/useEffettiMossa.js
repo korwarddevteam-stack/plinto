@@ -33,7 +33,7 @@ import { VARIANTI_INCITA } from '../i18n/index.js';
 import { creaSacchetti } from './sacchetto.js';
 
 /** Legge dal foglio di stile il colore reale di una famiglia cromatica. */
-function coloreBlocco(indice) {
+export function coloreBlocco(indice) {
   if (typeof window === 'undefined') return '#ffffff';
   const valore = getComputedStyle(document.documentElement)
     .getPropertyValue(`--pl-block-${((indice - 1) % COLOR_COUNT) + 1}`);
@@ -52,7 +52,12 @@ function coloreBomba() {
   return valore.trim() || '#ffd23d';
 }
 
-export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni }) {
+/**
+ * `conPunti`: falso nei livelli dove punti e Catena non si vedono (PO-071): niente numeri che
+ * volano e niente avvisi sonori di una barra che non c'e'. `inLivello`: la fine la suona la
+ * schermata dell'esito (PO-070), qui sarebbe la seconda volta.
+ */
+export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni, conPunti = true, inLivello = false }) {
   const [appoggiate, setAppoggiate] = useState(null);
   const [esplosioni, setEsplosioni] = useState(null);
   const [celleEsplose, setCelleEsplose] = useState(null);
@@ -98,7 +103,7 @@ export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni
       // La Catena e' scesa: si sente, un grado sotto e con un timbro piu' spento. Non
       // e' un suono di errore, perche' perdere la Catena non e' un errore -- e' una
       // conseguenza, e va raccontata come tale.
-      if (lastMove.chainAfter < lastMove.chainBefore) {
+      if (conPunti && lastMove.chainAfter < lastMove.chainBefore) {
         timers.push(setTimeout(() => suonoCatenaGiu(lastMove.chainBefore), 120));
       }
     }
@@ -109,7 +114,7 @@ export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni
     // riceveva affatto. Suona una volta sola, quando il respiro finisce, non a ogni
     // mossa: un avviso che si ripete non e' un avviso.
     if (
-      lastMove.chainAfter > 0
+      conPunti && lastMove.chainAfter > 0
       && respiroRimasto(lastMove.chainDigiunoAfter ?? 0) === 0
       && (lastMove.chainDigiunoAfter ?? 0) > 0
       && (ultimoDigiuno.current ?? 0) === 0
@@ -117,7 +122,7 @@ export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni
       timers.push(setTimeout(() => suonoUltimaChiamata(lastMove.chainAfter), 200));
     }
     ultimoDigiuno.current = lastMove.chainDigiunoAfter ?? 0;
-    if (lastMove.gameOver) {
+    if (lastMove.gameOver && !inLivello) {
       timers.push(setTimeout(() => { suonoFinePartita(); vibraFinePartita(); }, 420));
     }
 
@@ -125,7 +130,7 @@ export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni
     // Sta PRIMA della guardia sulle animazioni di proposito. Chi ha spento gli effetti
     // ha chiesto uno schermo piu' calmo, non un gioco che smette di parlargli: la frase
     // resta, e' il modo in cui compare che cambia (lo decide il foglio di stile).
-    const premio = incitamento(lastMove);
+    const premio = incitamento(lastMove, conPunti);
     if (premio) {
       const quante = VARIANTI_INCITA[premio.categoria] ?? 1;
       const variante = sacchetti.current(premio.categoria, quante);
@@ -279,7 +284,7 @@ export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni
     }
 
     // --- punti che salgono ---------------------------------------------------
-    if (lastMove.points > 0) {
+    if (conPunti && lastMove.points > 0) {
       setPuntiVolanti({
         chiave: lastMove.moveNumber,
         punti: lastMove.points,
@@ -294,7 +299,7 @@ export function useEffettiMossa({ lastMove, campo, cellRefs, plancia, animazioni
     }
 
     return () => timers.forEach(clearTimeout);
-  }, [lastMove, campo, cellRefs, plancia, animazioni]);
+  }, [lastMove, campo, cellRefs, plancia, animazioni, conPunti, inLivello]);
 
   return { appoggiate, esplosioni, celleEsplose, puntiVolanti, incita, svuotata, intreccio };
 }

@@ -14,7 +14,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
-import { REGOLE_INTRO } from '../src/config/intro.js';
+import { REGOLE_GUIDA } from '../src/config/intro.js';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SOTTOCARTELLA = '/plinto/';
@@ -68,13 +68,13 @@ await page.goto(indirizzo, { waitUntil: 'networkidle' });
 
 // Deve comparire la presentazione, e da li' si deve poter giocare.
 const regole = await page.locator('.pl-intro__regole li').count();
-if (regole !== REGOLE_INTRO.length) {
-  errori.push(`la presentazione mostra ${regole} regole invece di ${REGOLE_INTRO.length}`);
+if (regole !== REGOLE_GUIDA.length) {
+  errori.push(`la presentazione mostra ${regole} regole invece di ${REGOLE_GUIDA.length}`);
 }
 
 // La guida si salta -- qui interessa che gli asset arrivino da una sottocartella, non
 // come si legge -- e da li' si passa dalla home alla partita libera.
-await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+await page.getByRole('button', { name: /Vai alla home/ }).click();
 await page.waitForSelector('.pl-home', { timeout: 5000 }).catch(() => {
   errori.push('la home non compare dopo aver chiuso la guida');
 });

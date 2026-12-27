@@ -4,6 +4,8 @@ import { numero } from '../../i18n/formato.js';
 import { CHAIN_MAX, GROUP_BASE_POINTS } from '../../config/rules.js';
 import { IMPRONTA_REGOLE } from '../../core/impronta.js';
 import { caricaProfilo, quoteCatena, esportaProfilo } from '../../persistence/profilo.js';
+import { eExpert } from '../../persistence/progressi.js';
+import { Galloni } from '../Galloni.jsx';
 import riferimento from '../../data/riferimento-catena.json';
 
 /**
@@ -56,9 +58,15 @@ export function SchermoProfilo({ onIndietro, t, onGioca }) {
 
   const maxAppoggi = Math.max(1, ...profilo.mappaAppoggi);
 
+  // Il titolo (PO-093) si vede anche a chi gioca solo i livelli, che qui non ha numeri.
+  const expert = eExpert() ? (
+    <p className="pl-opera-chiusa pl-regola-expert"><Galloni /><strong>{t('expert.sei')}</strong></p>
+  ) : null;
+
   if (profilo.partite === 0) {
     return (
       <Pagina titolo={t('profilo.titolo')} onIndietro={onIndietro} t={t}>
+        {expert}
         <Vuoto testo={t('profilo.vuoto')} invito={onGioca ? t('stats.vuotoInvito') : null} onInvito={onGioca} />
       </Pagina>
     );
@@ -66,6 +74,7 @@ export function SchermoProfilo({ onIndietro, t, onGioca }) {
 
   return (
     <Pagina titolo={t('profilo.titolo')} onIndietro={onIndietro} t={t}>
+      {expert}
       <p className="pl-nota">{t('profilo.qualiPartite')}</p>
 
       <section className="pl-profilo__blocco">

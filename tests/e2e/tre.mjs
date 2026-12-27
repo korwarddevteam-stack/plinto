@@ -69,7 +69,7 @@ async function apri(superati, viewport, grafica = '3d', animazioni = false) {
     if (sessionStorage.getItem('pronto')) return;
     sessionStorage.setItem('pronto', '1');
     localStorage.setItem('plinto:settings', JSON.stringify({
-      introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni, avvisoTorre: true, torreVista: true, arenaVista: true, grafica,
+      introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, torreVista: true, arenaVista: true, grafica,
     }));
     localStorage.setItem('plinto:quadri', JSON.stringify(quadri));
   }, { quadri: { versione: 1, livelli }, grafica, animazioni });
@@ -233,6 +233,7 @@ async function riposo() {
   const fuori = await page.evaluate(async () => {
     const [{ QUADRI }, { descriviObiettivi }, { traduttore }] = await Promise.all([
       import('/src/config/quadri.js'), import('/src/ui/schermate/Quadri.jsx'), import('/src/i18n/index.js')]);
+    const { quoteStrette } = await import('/src/ui/Testata.jsx');
     const carta = document.querySelector('.pl-testata__carta > div');
     const [quote, frase] = carta.children;
     const male = [];
@@ -240,6 +241,7 @@ async function riposo() {
       const t = traduttore(lingua);
       for (const q of QUADRI) {
         quote.innerHTML = q.obiettivi.map((o) => `<span>${o.quanti}/${o.quanti}</span>`).join('');
+        quote.classList.toggle('pl-testata__quote--strette', quoteStrette(q.obiettivi));
         frase.textContent = descriviObiettivi(q, t);
         if (quote.scrollWidth > carta.clientWidth || quote.offsetWidth > carta.clientWidth || carta.scrollHeight > carta.clientHeight || frase.scrollHeight > frase.clientHeight + 1) male.push(`${lingua} ${q.numero}: ${quote.textContent} ${frase.textContent}`);
       }

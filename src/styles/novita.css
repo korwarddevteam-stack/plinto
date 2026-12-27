@@ -40,7 +40,8 @@
 /* Telefoni bassi: una riga sola con la Catena, che diventa la sottolineatura (PO-066). */
 .pl-catena__cartello { display: none; }
 @media (orientation: portrait) and (max-height: 759px) {
-  .pl-cartello { display: none; }
+  /* Nei livelli senza la barra della Catena (PO-071) la riga resta al suo posto. */
+  .pl-cartello:not(.pl-cartello--solo) { display: none; }
   .pl-catena--con-cartello { position: relative; flex-wrap: nowrap; justify-content: center; padding-bottom: 7px; }
   .pl-catena--con-cartello .pl-catena__cartello { display: block; flex: 1; min-width: 0; font-size: min(13px, 3.45vw); font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; color: var(--pl-text); font-variant-numeric: tabular-nums; }
   .pl-tre .pl-catena--con-cartello .pl-catena__cartello { color: var(--carta-testo); }
@@ -50,6 +51,16 @@
   .pl-app .pl-catena--con-cartello { gap: 4px; padding-inline: 8px !important; }
   @media (max-width: 350px) { .pl-catena--con-cartello .pl-catena__valore { display: none; } }
   .pl-catena--con-cartello .pl-catena__barra { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; }
+  /* Dove l'obiettivo e' la Catena: a destra il suo nome, e la barra solo sotto di lui (PO-068). Lunga
+     tutta la riga e senza nome sembrava il conto alla rovescia del fiume. */
+  .pl-app .pl-catena--col-nome .pl-hud__etichetta { display: block; flex: none; width: 66px; text-align: center; letter-spacing: 0.02em; line-height: 1.2; }
+  .pl-catena--col-nome .pl-catena__valore { display: none; }
+  .pl-catena--col-nome .pl-catena__barra { left: auto; right: 8px; width: 66px; height: 5px; bottom: 2px; }
+  @media (max-width: 350px) {
+    .pl-app .pl-catena--col-nome .pl-hud__etichetta { width: 52px; font-size: 10px; letter-spacing: 0; }
+    .pl-catena--col-nome .pl-catena__barra { width: 52px; }
+    .pl-app .pl-catena--col-nome .pl-catena__cartello { font-size: 3.3vw; }
+  }
 }
 
 /* La scritta grande: una per volta, sopra la griglia. */
@@ -59,6 +70,11 @@
   -webkit-text-stroke: 8px #123a86; paint-order: stroke fill;
   animation: pl-colpo-novita 1s ease-out both;
 }
+/* Il conto delle mosse avanzate resta finche' dura il finale (PO-070). Si vede dal primo fotogramma: su un
+   telefono lento, partendo da trasparente, non si leggeva. */
+/* Piu' piccolo delle altre scritte: «10 mosse avanzate!» toccava i due bordi dello schermo. */
+.pl-colpo-novita--finale { font-size: clamp(25px, 8.4vw, 38px); animation: pl-colpo-finale 0.3s ease-out both; }
+@keyframes pl-colpo-finale { 0% { transform: scale(0.6) rotate(-6deg); } 70% { transform: scale(1.15) rotate(-3deg); } 100% { transform: scale(1) rotate(-3deg); } }
 .pl-colpo-novita--fermo { animation: none; }
 @keyframes pl-colpo-novita {
   0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
@@ -74,6 +90,8 @@
 .pl-icona-novita--crollo { background: #8a4b1c; }
 .pl-icona-novita--vento { background: #2b6f78; }
 .pl-icona-novita--spettatori { background: #7b2f8e; padding: 2px; }
+.pl-icona-novita--mosaico { background: #0f7a6c; }
+.pl-icona-novita--fontane, .pl-icona-novita--mattoni { background: #ffe9c4; }
 .pl-icona-novita--sabbia { background: #e8c877; color: #4a3208; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -84,8 +102,13 @@
 .pl-apertura__passi { display: grid; gap: 10px; margin: 0 0 14px; }
 .pl-apertura__passo { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: var(--pl-radius-md); background: var(--pl-cella-vuota); }
 .pl-apertura__passo .pl-apertura__spiega { flex: 1; min-width: 0; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--pl-text); }
-.pl-apertura__passo .pl-mini { --mini: 11px; flex: none; }
-.pl-apertura__passo .pl-esempio { --lato: 13px; }
+/* Le misure degli esempi hanno un minimo in `em` (PO-068): coi caratteri ingranditi crescono anche loro.
+   `@property` le calcola sul carattere del passo, non su quello di chi le usa. */
+@property --lato { syntax: '<length>'; inherits: true; initial-value: 13px; }
+@property --mini { syntax: '<length>'; inherits: true; initial-value: 11px; }
+.pl-apertura__passo { font-size: 15px; }
+.pl-apertura__passo .pl-mini { --mini: max(11px, 0.36em); flex: none; }
+.pl-apertura__passo .pl-esempio { --lato: max(13px, 0.6em); }
 .pl-apertura__passi--uno .pl-apertura__passo { flex-direction: column; gap: 14px; padding: 14px; }
 .pl-apertura__passi--uno .pl-apertura__spiega { flex: none; font-size: 18px; text-align: center; text-wrap: balance; }
 .pl-apertura__passi--uno .pl-mini { --mini: 16px; }
@@ -125,16 +148,30 @@
   .pl-apertura { padding-inline: 12px; }
   .pl-apertura__passo { gap: 10px; padding: 8px 10px 8px 8px; }
   .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-apertura__spiega { font-size: 15px; line-height: 1.3; }
-  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: 9px; }
-  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 9px; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: max(9px, 0.6em); }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: max(9px, 0.36em); }
 }
 /* Il consiglio dopo una sconfitta. Una classe SUA: `.pl-fine__riga` e' un obiettivo, e i controlli li contano. */
 .pl-fine__consiglio { margin: 0; padding: 12px 16px; background: var(--pl-ink-2); color: var(--pl-text); font-size: 15px; line-height: 1.35; text-align: center; text-wrap: balance; }
 .pl-tre .pl-fine__consiglio { background: none; box-shadow: inset 0 1.5px 0 #ead9b0; color: var(--carta-testo); font-weight: 600; }
+/* Riaprendo un livello perso il consiglio spingeva le regole sotto GIOCA (PO-068). Dove lo spazio
+   manca si legge nella schermata della sconfitta, che c'e' appena stata. */
+@media (max-height: 819px) { .pl-apertura__consiglio { display: none; } }
+/* Telefono basso: la sconfitta con Plinto piu' piccolo. Sul PC resta di 92: e2e-schermi lo controlla. */
+@media (max-height: 719px) and (max-width: 599px) { .pl-fine__plinto .pl-plinto { width: 60px; height: auto; } }
+/* Schermo basso: la guida con Plinto accanto al nome (PO-068). */
+@media (max-height: 719px) {
+  .pl-guida .pl-intro__testata, .pl-tre .pl-guida .pl-intro__testata { grid-auto-flow: column; justify-content: center; gap: 10px; margin-bottom: 10px; }
+  .pl-guida .pl-intro__testata .pl-plinto { width: 46px; height: auto; }
+  .pl-guida .pl-intro__regole, .pl-tre .pl-guida .pl-intro__regole { gap: 10px; margin-bottom: 12px; }
+  .pl-guida .pl-intro__regole li { font-size: 15px; line-height: 1.32; }
+  .pl-guida .pl-intro__esempio, .pl-tre .pl-guida .pl-intro__esempio { padding: 7px 10px; margin-bottom: 0; row-gap: 2px; }
+  .pl-guida .pl-intro__azioni { padding-top: 10px; }
+}
 /* Dove lo schermo e' alto lo spazio c'e': l'esempio cresce invece di lasciare vuoto sotto (PO-067). */
 @media (min-height: 800px) {
-  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: min(16px, 3.6vw); }
-  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: min(14px, 3.2vw); }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-esempio { --lato: max(min(16px, 3.6vw), 0.6em); }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: max(min(14px, 3.2vw), 0.36em); }
 }
 /* Schermo basso: Plinto e targa piu' stretti, cosi' l'esempio si vede senza scorrere. */
 @media (max-height: 660px) {
@@ -143,8 +180,8 @@
   .pl-apertura__passi--uno .pl-esempio { --lato: min(23px, 7vw); }
   .pl-apertura__passi--uno .pl-mini { --mini: 12px; }
   .pl-apertura .pl-scroll, .pl-tre .pl-apertura .pl-scroll { padding-top: 6px; padding-bottom: 6px; }
-  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 6.5px; }
-  .pl-tre .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: 5.5px; }
+  .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: max(6.5px, 0.36em); }
+  .pl-tre .pl-apertura__passi:not(.pl-apertura__passi--uno) .pl-mini { --mini: max(5.5px, 0.36em); }
   .pl-tre .pl-apertura__passi { gap: 6px; margin-bottom: 4px; }
 }
 /* Fino a 819 px (PO-067): con due o tre cose da sapere a 360x740 l'ultima finiva sotto GIOCA. */
@@ -173,3 +210,75 @@
 .pl-apertura__fumetto { overflow-wrap: break-word; }
 @media (max-width: 380px) { .pl-apertura__fumetto { padding-inline: 12px; } .pl-apertura__scena { gap: 10px; } }
 @media (max-width: 340px) { .pl-apertura__scena .pl-plinto { width: 64px; height: auto; } }
+
+/* ---- Il primo minuto (PO-072): esempio nella guida, mano della prima mossa, lezioni ---- */
+.pl-guida__esempio { display: grid; place-items: center; margin: 0 0 16px; }
+.pl-guida__esempio .pl-esempio { --lato: min(28px, 7.2vw); }
+.pl-guida .pl-intro__regole li { font-size: 17px; align-items: center; }
+
+.pl-mano { position: fixed; z-index: 30; width: 0; height: 0; pointer-events: none; animation: pl-mano 2.6s ease-in-out infinite; }
+.pl-mano > .pl-pezzo { position: absolute; transform: translate(-50%, -50%); opacity: 0.75; }
+.pl-mano__dito { position: absolute; left: -10px; top: 2px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+@keyframes pl-mano {
+  0% { transform: none; opacity: 0; }
+  12%, 22% { transform: none; opacity: 1; }
+  68%, 88% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+.pl-lezione {
+  position: absolute; z-index: 25; top: 8px; left: 10px; right: 10px; max-width: 460px; margin: 0 auto; padding: 10px 14px 10px 10px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none; border-radius: 16px;
+  background: #fffdf4; color: #1c2b4a; box-shadow: 0 0 0 3px #ffb01f, 0 6px 18px rgba(0, 0, 0, 0.4);
+  animation: pl-lezione 0.28s ease-out both;
+}
+.pl-lezione > :first-child { flex: none; }
+.pl-lezione p { margin: 0; font-size: 15.5px; line-height: 1.3; font-weight: 600; }
+.pl-lezione strong { display: block; font-size: 17px; font-weight: 900; }
+.pl-lezione--ferma { animation: none; }
+@keyframes pl-lezione { from { transform: translateY(-24px); opacity: 0; } }
+/* Coricato la testata e' nella colonna di destra: la lezione sta li', non sopra la griglia. */
+@media (orientation: landscape) and (max-height: 620px) { .pl-lezione { left: auto; width: min(46vw, 400px); } }
+@media (prefers-reduced-motion: reduce) { .pl-mano { display: none; } .pl-lezione { animation: none; } }
+
+/* Il primo avvio coricato: una sopra l'altra, le due frasi finivano sotto GIOCA (PO-080). Il titolo
+   «Come si gioca» se ne va: a 640x360 lo spazio serve alle frasi. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .pl-guida .pl-scroll:has(.pl-guida__corpo) .pl-sezione { display: none; }
+  .pl-guida__corpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+  .pl-guida__corpo .pl-esempio { --lato: 14px; }
+  .pl-guida__corpo .pl-guida__esempio { margin: 0; }
+  .pl-guida.pl-intro .pl-guida__corpo .pl-intro__regole { gap: 6px; margin: 0; }
+  .pl-guida.pl-intro.pl-screen .pl-foglio--passo { padding-block: 8px; margin-bottom: 0; }
+  .pl-guida.pl-intro.pl-screen .pl-scroll { padding-block: 4px; }
+  .pl-guida .pl-guida__corpo .pl-intro__regole li { line-height: 1.35; }
+}
+
+/* ---- La Piazza (PO-092): il mosaico sotto la griglia, la fontana, il mattone ---- */
+.pl-tessera { background-color: var(--blocco); position: absolute; inset: 31%; transform: rotate(45deg); border-radius: 12%; }
+.pl-tessera--messa {
+  inset: 3%; transform: none;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.75) 0 5%, transparent 5% 95%, rgba(255, 255, 255, 0.75) 95%), linear-gradient(rgba(255, 255, 255, 0.75) 0 5%, transparent 5% 95%, rgba(255, 255, 255, 0.75) 95%);
+  background-size: 33.4% 33.4%;
+}
+.pl-blocco.pl-blocco--cosa { background: none; box-shadow: none; }
+.pl-esempio__cosa { position: absolute; inset: 0; z-index: 2; }
+
+/* PLINTO Expert (PO-093): i galloni, uguali ovunque; cambia solo quanto sono grandi. */
+.pl-galloni { flex: none; width: 26px; height: 26px; }
+.pl-home__claim--expert { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; text-transform: none; letter-spacing: 0.04em; }
+.pl-home__claim--expert .pl-galloni { width: 17px; height: 17px; }
+.pl-regola-expert { display: flex; align-items: center; gap: 12px; text-align: left; }
+.pl-regola-expert > span > * { display: block; }
+.pl-regola-expert > span > * + * { margin-top: 3px; }
+.pl-aiuto__bomba > .pl-galloni { width: 34px; height: 34px; }
+.pl-azzera > .pl-galloni { display: block; width: 64px; height: 64px; margin: 2px auto 0; }
+.pl-trionfo__expert { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-weight: 800; font-size: 1.15rem; color: var(--pl-text); }
+.pl-trionfo__expert .pl-galloni { width: 36px; height: 36px; }
+.pl-trionfo__scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pl-trionfo__scelte .pl-btn { min-height: 44px; padding: 4px 6px; font-size: 14px; white-space: normal; border: 1px solid var(--pl-brand); color: var(--pl-text); }
+/* La festa del Ponte dice anche dei galloni: sui telefoni bassi e nelle finestre basse
+   «Condividi il traguardo» finiva 68 px sotto i pulsanti. Cede il posto Plinto. */
+@media (max-height: 800px) { .pl-trionfo__dentro:has(.pl-trionfo__expert) .pl-trionfo__plinto { display: none; } }
+.pl-tre .pl-home__claim--expert { display: inline-flex; }
+.pl-mappa-tre__obiettivo.pl-regola-expert .pl-galloni { width: 22px; height: 22px; }

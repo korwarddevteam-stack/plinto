@@ -61,7 +61,7 @@ function tokenDi(selettore, foglio = CSS) {
  */
 const TEMI = [
   { nome: 'scuro', token: tokenDi(':root {') },
-  ...['ponte', 'torre', 'arena'].map((opera) => ({
+  ...['ponte', 'torre', 'arena', 'piazza'].map((opera) => ({
     nome: opera,
     token: { ...tokenDi(':root {'), ...tokenDi('.pl-mondo {', MONDI), ...tokenDi(`.pl-mondo--${opera} {`, MONDI) },
   })),

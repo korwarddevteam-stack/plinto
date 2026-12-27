@@ -7,6 +7,178 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [Prossima versione] — la Piazza, prevista il 2 febbraio 2027
+
+- **La Piazza, livelli 301-400** (PO-092), con tre regole scelte dal proprietario: i vecchi mattoni, il mosaico,
+  le fontane. È nel codice ma fuori dal gioco: rientra con `git revert ba06b82 6d8e236`.
+- **La vittoria col piccone** (PO-092): se il piccone toglie l'ultimo mattone o scopre l'ultima tessera il livello
+  finisce e si salva. Controllo: `npm run e2e-piazza`, P2.
+
+## [2.4.0] — 27 dicembre 2026 — PLINTO Expert
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano.
+
+### Aggiunto
+
+- **PLINTO Expert** (PO-093): chi finisce i 100 livelli del Ponte riceve i galloni, e si aprono insieme la Torre e
+  l'Arena, da giocare nell'ordine che vuole. Prima l'Arena si apriva solo finendo anche la Torre. La regola sta sulle
+  opere chiuse, sul Ponte e nell'aiuto, col punto a cui si è; i galloni restano nella home e nel profilo. Chi ha già
+  un livello superato in un'opera ci rientra comunque. La home riparte dall'opera in cui si sta giocando.
+
+### Corretto
+
+- **Le regole anche da «Gioca anche tu»** (PO-091): chi non ha mai giocato e apre il link di un risultato passa
+  dall'invito, che spiega come si gioca; prima si apriva subito la griglia. Controllo: `npm run e2e-duello`,
+  giro `nuovo`, rosso con l'interruttore spento.
+- **Col telefono coricato** la riga della novità copriva l'obiettivo del livello (grafica leggera): adesso sta sotto.
+- **La festa del Ponte nelle finestre basse**: «Condividi il traguardo» finiva 68 px sotto i pulsanti.
+
+## [2.3.3] — 25 dicembre 2026 — Rifiniture del Duello
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano; i link già mandati si
+aprono come prima.
+
+### Corretto
+
+- **«Rivincita» chiede** se il risultato non è ancora partito (PO-089): prima lo cancellava con un tocco, e chi
+  aveva sfidato non sapeva com'era finita.
+- **Il risultato aperto da un altro telefono** (PO-090), in un gruppo o in un post, dice «Chi ha sfidato» e
+  «Chi ha risposto», non «tu» e «il tuo amico», e offre «Gioca anche tu». Chi ha sfidato si riconosce dalle
+  ultime 30 sfide mandate da quel telefono (`plinto:duelli-mandati`, solo numeri di partenza). Chi l'ha
+  mandata con la 2.3.2 e poi ha giocato altri duelli legge la versione per tutti.
+- **Niente Indietro a vuoto** se il link di un duello si apre mentre si gioca (PO-088).
+
+Controlli: `npm run e2e-duello` (giro `amici`) e `npm run indietro`; rossi con gli interruttori spenti.
+L'attesa del risultato dopo una ricarica passa da 9 a 40 secondi: sulla CI, in 3D, arrivava dopo.
+`npm run e2e` legge l'annuncio giusto anche quando fra i pezzi capita una bomba: prima cadeva a caso.
+Sei prove preparano i salvataggi da una pagina vuota (`tools/pagina-vuota.mjs`): dentro il gioco appena
+aperto, 6 volte su 55 le sue impostazioni passavano sopra a quelle della prova.
+
+## [2.3.2] — 25 dicembre 2026 — Il Duello fra amici, andata e ritorno
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano. I link mandati con
+la 2.3.1 si aprono come prima. Rapporto del collaudo: nessun difetto grave, due medi e cinque minori.
+
+### Nuovo
+
+- **Chi ha sfidato sa com'è finita** (PO-082). Chi accetta un duello da un link alla fine tocca «Manda il
+  risultato»: il messaggio dice i punti di tutti e due e chi ha vinto, e il link apre le due partite una
+  accanto all'altra. Prima la risposta era un'altra sfida, uguale alla prima. In chat l'anteprima dice
+  «Duello finito», non «Ti sfidano». Il codice della risposta porta le due partite, 90 lettere al massimo.
+
+### Corretto
+
+- **Il duello per un amico non si perde** (PO-083). Finita la partita, il tasto grande era «Sfida Plinto» e
+  un tocco la cancellava; la cancellava anche «Torna alla home». Adesso il tasto grande è «Manda il duello»,
+  uscendo la partita resta, e chi ne comincia un'altra senza averla mandata viene avvisato prima.
+- **Il link con qualcosa in fondo** (PO-084), un punto, una parentesi o `?fbclid=…`, si apre. Se il codice
+  manca, il gioco lo dice invece di aprire la home. Se una chat lascia fuori l'ultimo `-` o `_` (3 codici su
+  100 finiscono così) il codice si completa da solo.
+- **Nel pareggio** la cornice d'oro sta su tutti e due (PO-085).
+- **Col telefono coricato** «Accetta il duello» e i pulsanti per mandare si vedono senza scorrere (PO-086):
+  mancavano da 157 a 259 px.
+- **La bomba spiegata a chi arriva dal link** senza aver mai giocato, se nel duello ce n'è una (PO-087).
+
+Resta aperto PO-088: un Indietro a vuoto se il link si apre nella stessa scheda mentre si gioca.
+
+Controlli: `npm run e2e-duello` (giro `amici`, e `nuovo`), `tests/duello.test.js`, che apre anche un codice
+vero della 2.3.1; rossi con gli interruttori spenti.
+
+## [2.3.1] — 25 dicembre 2026 — I difetti del collaudo della 2.2.0
+
+Solo sito: il pacchetto Android resta il 11917. Livelli e progressi non cambiano. Rapporto del collaudo:
+nessun difetto grave, uno medio e cinque minori.
+
+### Corretto
+
+- **Il record giusto nella Sfida da 30 mosse** (PO-077). Mentre si giocava, con la grafica leggera, si
+  leggeva quello delle sfide senza limite: 8000 da battere in trenta mosse, o 0 a chi era nuovo e ne aveva
+  già fatti 434. In Statistiche adesso i due record della Sfida ci sono tutti e due, ognuno col suo nome.
+  Nel Duello, dove un record non c'è, non se ne mostra uno di un altro gioco.
+- **La prova iniziale non è il «livello 0»** (PO-078): il menu chiede «Vuoi ricominciare la prova?».
+- **La spiegazione della bomba aspetta la prima mossa** (PO-079): appena aperto il livello 1 copriva
+  l'obiettivo per 6,5 secondi.
+- **Il primo avvio col telefono coricato** (PO-080): le due frasi stavano sotto GIOCA, a 844x390 c'erano 110
+  px da scorrere (171 in 3D). Adesso stanno accanto all'esempio, 0 px anche a 640x360.
+- **Una sfida già oltre le 30 mosse**, giocata con una versione vecchia, si chiude appena riaperta e il
+  punteggio resta (PO-081). Diceva «Restano 0 mosse» e finiva alla mossa dopo.
+
+Controlli: `npm run e2e-sfida-mosse` (casi C, D, E) e `npm run guida` (4b, 4c, 4d); rossi con gli
+interruttori spenti.
+
+## [2.3.0] — 25 dicembre 2026 — Il Duello
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record, gettoni e partite in corso non cambiano.
+
+### Nuovo
+
+- **Duello** (PO-075): 30 mosse, gli stessi pezzi per tutti e due, vince chi fa più punti. Si sfida Plinto,
+  si passa il telefono, oppure si gioca per primi e si manda un link. Mentre si gioca si vede la griglia
+  dell'altro crescere accanto alla propria, e alla fine le due partite scorrono insieme. Il Duello l'ha
+  scelto il PO fra tre idee. Non serve un server: la partita sta nel link, meno di 50 lettere.
+- **Un duello lasciato a metà si ritrova**, e si ritrova anche il risultato se si chiude l'app prima di
+  mandare il link. Sta in una chiave a parte, fuori dal file di salvataggio.
+- **Chi riceve un link e non ha mai giocato entra subito nell'invito**, con le due regole scritte lì. La
+  guida e la prova con la mano arrivano quando torna alla home.
+- **In chat il link dice che è una sfida**, con una figura sua: `duello.html` e `duel.html` sono la pagina
+  del gioco con altri tag (`vite.config.js`), perché la parte dopo `#` ai server delle chat non arriva.
+
+Controlli: `npm run e2e-duello` (rosso con `RIPRENDI_DUELLO` o `DUELLO_SENZA_GUIDA` spenti), `tests/duello.test.js`.
+
+## [2.2.0] — 25 dicembre 2026 — Si gioca dal primo tocco
+
+Solo sito: il pacchetto Android resta il 11917. I trecento livelli e i progressi non cambiano.
+Nasce dal test critico della 2.1.3 («Prendi spunto dal test critico e correggiamo / evolviamo il gioco»).
+
+### Nuovo
+
+- **La fine di un livello si sente e si conta** (PO-070). Vittoria, sconfitta e gettone erano muti. Se
+  avanzano delle mosse, prima del risultato fanno scoppiare quello che resta sulla griglia, una alla
+  volta, e il risultato dice quante erano. Un tocco salta tutto.
+- **Il primo minuto si gioca** (PO-072). La guida era di sei pagine e circa 390 parole; poi la home, poi
+  la presentazione del livello, e la prima riga si chiudeva all'ottava mossa. Adesso è una schermata di
+  25 parole: GIOCA apre una prova con tre righe quasi piene, una mano mostra la prima mossa, e vinta la
+  prova si apre il livello 1. La prova non conta nei progressi e non dà gettoni.
+- **Bomba, Intreccio, Tinta e Catena si spiegano la prima volta che succedono**, solo a chi comincia
+  adesso. «Come si gioca» ha sempre tutte le regole.
+
+### Cambiato
+
+- **La Sfida del giorno dura 30 mosse dal 1° gennaio 2027** (PO-073). Senza limite durava da 17 a 2056
+  mosse col giocatore artificiale. Le sfide di prima, nell'archivio, restano senza limite, e il loro
+  record non si mescola con quello nuovo.
+- **Catena e punti si vedono solo nei livelli che li chiedono** (PO-071): 39 su 300. Negli altri erano
+  due numeri che non servivano a vincere.
+
+Controlli: `npm run e2e-finale`, `npm run guida`, `npm run e2e-sfida-mosse`, `tests/lezioni.test.js`,
+`tests/sfida-mosse.test.js`; rossi con gli interruttori spenti.
+
+## [2.1.4] — 25 dicembre 2026 — Niente gettoni sprecati
+
+Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.
+
+### Corretto (PO-068, dal collaudo della 2.1.3)
+
+- **Il piccone non funziona più nelle righe dell'acqua, e il gettone resta.** Con la 2.1.3 la casella
+  scavata tornava subito acqua: si pagava per niente. Il gioco lo dice, e lo dice anche l'aiuto.
+- **«Il livello successivo si è aperto lo stesso» si legge sempre a 360x640.** Il consiglio della 2.1.3
+  spingeva la frase sotto RIPROVA: quando c'è la frase, il consiglio le lascia il posto. E chi perdeva
+  un livello già vinto leggeva che restava da superare: non più.
+- **La Catena ha il suo nome sui telefoni bassi** nei livelli che la chiedono (34, 40, 134, 140). Senza
+  nome la barra sembrava il conto alla rovescia del fiume. Il consiglio di quei livelli parlava di un
+  avviso scritto che non esiste più: ora dice di guardare il colore della barra.
+- Riaprendo un livello perso, sotto gli 820 px di altezza, il consiglio non spinge più le regole sotto
+  GIOCA: si legge nella schermata della sconfitta.
+
+### Cambiato
+
+- **Guida al primo avvio più corta** (PO-067): a 360x640 il primo passo nascondeva fino a 242 px, ora
+  ogni passo si legge senza scorrere, in italiano e in inglese.
+- Coi caratteri ingranditi crescono anche gli esempi animati (PO-067): al 200% da 107 a 188 px.
+
+Controlli: N6, N7, N8 e N9 di `npm run e2e-novita`, `tests/novita.test.js`, `tools/caccia-bug.mjs`; rossi
+senza le correzioni.
+
 ## [2.1.3] — 24 dicembre 2026 — Tutto si vede, anche sui telefoni piccoli
 
 Solo sito: il pacchetto Android resta il 11917. I livelli e i progressi non cambiano.

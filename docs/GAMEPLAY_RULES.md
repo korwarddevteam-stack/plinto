@@ -630,7 +630,7 @@ non che ce la puoi fare.
 
 ### Le novità delle opere (PO-058)
 
-Due per opera, solo nei livelli che le dichiarano in `novita.tipi`; Partita libera e Sfida del
+Due per opera, tre nella Piazza, solo nei livelli che le dichiarano in `novita.tipi`; Partita libera e Sfida del
 giorno non le hanno. Agiscono dopo la mossa, in quest'ordine (`src/core/novita.js`):
 
 | Opera | Novità | Regola |
@@ -641,6 +641,16 @@ giorno non le hanno. Agiscono dopo la mossa, in quest'ordine (`src/core/novita.j
 | Torre | vento | ogni tante mosse sposta i blocchi di una casella, una volta a destra e una a sinistra |
 | Arena | spettatori | quando sparisce il blocco di uno spettatore, lui si siede su un gradino: nove posti per gradino |
 | Arena | sabbia | ogni tante mosse riempie due caselle vuote |
+| Piazza | mattoni | il primo gruppo chiuso sopra un mattone lo crepa, il secondo lo toglie; anche il piccone lo toglie |
+| Piazza | mosaico | sotto la griglia c'è un disegno: dove sparisce un blocco compare la tessera, anche se lo toglie il piccone |
+| Piazza | fontane | con le otto caselle intorno piene la fontana si accende e quelle si svuotano; il piccone non la toglie |
+
+### Chi può giocare le altre opere: PLINTO Expert (PO-093)
+
+Chi supera **tutti i 100 livelli del Ponte** è PLINTO Expert: Torre, Arena e Piazza si aprono insieme, e si
+giocano nell'ordine che si vuole (`eExpert`, `quadroSbloccato` in `src/persistence/progressi.js`). Dentro
+un'opera l'ordine resta quello di sempre. Chi aveva già un livello superato in un'opera ci rientra comunque.
+La home riparte dall'opera in cui si sta giocando (`operaInCorso`).
 
 ## Come finisce una partita
 
@@ -674,7 +684,26 @@ pausa fra due mosse conta al massimo due minuti (`PAUSA_MASSIMA_MS` in `core/eng
 Chi chiude l'app e riprende la partita giorni dopo, o la lascia in secondo piano, non si
 ritrova quei giorni nella durata né nel «Tempo di gioco» delle statistiche.
 
+## Il Duello
+
+Due partite da 30 mosse (`MOSSE_DUELLO`, PO-075) con gli **stessi pezzi fino in fondo**: le mani si
+estraggono tutte prima, sulla griglia vuota (`src/core/duello.js`), quindi non dipendono da come si gioca.
+Finisce alla trentesima mossa o quando non entra più niente; vince chi ha più punti, contati come sempre.
+
+Non c'è un server. Seme e mosse stanno in un codice di 48 lettere al massimo dentro `duello#/duello/<codice>`:
+chi lo apre rigioca la partita dell'altro e la vede accanto alla sua, mossa per mossa. Un codice rovinato
+si rifiuta. Chi risponde manda un codice con le due partite (90 lettere al massimo) dentro
+`duello-finito#/duello/<codice>`: chi aveva sfidato vede chi ha vinto. Contro Plinto l'avversario è il giocatore artificiale «normale» del bilanciamento.
+
+Il Duello non cambia livelli, record, statistiche e gettoni. Scrive solo l'ultimo duello, nella sua chiave
+(`plinto:duello`), e il posto in cui si era: così si ritrova dopo una chiusura.
+Una partita fatta per un link resta finché non se ne comincia un'altra. Guardare una risposta non scrive niente.
+Delle ultime 30 sfide mandate resta il numero di partenza (`plinto:duelli-mandati`): serve a riconoscere la risposta.
+
 ## La Sfida del Giorno e il suo archivio
+
+**Dal 1° gennaio 2027 dura 30 mosse** (`MOSSE_SFIDA`, PO-073): alla trentesima finisce, anche se i pezzi
+entrano ancora. Le sfide dei giorni precedenti non hanno un limite, nemmeno rigiocate dall'archivio.
 
 Ogni giorno la partita **parte uguale per tutti**: il seme del generatore è la data
 (`semeDaData` in `src/core/sfida.js`), quindi griglia iniziale e primi pezzi coincidono per

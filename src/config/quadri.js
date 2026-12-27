@@ -24,6 +24,8 @@ const ELENCO = [
   ['ponte', ponte],
   ['torre', torre],
   ['arena', arena],
+  // La Piazza (301-400, PO-092) e' pronta e aspetta il 2 febbraio 2027: si rimette annullando il
+  // commit che l'ha tolta da qui (git revert), che rimette anche i suoi testi e le sue prove.
 ];
 
 for (const [id, opera] of ELENCO) {
@@ -68,18 +70,6 @@ export function quadroNumero(numero) {
  */
 export function operaDelQuadro(numero) {
   return OPERE.find((o) => numero >= o.da && numero <= o.a) ?? OPERE[OPERE.length - 1];
-}
-
-/** L'opera che viene dopo, o null se questa e' l'ultima. */
-export function operaSuccessiva(opera) {
-  const i = OPERE.findIndex((o) => o.id === opera.id);
-  return i >= 0 && i < OPERE.length - 1 ? OPERE[i + 1] : null;
-}
-
-/** L'opera che viene prima, o null se questa e' la prima. */
-export function operaPrecedente(opera) {
-  const i = OPERE.findIndex((o) => o.id === opera.id);
-  return i > 0 ? OPERE[i - 1] : null;
 }
 
 /** Quanti livelli ha un'opera. */

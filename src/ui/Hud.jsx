@@ -4,9 +4,9 @@ import { chainMultiplier, respiroRimasto } from '../core/scoring.js';
 import { numero } from '../i18n/formato.js';
 
 /** Testata della partita: punteggio, record, accesso al menu. */
-export function Hud({ punteggio, record, onMenu, scatta, t }) {
+export function Hud({ punteggio, record, onMenu, scatta, conPunti = true, t }) {
   return (
-    <header className="pl-hud">
+    <header className={`pl-hud${conPunti ? '' : ' pl-hud--solo-menu'}`}>
       <div className="pl-hud__punteggio">
         <span className="pl-hud__etichetta">{t('hud.punteggio')}</span>
         <span className={`pl-hud__valore ${scatta ? 'pl-hud__valore--scatta' : ''}`}>
@@ -20,11 +20,14 @@ export function Hud({ punteggio, record, onMenu, scatta, t }) {
           <rect x="2" y="14" width="16" height="2" rx="1" fill="currentColor" />
         </svg>
       </button>
+      {/* Senza record (il Duello) la colonna resta, vuota: il menu non si sposta. */}
       <div className="pl-hud__record">
-        <span className="pl-hud__etichetta">{t('hud.record')}</span>
-        <span className="pl-hud__valore pl-hud__valore--piccolo">
-          {numero(record)}
-        </span>
+        {record === null ? null : (
+          <>
+            <span className="pl-hud__etichetta">{t('hud.record')}</span>
+            <span className="pl-hud__valore pl-hud__valore--piccolo">{numero(record)}</span>
+          </>
+        )}
       </div>
     </header>
   );
@@ -41,7 +44,7 @@ export function Hud({ punteggio, record, onMenu, scatta, t }) {
  * poteva solo dedurre. Una regola invisibile e' indistinguibile da un capriccio:
  * proprio cio' che questo gioco promette di non fare.
  */
-export function BarraCatena({ livello, digiuno = 0, cartello = null, t }) {
+export function BarraCatena({ livello, digiuno = 0, cartello = null, colNome = false, t }) {
   const precedente = useRef(livello);
   const cresciuta = livello > precedente.current;
   useEffect(() => { precedente.current = livello; }, [livello]);
@@ -54,9 +57,10 @@ export function BarraCatena({ livello, digiuno = 0, cartello = null, t }) {
   // non e' un avviso, e' arredamento.
   const ultimaChiamata = attiva && digiuno > 0 && respiroRimasto(digiuno) === 0;
   return (
-    <div className={`pl-catena ${attiva ? '' : 'pl-catena--riposo'}${cartello ? ' pl-catena--con-cartello' : ''}`}>
+    <div className={`pl-catena ${attiva ? '' : 'pl-catena--riposo'}${cartello ? ' pl-catena--con-cartello' : ''}${cartello && colNome ? ' pl-catena--col-nome' : ''}`}>
       {/* Sui telefoni bassi la riga delle novita' sta QUI e la barra diventa la sua sottolineatura: due
-          righe sopra la griglia le toglievano 3 px a casella (PO-066). Altrove questa copia non c'e'. */}
+          righe sopra la griglia le toglievano 3 px a casella (PO-066). Altrove questa copia non c'e'.
+          Dove l'obiettivo E' la Catena la barra tiene il suo nome accanto (`colNome`, PO-068). */}
       {cartello ? <span className="pl-catena__cartello">{cartello}</span> : null}
       <span className="pl-hud__etichetta">{t('hud.catena')}</span>
       <div

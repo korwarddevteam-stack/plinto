@@ -1,5 +1,5 @@
 /**
- * La Torre per chi c'e' gia' arrivato, e la mappa per chi ci sta arrivando (PO-040).
+ * PLINTO Expert (PO-093): le opere per chi ha finito il Ponte, e la mappa per chi ci sta arrivando (PO-040).
  *
  * Tre decisioni del collaudo 1.22.0 (`docs/sviluppo/COLLAUDO-1.22.0.md`), provate nel
  * gioco vero con i progressi scritti nella memoria del browser come li scrive il gioco:
@@ -33,6 +33,7 @@ import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { createRng, seedFromString } from '../../src/core/rng.js';
 import { preferenze, scegliMossa } from '../../src/sim/giocatore-quadri.mjs';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -86,7 +87,7 @@ async function apri({ superati = [], lingua = 'it', viewport = { width: 360, hei
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.text()}`); });
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await apriVuota(page, INDIRIZZO);
   await page.evaluate(({ numeri, lingua: l, extra }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
@@ -107,23 +108,23 @@ const leggiImpostazioni = (page) => page.evaluate(() => JSON.parse(window.localS
 
 // ---------- O1 ----------
 for (const [lingua, t] of [['it', it], ['en', en]]) {
-  console.log(`O1 (${lingua}). Ponte finito, Torre a zero: la finestra compare una volta, «${t('trionfo.vai.torre')}» apre la Torre...`);
+  console.log(`O1 (${lingua}). Ponte finito, Torre a zero: la finestra compare una volta, «${t('expert.vaiMappa')}» apre la Torre...`);
   const { contesto, page } = await apri({ superati: ponteFinito(), lingua });
   const quante = await finestra(page).count();
   const testo = quante ? await finestra(page).innerText() : '';
   await page.screenshot({ path: `${OUT}/o1-avviso-${lingua}.png` });
   if (quante !== 1) errori.push(`O1 (${lingua}): con il Ponte finito la finestra della Torre non compare (trovate ${quante})`);
-  else if (!testo.includes(t('avvisoOpera.testi.torre'))) errori.push(`O1 (${lingua}): la finestra non dice «${t('avvisoOpera.testi.torre')}»: «${testo}»`);
-  const segnato = (await leggiImpostazioni(page)).avvisoTorre;
-  if (quante && segnato !== true) errori.push(`O1 (${lingua}): mostrata, ma «avvisoTorre» nelle impostazioni e' ${segnato}`);
+  else if (!testo.includes(t('expert.aperte'))) errori.push(`O1 (${lingua}): la finestra non dice «${t('expert.aperte')}»: «${testo}»`);
+  const segnato = (await leggiImpostazioni(page)).avvisoExpert;
+  if (quante && segnato !== true) errori.push(`O1 (${lingua}): mostrata, ma «avvisoExpert» nelle impostazioni e' ${segnato}`);
   if (quante) {
     // Il fuoco sta sul pulsante pieno, come in tutte le finestre del gioco.
     const fuoco = await page.evaluate(() => document.activeElement?.textContent);
-    if (fuoco !== t('trionfo.vai.torre')) errori.push(`O1 (${lingua}): il fuoco e' su «${fuoco}», non su «${t('trionfo.vai.torre')}»`);
-    await page.getByRole('button', { name: t('trionfo.vai.torre') }).click();
+    if (fuoco !== t('expert.vaiMappa')) errori.push(`O1 (${lingua}): il fuoco e' su «${fuoco}», non su «${t('expert.vaiMappa')}»`);
+    await page.getByRole('button', { name: t('expert.vaiMappa') }).click();
     await page.waitForSelector('.pl-tappe');
     const scelta = await page.locator('[role="tab"][aria-selected="true"]').innerText();
-    if (!scelta.includes(t('opere.torre'))) errori.push(`O1 (${lingua}): «${t('trionfo.vai.torre')}» apre la mappa su «${scelta}», non sulla Torre`);
+    if (!scelta.includes(t('opere.torre'))) errori.push(`O1 (${lingua}): «${t('expert.vaiMappa')}» apre la mappa su «${scelta}», non sulla Torre`);
     await page.screenshot({ path: `${OUT}/o1-mappa-torre-${lingua}.png` });
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -150,10 +151,37 @@ console.log('O1. «Non ora» la chiude, e non torna (nemmeno andando e tornando 
   await contesto.close();
 }
 
-console.log('O1. Chi ha gia\' superato il 101, o il Ponte non l\'ha finito, non la vede...');
-for (const [nome, superati] of [['101 superato', [...ponteFinito(), 101]], ['99 su 100', da(1, 99)], ['nessun livello', []]]) {
+console.log('O1. Chi gioca gia\' le altre opere riceve il titolo lo stesso; chi il Ponte non l\'ha finito, no...');
+{
+  const { contesto, page } = await apri({ superati: da(1, 230), impostazioni: { avvisoTorre: true, avvisoArena: true } });
+  if ((await finestra(page).count()) !== 1) errori.push('O1: a chi gioca gia\' l\'Arena il titolo di PLINTO Expert non viene annunciato');
+  else await page.getByRole('button', { name: it('avvisoOpera.nonOra') }).click();
+  if (!(await page.locator('.pl-home__claim--expert').count())) errori.push('O1: la home non mostra i galloni');
+  if (!/LIVELLO 231/i.test(await page.locator('.pl-home').innerText())) errori.push('O1: chi era al 231 non riparte da li\'');
+  await contesto.close();
+}
+console.log('O1. Tutte le altre opere si aprono insieme, e la home riparte da quella in cui si gioca...');
+{
+  const { contesto, page } = await apri({ superati: ponteFinito(), impostazioni: { avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true } });
+  await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
+  await page.waitForSelector('.pl-tappe');
+  const chiuse = await page.locator('.pl-opere__scheda--chiusa').count();
+  if (chiuse) errori.push(`O1: finito il Ponte ${chiuse} opere sono ancora chiuse`);
+  const ultima = OPERE[OPERE.length - 1];
+  await page.getByRole('tab', { name: it(`opere.${ultima.id}`) }).click();
+  await page.locator('.pl-tappa--qui').click();
+  await page.getByRole('button', { name: /^Gioca/ }).first().click();
+  await page.waitForSelector('.pl-plancia .pl-cella');
+  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(500);
+  const segnata = (await leggiImpostazioni(page)).operaInCorso;
+  if (segnata !== ultima.id) errori.push(`O1: aperta «${ultima.id}», ma l'opera in corso e' ${segnata}`);
+  await contesto.close();
+}
+console.log('O1. Chi il Ponte non l\'ha finito non la vede...');
+for (const [nome, superati] of [['99 su 100', da(1, 99)], ['nessun livello', []]]) {
   const { contesto, page } = await apri({ superati });
-  if (await finestra(page).count()) errori.push(`O1 (${nome}): la finestra della Torre compare, e non doveva`);
+  if (await finestra(page).count()) errori.push(`O1 (${nome}): la finestra di PLINTO Expert compare, e non doveva`);
   await contesto.close();
 }
 
@@ -162,7 +190,7 @@ console.log('O1. Le impostazioni viaggiano col salvataggio: «Sostituisci tutto�
   const livelli = Object.fromEntries(ponteFinito().map((n) => [n, vinto(n)]));
   const dati = {
     quadri: { versione: 1, livelli },
-    settings: { versione: 2, introVista: true, lingua: 'it', avvisoTorre: true },
+    settings: { versione: 2, introVista: true, lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true },
   };
   const file = `${OUT}/o1-salvataggio.json`;
   writeFileSync(file, JSON.stringify({ gioco: 'plinto', formato: 1, versioneGioco: '1.22.1', impronta: impronta(dati), dati }));
@@ -181,7 +209,7 @@ console.log('O1. Le impostazioni viaggiano col salvataggio: «Sostituisci tutto�
   await page.waitForTimeout(250);
   const home = await page.locator('.pl-home').innerText();
   if (!/LIVELLO 101/i.test(home)) errori.push('O1 salvataggio: dopo l importazione la home non porta al 101: la prova non prova nulla');
-  if (await finestra(page).count()) errori.push('O1 salvataggio: importato «avvisoTorre: true» con Sostituisci, la finestra compare lo stesso');
+  if (await finestra(page).count()) errori.push('O1 salvataggio: importato «avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true» con Sostituisci, la finestra compare lo stesso');
   // E il contrario: l'esportazione porta il campo.
   let esportato = null;
   if (LEGGI_DA_COPIA) {
@@ -245,8 +273,8 @@ console.log('O1. Chi finisce il Ponte giocando vede la festa del Ponte, e poi in
   await page.waitForSelector('.pl-trionfo', { timeout: 6000 }).catch(() => {});
   if (!(await page.locator('.pl-trionfo').count())) errori.push('O1 festa: vinto il 100, la festa del Ponte non compare: la prova non prova nulla');
   else {
-    const segnato = (await leggiImpostazioni(page)).avvisoTorre;
-    if (segnato !== true) errori.push(`O1 festa: la festa del Ponte non segna l avviso come visto (avvisoTorre = ${segnato})`);
+    const segnato = (await leggiImpostazioni(page)).avvisoExpert;
+    if (segnato !== true) errori.push(`O1 festa: la festa del Ponte non segna l avviso come visto (avvisoExpert = ${segnato})`);
     await page.getByRole('button', { name: it('quadri.elenco') }).click();
     await page.waitForSelector('.pl-tappe');
     await page.getByRole('button', { name: 'Indietro' }).first().click();
@@ -306,7 +334,7 @@ const misura = (page) => page.evaluate(() => {
   };
 });
 
-console.log(`O2. 57 livelli del Ponte superati, ${FORMATI.length} formati: le schede restano in vista, la scheda chiusa dice «mancano 43 livelli»...`);
+console.log(`O2. 57 livelli del Ponte superati, ${FORMATI.length} formati: le schede restano in vista, la scheda chiusa dice «mancano 43»...`);
 const misure = [];
 for (const formato of FORMATI) {
   const { contesto, page } = await apri({ superati: da(1, 57), viewport: { width: formato.w, height: formato.h }, tocco: formato.tocco });
@@ -328,7 +356,7 @@ for (const formato of FORMATI) {
       errori.push(`O2 ${nome}: il livello corrente (${m.qui.top}-${m.qui.bottom}) e' coperto dalle schede (fino a ${m.schede.bottom}) o fuori (fondo ${m.fondo})`);
     }
   }
-  if (!/mancano 43 livelli/.test(m.chiusa)) errori.push(`O2 ${nome}: la scheda chiusa dice «${m.chiusa}», non «mancano 43 livelli»`);
+  if (!/mancano 43/.test(m.chiusa)) errori.push(`O2 ${nome}: la scheda chiusa dice «${m.chiusa}», non «mancano 43»`);
   if (m.sporge) errori.push(`O2 ${nome}: la pagina sporge di lato`);
   // Scorrendo fino in fondo le schede restano dove sono.
   await page.evaluate(() => { const s = document.querySelector('.pl-scroll'); s.scrollTop = s.scrollHeight; });
@@ -351,13 +379,13 @@ function avvisoScroll(nome, m) {
 console.log('  misure (schede top-bottom / testata / tappa corrente / scrollTop):');
 for (const m of misure) console.log(`  ${m.formato.padEnd(26)} ${m.schede?.top}-${m.schede?.bottom} / ${m.testata} / ${m.qui?.top}-${m.qui?.bottom} / ${m.scroll}`);
 
-console.log('O2. La scheda chiusa dice «manca 1 livello» con 99 su 100, e in inglese «43 levels to go»...');
+console.log('O2. La scheda chiusa dice «manca 1» con 99 su 100, e in inglese «43 to go»...');
 {
   const { contesto, page } = await apri({ superati: da(1, 99) });
   await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
   await page.waitForSelector('.pl-tappe');
   const chiusa = (await misura(page)).chiusa;
-  if (!/manca 1 livello/.test(chiusa)) errori.push(`O2: con 99 su 100 la scheda chiusa dice «${chiusa}»`);
+  if (!/manca 1/.test(chiusa)) errori.push(`O2: con 99 su 100 la scheda chiusa dice «${chiusa}»`);
   await contesto.close();
 }
 {
@@ -365,7 +393,7 @@ console.log('O2. La scheda chiusa dice «manca 1 livello» con 99 su 100, e in i
   await page.getByRole('button', { name: /^Level map/ }).click();
   await page.waitForSelector('.pl-tappe');
   const chiusa = (await misura(page)).chiusa;
-  if (!/43 levels to go/.test(chiusa)) errori.push(`O2 (en): la scheda chiusa dice «${chiusa}»`);
+  if (!/43 to go/.test(chiusa)) errori.push(`O2 (en): la scheda chiusa dice «${chiusa}»`);
   await contesto.close();
 }
 
@@ -414,13 +442,13 @@ console.log('O3. Torre chiusa: nessun atto dice «Si apre quando arrivi al livel
   });
   if (!vista || vista.top < 0 || vista.bottom > vista.h) errori.push(`O2: toccando «La Torre» dal livello 58 il riquadro «Te ne mancano» non si vede (${JSON.stringify(vista)})`);
   await page.screenshot({ path: `${OUT}/o3-torre-chiusa-360x640.png`, fullPage: false });
-  if (!/Te ne mancano 43/.test(riquadro)) errori.push(`O3: il riquadro della Torre chiusa non dice «Te ne mancano 43»: «${riquadro}»`);
+  if (!/Sei a 57 su 100/.test(riquadro)) errori.push(`O3: il riquadro della Torre chiusa non dice «Sei a 57 su 100»: «${riquadro}»`);
   const doppie = righe.filter((r) => /Si apre quando arrivi/.test(r));
   if (doppie.length) errori.push(`O3: sulla Torre chiusa ${doppie.length} atti dicono ancora «${doppie[0]}»`);
   await contesto.close();
 }
 {
-  const { contesto, page } = await apri({ superati: ponteFinito(), impostazioni: { avvisoTorre: true } });
+  const { contesto, page } = await apri({ superati: ponteFinito(), impostazioni: { avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true } });
   await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
   await page.waitForSelector('.pl-tappe');
   const righe = await page.locator('.pl-atto__obiettivo').allInnerTexts();

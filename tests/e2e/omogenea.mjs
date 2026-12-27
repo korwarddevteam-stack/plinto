@@ -17,6 +17,7 @@ import { posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { quadroNumero } from '../../src/config/quadri.js';
 import { iniziaQuadro, statoQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { createGame, placePiece, serializeGame } from '../../src/core/engine.js';
+import { iniziaDuello, giocaNelDuello, codifica } from '../../src/core/duello.js';
 import { allPlacements } from '../../src/core/grid.js';
 import { createRng } from '../../src/core/rng.js';
 import { preferenze, scegliMossa } from '../../src/sim/giocatore-quadri.mjs';
@@ -101,7 +102,7 @@ async function apri({ superati = 0, dati = {}, impostazioni = {}, ancora = '' } 
     sessionStorage.setItem('pronto', '1');
     Object.entries(tutto).forEach(([k, v]) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v)));
   }, {
-    settings: { introVista: true, lingua: process.env.PLINTO_LINGUA ?? 'it', audio: false, vibrazione: false, animazioni: false, avvisoTorre: true, torreVista: true, arenaVista: true, grafica: '3d', ...impostazioni },
+    settings: { introVista: true, lingua: process.env.PLINTO_LINGUA ?? 'it', audio: false, vibrazione: false, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, torreVista: true, arenaVista: true, grafica: '3d', ...impostazioni },
     quadri: { versione: 1, livelli },
     attrezzi: { versione: 1, disponibili: 0, riscossi: Math.floor(superati / 5) },
     ...dati,
@@ -256,11 +257,11 @@ async function punta(dove, page) {
 const GIRI = {
   async guida() {
     const { page, chiudi } = await apri({ impostazioni: { introVista: false } });
-    for (let i = 1; i < 9; i += 1) {
-      if (!(await page.locator('.pl-guida').count())) break;
-      await guardaTutta(`guida ${i}`, page);
-      await page.locator('.pl-guida__navigazione .pl-btn--primario').click();
-    }
+    await guardaTutta('guida', page);
+    // «Gioca» porta nel livello 1, con la mano che fa vedere la prima mossa (PO-072).
+    await page.locator('.pl-guida__navigazione .pl-btn--primario').click();
+    await page.waitForSelector('.pl-plancia');
+    await guarda('primo livello guidato', page);
     await chiudi();
   },
   async home() {
@@ -357,6 +358,38 @@ const GIRI = {
     await page.waitForSelector('.pl-plancia');
     await guarda('sfida', page);
     await chiudi();
+  },
+  async duello() {
+    const seme = 20261225;
+    let p = iniziaDuello(seme, 0);
+    const rng = createRng(3);
+    while (p.status === 'playing') { const m = chooseMove(p, 'normale', rng); p = giocaNelDuello(p, m.handIndex, m.row, m.col, 0); }
+    const { page, chiudi } = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: 'amico', sue: p.mosse, mosse: p.mosse.slice(0, 9) } } });
+    await nome(page, /^Duello/).click();
+    await guardaTutta('duello', page);
+    await nome(page, /^Riprendi il duello/).click();
+    await page.waitForSelector('.pl-plancia');
+    await guarda('duello in corso', page);
+    await page.evaluate((c) => { window.location.hash = `#/duello/${c}`; }, codifica(seme, p.mosse));
+    await page.waitForSelector('.pl-piccola--media');
+    await guardaTutta('duello, invito', page);
+    await page.evaluate((c) => { window.location.hash = `#/duello/${c}`; }, codifica(seme, p.mosse, p.mosse));
+    await nome(page, /^Guarda il film/).waitFor();
+    await guardaTutta('duello, risposta', page);
+    await chiudi();
+    const fine = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: 'amico', sue: p.mosse, mosse: p.mosse } } });
+    await nome(fine.page, /^Duello/).click();
+    await nome(fine.page, /^Rivedi l/).click();
+    await fine.page.waitForSelector('.pl-duello-lati');
+    await guardaTutta('duello finito', fine.page);
+    await fine.chiudi();
+    const manda = await apri({ superati: 3, dati: { duello: { versione: 1, seme, chi: null, sue: null, mosse: p.mosse, mandato: false } } });
+    await nome(manda.page, /^Duello/).click();
+    await guardaTutta('duello da mandare', manda.page);
+    await nome(manda.page, /^Duello da mandare/).click();
+    await manda.page.waitForSelector('.pl-duello-lati');
+    await guardaTutta('duello, manda', manda.page);
+    await manda.chiudi();
   },
   async pagine() {
     const stat = { partite: 84, punteggioTotale: 268400, mosseTotali: 9120, gruppiTotali: 3180, griglieSvuotate: 6, tempoTotaleMs: 27_600_000 };

@@ -21,7 +21,7 @@ import {
   canPlaceHandPiece, summarize, PAUSA_MASSIMA_MS,
 } from '../src/core/engine.js';
 import {
-  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, ACQUA, SABBIA, eFisso, gradiniPosati,
+  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, ACQUA, SABBIA, FONTANA, eMattone, eFisso, gradiniPosati,
 } from '../src/core/grid.js';
 import { getShape } from '../src/core/shapes.js';
 import { haNovita } from '../src/core/novita.js';
@@ -99,6 +99,7 @@ function controllaStato(s, dove, celleIniziali, scavate, massiIniziali = 0) {
     const v = g[i];
     const ok = v === 0 || v === MASSO || (v === GRADINO && s.gradinata)
       || (v === ACQUA && haNovita(s.novita, 'fiume')) || (v === SABBIA && haNovita(s.novita, 'sabbia'))
+      || (v === FONTANA && haNovita(s.novita, 'fontane')) || (eMattone(v) && haNovita(s.novita, 'mattoni'))
       || (v >= 1 && v <= COLOR_COUNT) || (v > VALORE_BOMBA && v <= VALORE_BOMBA + COLOR_COUNT);
     if (!ok) { difetto('griglia-valore', dove, { i, v }); break; }
   }
@@ -235,11 +236,14 @@ function giocaUna({ modalita, seme, quadro }, rnd, contatori) {
         ? piene[Math.floor(rnd() * piene.length)]
         : Math.floor(rnd() * 90) - 4;
       const x = scavaCella(s, bersaglio);
+      // Nelle righe dell'acqua il piccone non scava (PO-068): la casella tornerebbe acqua.
+      const sommersa = bersaglio >= s.grid.length - 9 * (s.novita?.livello ?? 0);
       if (x) {
         dopo = x; scavate += 1;
+        if (sommersa) difetto('piccone-sott-acqua', { etichetta, passo }, bersaglio);
         if (finita) difetto('piccone-a-partita-finita', { etichetta, passo }, null);
         if (eFisso(s.grid[bersaglio])) difetto('piccone-su-pietra', { etichetta, passo }, bersaglio);
-      } else if (!finita && s.grid[bersaglio] > 0 && !eFisso(s.grid[bersaglio])) {
+      } else if (!finita && !sommersa && s.grid[bersaglio] > 0 && !eFisso(s.grid[bersaglio])) {
         // Un masso il piccone NON deve toglierlo: rifiutarsi li' e' la regola, non un difetto.
         difetto('piccone-rifiutato', { etichetta, passo }, bersaglio);
       }

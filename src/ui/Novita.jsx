@@ -36,16 +36,40 @@ export function Bandiera() {
     </svg>
   );
 }
+/** La Piazza (PO-092): fontana e mattone, per la griglia leggera e per gli esempi. */
+export function Fontana({ accesa = false }) {
+  return (
+    <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8.6" fill="#f1e6d2" stroke="#3a1d0a" strokeWidth="1.2" />
+      <circle cx="10" cy="10" r="6" fill={accesa ? '#1f9bff' : '#a99f8f'} />
+      <circle cx="10" cy="10" r="2.6" fill={accesa ? '#d8f3ff' : '#f1e6d2'} stroke="#3a1d0a" strokeWidth="0.9" />
+      {accesa ? <path d="M10 4.6 V5.6 M10 14.4 V15.4 M4.6 10 H5.6 M14.4 10 H15.4 M6.2 6.2 L6.9 6.9 M13.1 13.1 L13.8 13.8 M13.8 6.2 L13.1 6.9 M6.9 13.1 L6.2 13.8" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" /> : null}
+    </svg>
+  );
+}
+export function Mattone({ crepato = false }) {
+  return (
+    <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="0.6" y="0.6" width="18.8" height="18.8" rx="2" fill={crepato ? '#5d4a40' : '#efe2cb'} stroke="#3a1d0a" strokeWidth="1.1" />
+      {[[2, 2, 7.4], [10.6, 2, 7.4], [2, 7.8, 3.6], [6.8, 7.8, 6.4], [14.4, 7.8, 3.6], [2, 13.6, 7.4], [10.6, 13.6, 7.4]]
+        .filter((_, k) => !crepato || ![1, 3, 5].includes(k))
+        .map(([x, y, w]) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height="4.4" rx="0.8" fill="#b4623f" />)}
+    </svg>
+  );
+}
 const TRATTI = {
   fiume: 'M2 8 Q5 5 8 8 T14 8 T20 8 M2 13 Q5 10 8 13 T14 13 T20 13',
   vento: 'M2 7 H12 Q16 7 15 4.4 Q13.6 2.8 12.2 4.4 M2 11 H16 Q19 11.4 17.6 14 M2 15 H10',
   sabbia: 'M4 15 H16 M6.5 12 H13.5 M9 9 H11 M6 5 V5.1 M10 4 V4.1 M14 5.4 V5.5',
+  mosaico: 'M10 2.5 L17.5 10 L10 17.5 L2.5 10Z M6.2 6.2 L13.8 13.8 M13.8 6.2 L6.2 13.8',
   crollo: 'M10 2.5 V11 M6.4 7.8 L10 11.4 L13.6 7.8 M3 16.5 H17',
 };
 /** L'icona di una novita', per la presentazione del livello e per l'aiuto. */
 export function IconaNovita({ tipo }) {
   if (tipo === 'carro') return <span className="pl-icona-novita pl-icona-novita--carro"><Carro /></span>;
   if (tipo === 'spettatori') return <span className="pl-icona-novita pl-icona-novita--spettatori"><Spettatore /></span>;
+  if (tipo === 'fontane') return <span className="pl-icona-novita pl-icona-novita--fontane"><Fontana accesa /></span>;
+  if (tipo === 'mattoni') return <span className="pl-icona-novita pl-icona-novita--mattoni"><Mattone /></span>;
   return (
     <span className={`pl-icona-novita pl-icona-novita--${tipo}`}>
       <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
@@ -70,7 +94,7 @@ export function testoCartello(partita, t) {
   if (haNovita(n, 'fiume')) parti.push(conta('fiume'));
   if (haNovita(n, 'vento')) parti.push(`${n.verso > 0 ? '→' : '←'} ${conta(n.verso > 0 ? 'ventoDestra' : 'ventoSinistra')}`);
   if (haNovita(n, 'sabbia')) parti.push(conta('sabbia'));
-  if (!parti.length) parti.push(c(haNovita(n, 'carro') ? 'carro' : 'crollo'));
+  if (!parti.length) parti.push(c(['carro', 'mosaico', 'fontane', 'mattoni'].find((x) => haNovita(n, x)) ?? 'crollo'));
   return parti.join(' · ');
 }
 

@@ -23,7 +23,7 @@
  */
 
 import { createGame, placePiece } from './engine.js';
-import { gridFromString, gradiniPosati, rowOf, colOf } from './grid.js';
+import { gridFromString, gradiniPosati, eMattone, rowOf, colOf } from './grid.js';
 import { seedFromString } from './rng.js';
 import { MODALITA, COLOR_COUNT } from '../config/rules.js';
 
@@ -74,7 +74,26 @@ export const OBIETTIVI = {
   carri:      { progresso: (s) => s.novita?.carri ?? 0 },
   crolli:     { progresso: (s) => s.novita?.crolli ?? 0 },
   spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },
+  // La Piazza (PO-092). I mattoni si leggono dalla griglia: cosi' vale anche il piccone.
+  tessere:    { progresso: (s) => s.novita?.messe?.length ?? 0 },
+  fontane:    { progresso: (s) => s.novita?.accese?.length ?? 0 },
+  mattoni:    { progresso: (s) => (s.novita?.mattoni ?? 0) - s.grid.filter(eMattone).length },
 };
+
+/*
+ * CATENA_DOVE_SERVE (PO-071, dal test critico della 2.1.3): 39 livelli su 300 chiedono punti o
+ * Catena; negli altri 261 la barra, i punti e i loro avvisi stavano a schermo senza aiutare a
+ * vincere. Acceso, li' non si vedono e non si sentono: la griglia guadagna spazio e resta solo
+ * l'obiettivo. Il motore li conta come prima. Partita libera e sfida non cambiano.
+ * Spento, `npm run e2e-finale` e' rosso.
+ */
+export const CATENA_DOVE_SERVE = true;
+
+/** Punti e Catena si vedono? Sempre fuori dai livelli; nei livelli solo se l'obiettivo li chiede. */
+export function mostraIPunti(quadro) {
+  return !CATENA_DOVE_SERVE || !quadro
+    || quadro.obiettivi.some(({ tipo }) => tipo === 'punteggio' || tipo === 'catena');
+}
 
 /** Nel livello la riga in fondo diventa un gradino? Solo se lo chiede l'obiettivo. */
 export function haGradinata(quadro) {

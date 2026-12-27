@@ -71,7 +71,7 @@ npm run installazione  # service worker: installabile, senza rete, e che si aggi
 npm run soak           # centinaia di mosse di fila: memoria, nodi, fluidita'
 npm run archivio       # archivio delle sfide: calendario, tastiera, giorno giusto, ricarica
 npm run condivisione   # la scheda da mandare agli amici, e il ripiego sugli appunti
-npm run guida          # la guida al primo avvio: i sei passi, e i due modi di saltarla
+npm run guida          # il primo minuto: la guida, la prova con la mano, le lezioni
 npm run annulla        # il "rimetti a posto": compare quando deve e ripristina esatto
 npm run indietro       # il tasto Indietro di Android, schermata per schermata
 npm run impaginazione  # la home entra nello schermo, su sei formati di telefono

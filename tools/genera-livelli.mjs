@@ -1,5 +1,5 @@
 /**
- * Genera i trecento livelli delle opere (PO-058): `src/config/opere/{ponte,torre,arena}.js`.
+ * Genera i quattrocento livelli delle opere (PO-058, PO-092): `src/config/opere/{ponte,torre,arena,piazza}.js`.
  *
  * Prende il posto di genera-quadri.mjs (Ponte e Torre) e genera-arena.mjs. Il metodo e' quello
  * dell'Arena: la RICETTA decide che cosa chiede il livello, il tetto di mosse si MISURA. Il
@@ -10,9 +10,10 @@
  *
  * COME SI DOSANO LE NOVITA'. Ogni opera ne ha due. La prima si impara da sola nel primo capitolo,
  * la seconda da sola nel terzo; dal quarto si incontrano anche insieme, sempre piu' spesso fino
- * all'ultimo capitolo. In mezzo restano livelli senza novita', per tirare il fiato.
+ * all'ultimo capitolo. In mezzo restano livelli senza novita', per tirare il fiato. La Piazza ne ha
+ * tre: una per ciascuno dei primi tre capitoli, poi insieme.
  *
- * Uso: node tools/genera-livelli.mjs <ponte|torre|arena>            tutti, e scrive
+ * Uso: node tools/genera-livelli.mjs <ponte|torre|arena|piazza>     tutti, e scrive
  *      TRATTO=1-10 node tools/genera-livelli.mjs ponte              solo quelli, senza scrivere
  * I livelli misurati restano in CACHE (predefinito /tmp/livelli-<opera>.json): si puo' interrompere.
  */
@@ -26,7 +27,7 @@ import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 import { preferenze, scegliMossa } from '../src/sim/giocatore-quadri.mjs';
 
 /** Le opere i cui livelli sono gia' usciti: si accende nel rilascio, e da li' non si riscrivono. */
-const PUBBLICATE = { ponte: true, torre: true, arena: true };
+const PUBBLICATE = { ponte: true, torre: true, arena: true, piazza: false };
 
 /**
  * Quante partite per tarare e quante, con semi diversi, per ricontrollare. Con 40 e 20 una quota
@@ -101,7 +102,84 @@ const MOTIVI = {
     anello:      [V, '..#####..', '.#.....#.', '.#.....#.', '.#.....#.', '..#####..', V, V, V],
     vele:        ['####.####', '.##...##.', V, V, '....#....', '...###...', V, V, V],
   },
+  // Solo per i livelli senza regole nuove: gli altri li compone `piazzaDi`.
+  piazza: {
+    vuota: null,
+    bancarelle: [V, '.##...##.', '.##...##.', V, V, V, '.##...##.', '.##...##.', V],
+    panchine:   [V, V, '.###.###.', V, V, V, '.###.###.', V, V],
+    portico:    ['#.#.#.#.#', '#.#.#.#.#', V, V, V, V, V, '#.#.#.#.#', V],
+    vicoli:     ['##..#..##', '#...#...#', V, V, '##.....##', V, V, '#...#...#', '##..#..##'],
+    selciato:   ['#...#...#', V, '..#...#..', V, '#.......#', V, '..#...#..', V, '#...#...#'],
+  },
 };
+
+/*
+ * LA PIAZZA (PO-092) si compone: un disegno sotto la griglia, le fontane e i mattoni vecchi. L'obiettivo
+ * e' sempre «tutti», quindi a salire e' la misura del disegno, non un numero scritto a parte.
+ * Disegni e muri sono un quarto di griglia, cinque righe da cinque, specchiato due volte.
+ */
+const O = '.....';
+const DISEGNI = [
+  [O, O, O, '....4', '...46'], [O, O, O, '...64', '...46'], [O, O, '....5', '...54', '..546'],
+  [O, '.3...', '..6..', O, '....4'], [O, O, '..2..', '...46', '...65'], [O, '.1...', '..4..', '...6.', '....2'],
+  [O, O, '..444', '..4..', '..4.6'], [O, '.66..', '.64..', O, '....5'], ['....6', '....6', '....4', '....4', '66443'],
+  ['....2', '...2.', '..2..', '.2..4', '2..46'], [O, '....6', '..5.6', '...54', '.6654'], [O, '.4.6.', '..2.4', '.6.2.', '..4.6'],
+  [O, O, '..646', '..424', '..645'], [O, '.5555', '.5...', '.5...', '.5..6'], [O, '....3', '...34', '..346', '.3465'],
+  [O, '.66..', '.64..', '...43', '...35'], [O, '.5555', '.5...', '.5.46', '.5.64'], ['1...6', '.4..6', '..4.6', '...46', '66662'],
+  ['....6', '....6', '..424', '..242', '66425'],
+];
+const MURI = [
+  [O, O, O, '....B', '...B.'], [O, O, '..B..', O, '....B'], [O, O, O, O, '.BBBB'], [O, O, O, '...BB', '...B.'],
+  [O, '..B..', '..B..', O, O], [O, '.B...', '..B..', O, '....B'], [O, O, O, '..BBB', O], [O, '....B', '...B.', '..B..', '.B...'],
+  [O, '.BB..', '.B...', O, O], [O, O, '..BBB', '..B..', '..B..'], [O, '.B..B', O, O, '.B..B'],
+];
+const VASCHE = [
+  [[4, 4]], [[2, 2]], [[2, 4]], [[2, 2], [6, 6]], [[2, 6], [6, 2]], [[2, 4], [6, 4]], [[4, 2], [4, 6]],
+  [[1, 6], [4, 2], [7, 6]], [[2, 4], [6, 2], [6, 6]], [[2, 2], [4, 6], [7, 3]], [[2, 2], [2, 6], [6, 2], [6, 6]],
+  [[1, 4], [4, 1], [4, 7], [7, 4]], [[2, 2], [2, 6], [4, 4], [6, 2], [6, 6]],
+];
+const intero = (quarto) => Array.from({ length: 81 }, (_, i) => {
+  const r = Math.floor(i / 9); const c = i % 9;
+  return quarto[Math.min(r, 8 - r)][Math.min(c, 8 - c)];
+});
+const quantiIn = (celle) => celle.filter((x) => x !== '.').length;
+/** Sposta una figura piccola, senza farla uscire: lo stesso disegno in un altro posto e' un altro livello. */
+function sposta(celle, a, b) {
+  const pieni = celle.flatMap((x, i) => (x === '.' ? [] : [[Math.floor(i / 9), i % 9]]));
+  const agio = Math.min(...pieni.map(([r, c]) => Math.min(r, c, 8 - r, 8 - c)));
+  const dove = (d) => Math.round((d * 2 - 1) * Math.max(0, agio - 0.5)); const [dr, dc] = [dove(a), dove(b)];
+  return celle.map((_, i) => { const r = Math.floor(i / 9) - dr; const c = (i % 9) - dc; return r >= 0 && c >= 0 && r < 9 && c < 9 ? celle[r * 9 + c] : '.'; });
+}
+/** Le griglie da provare per un livello della Piazza: `tipi` le regole, `misura` quanto e' grande ognuna. */
+function piazzaDi(n, tipi, misura, altri, giro) {
+  const vicino = (elenco, quanti, voluti, k) => elenco.map((x, i) => ({ x, i, d: Math.abs(quanti(x) - voluti) + dado(n, `${k}${i}`) * voluti * 0.45 }))
+    .sort((a, b) => a.d - b.d);
+  const meno = 0.86 ** giro; const fuori = [];
+  const [ds, ms, fs] = [
+    tipi.includes('mosaico') ? vicino(DISEGNI, (q) => quantiIn(intero(q)), misura.tessere * meno, 'd') : [null],
+    tipi.includes('mattoni') ? vicino(MURI, (q) => quantiIn(intero(q)), misura.mattoni * meno, 'm') : [null],
+    tipi.includes('fontane') ? vicino(VASCHE, (x) => x.length, misura.fontane * meno, 'f') : [null],
+  ];
+  for (let k = 0; k < 6; k += 1) {
+    const [d, m, f] = [ds[k % Math.min(5, ds.length)], ms[(k + (ds[0] ? Math.floor(k / 2) : 0)) % Math.min(4, ms.length)], fs[Math.floor(k / 2) % Math.min(3, fs.length)]];
+    const celle = m ? sposta(intero(m.x), dado(n, `mr${k}`), dado(n, `mc${k}`)) : Array(81).fill('.');
+    for (const [r, c] of f?.x ?? []) celle[r * 9 + c] = 'F';
+    const giroColori = Math.floor(dado(n, 'colori') * 6);
+    const disegno = d ? sposta(intero(d.x), dado(n, `dr${k}`), dado(n, `dc${k}`)).map((x, i) => (x === '.' || celle[i] === 'F' ? 0 : 1 + ((Number(x) - 1 + giroColori) % 6))) : null;
+    const griglia = celle.some((x) => x !== '.') ? Array.from({ length: 9 }, (_, r) => celle.slice(r * 9, r * 9 + 9).join('')).join('\n') : null;
+    if (griglia && findCompletedGroups(gridFromString(griglia, 3)).length) continue;
+    const tutti = { tessere: disegno?.filter(Boolean).length, mattoni: celle.filter((x) => x === 'B').length, fontane: celle.filter((x) => x === 'F').length };
+    fuori.push({
+      motivo: [d && `disegno${d.i}`, m && `muro${m.i}`, f && `vasche${f.i}`].filter(Boolean).join('+'), griglia,
+      novita: { tipi, ...(disegno ? { disegno } : {}) },
+      obiettivi: altri.map((o) => (o.quanti === null ? { tipo: o.tipo, quanti: tutti[o.tipo] } : o)),
+    });
+  }
+  return fuori;
+}
+/** Quanto e' grande ogni cosa, dal primo all'ultimo livello; in compagnia, un poco meno. */
+const MISURE = { tessere: [8, 31], mattoni: [3, 14], fontane: [1, 5] };
+const INSIEME = 0.62;
 for (const [opera, tutti] of Object.entries(MOTIVI)) for (const [nome, righe] of Object.entries(tutti)) {
   if (!righe) continue;
   if (righe.length !== 9 || righe.some((r) => !/^[.#M]{9}$/.test(r))) throw new Error(`${opera}, motivo "${nome}" malformato`);
@@ -142,6 +220,17 @@ const OPERE = {
     { id: 'uscite', n: 16, motivi: ['varchi', 'impalcatura', 'corridoi', 'vuota', 'ali'], passi: ['PS:gradini+spettatori', 'PS:gradini+spettatori', 'S:gradini+colonne', 'PS:gradini+spettatori', ':gradini+intrecci'] },
     { id: 'velario', n: 8, motivi: ['vele', 'anello', 'vuota'], passi: ['PS:gradini+spettatori', 'PS:gradini+spettatori', 'S:gradini+punteggio', 'PS:gradini+spettatori'] },
   ] },
+  // Prima si demolisce il vecchio, poi si posa il pavimento, poi arriva l'acqua. Dove c'e' una B senza
+  // il suo obiettivo, i mattoni sono soltanto d'impiccio.
+  piazza: { da: 301, quota: [1, 0.45], tipi: { B: 'mattoni', M: 'mosaico', F: 'fontane' }, atti: [
+    { id: 'sgombero', n: 10, motivi: ['vuota', 'bancarelle'], passi: ['B:mattoni', 'B:mattoni', ':quadranti', 'B:mattoni', 'B:mattoni', ':gruppi', 'B:mattoni', 'B:mattoni', 'B:mattoni', 'B:mattoni'] },
+    { id: 'selciato', n: 14, motivi: ['vuota', 'panchine', 'bancarelle'], inizio: ['M:tessere', 'M:tessere', 'M:tessere'], passi: ['B:mattoni', 'M:tessere', ':righe', 'M:tessere'] },
+    { id: 'acquedotto', n: 16, motivi: ['panchine', 'selciato', 'vuota'], inizio: ['F:fontane', 'F:fontane', 'F:fontane'], passi: ['M:tessere', 'F:fontane', ':intrecci', 'B:mattoni', 'F:fontane'] },
+    { id: 'botteghe', n: 18, motivi: ['bancarelle', 'portico', 'selciato'], passi: ['MB:tessere+mattoni', 'F:fontane', 'MF:tessere+fontane', ':catena', 'FB:fontane+mattoni', 'M:tessere'] },
+    { id: 'portici', n: 18, motivi: ['portico', 'vicoli', 'panchine'], passi: ['MF:tessere+fontane', 'MB:tessere', 'F:fontane+gruppi', 'FB:fontane+mattoni', ':intrecci+celle', 'MB:tessere+mattoni'] },
+    { id: 'campanile', n: 16, motivi: ['vicoli', 'selciato'], passi: ['MBF:tessere+fontane', 'MB:tessere+mattoni', 'F:fontane+colonne', 'MBF:tessere+fontane', 'M:tessere+punteggio', 'FB:fontane+mattoni'] },
+    { id: 'inaugurazione', n: 8, motivi: ['vicoli'], passi: ['MBF:tessere+fontane', 'MB:tessere+mattoni', 'MBF:tessere+fontane', 'MF:tessere+fontane'] },
+  ] },
 };
 /** Quanto si chiede: dal primo all'ultimo livello dell'opera. `doppio` e' quando gli obiettivi sono due. */
 const QUANTI = {
@@ -160,6 +249,11 @@ const PASSO = { punteggio: 25, celle: 9 };
 const lineare = ([a, b], t) => a + (b - a) * t;
 /** Un numero fra 0 e 1 che dipende solo da livello e domanda: la ricetta e' sempre la stessa. */
 const dado = (n, k) => createRng(seedFromString(`ricetta-${n}-${k}`)).float();
+
+function chiesti(tipo, t, meno) {
+  const p = PASSO[tipo] ?? 1;
+  return Math.max(p, Math.round(lineare(QUANTI[tipo], t) * meno / p) * p);
+}
 
 function progetto(opera, n) {
   const o = OPERE[opera]; const t = (n - o.da) / 99;
@@ -180,10 +274,16 @@ function progetto(opera, n) {
   if (novita?.tipi.some((x) => ['fiume', 'vento', 'sabbia'].includes(x))) novita.ogni = Math.round(lineare(o.ogni, t));
   if (novita?.tipi.includes('fiume') && t > 0.55) novita.livello = 1;
   if (novita?.tipi.includes('spettatori')) novita.ospiti = [];
+  if (opera === 'piazza' && novita) {
+    const k = novita.tipi.length > 1 ? INSIEME : 1;
+    const misura = Object.fromEntries(Object.entries(MISURE).map(([x, m]) => [x, lineare(m, t) * k]));
+    const altri = tipi.map((tipo) => (MISURE[tipo] ? { tipo, quanti: null } : { tipo, quanti: chiesti(tipo, t, DOPPIO) }));
+    return { atto, i, novita, quota: lineare(o.quota, t), candidati: (giro) => piazzaDi(n, novita.tipi, misura, altri, giro) };
+  }
   const motivi = novita?.tipi.includes('crollo') || !atto.classici ? atto.motivi : atto.classici;
   const obiettivi = tipi.map((tipo) => {
-    const p = PASSO[tipo] ?? 1; const meno = tipi.length > 1 && !['gradini', 'spettatori', 'crolli'].includes(tipo) ? DOPPIO : 1;
-    return { tipo, quanti: Math.max(p, Math.round(lineare(QUANTI[tipo], t) * meno / p) * p) };
+    const meno = tipi.length > 1 && !['gradini', 'spettatori', 'crolli'].includes(tipo) ? DOPPIO : 1;
+    return { tipo, quanti: chiesti(tipo, t, meno) };
   });
   return { atto, i, novita, motivi, obiettivi, quota: lineare(o.quota, t) };
 }
@@ -216,12 +316,16 @@ function misura(opera, n) {
   // Una partita su venti puo' andare storte anche quando si impara: inseguirle tutte vorrebbe
   // dire regalare mosse a chi non ne ha bisogno.
   const minime = Math.min(servono, Math.floor(TARATURA * 0.95));
-  const prove = Array.from({ length: MAZZI }, (_, mazzo) => p.motivi.map((_m, j) => [mazzo, p.motivi[(p.i + j) % p.motivi.length]])).flat();
+  const griglie = (ob, giro) => (p.candidati ? p.candidati(giro) : p.motivi.map((_m, j) => {
+    const motivo = p.motivi[(p.i + j) % p.motivi.length];
+    return { motivo, griglia: MOTIVI[opera][motivo]?.join('\n') ?? null, novita: p.novita ?? undefined, obiettivi: ob };
+  }));
   let meglio = null;
-  for (let ob = p.obiettivi, giro = 0; ob && giro < 8 && !meglio; ob = abbassa(ob, giro), giro += 1) {
-    for (const [mazzo, motivo] of prove) {
+  for (let ob = p.obiettivi ?? [], giro = 0; ob && giro < 8 && !meglio; ob = p.candidati ? ob : abbassa(ob, giro), giro += 1) {
+    const tutte = griglie(ob, giro);
+    for (const [mazzo, { motivo, griglia, novita, obiettivi }] of Array.from({ length: MAZZI }, (_, k) => tutte.map((g) => [k, g])).flat()) {
       if (meglio && mazzo > (meglio.quadro.mazzo ?? 0)) break;
-      const quadro = { numero: n, obiettivi: ob, maxMosse: TETTO_LARGO, griglia: MOTIVI[opera][motivo]?.join('\n') ?? null, novita: p.novita ?? undefined, mazzo: mazzo || undefined };
+      const quadro = { numero: n, obiettivi, maxMosse: TETTO_LARGO, griglia, novita, mazzo: mazzo || undefined };
       const mosse = []; let perse = 0;
       for (let k = 0; k < TARATURA && perse <= TARATURA - minime; k += 1) {
         if (k === SCELTA && perse > SCELTA * (1 - minime / TARATURA + 0.08)) break;
@@ -279,7 +383,7 @@ if (!isMainThread) {
   const qui = readFileSync(new URL(import.meta.url), 'utf8').split('\n/** Un poco in meno su quello')[1].split('\nif (!isMainThread)')[0];
   const impronta = createHash('sha256').update([qui, ...['../src/sim/giocatore-quadri.mjs', '../src/core/novita.js', '../src/core/grid.js',
     '../src/core/engine.js', '../src/core/generator.js', '../src/config/rules.js'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8'))].join('\0')).digest('hex');
-  const chiave = (n) => { const { atto, ...p } = progetto(opera, n); return createHash('sha256').update(JSON.stringify([p, p.motivi.map((m) => MOTIVI[opera][m]), atto.id])).digest('hex'); };
+  const chiave = (n) => { const { atto, ...p } = progetto(opera, n); return createHash('sha256').update(JSON.stringify([p, p.candidati ? Array.from({ length: 8 }, (_, g) => p.candidati(g)) : p.motivi.map((m) => MOTIVI[opera][m]), atto.id])).digest('hex'); };
   const letta = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : null;
   const fatti = letta?.impronta === impronta ? letta.fatti : {};
 
@@ -298,7 +402,7 @@ if (!isMainThread) {
   for (const l of livelli) {
     if (l.errore) { console.log(l.errore); continue; }
     const q = l.quadro;
-    console.log(`${String(l.n).padStart(3)} ${(q.novita?.tipi.join('+') ?? '-').padEnd(17)} ${q.obiettivi.map((o) => `${o.tipo} ${o.quanti}`).join(' + ').padEnd(26)} ${l.motivo.padEnd(13)}`
+    console.log(`${String(l.n).padStart(3)} ${(q.novita?.tipi.join('+') ?? '-').padEnd(17)} ${q.obiettivi.map((o) => `${o.tipo} ${o.quanti}`).join(' + ').padEnd(26)} ${l.motivo.padEnd(opera === 'piazza' ? 26 : 13)}`
       + ` mosse ${String(q.maxMosse).padStart(2)}  chieste ${(l.quota * 100).toFixed(0).padStart(3)}%  tarate ${(l.ottenuta * 100).toFixed(0).padStart(3)}%  verifica ${l.vinte}/${VERIFICA}${l.giro ? `  (abbassato ${l.giro})` : ''}${l.ritarato ? '  (ritarato)' : ''}`);
   }
   console.log('\nVerifica, media per capitolo:');
@@ -312,6 +416,9 @@ if (!isMainThread) {
 
   const js = (x) => JSON.stringify(x).replace(/"(\w+)":/g, ' $1: ').replace(/"/g, "'").replace(/,/g, ', ').replace(/ {2,}/g, ' ').replace(/\}/g, ' }');
   const usati = Object.keys(MOTIVI[opera]).filter((m) => MOTIVI[opera][m] && livelli.some((l) => l.motivo === m));
+  const composte = livelli.filter((l) => l.quadro.griglia && !MOTIVI[opera][l.motivo]);
+  const disegni = livelli.filter((l) => l.quadro.novita?.disegno).map((l) => [l.n, l.quadro.novita.disegno]);
+  const scriviNovita = (l) => { const { disegno, ...x } = l.quadro.novita; return disegno ? js(x).replace(/ \}$/, `, disegno: DISEGNI.d${l.n} }`) : js(x); };
   let da = O.da;
   writeFileSync(new URL(`../src/config/opere/${opera}.js`, import.meta.url), `/**
  * I livelli di PLINTO dal ${O.da} al ${O.da + 99}.
@@ -325,14 +432,20 @@ if (!isMainThread) {
 
 /** Griglie di partenza, condivise fra piu' livelli. */
 const MOTIVI = {
-${usati.map((m) => `  ${m}: [\n${MOTIVI[opera][m].map((r) => `    '${r}',`).join('\n')}\n  ].join('\\n'),`).join('\n')}
+${[...usati.map((m) => [m, MOTIVI[opera][m]]), ...composte.map((l) => [`g${l.n}`, l.quadro.griglia.split('\n')])].map(([m, righe]) => `  ${m}: [\n${righe.map((r) => `    '${r}',`).join('\n')}\n  ].join('\\n'),`).join('\n')}
 };
 
-/** La modalita' di gioco in cui i livelli sono stati misurati. */
+${disegni.length ? `/** I disegni del mosaico: 81 colori in fila, 0 dove non c'e' niente. */
+const riga = (testo) => [...testo].map(Number);
+const DISEGNI = {
+${disegni.map(([n, d]) => `  d${n}: riga('${d.join('')}'),`).join('\n')}
+};
+
+` : ''}/** La modalita' di gioco in cui i livelli sono stati misurati. */
 export const MODALITA_TARATURA = '${MODALITA_QUADRI}';
 
 export const QUADRI = [
-${livelli.map((l) => `  { numero: ${l.n}, nome: '${l.quadro.obiettivi[0].tipo}${l.n}', atto: '${l.atto}', obiettivi: ${js(l.quadro.obiettivi)}, maxMosse: ${l.quadro.maxMosse},${l.motivo === 'vuota' ? '' : ` griglia: MOTIVI.${l.motivo},`}${l.quadro.novita ? ` novita: ${js(l.quadro.novita)},` : ''}${l.quadro.mazzo ? ` mazzo: ${l.quadro.mazzo},` : ''} },`).join('\n')}
+${livelli.map((l) => `  { numero: ${l.n}, nome: '${l.quadro.obiettivi[0].tipo}${l.n}', atto: '${l.atto}', obiettivi: ${js(l.quadro.obiettivi)}, maxMosse: ${l.quadro.maxMosse},${!l.quadro.griglia ? '' : ` griglia: MOTIVI.${MOTIVI[opera][l.motivo] ? l.motivo : `g${l.n}`},`}${l.quadro.novita ? ` novita: ${scriviNovita(l)},` : ''}${l.quadro.mazzo ? ` mazzo: ${l.quadro.mazzo},` : ''} },`).join('\n')}
 ];
 
 /** I capitoli: il nome visibile sta nelle traduzioni, sotto "atti.<id>". */

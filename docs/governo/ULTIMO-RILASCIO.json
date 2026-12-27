@@ -1,19 +1,20 @@
 {
-  "versione": "2.1.2",
-  "data": "2026-12-24",
-  "commit_su_main": "fca4b37",
-  "bundle_servito": "assets/index-BnDvFFdO.js",
+  "versione": "2.4.0",
+  "data": "2026-12-27",
+  "commit_su_main": "c83e4a4",
+  "bundle_servito": "assets/index-CzQokPI2.js",
   "android": {
     "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.1.2",
+    "versionName_nel_repo": "2.4.0",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-24T19:54Z",
+  "verificato_il": "2026-12-27T12:37Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 617d2131",
-    "https://plinto-ccl.pages.dev/ aperto col browser: 2.1.2, partita in 3D anche senza rete; una partita vecchia gia' riscritta dalla 2.1.0, ai livelli 24 e 58, ricomincia da capo",
-    "Gate: tutti i controlli verdi su aceecd5, 300 livelli compresi (e2e-po008 rosso una volta per attesa scaduta sotto carico, verde rifatto da solo)",
-    "CI del merge: run 51656615896, in corso al momento della scrittura"
+    "Cloudflare Pages: deployment 0ffbbd6c, success, commit c83e4a4",
+    "https://plinto-ccl.pages.dev/ aperto col browser: chi ha finito il Ponte vede l'avviso e apre Torre e Arena, il livello 201 parte; chi e' a 57 le trova chiuse con la regola; chi e' nuovo parte dal livello 1; nessun errore",
+    "Gate a pezzi verde, 43 controlli su 43 (e2e-quadri rosso una volta insieme ad altre prove, verde alla ripetizione); 300 livelli vinti; 14 prove sui testi rifatte senza il carattere Inter",
+    "CI: run 52109253524, verde: 43 controlli su 43",
+    "Non provata su telefoni veri"
   ],
-  "prossima_versione": "si decide al rilascio: 2.1.3 per sole correzioni, 2.2.0 per una novita' che il giocatore vede (Versionamento Semantico, docs/CHANGELOG.md)"
+  "prossima_versione": "la Piazza, 2 febbraio 2027 (PO-092)"
 }

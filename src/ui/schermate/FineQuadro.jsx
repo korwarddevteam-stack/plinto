@@ -5,11 +5,21 @@ import { Citta } from '../Tre.jsx';
 import { useGrafica3D } from '../tre/supporto.js';
 import { AvanzamentoMappa } from '../AvanzamentoMappa.jsx';
 import { CondividiQuadro } from '../Condividi.jsx';
-import { quadroSbloccato } from '../../persistence/progressi.js';
+import { quadroSbloccato, quadroSuperato } from '../../persistence/progressi.js';
 import { IconaCassetta } from '../Attrezzi.jsx';
 import { MASSIMO as GETTONI_MASSIMO } from '../../persistence/attrezzi.js';
-import { OPERE, livelliDellOpera, operaSuccessiva } from '../../config/quadri.js';
+import { OPERE, livelliDellOpera } from '../../config/quadri.js';
 import { InvitoRecensione } from '../Recensisci.jsx';
+import { useEffect } from 'react';
+import { suonoVittoria, suonoSconfitta, suonoGettone, RITARDO_GETTONE } from '../../audio/suoni.js';
+import { vibraCelebrazione, vibraFinePartita } from '../../feel/vibrazione.js';
+
+/*
+ * ESITO_CHE_SI_SENTE (PO-070): questa schermata era muta, vincendo e perdendo. Il suono parte
+ * quando compare e non nella pausa prima, che un tocco puo' saltare. Spento, `npm run e2e-finale`
+ * e' rosso.
+ */
+export const ESITO_CHE_SI_SENTE = true;
 
 
 /**
@@ -107,12 +117,21 @@ export function SchermoFineQuadro({
   opera = OPERE[0], animazioni = true, onRiprova, onProssimo, onElenco, t,
 }) {
   const tre = useGrafica3D();
-  const successiva = operaSuccessiva(opera);
   const vinto = esito.completato;
+  const gettone = esito.attrezzoGuadagnato > 0;
+  useEffect(() => {
+    if (!ESITO_CHE_SI_SENTE) return;
+    if (vinto) { suonoVittoria(); vibraCelebrazione(); } else { suonoSconfitta(); vibraFinePartita(); }
+    if (gettone) suonoGettone(RITARDO_GETTONE);
+  }, [vinto, gettone]);
+  const avanzate = vinto ? esito.mosseRimaste ?? 0 : 0;
   const mancante = vinto ? null : esito.progressi.find((p) => !p.completo);
   const motivo = esito.motivo === 'mosse' ? t('quadri.persoMosse') : t('quadri.persoBloccato');
   // Il livello successivo si e' aperto lo stesso, per quante volte ci si e' provati.
-  const sbloccaIlProssimo = !vinto && !ultimo && quadroSbloccato(quadro.numero + 1);
+  // Solo se QUESTO e' ancora da superare: chi ripeteva un livello gia' vinto e lo perdeva leggeva
+  // «questo resta da superare», che non era vero (PO-068).
+  // Mai sull'ultimo livello di un'opera: quella dopo si apre col Ponte, non a forza di provare.
+  const sbloccaIlProssimo = !vinto && !ultimo && quadro.numero < opera.a && !quadroSuperato(quadro.numero) && quadroSbloccato(quadro.numero + 1);
   // La frase dell'atto. La chiave si compone qui in forma letterale perche' il controllo
   // delle traduzioni riconosce i prefissi dinamici solo scritti cosi': spezzarla in una
   // variabile farebbe risultare orfane tutte le frasi. Si cerca per NOME dell'atto e non
@@ -184,7 +203,15 @@ export function SchermoFineQuadro({
 
         {vinto ? (
           <div className="pl-fine__punteggio">
-            <span className="pl-hud__etichetta">{t('quadri.mosse')}</span>
+            {/* Quante ne restavano: sulla riga dell'etichetta, per non allungare la schermata. */}
+            <span className="pl-fine__mosse">
+              <span className="pl-hud__etichetta">{t('quadri.mosse')}</span>
+              {avanzate > 0 ? (
+                <span className="pl-fine__avanzate">
+                  {avanzate === 1 ? t('quadri.avanzataUnaCorta') : t('quadri.avanzateCorta', { n: avanzate })}
+                </span>
+              ) : null}
+            </span>
             <span className="pl-fine__numero">{esito.riepilogo.moves}</span>
             {esito.primaVolta || esito.miglioramento ? (
               <span className="pl-fine__nastro">
@@ -223,8 +250,9 @@ export function SchermoFineQuadro({
               );
             })}
             {/* Il consiglio sta anche QUI: RIPROVA porta dritto alla griglia, e nella presentazione
-                non lo leggeva nessuno (PO-067). Uno solo, per il primo obiettivo che manca. */}
-            {mancante ? <p className="pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
+                non lo leggeva nessuno (PO-067). Uno solo, per il primo obiettivo che manca. Con la via
+                d'uscita lascia il posto a quella: a 360x640 la spingeva sotto RIPROVA (PO-068). */}
+            {mancante && !sbloccaIlProssimo ? <p className="pl-fine__consiglio">{t(`quadri.consigli.${mancante.tipo}`)}</p> : null}
           </div>
         )}
 
@@ -316,8 +344,8 @@ export function SchermoFineQuadro({
             tutti non vede questa schermata, vede la festa finale. */}
         {vinto && ultimo && !percorsoCompleto ? (
           <p className="pl-fine__extra">
-            {successiva
-              ? t('quadri.finitoConBuchiApre').replace('{opera}', t(`opere.${successiva.id}`))
+            {opera.id === OPERE[0].id
+              ? t('quadri.finitoConBuchiApre')
               : t('quadri.finitoConBuchi')}
           </p>
         ) : null}

@@ -72,6 +72,7 @@ import { existsSync } from 'node:fs';
 import { FINESTRA_RIPRESA } from '../../src/persistence/ripresa.js';
 import { sequenzaVincente, posizioneMossa } from '../../tools/sequenza-vincente.mjs';
 import { quadroNumero, TOTALE_QUADRI, OPERE } from '../../src/config/quadri.js';
+import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
 const PERCORSO_NOTO = process.env.PLINTO_CHROMIUM
   ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -109,13 +110,13 @@ async function prepara({ introVista = true } = {}) {
   const contesto = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
   const page = await contesto.newPage();
   page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-  await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+  await apriVuota(page, INDIRIZZO);
   await page.evaluate((vista) => {
     window.localStorage.clear();
-    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: vista, lingua: 'it' }));
+    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: vista, lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true }));
   }, introVista);
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector(introVista ? '.pl-home__menu' : 'text=Salta per ora');
+  await page.waitForSelector(introVista ? '.pl-home__menu' : 'text=Vai alla home');
   return { contesto, page };
 }
 
@@ -125,7 +126,7 @@ const dove = (page) => page.evaluate(() => {
   if (document.querySelector('.pl-apertura')) return 'obiettivo';
   if (document.querySelector('.pl-tappe')) return 'mappa';
   if (document.querySelector('.pl-home')) return 'home';
-  if ([...document.querySelectorAll('button')].some((b) => /Salta per ora/.test(b.innerText))) return 'guida';
+  if ([...document.querySelectorAll('button')].some((b) => /Vai alla home/.test(b.innerText))) return 'guida';
   return '?';
 });
 
@@ -245,7 +246,7 @@ async function entraEGioca(page, mosse = 3) {
 /** Torna nel livello come farebbe il giocatore, da qualunque schermata. */
 async function tornaNelLivello(page) {
   if (await dove(page) === 'guida') {
-    await page.getByRole('button', { name: /Salta per ora/ }).click();
+    await page.getByRole('button', { name: /Vai alla home/ }).click();
     await page.waitForTimeout(300);
   }
   if (await dove(page) === 'home') {
@@ -379,7 +380,7 @@ function registra(caso, { primo, prima, dopo, nota = '' }) {
 // ---------- G ----------
 {
   const { contesto, page } = await prepara({ introVista: false });
-  await page.getByRole('button', { name: /Salta per ora/ }).click();
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.waitForSelector('.pl-home__menu');
   const prima = await entraEGioca(page);
   await page.reload();
@@ -394,7 +395,7 @@ function registra(caso, { primo, prima, dopo, nota = '' }) {
 // ---------- H ----------
 {
   const { contesto, page } = await prepara({ introVista: false });
-  await page.getByRole('button', { name: /Salta per ora/ }).click();
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.waitForSelector('.pl-home__menu');
   await page.getByRole('button', { name: /^Partita libera/ }).click();
   await page.waitForSelector('.pl-plancia .pl-cella');
@@ -404,7 +405,7 @@ function registra(caso, { primo, prima, dopo, nota = '' }) {
   await page.reload();
   await aspetta(page);
   const primo = await dove(page);
-  if (primo === 'guida') await page.getByRole('button', { name: /Salta per ora/ }).click();
+  if (primo === 'guida') await page.getByRole('button', { name: /Vai alla home/ }).click();
   if (await dove(page) === 'home') {
     await page.getByRole('button', { name: /^Partita libera, riprendi/ }).click();
     await page.waitForSelector('.pl-plancia .pl-cella');
@@ -1220,10 +1221,10 @@ for (const conLibera of [false, true]) {
     const contesto = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
     const page = await contesto.newPage();
     page.on('pageerror', (e) => errori.push(`errore di pagina: ${e.message}`));
-    await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
+    await apriVuota(page, INDIRIZZO);
     await page.evaluate(() => {
       window.localStorage.clear();
-      window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', animazioni: false }));
+      window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, animazioni: false }));
       const v = {};
       for (let k = 1; k <= 12; k += 1) v[k] = { mosse: 12, punteggio: 300, tentativi: 1 };
       window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli: v }));

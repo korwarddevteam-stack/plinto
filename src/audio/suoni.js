@@ -287,6 +287,60 @@ export function suonoFinePartita() {
   });
 }
 
+/**
+ * LE SCHERMATE DI FINE ERANO MUTE (PO-070): contando ogni suono sul sito vero, da quando compare
+ * l'esito di un livello ne partivano zero, vincendo o perdendo. Tutte queste stanno nella stessa
+ * scala del resto: chi arriva dalla Catena non sente uno stacco.
+ */
+
+/** Una mossa avanzata: una nota corta che sale a ogni mossa. In cima resta li', non fischia. */
+export function suonoMossaAvanzata(k) {
+  nota(gradino(3 + Math.min(k, 9)), { durata: 0.16, volume: 0.17, forma: 'triangle' });
+  rumore({ durata: 0.07, volume: 0.08, taglio: 2400 });
+}
+
+/** Una nota piena: la voce, la sua ottava sopra e, volendo, il basso sotto. */
+function piena(grado, ritardo, durata, volume = 0.17) {
+  nota(gradino(grado), { ritardo, durata, volume, forma: 'triangle' });
+  nota(gradino(grado) * 2, { ritardo, durata: durata * 0.7, volume: volume * 0.35, forma: 'sine' });
+}
+
+/** Livello superato: tre note di rincorsa, una tenuta, e l'arrivo in Do maggiore (poco piu' di 1 s). */
+export function suonoVittoria() {
+  [[4, 0, 0.14], [6, 0.11, 0.14], [8, 0.22, 0.14], [9, 0.33, 0.3], [8, 0.52, 0.14]].forEach((x) => piena(...x));
+  // L'accordo finale: Do, Mi, Sol e il Do sopra, col basso.
+  [6, 8, 9, 11].forEach((g) => nota(gradino(g), { ritardo: 0.66, durata: 0.95, volume: 0.12, forma: 'triangle' }));
+  nota(gradino(1) / 2, { ritardo: 0.66, durata: 0.8, volume: 0.18, forma: 'sine' });
+  rumore({ ritardo: 0.66, durata: 0.35, volume: 0.05, taglio: 7000 });
+}
+
+/** Quando parte il gettone: dopo la musica della vittoria, senza coprirla. */
+export const RITARDO_GETTONE = 1.25;
+
+/** Un gettone guadagnato: due colpetti alti e brillanti, come una moneta sul banco. */
+export function suonoGettone(ritardo = 0) {
+  nota(gradino(13), { ritardo, durata: 0.09, volume: 0.1, forma: 'square' });
+  nota(gradino(14), { ritardo: ritardo + 0.08, durata: 0.5, volume: 0.1, forma: 'square' });
+  nota(gradino(14) * 2, { ritardo: ritardo + 0.08, durata: 0.35, volume: 0.05, forma: 'sine' });
+}
+
+/** Livello non superato: tre note che scendono piano. Dice «peccato», non «sbagliato». */
+export function suonoSconfitta() {
+  [[4, 0, 0.24], [3, 0.19, 0.24], [1, 0.38, 0.7]].forEach(([g, ritardo, durata]) => {
+    nota(gradino(g), { ritardo, durata, volume: 0.16, forma: 'triangle' });
+    nota(gradino(g) / 2, { ritardo, durata, volume: 0.09, forma: 'sine' });
+  });
+}
+
+/** Un'opera intera finita: la vittoria, poi la stessa salita piu' in alto e piu' lunga. */
+export function suonoTrionfo() {
+  suonoVittoria();
+  [[9, 1.5, 0.2], [11, 1.66, 0.2], [13, 1.82, 0.2], [14, 1.98, 0.5]].forEach((x) => piena(...x, 0.14));
+  [6, 9, 11, 13].forEach((g) => nota(gradino(g), { ritardo: 2.3, durata: 1.5, volume: 0.12, forma: 'triangle' }));
+  nota(gradino(1) / 2, { ritardo: 2.3, durata: 1.3, volume: 0.18, forma: 'sine' });
+  rumore({ ritardo: 2.3, durata: 0.5, volume: 0.05, taglio: 7000 });
+}
+
 /** Interazione con l'interfaccia. */
 export function suonoBottone() {
   nota(523.25, { durata: 0.05, volume: 0.08, forma: 'sine' });

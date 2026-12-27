@@ -238,3 +238,23 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-24 | PO | PO-058 | La 2.1.0 si pubblica: i progressi restano. | «Sì, pubblica», dopo la prova coi 300 livelli |
 | 2026-12-24 | PO | PO-058 | Le novità si spiegano con una frase e un esempio animato; esce come 2.1.1. | «più semplice e chiare le indicazioni», poi «Si perfetto» sulla prova |
 | 2026-12-24 | PO | PO-064 | La 2.1.2 si pubblica subito, prima delle altre correzioni del collaudo. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-24 | PO | PO-065, PO-066, PO-067 | La 2.1.3 si pubblica quando i controlli sono verdi. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-25 | PO | PO-068 | La 2.1.4 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-25 | PO | PO-070 … PO-074 | Il gioco si evolve partendo dal test critico della 2.1.3. | «Prendi spunto dal test critico e correggiamo / evolviamo il gioco» |
+| 2026-12-25 | figlia | PO-072 | Dalla guida si entra nel gioco, non più nella home. | La home serviva perché «Inizia» apriva la partita libera e i tester non vedevano i livelli: adesso si comincia dai livelli. «Vai alla home» resta |
+| 2026-12-25 | figlia | PO-072 | La prova è a parte: i livelli 1, 2, 5 e 7 non si riempiono. | I livelli pubblicati non cambiano (`tests/opere.test.js`) |
+| 2026-12-25 | figlia | PO-073 | Il limite della sfida vale per data, dal 1° gennaio 2027. | Una sfida passata deve restare confrontabile col punteggio già salvato |
+| 2026-12-25 | PO | PO-070 … PO-073 | La 2.2.0 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-25 | PO | PO-075 | Fra Duello, livelli disegnati dal giocatore e materiali nuovi: il Duello, dopo la 2.2.0. | «Duello con un amico», sulla scheda |
+| 2026-12-25 | PO | PO-075, PO-077 … PO-081 | Si pubblica la 2.3.1: il Duello e le correzioni del collaudo insieme. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-26 | PO | PO-092, PO-003 | La novità di inizio febbraio è la Piazza: 100 livelli (301-400) e due regole nuove, aperta a chi ha superato i 300. | «La Piazza, dopo l'Arena», sulla scheda |
+| 2026-12-26 | figlia | PO-092 | Le regole candidate sono quattro (mosaico, fontane, vecchi mattoni, piccioni) e il PO ne sceglie due giocando. | Ogni opera ha due regole, tutte sulle costruzioni; una prova giocata si giudica meglio di una scheda |
+| 2026-12-27 | PO | PO-092 | Nella Piazza tre regole: mosaico, fontane, vecchi mattoni. Niente piccioni. | «tutto tranne i piccioni», dopo la prova |
+| 2026-12-27 | PO | PO-093 | Chi completa i livelli 1-100 è PLINTO Expert e può giocare Torre, Arena e Piazza; la regola deve essere chiara nel gioco. Sostituisce «aperta a chi ha superato i 300» (PO-092). | Parole del PO nella chat del progetto |
+| 2026-12-27 | figlia | PO-093 | Le tre opere si aprono insieme, in ordine libero; chi ha già livelli superati in un'opera ci rientra anche senza aver finito il Ponte. | Nessuno perde quello che stava giocando |
+| 2026-12-27 | figlia | PO-092 | Il piccone toglie i mattoni e scopre le tessere, e può vincere il livello; non toglie le fontane. | «Dove sparisce un blocco compare la tessera» vale senza eccezioni |
+| 2026-12-27 | PO | PO-092 | La difficoltà della Piazza resta com'è. | «ok alla difficoltà», dopo la prova |
+| 2026-12-27 | PO | PO-093 | La regola si legge così: «Finisci i 100 livelli del Ponte e diventi PLINTO Expert. Premio: si aprono Torre, Arena e Piazza. Sei a 57 su 100.» | «rendila più chiara», poi «si chiara» |
+| 2026-12-27 | PO | PO-092, PO-093 | Prima esce PLINTO Expert, che apre Torre e Arena; la Piazza il 2 febbraio 2027. | «Prima Expert, poi la Piazza», sulla scheda |
+| 2026-12-27 | figlia | PO-092 | La Piazza resta nel codice, fuori dal gioco, tolta in due commit (ba06b82, 6d8e236): il 2 febbraio si annullano quelli. | Nessun interruttore in più da mantenere, e tornano insieme livelli, testi e prove |
+| 2026-12-27 | PO | PO-093 | La 2.4.0 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |

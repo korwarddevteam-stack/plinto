@@ -1,5 +1,5 @@
 /**
- * LA CITTA': il Ponte, la Torre e l'Arena nello stesso posto, che crescono livello dopo
+ * LA CITTA': il Ponte, la Torre, l'Arena e la Piazza nello stesso posto, che crescono livello dopo
  * livello (PO-054, «deve essere la nuova ERA di PLINTO!»).
  *
  * Ogni opera e' un elenco di blocchi in ordine di costruzione, dal basso: con N livelli
@@ -8,7 +8,7 @@
  * ha gia' giocato trova la citta' costruita fin dove era arrivato.
  *
  * Ogni opera ha la sua ora, la stessa della grafica leggera (Scena.jsx): il Ponte di notte,
- * la Torre al crepuscolo, l'Arena al tramonto.
+ * la Torre al crepuscolo, l'Arena al tramonto, la Piazza di prima mattina.
  */
 import {
   Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, Mesh, InstancedMesh, BoxGeometry,
@@ -17,6 +17,7 @@ import {
   DataTexture, SRGBColorSpace, LinearFilter,
   CylinderGeometry,
 } from 'three';
+import { OPERE as OPERE_IN_GIOCO } from '../../config/quadri.js';
 import { cubo, fisso, opaco, posa, aggiornato } from './materia.js';
 
 const PIETRA = ['#eedcb8', '#e2cca2', '#d6bd92', '#f4e6c8'];
@@ -27,6 +28,7 @@ const ORE = {
   ponte: { alto: '#1f86e6', basso: '#c9efff', sole: '#fff1cf', forza: 3.6, cielo: 1.5, terra: '#7d9a62', luci: 0, dir: [-24, 34, 22] },
   torre: { alto: '#1766d8', basso: '#b9e4ff', sole: '#fff6e2', forza: 3.7, cielo: 1.45, terra: '#7d9a62', luci: 0, dir: [-30, 32, 18] },
   arena: { alto: '#2f8fe0', basso: '#ffe9c8', sole: '#ffe2ae', forza: 3.8, cielo: 1.35, terra: '#a39a62', luci: 0, dir: [-34, 26, 20] },
+  piazza: { alto: '#2f9fd8', basso: '#d8f6ea', sole: '#fff3d2', forza: 3.6, cielo: 1.5, terra: '#7d9a62', luci: 0, dir: [28, 30, 26] },
 };
 
 /** Da dove si guarda ogni opera: centro, distanza, giro, altezza. */
@@ -34,11 +36,14 @@ const SGUARDI = {
   ponte: { c: [0, 2.5, 4], d: 40, az: 0.62, alt: 0.36 },
   torre: { c: [-12.5, 10.5, -11], d: 58, az: 0.5, alt: 0.24 },
   arena: { c: [12.5, 3.5, -9.5], d: 46, az: -0.42, alt: 0.44 },
+  piazza: { c: [-13, 4.2, 12], d: 48, az: 0.5, alt: 0.42 },
   tutta: { c: [0, 2, 0], d: 88, az: 0.72, alt: 0.5 },
 };
 
+const IN_GIOCO = new Set(OPERE_IN_GIOCO.map((o) => o.id));
+
 function costruisciOpere() {
-  const opere = { ponte: [], torre: [], arena: [] };
+  const opere = { ponte: [], torre: [], arena: [], piazza: [] };
   const metti = (o, x, y, z, colore, sx = 1, sy = 1, sz = 1, ry = 0) => opere[o].push({ x, y, z, sx, sy, sz, colore, ry });
   // Il Ponte: tre arcate sul fiume, un parapetto e le lanterne.
   for (let x = -9; x <= 9; x += 1) for (let y = 0; y < 5; y += 1) for (let z = 0; z < 3; z += 1) {
@@ -87,17 +92,65 @@ function costruisciOpere() {
     }
     metti('arena', ax + Math.cos(a) * 7.6, y + 0.5, az + Math.sin(a) * 8.4, y % 3 === 2 ? '#f4e6c8' : PIETRA[(k + y) % 3], 1.05, 1, 1.05, -a);
   }
+  // La Piazza: il selciato col mosaico in mezzo, la fontana, i portici su due lati, il campanile.
+  // L'elenco e' gia' nell'ordine in cui si costruisce, lo stesso dei capitoli.
+  const [px, pz] = [-13, 13];
+  const rosone = ['#1fa39a', '#f2c14e', '#d9604a'];
+  for (let z = -5; z <= 5; z += 1) for (let x = -5; x <= 5; x += 1) {
+    const d = Math.abs(x) + Math.abs(z);
+    metti('piazza', px + x, 0.14, pz + z, d > 2 && d < 6 ? rosone[d - 3] : PIETRA[(x * 5 + z * 3 + 99) % 4], 1, 0.28, 1);
+  }
+  for (const [r, h, n, colore] of [[2.3, 0.9, 16, '#f4e6c8'], [1.35, 0.6, 9, '#35b6e6'], [0.5, 0.62, 4, '#35b6e6']]) {
+    for (let k = 0; k < n; k += 1) {
+      const a = (k / n) * Math.PI * 2;
+      metti('piazza', px + Math.cos(a) * r, 0.28 + h / 2, pz + Math.sin(a) * r, colore, 0.95, h, 0.95, -a);
+    }
+  }
+  for (let y = 0; y < 3; y += 1) metti('piazza', px, 1.1 + y * 0.8, pz, '#f4e6c8', 0.7 - y * 0.12, 0.8, 0.7 - y * 0.12);
+  metti('piazza', px, 2.85, pz, '#e2cca2', 1.9, 0.25, 1.9);
+  metti('piazza', px, 3.3, pz, '#7fdcff', 0.7, 0.7, 0.7);
+  // `posto`: lungo il lato in fondo (dietro la fontana) e lungo quello di sinistra.
+  for (const posto of [(k, f) => [px - 3.5 + k, pz - 6 + f], (k, f) => [px - 6 + f, pz - 3.5 + k]]) {
+    for (let y = 0; y < 3; y += 1) for (let k = 0; k <= 9; k += 1.5) {
+      const [x, z] = posto(k, 0.6);
+      metti('piazza', x, 0.28 + y + 0.5, z, y === 2 ? '#f4e6c8' : PIETRA[(y + k * 2) % 4], 0.62, 1, 0.62);
+    }
+    for (let y = 0; y < 3; y += 1) for (let k = 0; k <= 9; k += 1) {
+      const [x, z] = posto(k, -0.6);
+      metti('piazza', x, 0.28 + y + 0.5, z, '#e8b98a', 1, 1, 0.5, posto(1, 0)[0] === posto(0, 0)[0] ? Math.PI / 2 : 0);
+    }
+    for (let k = 0; k <= 9; k += 1) {
+      const [x, z] = posto(k, 0);
+      metti('piazza', x, 3.6, z, '#f7ebd2', 1, 0.6, 1.9, posto(1, 0)[0] === posto(0, 0)[0] ? Math.PI / 2 : 0);
+    }
+    for (let k = 0; k <= 9; k += 1) {
+      const [x, z] = posto(k, 0);
+      metti('piazza', x, 4.15, z, k % 2 ? '#c4633f' : '#b4533a', 1, 0.5, 2.2, posto(1, 0)[0] === posto(0, 0)[0] ? Math.PI / 2 : 0);
+    }
+  }
+  const [cx, cz] = [px - 6, pz - 6];
+  for (let y = 0; y < 13; y += 1) for (let x = -1; x <= 1; x += 1) for (let z = -1; z <= 1; z += 1) {
+    if (!x && !z) continue;
+    // In cima la cella delle campane: restano i quattro angoli, e in mezzo la campana.
+    if (y > 9 && y < 12 && (!x || !z)) continue;
+    metti('piazza', cx + x, y + 0.5, cz + z, y > 2 && y < 9 && y % 3 === 0 && (x === 0 || z === 0) ? LUCE : (y % 4 === 3 ? '#f4e6c8' : '#d98f6a'));
+  }
+  metti('piazza', cx, 11, cz, '#e3a21a', 1.1, 1.2, 1.1);
+  for (const [y, s] of [[13.3, 3.4], [14, 2.4], [14.8, 1.4]]) metti('piazza', cx, y, cz, '#b4533a', s, 0.8, s);
+  metti('piazza', cx, 15.7, cz, LUCE, 0.4, 1.2, 0.4);
   opere.ponte.sort((a, b) => a.y - b.y || a.x - b.x);
   opere.torre.sort((a, b) => Math.floor(a.y) - Math.floor(b.y));
   opere.arena.sort((a, b) => Math.floor(a.y / 1.01) - Math.floor(b.y / 1.01));
-  return opere;
+  // Un'opera disegnata ma non ancora nel gioco non si vede nemmeno in trasparenza.
+  return Object.fromEntries(Object.entries(opere).filter(([id]) => IN_GIOCO.has(id)));
 }
 
 function costruisciCase() {
   const intonaco = ['#f2b880', '#e98f6b', '#f7dca4', '#c9d7c0', '#e7a7a0', '#f6efe0', '#a9c6d4'];
   const libero = (x, z) => Math.abs(x) > 6 && Math.abs(x) < 20 && Math.abs(z) < 21.4
     && !(Math.abs(z - 4) < 3.2 && Math.abs(x) < 12)
-    && Math.hypot(x + 12.5, z + 11) > 6.6 && Math.hypot((x - 13) / 9.7, (z + 9.5) / 10.4) > 1;
+    && Math.hypot(x + 12.5, z + 11) > 6.6 && Math.hypot((x - 13) / 9.7, (z + 9.5) / 10.4) > 1
+    && !(IN_GIOCO.has('piazza') && x < -5.5 && z > 4 && z < 20.5);
   const case_ = [];
   for (let i = 0; i < 2400 && case_.length < 100; i += 1) {
     const x = Math.round((fisso(i) - 0.5) * 42);
@@ -256,7 +309,7 @@ export function creaCitta(ambiente) {
       }
     }
     let m = 0; let t = 0; let f = 0;
-    const abitate = Math.ceil((av.ponte + av.torre + av.arena) / 3);
+    const abitate = Math.ceil(Object.keys(OPERE).reduce((s, o) => s + av[o], 0) / 3);
     CASE.forEach((h, i) => {
       // Gli alberi ci sono da subito: la citta' comincia da un prato, non da un deserto.
       if (h.albero) {
@@ -280,7 +333,7 @@ export function creaCitta(ambiente) {
 
   const adesso = { alto: new Color(), basso: new Color(), sole: new Color(), terra: new Color(), dir: new Vector3() };
   const occhio = new Vector3(); const mira = new Vector3(); const v = new Vector3(); const w = new Vector3();
-  let stato = { opera: 'ponte', avanzamento: { ponte: 0, torre: 0, arena: 0 }, sguardo: 'opera', centro: 0, animazioni: true };
+  let stato = { opera: 'ponte', avanzamento: { ponte: 0, torre: 0, arena: 0, piazza: 0 }, sguardo: 'opera', centro: 0, animazioni: true };
   let salto = true; let ora = null; let az = 0; let alt = 0; let zoom = 1; let giroLento = 0; let cadenti = []; let toccata = -9; let aspetto = 1; let larghezza = 1; let altezza = 1;
 
   function luceDi(opera, k) {
@@ -323,13 +376,13 @@ export function creaCitta(ambiente) {
     misura(l, h) { larghezza = l; altezza = h; aspetto = l / h; camera.aspect = aspetto; salto = true; },
     /**
      * @param {object} s
-     * @param {'ponte'|'torre'|'arena'} s.opera
-     * @param {{ponte:number, torre:number, arena:number}} s.avanzamento livelli superati per opera
+     * @param {'ponte'|'torre'|'arena'|'piazza'} s.opera
+     * @param {Record<string, number>} s.avanzamento livelli superati per opera
      * @param {boolean} [s.vinto] fa cadere dal cielo i blocchi dell'ultimo livello
      */
     stato(s) {
       stato = { ...s };
-      const firma = `${s.avanzamento.ponte}-${s.avanzamento.torre}-${s.avanzamento.arena}-${s.opera}-${s.vinto ? 1 : 0}`;
+      const firma = `${Object.keys(OPERE).map((o) => s.avanzamento[o]).join('-')}-${s.opera}-${s.vinto ? 1 : 0}`;
       if (firma === fatto) return;
       fatto = firma;
       cadenti = []; cadono.count = 0;

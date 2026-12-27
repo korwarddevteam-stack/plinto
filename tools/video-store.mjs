@@ -386,16 +386,13 @@ const scorri = (quanto, passi, ms) => page.evaluate(async ({ quanto: q, passi: n
 // === LA GUIDA (si registra per prima, si vede dopo la Torre) ======================
 apri('guida');
 segna('guida');
-await pausa(1900);
-for (let passo = 2; passo <= 6; passo += 1) {
-  await page.getByRole('button', { name: /^Avanti$/ }).click();
-  await pausa(1750);
-}
-// Il tratto finisce sull'ultimo passo, PRIMA della home. La home vista qui e' quella
+// Una schermata sola (PO-072): il tempo di vedere l'esempio due volte.
+await pausa(6500);
+// Il tratto finisce qui, PRIMA della home. La home vista qui e' quella
 // di prima del livello («Livello 115»), mentre nel video la guida viene dopo la
 // vittoria: la prima prova passava in mezzo secondo da «115» a «116», e si notava.
 chiudi();
-await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+await page.getByRole('button', { name: /Vai alla home/ }).click();
 await page.waitForSelector('.pl-home__azioni');
 
 // === LA TORRE: i primi 30 secondi del video ======================================

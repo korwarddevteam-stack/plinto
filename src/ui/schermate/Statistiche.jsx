@@ -1,3 +1,4 @@
+import { MOSSE_SFIDA } from '../../core/sfida.js';
 import { Pagina, Voce, Vuoto } from './Pagina.jsx';
 import { numero, data } from '../../i18n/formato.js';
 
@@ -21,12 +22,17 @@ export function mediaPunteggio(stats, mediaVera = MEDIA_VERA) {
   return Math.round(stats.punteggioTotale / divisore);
 }
 
+/** Interruttore per la prova rosso/verde in `tests/e2e/sfida-mosse.mjs` (PO-077). */
+const DUE_RECORD_DELLA_SFIDA = true;
+
 /**
  * Statistiche personali. Sono l'unica progressione del gioco: nessun livello,
  * nessuna valuta, nessuna ricompensa a tempo. Si torna per battere se stessi.
  */
-export function SchermoStatistiche({ record, recordSfida = null, stats, storicoSfide = [], onIndietro, onGioca, t }) {
+export function SchermoStatistiche({ record, recordSfida = null, recordSfidaCorta = null, stats, storicoSfide = [], onIndietro, onGioca, t }) {
   const vuoto = stats.partite === 0;
+  const corto = recordSfidaCorta?.best ?? 0;
+  const senzaLimite = recordSfida?.best ?? 0;
   return (
     <Pagina titolo={t('stats.titolo')} onIndietro={onIndietro} t={t}>
       {vuoto ? (
@@ -35,8 +41,11 @@ export function SchermoStatistiche({ record, recordSfida = null, stats, storicoS
         <div className="pl-lista">
           <Voce etichetta={t('stats.migliore')} valore={numero(record.best)} />
           {/* Il record della Sfida e' un altro numero (B7): accanto, e con il suo nome. */}
-          {recordSfida && recordSfida.best > 0 ? (
-            <Voce etichetta={t('stats.recordSfida')} valore={numero(recordSfida.best)} />
+          {/* Dal 2027 le sfide sono di due tipi e i loro punti non si confrontano: due righe (PO-077).
+              Chi ha solo quelle di prima continua a leggere la riga di sempre. */}
+          {corto > 0 ? <Voce etichetta={t('stats.recordSfidaCorta', { n: MOSSE_SFIDA })} valore={numero(corto)} /> : null}
+          {senzaLimite > 0 && (DUE_RECORD_DELLA_SFIDA || !corto) ? (
+            <Voce etichetta={corto > 0 ? t('stats.recordSfidaLibera') : t('stats.recordSfida')} valore={numero(senzaLimite)} />
           ) : null}
           <Voce etichetta={t('stats.partite')} valore={stats.partite} />
           <Voce

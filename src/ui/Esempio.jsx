@@ -7,11 +7,13 @@
  *
  * Una scena e' un elenco di fotogrammi su una griglia larga nove caselle, come quella vera, e alta
  * cinque. Le lettere: 1-6 blocchi, `.` vuota, `~` acqua, `:` sabbia, `G` gradino. Una maiuscola di
+ * Per la Piazza (PO-092): `o` fontana, `O` fontana accesa, `m` mattone, `M` crepato; `disegno`
+ * e' il disegno sotto la griglia (righe di colori) e `messe` le sue righe che si vedono gia' finite.
  * PEZZO (A-F) e' il blocco appena appoggiato, che si vede arrivare. `via` sono le righe che
  * spariscono. Con le animazioni spente resta fermo il fotogramma `fermo`, quello che dice di piu'.
  */
 import { useEffect, useState } from 'react';
-import { Bandiera, Carro, Spettatore } from './Novita.jsx';
+import { Bandiera, Carro, Spettatore, Fontana, Mattone } from './Novita.jsx';
 import { Gradino } from './Gradino.jsx';
 
 const V = '.........';
@@ -95,6 +97,35 @@ export const SCENE = {
       { g: ['.....:...', '..22.....', '.:.2..55.', '......55.', '.333:..:.'], ms: 1500 },
     ],
   },
+  tessere: {
+    fermo: 3, disegno: [V, '....4....', '...464...', '....4....', V],
+    foto: [
+      { g: [V, V, '222...333', V, V], ms: 1300 },
+      { g: [V, V, '222EEE333', V, V], ms: 700 },
+      { g: [V, V, '222555333', V, V], via: [2], ms: 450 },
+      { g: [V, V, V, V, V], messe: [2], ms: 1900 },
+    ],
+  },
+  fontane: {
+    fermo: 1,
+    foto: [
+      { g: [V, '...222...', '...3o....', '...344...', V], ms: 1200 },
+      { g: [V, '...222...', '...3oA...', '...344...', V], ms: 800 },
+      { g: [V, '...222...', '...3O1...', '...344...', V], via: true, ms: 450 },
+      { g: [V, V, '....O....', V, V], ms: 1500 },
+    ],
+  },
+  mattoni: {
+    fermo: 2,
+    foto: [
+      { g: [V, V, '222.m.333', V, V], ms: 1000 },
+      { g: [V, V, '222EmE333', V, V], ms: 700 },
+      { g: [V, V, '....M....', V, V], ms: 1200 },
+      { g: [V, V, '444.M.111', V, V], ms: 800 },
+      { g: [V, V, '444BMB111', V, V], ms: 700 },
+      { g: [V, V, V, V, V], ms: 1200 },
+    ],
+  },
   righe: {
     fermo: 1,
     foto: [
@@ -108,6 +139,7 @@ export const SCENE = {
 // La regola del crollo e l'obiettivo «Fai un crollo» fanno vedere la stessa cosa.
 SCENE.crollo = SCENE.crolli;
 
+const SEGNI = { o: <Fontana />, O: <Fontana accesa />, m: <Mattone />, M: <Mattone crepato /> };
 const PEZZO = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6 };
 const dove = ([r, c]) => ({ left: `calc(${c} * var(--passo))`, top: `calc(${r} * var(--passo))` });
 
@@ -122,7 +154,7 @@ export function Esempio({ tipo, animazioni = true }) {
   }, [k, fermo, scena]);
   if (!scena) return null;
   const f = scena.foto[fermo ? scena.fermo : k];
-  const sparisce = (r, ch) => ch !== '.' && (f.via === true || f.via?.includes(r));
+  const sparisce = (r, ch) => ch !== '.' && !SEGNI[ch] && (f.via === true || f.via?.includes(r));
   return (
     <div className={`pl-esempio${fermo ? ' pl-esempio--fermo' : ''}`} data-esempio={tipo} aria-hidden="true">
       <div className="pl-esempio__griglia">
@@ -130,7 +162,8 @@ export function Esempio({ tipo, animazioni = true }) {
           const nome = PEZZO[ch] ?? { '~': 'acqua', ':': 'sabbia', G: 'gradino' }[ch] ?? ch;
           return (
             <span key={`${r}-${c}`} className={`pl-esempio__casella${f.segno === r ? ' pl-esempio__casella--segno' : ''}${[scena.da, scena.a].some((x) => x?.[0] === r && x[1] === c) ? ' pl-esempio__casella--capo' : ''}`}>
-              {ch === '.' ? null : (
+              {scena.disegno?.[r][c] > 0 ? <span className={`pl-tessera pl-blocco--${scena.disegno[r][c]}${f.messe?.includes(r) ? ' pl-tessera--messa' : ''}`} /> : null}
+              {SEGNI[ch] ? <span className="pl-esempio__cosa">{SEGNI[ch]}</span> : ch === '.' ? null : (
                 <span className={`pl-blocco pl-blocco--${nome}${PEZZO[ch] && f.via !== true ? ' pl-esempio__arriva' : ''}${sparisce(r, ch) ? ' pl-esempio__via' : ''}`}>
                   {ch === 'G' ? <Gradino /> : null}
                 </span>

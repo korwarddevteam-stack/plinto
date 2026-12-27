@@ -25,11 +25,32 @@ export function rottaSfida(giorno) {
 }
 
 /**
+ * Il collegamento a un duello: dentro c'e' tutta la partita da battere.
+ *
+ * La pagina davanti all'ancora serve solo a chi disegna l'anteprima in chat: `duello.html` e
+ * `duel.html` sono la stessa pagina del gioco con altri tag (vite.config.js), perche' l'ancora ai
+ * server di WhatsApp non arriva e la home direbbe «puzzle a blocchi» invece di «ti sfidano».
+ * Chi risponde usa `duello-finito` e `duel-finished`: «ti sfidano» sarebbe falso.
+ * @param {'duello'|'duel'|'duello-finito'|'duel-finished'|''} pagina
+ */
+export const rottaDuello = (codice, pagina = '') => `${pagina}#/duello/${codice}`;
+
+/** Letto il duello, l'indirizzo torna quello del gioco. */
+const senzaPaginaDuello = (percorso) => percorso.replace(/\/(duello|duel|duello-finito|duel-finished)(\.html)?$/, '/');
+
+/** Interruttore per la prova rosso/verde in `tests/duello.test.js`. */
+export const DUELLO_CON_LA_CODA = true;
+
+/**
  * Che cosa chiede l'indirizzo corrente.
  * @returns {{nome:'sfida', giorno:string}|null} null se non chiede niente di sensato
  */
 export function leggiRotta(ancora) {
   const testo = String(ancora ?? '').replace(/^#/, '');
+  // Quello che una chat attacca in fondo (un punto, una parentesi, `?fbclid=...`) non e' il codice.
+  // Un codice che manca si dice, invece di aprire la home come se niente fosse.
+  const d = (DUELLO_CON_LA_CODA ? /^\/duello(?:\/([A-Za-z0-9_-]*).*)?$/s : /^\/duello\/([A-Za-z0-9_-]{1,140})$/).exec(testo);
+  if (d) return { nome: 'duello', codice: d[1] ?? '' };
   const m = /^\/sfida\/([0-9-]{1,20})$/.exec(testo);
   if (!m) return null;
   // La data si valida QUI: l'indirizzo lo puo' scrivere chiunque a mano, e una data
@@ -47,7 +68,7 @@ export function leggiRotta(ancora) {
  */
 export function scriviRotta(ancora) {
   try {
-    const nuovo = `${window.location.pathname}${window.location.search}${ancora || ''}`;
+    const nuovo = `${senzaPaginaDuello(window.location.pathname)}${window.location.search}${ancora || ''}`;
     window.history.replaceState(ANCORA_NON_E_INDIETRO ? window.history.state : null, '', nuovo);
   } catch {
     // Un browser che non permette di riscrivere l'indirizzo non deve rompere il gioco:

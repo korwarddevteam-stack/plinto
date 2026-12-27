@@ -8,7 +8,25 @@ import { segnaPosto, dimenticaPosto } from '../persistence/ripresa.js';
 import { loadRecords, recordGame } from '../persistence/records.js';
 import { registraPartita } from '../persistence/profilo.js';
 import { registraSfida } from '../persistence/sfide.js';
-import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
+import { giornoDiOggi, sfidaGiocabile, mosseDellaSfida, chiudiAlLimite } from '../core/sfida.js';
+
+/**
+ * Interruttori per la prova rosso/verde (collaudo della 2.2.0), in `tests/e2e/sfida-mosse.mjs`.
+ *
+ * RECORD_DELLA_SFIDA_GIUSTO (PO-077): il record che si legge mentre si gioca e' quello delle sfide dello
+ * stesso tipo. Prima, nelle sfide a trenta mosse si leggeva quello delle sfide senza limite: 8000 da
+ * battere in trenta mosse, o 0 a chi e' nuovo.
+ * SFIDA_OLTRE_SI_CHIUDE (PO-081): una sfida gia' oltre il limite, giocata con una versione vecchia, si
+ * chiude appena la si riapre invece di dire «Restano 0 mosse» e finire alla mossa dopo.
+ */
+const RECORD_DELLA_SFIDA_GIUSTO = true;
+const SFIDA_OLTRE_SI_CHIUDE = true;
+
+/** Il record da mostrare e battere in questa partita. */
+function recordDi(modalita, giorno) {
+  const corta = RECORD_DELLA_SFIDA_GIUSTO && modalita === 'sfida' && mosseDellaSfida(giorno) !== null;
+  return loadRecords(corta ? 'sfida-corta' : modalita);
+}
 
 /**
  * Collega il motore puro a React.
@@ -23,7 +41,8 @@ import { giornoDiOggi, sfidaGiocabile } from '../core/sfida.js';
 export function usePartita() {
   const [partita, setPartita] = useState(null);
   // 'libera' oppure 'sfida': cambia solo lo slot di salvataggio e la registrazione
-  // del risultato. Le regole sono identiche, ed e' importante che restino tali.
+  // del risultato. Le regole sono identiche, ed e' importante che restino tali; la sfida ha solo
+  // un numero di mosse (core/sfida.js, PO-073).
   const [modalita, setModalita] = useState('libera');
   const [esitoSfida, setEsitoSfida] = useState(null);
   // `record` e' quello della modalita' in gioco (la testata, la fine partita);
@@ -50,7 +69,7 @@ export function usePartita() {
     setNuoviRecord([]);
     setEsitoSfida(null);
     setModalita(quale);
-    setRecord(loadRecords(quale));
+    setRecord(recordDi(quale, opzioni.seed));
     const stato = createGame(opzioni);
     setPartita(stato);
     write(chiavePartita(quale), serializeGame(stato));
@@ -78,8 +97,10 @@ export function usePartita() {
     setNuoviRecord([]);
     setEsitoSfida(null);
     setModalita(quale);
-    setRecord(loadRecords(quale));
-    setPartita(stato);
+    setRecord(recordDi(quale, stato.seedLabel));
+    const chiusa = SFIDA_OLTRE_SI_CHIUDE && quale === 'sfida' ? chiudiAlLimite(stato) : stato;
+    // Senza `lastMove`: nessuna mossa e' stata fatta adesso, e non deve scoppiare niente.
+    setPartita(chiusa === stato ? stato : { ...chiusa, lastMove: null });
     return stato;
   }, [partitaSalvata]);
 
@@ -95,13 +116,14 @@ export function usePartita() {
     let esito = null;
     setPartita((prev) => {
       if (!prev) return prev;
-      const dopo = placePiece(prev, handIndex, row, col);
-      if (dopo === prev) return prev;         // mossa illegale: nessun effetto
+      const mossa = placePiece(prev, handIndex, row, col);
+      if (mossa === prev) return prev;         // mossa illegale: nessun effetto
+      const dopo = modalita === 'sfida' ? chiudiAlLimite(mossa) : mossa;
       esito = dopo.lastMove;
       return dopo;
     });
     return esito;
-  }, []);
+  }, [modalita]);
 
   // Salvataggio automatico e registrazione dei record a fine partita.
   useEffect(() => {
@@ -119,7 +141,8 @@ export function usePartita() {
     // Partita finita: non c'e' piu' un posto in cui tornare.
     dimenticaPosto();
     const riepilogo = summarize(partita);
-    const esito = recordGame(riepilogo, modalita);
+    const corta = modalita === 'sfida' && mosseDellaSfida(partita.seedLabel) !== null;
+    const esito = recordGame(riepilogo, corta ? 'sfida-corta' : modalita);
     // Il profilo di gioco: entrano partita libera e sfida, non i livelli. I livelli
     // partono da griglie costruite a mano e falserebbero la mappa degli appoggi
     // facendola somigliare al loro disegno invece che al modo di giocare di chi guarda.

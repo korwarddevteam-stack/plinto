@@ -192,7 +192,7 @@ if (mosseTornate !== mossePrima) {
   dito.on('pageerror', (e) => errori.push(`pageerror: ${e.message}`));
   await dito.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
   await dito.evaluate(() => {
-    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', animazioni: false, avvisoTorre: true, avvisoArena: true }));
+    window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true }));
     const livelli = {};
     for (let i = 1; i <= 285; i += 1) livelli[i] = { mosse: 9, punteggio: 1, tentativi: 1 };
     window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));

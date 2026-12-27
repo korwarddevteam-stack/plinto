@@ -1,6 +1,6 @@
 /** Le novita' delle opere (PO-058, prototipo): regole pure, e spente se il livello non le chiede. */
 import { describe, it, expect } from 'vitest';
-import { findCompletedGroups, gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, eBomba, coloreDi } from '../src/core/grid.js';
+import { findCompletedGroups, gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, FONTANA, MATTONE, CREPATO, eBomba, coloreDi, svuotaCelle } from '../src/core/grid.js';
 import { creaNovita, dopoLaMossa, strada, ospiteDelPezzo } from '../src/core/novita.js';
 import { createGame, placePiece, scavaCella, serializeGame, deserializeGame } from '../src/core/engine.js';
 import { allPlacements } from '../src/core/grid.js';
@@ -126,17 +126,55 @@ describe('nel motore', () => {
   });
 });
 
-describe('il piccone nel fiume (PO-067)', () => {
+describe('il piccone nel fiume (PO-067, PO-068)', () => {
   const scava = (livello, riga) => {
     const s = createGame({ seed: 7 });
     const grid = griglia('#........', V, '#........');
     return scavaCella({ ...s, grid, novita: { ...creaNovita({ tipi: ['fiume'], ogni: 5 }), livello } }, idx(riga, 0));
   };
-  it('sotto il pelo dell\'acqua la casella scavata si riempie subito', () => {
-    expect(scava(2, 8).grid[idx(8, 0)]).toBe(ACQUA);
+  it('nelle righe dell\'acqua non scava, e chi chiama non fa pagare il gettone (PO-068)', () => {
+    expect(scava(2, 8)).toBeNull();
   });
   it('sopra l\'acqua, o senza acqua, resta vuota', () => {
     expect(scava(2, 6).grid[idx(6, 0)]).toBe(0);
     expect(scava(0, 8).grid[idx(8, 0)]).toBe(0);
+  });
+});
+
+describe('le tre regole della Piazza (PO-092)', () => {
+  const piena = (g, celle) => { for (const i of celle) g[i] = 2; return g; };
+  it('la tessera compare dove sparisce un blocco del disegno, e una volta sola', () => {
+    const disegno = Array(81).fill(0); disegno[0] = 4; disegno[40] = 4;
+    const n = creaNovita({ tipi: ['mosaico'], disegno });
+    const posata = piena(griglia(V), [0, 1, 40]); const svuotata = piena(griglia(V), [40]);
+    const d = dopoLaMossa(n, mossa(svuotata, { posata }));
+    expect(d.novita.messe).toEqual([0]);
+    expect(d.film.map((p) => [p.tipo, p.finito])).toEqual([['tessere', false]]);
+    expect(dopoLaMossa(d.novita, mossa(svuotata, { posata })).novita.messe).toEqual([0]);
+  });
+  it('la fontana si accende con otto caselle piene intorno, e le svuota', () => {
+    const g = griglia(V); g[20] = FONTANA; piena(g, [10, 11, 12, 19, 21, 28, 29]);
+    const n = creaNovita({ tipi: ['fontane'] });
+    expect(dopoLaMossa(n, mossa(g)).novita.accese).toEqual([]);
+    piena(g, [30, 80]);
+    const d = dopoLaMossa(n, mossa(g));
+    expect(d.novita.accese).toEqual([20]);
+    expect([...d.grid].flatMap((v, i) => (v ? [i] : []))).toEqual([20, 80]);
+    // Gia' accesa: riempirla di nuovo non fa niente.
+    expect(dopoLaMossa(d.novita, mossa(g)).film).toEqual([]);
+  });
+  it('il mattone si crepa, poi se ne va, e chiude la riga come un blocco', () => {
+    const g = griglia('####B####');
+    const righe = findCompletedGroups(g); expect(righe).toHaveLength(1);
+    const a = svuotaCelle(g, righe[0].cells);
+    expect(a.grid[idx(8, 4)]).toBe(CREPATO); expect(a.clearedCells).toHaveLength(8);
+    expect(svuotaCelle(a.grid, [idx(8, 4)]).grid[idx(8, 4)]).toBe(0);
+    for (const v of [FONTANA, MATTONE, CREPATO]) { expect(eBomba(v)).toBe(false); expect(coloreDi(v)).toBe(0); }
+  });
+  it('una partita salvata riprende uguale', () => {
+    const p = createGame({ seed: 7, novita: { tipi: ['mattoni', 'fontane'] }, grigliaIniziale: griglia('B.B......') });
+    expect(p.novita.mattoni).toBe(2);
+    const q = deserializeGame(JSON.parse(JSON.stringify(serializeGame(p))));
+    expect(q.novita).toEqual(p.novita); expect([...q.grid]).toEqual([...p.grid]);
   });
 });

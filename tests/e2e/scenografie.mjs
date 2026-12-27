@@ -55,7 +55,7 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, loca
 page.on('pageerror', (e) => errori.push(`ERRORE DI PAGINA: ${e.message}`));
 await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
 if (await page.locator('.pl-intro__regole').count() > 0) {
-  await page.getByRole('button', { name: /Non mostrarmela/ }).click();
+  await page.getByRole('button', { name: /Vai alla home/ }).click();
   await page.waitForSelector('.pl-home');
 }
 

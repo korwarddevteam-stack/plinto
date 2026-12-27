@@ -22,7 +22,7 @@ npm install
 npm run dev                    # http://localhost:5173, anche dal telefono in Wi-Fi
 npm run build                  # dist/ — inietta la versione e precarica il service worker
 npm test                       # 28 file Vitest, ~25 s
-npm run verifica               # IL GATE: 39 controlli; ~2 h 25 min con 200 livelli, con i 300 non misurato
+npm run verifica               # IL GATE: 44 controlli; ~2 h 25 min con 200 livelli, con 400 non misurato
 npm run verifica -- --veloce   # ~10 min: salta i cento livelli SOLO se il diff lo permette
 ```
 Gli altri script di `package.json` sono singoli controlli o strumenti (`schermate`,
@@ -163,19 +163,22 @@ I commenti nel codice e i rapporti scritti prima del 5 dicembre 2026 citano
   dentro un testo si prende dalle regole, non si scrive a mano. Prima di scrivere un
   testo nuovo chiediti: chi lo legge per la prima volta, senza sapere niente del codice,
   capisce che cosa fare?
-- **I trecento livelli non si modificano a mano.** `src/config/opere/*.js` sono generati: si
+- **I quattrocento livelli non si modificano a mano.** `src/config/opere/*.js` sono generati: si
   cambia la ricetta in `tools/genera-livelli.mjs` (capitoli, novita', obiettivi, motivi, quota di
   riuscite) e si rigenera. Un'opera dura una decina di minuti con quattro processori; a vuoto su un
   tratto: `TRATTO=41-58 node tools/genera-livelli.mjs ponte` non scrive niente. La difficolta' non
   e' una speranza: il tetto di mosse di ogni livello e' MISURATO, il piu' piccolo che da' al
   giocatore artificiale la quota di riuscite di quel livello, e la quota scende in linea retta
   lungo l'opera. Alla fine lo strumento stampa la verifica per capitolo: guardala.
-- **Le novita' delle opere** (PO-058, `src/core/novita.js`): due per opera, regole pure applicate
+- **Le novita' delle opere** (PO-058, `src/core/novita.js`): due per opera (tre nella Piazza), regole pure applicate
   dopo la mossa; ogni livello dice quali ha in `novita.tipi`. Il FILM della mossa sono i passi da
   far vedere, e lo leggono `src/feel/useFilm.js` (grafica leggera, scritte, suoni) e `tavolo.js` (3D).
   Rigenerare NON azzera l'avanzamento di chi gioca -- i progressi stanno in
   `localStorage` per numero di livello, non per contenuto -- ma i record di mosse gia'
   registrati si riferiscono a livelli diversi, e va scritto nel changelog.
+- **PLINTO Expert** (PO-093, 27 dicembre 2026): chi supera tutti i 100 livelli del Ponte apre insieme
+  tutte le altre opere (la Piazza e' pronta ma fuori dal gioco fino al 2 febbraio 2027: `git revert ba06b82 6d8e236`) (`eExpert` in `src/persistence/progressi.js`); l'opera da cui riparte la home
+  e' l'impostazione `operaInCorso`. Nelle prove che non guardano gli avvisi si parte da `avvisiVistiConExpert()`.
 - Non modificare `docs/` di altri progetti, ne' il progetto in `../` : si lavora qui.
 - Non committare `.env` ne' chiavi. Il `.gitignore` le esclude gia'.
 - Il test chiuso e' finito e l'accesso alla produzione e' stato concesso (25 settembre

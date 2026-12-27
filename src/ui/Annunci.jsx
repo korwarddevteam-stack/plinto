@@ -62,11 +62,11 @@ export function Annunci({ testo }) {
  * schermo legge una frase alla volta in mezzo a dei numeri, la varieta' non si nota, e
  * un annuncio che cambia a caso e' piu' difficile da seguire, non piu' vivace.
  */
-export function frasePerMossa(lastMove, t) {
+export function frasePerMossa(lastMove, t, conPunti = true) {
   if (!lastMove) return '';
   const parti = [];
 
-  const premio = incitamento(lastMove);
+  const premio = incitamento(lastMove, conPunti);
   if (premio) parti.push(t(`incita.${premio.categoria}.0`, { quanti: premio.catena }));
 
   if (lastMove.groups.length > 0) {
@@ -93,8 +93,9 @@ export function frasePerMossa(lastMove, t) {
   for (const p of lastMove.film ?? []) { const x = scrittaDelPasso(p, t); if (x) parti.push(x.replace(/!$/, '')); }
 
   const punti = ANNUNCI_ACCORDATI && lastMove.points === 1 ? t('a11y.punto') : t('a11y.punti');
-  parti.push(`${t('a11y.piu')} ${lastMove.points} ${punti}`);
-  if (lastMove.chainAfter > 0) parti.push(`${t('hud.catena')} ${lastMove.chainAfter}`);
+  // Nei livelli che non chiedono punti ne' Catena non si vedono, e non si leggono (PO-071).
+  if (conPunti) parti.push(`${t('a11y.piu')} ${lastMove.points} ${punti}`);
+  if (conPunti && lastMove.chainAfter > 0) parti.push(`${t('hud.catena')} ${lastMove.chainAfter}`);
   if (lastMove.boardCleared) parti.push(t('a11y.grigliaVuota'));
   if (lastMove.gameOver) parti.push(t('fine.titolo'));
 
