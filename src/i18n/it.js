@@ -448,7 +448,7 @@ export default {
     gessetto: 'Il gessetto',
     gessettoSpiega: 'Ti mostra dove conviene mettere un pezzo.',
     piccone: 'Il piccone',
-    picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi, le fontane e le righe dell\'acqua. Non costa una mossa.',
+    picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi e le righe dell\'acqua. Non costa una mossa.',
     picconeScegli: 'Quale casella svuoto?',
     picconeScegliMassi: 'Quale casella svuoto? I massi no: restano dove sono.',
     picconeScegliAcqua: 'Quale casella svuoto? Non nelle righe dell\'acqua.',
