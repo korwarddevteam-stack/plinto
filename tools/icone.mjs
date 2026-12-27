@@ -45,7 +45,7 @@ const USCITA = new URL('../public/icone/', import.meta.url).pathname;
 const svg = readFileSync(new URL('../public/icon.svg', import.meta.url).pathname, 'utf8');
 
 /**
- * Lo stesso marchio senza la piastrella scura di fondo, ritagliato sui quattro riquadri.
+ * Lo stesso marchio senza il cielo di fondo, ritagliato sulla cornice della griglia.
  *
  * In un'icona adattiva il fondo e' un livello a parte: se lo si disegna anche nel primo
  * piano, il marchio deve rimpicciolirsi per far posto a un colore che c'e' gia'.
@@ -54,11 +54,13 @@ const svg = readFileSync(new URL('../public/icon.svg', import.meta.url).pathname
  * strumento si ferma invece di produrre in silenzio un'icona senza marchio.
  */
 const FONDO = /<g id="fondo">[\s\S]*?<\/g>/;
-const VISTA = 'viewBox="0 0 48 48"';
+const VISTA = 'viewBox="0 0 512 512"';
+/** Il cielo di public/icon.svg: riempie la tela fino ai bordi, senza angoli arrotondati. */
+const CIELO = 'linear-gradient(#1f6bea, #8fd2ff)';
 if (!FONDO.test(svg) || !svg.includes(VISTA)) {
   throw new Error('public/icon.svg e\' cambiato: il ritaglio per Android va rifatto');
 }
-const svgSoloMarchio = svg.replace(FONDO, '').replace(VISTA, 'viewBox="3 3 42 42"');
+const svgSoloMarchio = svg.replace(FONDO, '').replace(VISTA, 'viewBox="48 42 416 422"');
 
 await mkdir(USCITA, { recursive: true });
 const browser = await chromium.launch({ executablePath: ESEGUIBILE });
@@ -71,13 +73,13 @@ const browser = await chromium.launch({ executablePath: ESEGUIBILE });
  * La soglia sull'alfa esclude il velo dell'antialiasing, che altrimenti farebbe sembrare
  * il marchio piu' grande di quanto si veda.
  *
- * Sulle icone con il fondo dipinto si ignora il colore del fondo: li' il "marchio" sono
- * i blocchi, non la piastrella che li porta.
+ * Sulle icone con il fondo dipinto si fotografa lo stesso marchio, allo stesso margine, senza
+ * il fondo: con il cielo sfumato (27 dicembre 2026) non c'e' piu' un colore solo da ignorare.
  */
-async function raggioDelMarchio(percorso, lato, conFondo) {
+async function raggioDelMarchio(png, lato) {
   const page = await browser.newPage({ viewport: { width: 8, height: 8 } });
-  const dati = `data:image/png;base64,${readFileSync(percorso).toString('base64')}`;
-  const raggio = await page.evaluate(async ([src, L, fondo]) => {
+  const dati = `data:image/png;base64,${png.toString('base64')}`;
+  const raggio = await page.evaluate(async ([src, L]) => {
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -92,43 +94,44 @@ async function raggioDelMarchio(percorso, lato, conFondo) {
       for (let x = 0; x < L; x += 1) {
         const i = (y * L + x) * 4;
         if (p[i + 3] < 24) continue;
-        if (fondo) {
-          const vicino = Math.abs(p[i] - 14) + Math.abs(p[i + 1] - 17) + Math.abs(p[i + 2] - 24);
-          if (vicino < 24) continue;
-        }
         const d = Math.hypot(x - centro + 0.5, y - centro + 0.5);
         if (d > massimo) massimo = d;
       }
     }
     return massimo / L;
-  }, [dati, lato, conFondo]);
+  }, [dati, lato]);
   await page.close();
   return raggio;
 }
 
-for (const { nome, lato, margine, trasparente = false, soloMarchio = false } of MISURE) {
+/** Disegna una misura; `nudo` toglie il fondo, per misurare solo il marchio. */
+async function disegna({ lato, margine, trasparente = false, soloMarchio = false }, nudo = trasparente) {
   const page = await browser.newPage({ viewport: { width: lato, height: lato } });
   const inserto = Math.round(lato * margine);
   await page.setContent(`
     <style>
-      html, body { margin: 0; padding: 0; background: ${trasparente ? 'transparent' : '#0E1118'}; }
-      .cornice { width: ${lato}px; height: ${lato}px; display: grid; place-items: center; }
+      html, body { margin: 0; padding: 0; background: transparent; }
+      .cornice { width: ${lato}px; height: ${lato}px; display: grid; place-items: center; background: ${nudo ? 'transparent' : CIELO}; }
       .cornice svg { width: ${lato - inserto * 2}px; height: ${lato - inserto * 2}px; }
     </style>
     <div class="cornice">${trasparente || soloMarchio ? svgSoloMarchio : svg}</div>
   `);
-  await page.screenshot({ path: `${USCITA}${nome}`, omitBackground: trasparente });
+  const png = await page.screenshot({ omitBackground: true });
   await page.close();
+  return png;
 }
+
+for (const misura of MISURE) writeFileSync(`${USCITA}${misura.nome}`, await disegna(misura));
 
 // --- la verifica, sui file appena scritti ------------------------------------------
 // Non e' una formalita': l'icona che si e' dovuta correggere aveva un commento che
 // dichiarava proprio questa proprieta'. Un numero misurato vale piu' di una frase.
 const misurate = [];
 const fuori = [];
-for (const { nome, lato, margine, zonaSicura, trasparente = false, soloMarchio = false } of MISURE) {
+for (const misura of MISURE) {
+  const { nome, lato, margine, zonaSicura } = misura;
   if (!zonaSicura) continue;
-  const raggio = await raggioDelMarchio(`${USCITA}${nome}`, lato, !trasparente || soloMarchio);
+  const raggio = await raggioDelMarchio(await disegna(misura, true), lato);
   misurate.push({ nome, lato, margine, zonaSicura, raggio: Number(raggio.toFixed(5)) });
   if (raggio > zonaSicura) {
     fuori.push(`${nome}: il marchio arriva a ${Math.round(raggio * lato)}px dal centro, `

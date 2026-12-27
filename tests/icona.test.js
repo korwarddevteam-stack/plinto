@@ -5,44 +5,33 @@ import { MISURE, REGISTRO } from '../tools/misure-icone.js';
 /**
  * L'icona in public/ non puo' usare i token CSS: e' un file statico servito prima
  * dell'applicazione. I suoi colori sono quindi scritti a mano in esadecimale, ed e'
- * esattamente il tipo di duplicazione che si scolla senza che nessuno se ne accorga:
- * quando la palette e' passata da smorzata a satura, il marchio nell'applicazione e'
- * cambiato e l'icona della scheda del browser e' rimasta indietro per due versioni.
+ * esattamente il tipo di duplicazione che si scolla senza che nessuno se ne accorga: e'
+ * gia' rimasta indietro due volte, l'ultima con il passaggio al 3D (il marchio scuro della
+ * Torre e' durato fino al 27 dicembre 2026).
  *
- * Qui si verifica che ogni colore dell'icona sia ancora uno dei token del tema scuro.
+ * Qui si verifica che i tre blocchi abbiano ancora i colori dello stile Cantiere.
  */
 
-const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+const cantiere = readFileSync(new URL('../src/styles/cantiere.css', import.meta.url), 'utf8');
 const icona = readFileSync(new URL('../public/icon.svg', import.meta.url), 'utf8');
 
 function token(nome) {
-  const trovato = new RegExp(`--${nome}:\\s*(#[0-9a-fA-F]{6})`).exec(tokens);
+  const trovato = new RegExp(`--${nome}:\\s*(#[0-9a-fA-F]{6})`).exec(cantiere);
   expect(trovato, `token ${nome} non trovato`).toBeTruthy();
   return trovato[1].toLowerCase();
 }
 
 describe('icona statica', () => {
-  // Nella Torre il marchio ha le finiture del gioco: filo e tratteggio d'ottone, blocchi
-  // come gemme con il loro alone. I colori pieni restano tutti token del tema scuro.
-  it('usa gli stessi colori del marchio nel tema scuro', () => {
-    const attesi = [
-      token('pl-ink'),
-      token('pl-ottone'),
-      token('pl-block-4'),
-      token('pl-block-2'),
-      token('pl-block-3'),
-      token('pl-ottone'),
-    ];
-    const usati = [...icona.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{6})"/g)]
-      .map((m) => m[1].toLowerCase());
-    expect(usati).toEqual(attesi);
+  it('ha i tre blocchi nei colori del gioco in 3D', () => {
+    // La faccia di ogni blocco e' il rettangolo alto 142,2: sotto c'e' lo spessore scuro.
+    const facce = [...icona.matchAll(/height="142\.2" rx="31\.6" fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]);
+    expect(facce).toEqual([token('pl-block-2'), token('pl-block-5'), token('pl-block-3')]);
   });
 
-  it('mantiene la geometria del logo (quarto riquadro tratteggiato e vuoto)', () => {
-    const tessere = new Set([...icona.matchAll(/<rect x="(\d+)" y="(\d+)" width="19" height="19" rx="5"/g)]
-      .map((m) => `${m[1]},${m[2]}`));
-    expect([...tessere].sort()).toEqual(['26,26', '26,3', '3,26', '3,3']);
-    expect(icona).toMatch(/<rect x="26" y="26" width="19" height="19" rx="5" fill="none"[^>]*stroke-dasharray="4 3"/);
+  it('mantiene la geometria del marchio (tre blocchi e la quarta casella tratteggiata)', () => {
+    const blocchi = [...icona.matchAll(/<g transform="translate\((\d+) (\d+)\)"><rect width="158"/g)].map((m) => `${m[1]},${m[2]}`);
+    expect(blocchi).toEqual(['90,84', '264,84', '90,258']);
+    expect(icona).toMatch(/<rect x="264" y="258" width="158" height="158"[^>]*stroke-dasharray=/);
   });
 
   it('tiene il fondo in un gruppo a parte, che tools/icone.mjs toglie per Android', () => {
