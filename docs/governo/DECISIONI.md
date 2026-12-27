@@ -257,3 +257,4 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-27 | PO | PO-093 | La regola si legge così: «Finisci i 100 livelli del Ponte e diventi PLINTO Expert. Premio: si aprono Torre, Arena e Piazza. Sei a 57 su 100.» | «rendila più chiara», poi «si chiara» |
 | 2026-12-27 | PO | PO-092, PO-093 | Prima esce PLINTO Expert, che apre Torre e Arena; la Piazza il 2 febbraio 2027. | «Prima Expert, poi la Piazza», sulla scheda |
 | 2026-12-27 | figlia | PO-092 | La Piazza resta nel codice, fuori dal gioco, tolta in due commit (ba06b82, 6d8e236): il 2 febbraio si annullano quelli. | Nessun interruttore in più da mantenere, e tornano insieme livelli, testi e prove |
+| 2026-12-27 | PO | PO-093 | La 2.4.0 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |
