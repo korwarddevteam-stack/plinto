@@ -10,7 +10,7 @@ La versione è dichiarata in un solo posto — il campo `version` di `package.js
 ## [Prossima versione] — la Piazza, prevista il 2 febbraio 2027
 
 - **La Piazza, livelli 301-400** (PO-092), con tre regole scelte dal proprietario: i vecchi mattoni, il mosaico,
-  le fontane. È nel codice ma fuori dal gioco: rientra con `git revert 6d8e236`.
+  le fontane. È nel codice ma fuori dal gioco: rientra con `git revert ba06b82 6d8e236`.
 - **La vittoria col piccone** (PO-092): se il piccone toglie l'ultimo mattone o scopre l'ultima tessera il livello
   finisce e si salva. Controllo: `npm run e2e-piazza`, P2.
 
