@@ -3,6 +3,37 @@
 La scheda ha 8 lingue (schermata del PO, 17 ottobre 2026): `it-IT` predefinita e sette
 varianti dell'inglese. Le note vanno date per tutte e 8, ognuna entro 500 caratteri.
 
+## 11918 (2.4.1, l'icona nuova) — inviato a Google il 27 dicembre 2026, alle 20:55
+
+Rispetto all'11917 cambiano solo l'icona, l'immagine di apertura e il numero di versione.
+
+```
+<it-IT>
+PLINTO ha un'icona nuova, con i blocchi colorati del gioco. Cambia anche l'immagine che vedi quando lo apri.
+</it-IT>
+<en-AU>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-AU>
+<en-CA>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-CA>
+<en-GB>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-GB>
+<en-US>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-US>
+<en-IN>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-IN>
+<en-SG>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-SG>
+<en-ZA>
+PLINTO has a new icon, with the game's colourful blocks. The picture you see when you open it is new too.
+</en-ZA>
+```
+
 ## 11916 (1.22.0, la Torre) — da caricare il giorno dell'uscita, dopo l'esito della 11915
 
 Il pacchetto cambia solo il numero di versione (vedi `docs/USCITA-TORRE.md`, B6): la Torre
