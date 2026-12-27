@@ -1,20 +1,20 @@
 {
-  "versione": "2.4.0",
+  "versione": "2.4.1",
   "data": "2026-12-27",
-  "commit_su_main": "c83e4a4",
-  "bundle_servito": "assets/index-CzQokPI2.js",
+  "commit_su_main": "f884b59",
+  "bundle_servito": "assets/index-SO6Ekelf.js",
   "android": {
-    "versionCode_nel_repo": 11917,
-    "versionName_nel_repo": "2.4.0",
+    "versionCode_nel_repo": 11918,
+    "versionName_nel_repo": "2.4.1",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-27T12:37Z",
+  "verificato_il": "2026-12-27T19:50Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 0ffbbd6c, success, commit c83e4a4",
-    "https://plinto-ccl.pages.dev/ aperto col browser: chi ha finito il Ponte vede l'avviso e apre Torre e Arena, il livello 201 parte; chi e' a 57 le trova chiuse con la regola; chi e' nuovo parte dal livello 1; nessun errore",
-    "Gate a pezzi verde, 43 controlli su 43 (e2e-quadri rosso una volta insieme ad altre prove, verde alla ripetizione); 300 livelli vinti; 14 prove sui testi rifatte senza il carattere Inter",
-    "CI: run 52109253524, verde: 43 controlli su 43",
-    "Non provata su telefoni veri"
+    "Cloudflare Pages: deployment 57953c4b, success, commit f884b59",
+    "https://plinto-ccl.pages.dev/ aperto col browser: le sei icone sono quelle nuove, byte per byte; PLINTO Expert come nella 2.4.0; coricato in 3D «Tutti i livelli» si vede intero; nessun errore",
+    "Gate a pezzi verde su 58b5715, 43 controlli su 43, 300 livelli vinti; dopo sono cambiati solo versionCode e documenti",
+    "CI: run 52161734370, in attesa",
+    "Non provata su telefoni veri. Pacchetto Android 11918 pronto, non caricato"
   ],
   "prossima_versione": "la Piazza, 2 febbraio 2027 (PO-092)"
 }
