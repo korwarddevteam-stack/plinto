@@ -2345,6 +2345,10 @@ button {
    le schede vanno su due righe, invece di uscire dallo schermo. */
 .pl-opere { flex-wrap: wrap; }
 .pl-opere__nome { flex-wrap: wrap; justify-content: center; }
+/* Quattro schede su un telefono: il nome e il lucchetto stanno sulla stessa riga. */
+@media (max-width: 430px) { .pl-opere__nome { font-size: 13px; gap: 3px; } .pl-opere__lucchetto { width: 11px; height: 11px; } }
+/* Piu' stretto non ci sta piu' per tutte: sotto al nome per tutte, non solo per la piu' lunga. */
+@media (max-width: 380px) { .pl-opere__nome { flex-direction: column; gap: 1px; } }
 .pl-opere__mancano {
   font-size: 11.5px;
   font-weight: 600;

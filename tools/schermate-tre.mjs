@@ -67,7 +67,7 @@ async function apri({ superati, quadroAperto = null, partita = null }) {
   page.on('pageerror', (e) => { throw e; });
   await page.addInitScript((d) => {
     const metti = (k, v) => v && localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
-    metti('settings', { introVista: true, lingua: d.lingua, audio: true, vibrazione: true, animazioni: true, avvisoTorre: true, torreVista: true, arenaVista: true, grafica: '3d' });
+    metti('settings', { introVista: true, lingua: d.lingua, audio: true, vibrazione: true, animazioni: true, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, torreVista: true, arenaVista: true, grafica: '3d' });
     metti('quadri', d.quadri);
     metti('records', d.record);
     metti('attrezzi', { disponibili: 2, riscossi: Math.floor(d.superati / 5), versione: 1 });

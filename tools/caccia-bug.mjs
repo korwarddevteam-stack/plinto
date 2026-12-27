@@ -21,7 +21,7 @@ import {
   canPlaceHandPiece, summarize, PAUSA_MASSIMA_MS,
 } from '../src/core/engine.js';
 import {
-  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, ACQUA, SABBIA, eFisso, gradiniPosati,
+  findCompletedGroups, filledCount, canPlace, allPlacements, CELL_COUNT, MASSO, GRADINO, ACQUA, SABBIA, FONTANA, eMattone, eFisso, gradiniPosati,
 } from '../src/core/grid.js';
 import { getShape } from '../src/core/shapes.js';
 import { haNovita } from '../src/core/novita.js';
@@ -99,6 +99,7 @@ function controllaStato(s, dove, celleIniziali, scavate, massiIniziali = 0) {
     const v = g[i];
     const ok = v === 0 || v === MASSO || (v === GRADINO && s.gradinata)
       || (v === ACQUA && haNovita(s.novita, 'fiume')) || (v === SABBIA && haNovita(s.novita, 'sabbia'))
+      || (v === FONTANA && haNovita(s.novita, 'fontane')) || (eMattone(v) && haNovita(s.novita, 'mattoni'))
       || (v >= 1 && v <= COLOR_COUNT) || (v > VALORE_BOMBA && v <= VALORE_BOMBA + COLOR_COUNT);
     if (!ok) { difetto('griglia-valore', dove, { i, v }); break; }
   }

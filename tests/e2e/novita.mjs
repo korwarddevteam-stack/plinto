@@ -77,7 +77,7 @@ async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', p
   await page.evaluate(({ n: num, l, g, p, tent, anim }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
-      versione: 2, introVista: true, lingua: l, animazioni: anim, avvisoTorre: true, avvisoArena: true, grafica: g,
+      versione: 2, introVista: true, lingua: l, animazioni: anim, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, grafica: g,
     }));
     const livelli = {};
     for (let i = 1; i < num; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };

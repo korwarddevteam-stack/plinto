@@ -3,7 +3,7 @@
  *
  *  A1  Torre finita e Arena a zero: la home annuncia l'Arena una volta, e il pulsante apre
  *      la mappa sulla sua scheda. In italiano e in inglese.
- *  A2  Tre schede stanno nella mappa senza far sporgere la pagina e senza testo tagliato,
+ *  A2  Tutte le schede stanno nella mappa senza far sporgere la pagina e senza testo tagliato,
  *      anche su un telefono stretto, coricato e col testo al doppio.
  *  A3  Un livello si vince col mouse, in verticale e in orizzontale: ogni riga di turno
  *      diventa un gradino che si vede sulla plancia, tanti quanti ne dice il motore.
@@ -19,7 +19,7 @@ import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { quadroNumero } from '../../src/config/quadri.js';
+import { quadroNumero, OPERE } from '../../src/config/quadri.js';
 import { traduttore } from '../../src/i18n/index.js';
 import { gradiniPosati } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
@@ -60,7 +60,7 @@ async function apri({ fino, lingua = 'it', w = 360, h = 640, impostazioni = {} }
   await page.evaluate(({ n, l, extra }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
-      versione: 2, introVista: true, lingua: l, animazioni: false, avvisoTorre: true, ...extra,
+      versione: 2, introVista: true, lingua: l, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoPiazza: true, ...extra,
     }));
     const livelli = {};
     for (let i = 1; i <= n; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
@@ -107,10 +107,10 @@ function testoDoppio() {
   for (const s of document.styleSheets) { try { giro(s.cssRules); } catch { /* altro dominio */ } }
 }
 
-console.log('A2. Tre schede nella mappa, in ogni formato...');
+console.log('A2. Tutte le schede nella mappa, in ogni formato...');
 for (const [w, h, doppio, fino = 157] of [[320, 700], [360, 640], [412, 915], [640, 360], [915, 412], [768, 1024], [1366, 768], [360, 800, true], [320, 700, true], [320, 700, true, 47], [320, 700, true, 100]]) {
   for (const lingua of ['it', 'en']) {
-    const { contesto, page } = await apri({ fino, lingua, w, h });
+    const { contesto, page } = await apri({ fino, lingua, w, h, impostazioni: { avvisoArena: true } });
     if (doppio) await page.evaluate(testoDoppio);
     await page.getByRole('button', { name: lingua === 'it' ? /^Mappa dei livelli/ : /^Level map/ }).click();
     await page.waitForSelector('.pl-tappe');
@@ -130,7 +130,7 @@ for (const [w, h, doppio, fino = 157] of [[320, 700], [360, 640], [412, 915], [6
     });
     const dove = `A2 ${w}x${h}${doppio ? ' testo x2' : ''}${fino === 157 ? '' : `, ${fino} superati`} (${lingua})`;
     await page.screenshot({ path: `${OUT}/a2-${w}x${h}${doppio ? '-x2' : ''}${fino === 157 ? '' : `-${fino}`}-${lingua}.png` });
-    if (m.quante !== 3) errori.push(`${dove}: le schede sono ${m.quante}, non 3`);
+    if (m.quante !== OPERE.length) errori.push(`${dove}: le schede sono ${m.quante}, non ${OPERE.length}`);
     if (m.sporge > 0) errori.push(`${dove}: la pagina sporge di ${m.sporge} px`);
     if (m.fuori) errori.push(`${dove}: ${m.fuori} schede fuori dallo schermo o dalla loro fila`);
     if (m.tagliate.length) errori.push(`${dove}: testo tagliato in ${m.tagliate.join(' / ')}`);

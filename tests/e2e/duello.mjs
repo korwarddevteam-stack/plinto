@@ -102,7 +102,7 @@ async function prova(grafica, w, h, lingua) {
   await page.evaluate(({ g, l }) => {
     const livelli = {}; for (let i = 1; i <= 41; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
     const s = (k, v) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
-    s('settings', { versione: 2, introVista: true, lingua: l, audio: false, grafica: g, avvisoTorre: true, avvisoArena: true });
+    s('settings', { versione: 2, introVista: true, lingua: l, audio: false, grafica: g, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true });
     s('quadri', { versione: 1, livelli });
   }, { g: grafica, l: lingua });
   await page.goto(URLO);
@@ -178,7 +178,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
       if (no) Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('no'); } } });
       if (sessionStorage.pronto) return; sessionStorage.pronto = '1';
       const s = (k, v) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
-      s('settings', { versione: 2, introVista: true, lingua: 'it', audio: false, grafica: g, animazioni: false, avvisoTorre: true, avvisoArena: true });
+      s('settings', { versione: 2, introVista: true, lingua: 'it', audio: false, grafica: g, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true });
       if (d) s('duello', { versione: 1, seme: d.seme, chi: d.chi, sue: d.sue, mosse: d.mosse, mandato: d.mandato });
     }, [duello, grafica, rifiutaTutto]);
     await page.goto(URLO); await page.waitForSelector('.pl-home__menu');

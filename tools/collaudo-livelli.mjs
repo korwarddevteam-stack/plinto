@@ -39,7 +39,7 @@ const nome = process.argv[2];
 const P = PROFILI[nome];
 if (!P) { console.error(`profili: ${Object.keys(PROFILI).join(', ')}`); process.exit(2); }
 const DA = Number(process.argv[3] ?? 201);
-const A = Number(process.argv[4] ?? 300);
+const A = Number(process.argv[4] ?? 400);
 const INDIRIZZO = process.env.PLINTO_E2E_URL ?? 'http://localhost:5173/';
 const OUT = process.env.PLINTO_E2E_OUT ?? '/tmp/plinto-collaudo';
 await mkdir(OUT, { recursive: true });
@@ -65,12 +65,12 @@ await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
 await page.evaluate(({ lingua, animazioni, tema, n }) => {
   localStorage.clear();
   localStorage.setItem('plinto:settings', JSON.stringify({
-    versione: 2, introVista: true, lingua, tema, animazioni, aiutoVisivo: true, avvisoTorre: true, avvisoArena: true,
+    versione: 2, introVista: true, lingua, tema, animazioni, aiutoVisivo: true, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true,
   }));
   const livelli = {};
   for (let i = 1; i <= n; i += 1) livelli[i] = { mosse: 99, punteggio: 1, tentativi: 1 };
   localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
-}, { lingua: P.lingua, animazioni: !!P.animazioni, tema: P.tema ?? 'scuro', n: 300 });
+}, { lingua: P.lingua, animazioni: !!P.animazioni, tema: P.tema ?? 'scuro', n: 400 });
 
 /** Quello che si legge a schermo. I blocchi che stanno sparendo non contano: sono un effetto. */
 const leggi = () => page.evaluate(() => ({
@@ -162,7 +162,7 @@ for (let n = DA; n <= A; n += 1) {
     // altri tornano superati, o una sconfitta chiuderebbe quelli dopo.
     await page.evaluate((k) => {
       const q = { versione: 1, livelli: {} };
-      for (let i = 1; i <= 300; i += 1) if (i !== k) q.livelli[i] = { mosse: 99, punteggio: 1, tentativi: 1 };
+      for (let i = 1; i <= 400; i += 1) if (i !== k) q.livelli[i] = { mosse: 99, punteggio: 1, tentativi: 1 };
       localStorage.setItem('plinto:quadri', JSON.stringify(q)); localStorage.removeItem('plinto:partita-quadro');
     }, n);
     await apri(n);

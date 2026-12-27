@@ -70,7 +70,7 @@ async function apri(quadro, partita, { grafica = 'leggera', animazioni = true, w
   await page.evaluate(({ n, g, a, p }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
-      versione: 2, introVista: true, lingua: 'it', animazioni: a, audio: true, avvisoTorre: true, avvisoArena: true, grafica: g,
+      versione: 2, introVista: true, lingua: 'it', animazioni: a, audio: true, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, grafica: g,
     }));
     const livelli = {};
     for (let i = 1; i < n; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };

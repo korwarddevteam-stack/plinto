@@ -273,6 +273,10 @@
 .pl-azzera > .pl-galloni { display: block; width: 64px; height: 64px; margin: 2px auto 0; }
 .pl-trionfo__expert { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-weight: 800; font-size: 1.15rem; color: var(--pl-text); }
 .pl-trionfo__expert .pl-galloni { width: 36px; height: 36px; }
-.pl-trionfo__scelte { display: grid; gap: 8px; margin-top: 12px; }
+.pl-trionfo__scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pl-trionfo__scelte .pl-btn { min-height: 44px; padding: 4px 6px; font-size: 14px; white-space: normal; border: 1px solid var(--pl-brand); color: var(--pl-text); }
+/* La festa del Ponte dice anche dei galloni: sui telefoni bassi e nelle finestre basse
+   «Condividi il traguardo» finiva 68 px sotto i pulsanti. Cede il posto Plinto. */
+@media (max-height: 800px) { .pl-trionfo__dentro:has(.pl-trionfo__expert) .pl-trionfo__plinto { display: none; } }
 .pl-tre .pl-home__claim--expert { display: inline-flex; }
 .pl-mappa-tre__obiettivo.pl-regola-expert .pl-galloni { width: 22px; height: 22px; }

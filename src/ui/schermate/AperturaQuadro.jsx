@@ -28,7 +28,7 @@ export function AperturaQuadro({ quadro, onGioca, onElenco, t, animazioni = true
   const passi = [
     ...quadro.obiettivi.map(({ tipo }) => ({ tipo, testo: t(`quadri.spiegazioni.${tipo}`) })),
     ...(quadro.novita?.tipi ?? []).filter((n) => !quadro.obiettivi.some((o) => o.tipo === OBIETTIVO_DI[n]))
-      .map((n) => ({ tipo: n, testo: t(`novita.regole.${n}`, { ogni: quadro.novita.ogni }) })),
+      .map((n) => ({ tipo: SCENE[n] ? n : OBIETTIVO_DI[n] ?? n, testo: t(`novita.regole.${n}`, { ogni: quadro.novita.ogni }) })),
   ];
   const figura = (tipo) => {
     if (SCENE[tipo]) return <Esempio tipo={tipo} animazioni={animazioni} />;

@@ -26,6 +26,9 @@ export async function contrasti(page) {
       if (finestra && (r.bottom > finestra.bottom || r.top < finestra.top)) continue;
       const centro = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       if (!centro || !(centro === el || centro.contains(el) || el.contains(centro))) continue;
+      // Mezza coperta da cio' che resta fermo in cima mentre si scorre (le schede della mappa).
+      const orlo = [r.top + 2, r.bottom - 2].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
+      if (orlo.some((o) => o?.closest('.pl-opere-fila') && !o.closest('.pl-opere-fila').contains(el))) continue;
       const canali = stile.color.match(/[\d.]+/g).map(Number);
       if (canali.length === 4 && canali[3] === 0) continue;
       const px = parseFloat(stile.fontSize);

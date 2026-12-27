@@ -626,6 +626,9 @@ export default {
       crollo: 'When you clear something, all the blocks fall down.',
       vento: 'Every {ogni} moves the wind pushes all the blocks one square.',
       sabbia: 'Every {ogni} moves the sand fills two empty squares.',
+      mosaico: 'Where you clear a block, the mosaic shows underneath.',
+      fontane: 'Fill the eight squares around a fountain: those squares empty.',
+      mattoni: 'To remove an old brick you must hit it twice.',
     },
     cartello: {
       carro: 'Build the road from the cart to the flag',

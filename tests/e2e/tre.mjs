@@ -69,7 +69,7 @@ async function apri(superati, viewport, grafica = '3d', animazioni = false) {
     if (sessionStorage.getItem('pronto')) return;
     sessionStorage.setItem('pronto', '1');
     localStorage.setItem('plinto:settings', JSON.stringify({
-      introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni, avvisoTorre: true, torreVista: true, arenaVista: true, grafica,
+      introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, torreVista: true, arenaVista: true, grafica,
     }));
     localStorage.setItem('plinto:quadri', JSON.stringify(quadri));
   }, { quadri: { versione: 1, livelli }, grafica, animazioni });
@@ -373,6 +373,7 @@ await Promise.all([
   giro('ponte', 57, { width: 390, height: 844 }).then(() => giro('torre', 140, { width: 844, height: 390 })),
   giro('torre', 157, { width: 390, height: 700 }).then(leggera),
   giro('arena', 257, { width: 360, height: 640 }).then(() => vittoria(12)),
+  giro('piazza', 357, { width: 390, height: 844 }),
   riposo(),
 ]);
 

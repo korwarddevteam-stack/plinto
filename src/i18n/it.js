@@ -726,6 +726,9 @@ export default {
       crollo: 'Quando chiudi qualcosa, tutti i blocchi cadono in basso.',
       vento: 'Ogni {ogni} mosse il vento sposta tutti i blocchi di una casella.',
       sabbia: 'Ogni {ogni} mosse la sabbia riempie due caselle vuote.',
+      mosaico: 'Dove fai sparire un blocco, sotto compare il mosaico.',
+      fontane: 'Riempi le otto caselle intorno a una fontana: quelle si svuotano.',
+      mattoni: 'Per togliere un vecchio mattone devi colpirlo due volte.',
     },
     // La riga sopra la griglia durante la partita.
     cartello: {

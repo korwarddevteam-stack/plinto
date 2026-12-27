@@ -51,6 +51,7 @@ const VERIFICHE = [
   // ferme in cima in tutti i formati, opera chiusa senza la riga sotto gli atti.
   { nome: 'la Torre per chi ci e arrivato: avviso, schede in vista, opera chiusa', comando: 'npm', argomenti: ['run', 'e2e-torre-aperta'] },
   { nome: 'l Arena: avviso, tre schede, livelli vinti nel browser, aiuto', comando: 'npm', argomenti: ['run', 'e2e-arena'] },
+  { nome: 'la Piazza: le tre regole vinte nel browser, il piccone, l aiuto', comando: 'npm', argomenti: ['run', 'e2e-piazza'] },
   { nome: 'le novita\' delle opere: griglia uguale al motore, spiegate, annullate, partite vecchie', comando: 'npm', argomenti: ['run', 'e2e-novita'] },
   { nome: 'la fine di un livello si sente, le mosse avanzate si contano, la Catena solo dove serve (PO-070, PO-071)', comando: 'npm', argomenti: ['run', 'e2e-finale'] },
   { nome: 'la Sfida del giorno finisce a trenta mosse, dal 2027; quelle di prima no (PO-073)', comando: 'npm', argomenti: ['run', 'e2e-sfida-mosse'] },
