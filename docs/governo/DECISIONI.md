@@ -249,3 +249,7 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-25 | PO | PO-075, PO-077 … PO-081 | Si pubblica la 2.3.1: il Duello e le correzioni del collaudo insieme. | «Sì, fai il push e pubblica», sulla scheda |
 | 2026-12-26 | PO | PO-092, PO-003 | La novità di inizio febbraio è la Piazza: 100 livelli (301-400) e due regole nuove, aperta a chi ha superato i 300. | «La Piazza, dopo l'Arena», sulla scheda |
 | 2026-12-26 | figlia | PO-092 | Le regole candidate sono quattro (mosaico, fontane, vecchi mattoni, piccioni) e il PO ne sceglie due giocando. | Ogni opera ha due regole, tutte sulle costruzioni; una prova giocata si giudica meglio di una scheda |
+| 2026-12-27 | PO | PO-092 | Nella Piazza tre regole: mosaico, fontane, vecchi mattoni. Niente piccioni. | «tutto tranne i piccioni», dopo la prova |
+| 2026-12-27 | PO | PO-093 | Chi completa i livelli 1-100 è PLINTO Expert e può giocare Torre, Arena e Piazza; la regola deve essere chiara nel gioco. Sostituisce «aperta a chi ha superato i 300» (PO-092). | Parole del PO nella chat del progetto |
+| 2026-12-27 | figlia | PO-093 | Le tre opere si aprono insieme, in ordine libero; chi ha già livelli superati in un'opera ci rientra anche senza aver finito il Ponte. | Nessuno perde quello che stava giocando |
+| 2026-12-27 | figlia | PO-092 | Il piccone toglie i mattoni e scopre le tessere, e può vincere il livello; non toglie le fontane. | «Dove sparisce un blocco compare la tessera» vale senza eccezioni |

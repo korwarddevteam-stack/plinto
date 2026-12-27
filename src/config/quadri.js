@@ -15,6 +15,7 @@
 import * as ponte from './opere/ponte.js';
 import * as torre from './opere/torre.js';
 import * as arena from './opere/arena.js';
+import * as piazza from './opere/piazza.js';
 
 /**
  * L'ordine e' quello in cui si giocano. Il nome di ogni opera sta nelle traduzioni,
@@ -24,6 +25,7 @@ const ELENCO = [
   ['ponte', ponte],
   ['torre', torre],
   ['arena', arena],
+  ['piazza', piazza],
 ];
 
 for (const [id, opera] of ELENCO) {
@@ -68,18 +70,6 @@ export function quadroNumero(numero) {
  */
 export function operaDelQuadro(numero) {
   return OPERE.find((o) => numero >= o.da && numero <= o.a) ?? OPERE[OPERE.length - 1];
-}
-
-/** L'opera che viene dopo, o null se questa e' l'ultima. */
-export function operaSuccessiva(opera) {
-  const i = OPERE.findIndex((o) => o.id === opera.id);
-  return i >= 0 && i < OPERE.length - 1 ? OPERE[i + 1] : null;
-}
-
-/** L'opera che viene prima, o null se questa e' la prima. */
-export function operaPrecedente(opera) {
-  const i = OPERE.findIndex((o) => o.id === opera.id);
-  return i > 0 ? OPERE[i - 1] : null;
 }
 
 /** Quanti livelli ha un'opera. */

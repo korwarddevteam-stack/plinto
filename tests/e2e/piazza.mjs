@@ -18,6 +18,8 @@ import { traduttore } from '../../src/i18n/index.js';
 import { FONTANA, eMattone, rowOf, colOf } from '../../src/core/grid.js';
 import { posizioneMossa, sequenzaVincente } from '../../tools/sequenza-vincente.mjs';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
+import { scavaCella } from '../../src/core/engine.js';
+import { voceDelLivello } from '../../src/state/livelloAMeta.js';
 import { avvisiVistiConExpert } from '../../src/persistence/progressi.js';
 import { apriVuota } from '../../tools/pagina-vuota.mjs';
 
@@ -59,7 +61,7 @@ async function apri({ fino, lingua = 'it', w = 360, h = 640, gettoni = 0 }) {
     const livelli = {};
     for (let i = 1; i <= n; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
     window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
-    if (g) window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ disponibili: g, guadagnati: Math.floor(n / 5) }));
+    if (g) window.localStorage.setItem('plinto:attrezzi', JSON.stringify({ versione: 1, disponibili: g, riscossi: Math.floor(n / 5) }));
   }, { n: fino, l: lingua, visti: avvisiVistiConExpert(), g: gettoni });
   await page.goto(INDIRIZZO, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.pl-home__menu');
@@ -129,8 +131,8 @@ console.log('P2. Il piccone: il mattone se ne va, la fontana no e non costa...')
   await entra(page, n);
   const gettoni = () => page.evaluate(() => window.localStorage.getItem('plinto:attrezzi'));
   const scava = async (i) => {
-    await page.locator('.pl-attrezzi__apri, .pl-attrezzi button').first().click();
-    await page.getByRole('button', { name: new RegExp(t('attrezzi.piccone'), 'i') }).first().click();
+    await page.locator('.pl-attrezzi__pastiglia').click();
+    await page.getByRole('button', { name: new RegExp(t('attrezzi.piccone')) }).click();
     await page.locator('.pl-plancia .pl-cella').nth(i).click();
     await page.waitForTimeout(150);
   };
@@ -139,12 +141,34 @@ console.log('P2. Il piccone: il mattone se ne va, la fontana no e non costa...')
   await scava(fontana);
   if (await conta(page, 'cellaFontana') !== prima[0]) errori.push('P2: il piccone ha tolto una fontana');
   if (await gettoni() !== prima[2]) errori.push('P2: il piccone sulla fontana ha speso un gettone');
-  const annulla = page.locator('.pl-attrezzi__annulla');
-  if (await annulla.count()) await annulla.click();
+  // Il piccone e' ancora in mano: si tocca direttamente il mattone.
   const mattone = grid.findIndex(eMattone);
-  await scava(mattone);
+  await page.locator('.pl-plancia .pl-cella').nth(mattone).click();
+  await page.waitForTimeout(150);
   if (await conta(page, 'cellaMattone') !== prima[1] - 1) errori.push(`P2: il piccone non ha tolto il mattone in riga ${rowOf(mattone) + 1}, colonna ${colOf(mattone) + 1}`);
   if (await gettoni() === prima[2]) errori.push('P2: il piccone sul mattone non ha speso il gettone');
+  await contesto.close();
+}
+
+console.log('P2. L\'ultimo mattone tolto col piccone: il livello e\' vinto e si salva...');
+{
+  const n = QUADRI.find((q) => q.numero >= PIAZZA.da && tipi(q).join() === 'mattoni' && q.obiettivi.every((o) => o.tipo === 'mattoni')).numero;
+  const quadro = quadroNumero(n);
+  let partita = iniziaQuadro(quadro, { now: 0 });
+  const mattoni = [...partita.grid.keys()].filter((i) => eMattone(partita.grid[i]));
+  const ultimo = mattoni.pop();
+  for (const i of mattoni) partita = scavaCella(partita, i);
+  const { contesto, page } = await apri({ fino: n - 1, w: 390, h: 844, gettoni: 3 });
+  await page.evaluate((v) => window.localStorage.setItem('plinto:partita-quadro', JSON.stringify(v)), voceDelLivello(quadro, partita));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: new RegExp(`Livello ${n}$`, 'i') }).first().click();
+  await page.waitForSelector('.pl-plancia .pl-cella');
+  await page.locator('.pl-attrezzi__pastiglia').click();
+  await page.getByRole('button', { name: new RegExp(t('attrezzi.piccone')) }).click();
+  await page.locator('.pl-plancia .pl-cella').nth(ultimo).click();
+  await page.waitForSelector('.pl-quadro-esito', { timeout: 6000 }).catch(() => errori.push('P2: tolto l\'ultimo mattone col piccone, il livello non finisce'));
+  await page.screenshot({ path: `${OUT}/p2-ultimo-mattone.png` });
+  if (!(await page.evaluate((k) => JSON.parse(window.localStorage.getItem('plinto:quadri')).livelli[k], n))) errori.push('P2: la vittoria col piccone non e\' stata salvata');
   await contesto.close();
 }
 

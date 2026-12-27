@@ -8,6 +8,7 @@ import {
 import * as ponte from '../src/config/opere/ponte.js';
 import * as torre from '../src/config/opere/torre.js';
 import * as arena from '../src/config/opere/arena.js';
+import * as piazza from '../src/config/opere/piazza.js';
 import {
   eExpert, mancantiPerExpert, operaDaFare, avvisiVistiConExpert,
   quadroSbloccato, apertoPerInsistenza, prossimoQuadro, riepilogoPercorso, riepilogoAtto,
@@ -16,11 +17,11 @@ import {
 import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 
 /**
- * LE OPERE: il Ponte (livelli 1-100) e la Torre (101-200).
+ * LE OPERE: il Ponte (livelli 1-100) e quelle che si aprono finendolo.
  *
  * Tre promesse, ognuna con la sua prova:
  *   1. il Ponte resta quello pubblicato, livello per livello;
- *   2. la Torre si apre solo finendo TUTTO il Ponte, ogni livello con la spunta;
+ *   2. le altre si aprono insieme, e solo finendo TUTTO il Ponte (PO-093);
  *   3. conteggi, atti e festa finale si leggono opera per opera.
  */
 
@@ -57,20 +58,21 @@ describe('i livelli pubblicati non cambiano', () => {
 });
 
 describe('le novita\' delle opere (PO-058)', () => {
-  const SUE = { ponte: ['carro', 'fiume'], torre: ['crollo', 'vento'], arena: ['spettatori', 'sabbia'] };
-  const opere = Object.entries({ ponte, torre, arena });
+  const SUE = { ponte: ['carro', 'fiume'], torre: ['crollo', 'vento'], arena: ['spettatori', 'sabbia'], piazza: ['mattoni', 'mosaico', 'fontane'] };
+  const opere = Object.entries({ ponte, torre, arena, piazza });
   const di = (q) => q.novita?.tipi ?? [];
 
-  it('ogni opera ha solo le sue, e tutte e due', () => {
+  it('ogni opera ha solo le sue, e tutte', () => {
     for (const [id, o] of opere) expect([...new Set(o.QUADRI.flatMap(di))].sort(), id).toEqual([...SUE[id]].sort());
   });
 
-  it('la prima si impara da sola nel primo capitolo, la seconda da sola nel terzo, insieme dal quarto', () => {
+  it('le novita\' si imparano una per volta nei primi tre capitoli, e stanno insieme dal quarto', () => {
     for (const [id, o] of opere) {
       const primo = (f) => o.ATTI.findIndex((a) => a.id === o.QUADRI.find(f).atto);
       expect(primo((q) => di(q).includes(SUE[id][0])), id).toBe(0);
-      expect(primo((q) => di(q).includes(SUE[id][1])), id).toBe(2);
-      expect(primo((q) => di(q).length === 2), id).toBe(3);
+      // La Piazza ne ha tre: una per capitolo nei primi tre.
+      SUE[id].slice(1).forEach((r, i) => expect(primo((q) => di(q).includes(r)), `${id}, ${r}`).toBe(SUE[id].length === 3 ? i + 1 : 2));
+      expect(primo((q) => di(q).length >= 2), id).toBe(3);
     }
   });
 
