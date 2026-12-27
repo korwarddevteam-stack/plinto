@@ -29,6 +29,7 @@ import { vuole3D, ricordaLenta } from './tre/supporto.js';
 import { alGuasto } from './Tre.jsx';
 import { ATTESA_FINALE, durataDelFinale } from '../feel/useFinale.js';
 import { durataDelFilm } from '../feel/useFilm.js';
+import { Galloni } from './Galloni.jsx';
 import { ConfermaPerdita } from './ConfermaDoppia.jsx';
 import { MenuPartita } from './MenuPartita.jsx';
 import { PROVA } from '../config/prova.js';
@@ -37,10 +38,11 @@ import { useDuello } from '../state/useDuello.js';
 import { decodifica } from '../core/duello.js';
 import { SchermoDuello, BarraDuello, FineDuello } from './Duello.jsx';
 import {
-  QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, operaDelQuadro, operaSuccessiva,
+  QUADRI, TOTALE_QUADRI, quadroNumero, attoDelQuadro, OPERE, operaDelQuadro,
   livelliDellOpera,
 } from '../config/quadri.js';
 import {
+  eExpert, operaDaFare, operaCompletata, avvisiVistiConExpert, AVVISO_EXPERT,
   quantiSuperati, prossimoQuadro, quadroDopo, riepilogoPercorso, riepilogoAtto, quadroSbloccato,
   superatiNellOpera, quadroSuperato, tentativiDi, operaDaAnnunciare, chiaveAvviso,
 } from '../persistence/progressi.js';
@@ -64,6 +66,11 @@ const DUELLO_SENZA_GUIDA = true;
  */
 const RIVINCITA_CHIEDE = true;
 const RISPOSTA_PER_CHIUNQUE = true;
+/**
+ * PO-091 (collaudo 2.3.3): «Gioca anche tu», toccato da chi non ha mai giocato, passa dall'invito, dove
+ * ci sono le regole. Prima apriva subito la griglia. Prova rosso/verde in `tests/e2e/duello.mjs`.
+ */
+const REGOLE_ANCHE_DAL_RISULTATO = true;
 
 /** La prova iniziale non e' un livello: la domanda non dice «il livello 0» (PO-078, `npm run guida`). */
 const PROVA_COL_SUO_NOME = true;
@@ -201,6 +208,10 @@ export const DURATA_PAUSA_FINE = 1500;
  */
 export const ANCORA_VIA_A_SFIDA_FINITA = true;
 /*
+ * Dal 27 dicembre 2026 (PO-093) l'avviso e' uno solo e annuncia il titolo: «Sei un PLINTO
+ * Expert!», con tutte le opere aperte insieme. Lo vede una volta chi ha finito il Ponte, anche
+ * mesi fa. Le opere che arriveranno dopo si annunciano da sole, come faceva la Torre.
+ *
  * AVVISO_TORRE (collaudo 1.22.0, O1; decisione del PO del 3 novembre 2026): chi aveva gia'
  * finito il Ponte prima della 1.22.0 non vedeva nessuna festa e nessun avviso della Torre,
  * perche' la festa si mostra solo alla vittoria che chiude il Ponte (misurato dal collaudo:
@@ -289,9 +300,9 @@ export function App() {
   // Il livello a cui il giocatore e' arrivato. Dipende dai progressi salvati, non dal
   // conteggio: un livello puo' essere stato superato fuori ordine tornando indietro.
   const livelloCorrente = useMemo(
-    () => prossimoQuadro(TOTALE_QUADRI),
+    () => prossimoQuadro(TOTALE_QUADRI, undefined, impostazioni.operaInCorso),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quadriFatti],
+    [quadriFatti, impostazioni.operaInCorso],
   );
 
   const quadri = useQuadro();
@@ -354,6 +365,19 @@ export function App() {
   const guidaFatta = impostazioni.introVista || guidaSaltata;
   useEffect(() => {
     if (!AVVISO_TORRE || schermata !== 'home' || !guidaFatta || conferma) return;
+    if (eExpert() && !impostazioni[AVVISO_EXPERT]) {
+      avvisiVistiConExpert().forEach((chiave) => cambia(chiave, true));
+      setConferma({
+        icona: <Galloni />,
+        titolo: t('expert.sei'),
+        testo: t('expert.aperte'),
+        etichettaTorna: t('expert.vaiMappa'),
+        etichettaContinua: t('avvisoOpera.nonOra'),
+        onTorna: () => { setConferma(null); setOperaMappa(operaDaFare(OPERE[0])?.id ?? null); setSchermata('quadri'); },
+        onContinua: () => setConferma(null),
+      });
+      return;
+    }
     const nuova = operaDaAnnunciare(impostazioni);
     if (!nuova) return;
     cambia(chiaveAvviso(nuova.id), true);
@@ -658,8 +682,12 @@ export function App() {
       && quadri.numeroSalvato() === definizione.numero
       && quadri.riprendiSalvato();
     if (!riprende) quadri.apri(definizione);
+    // L'opera in cui si sta giocando (PO-093): da li' riparte la home. Rigiocare un livello di
+    // un'opera gia' finita non la cambia.
+    const opera = definizione.prova ? null : operaDelQuadro(definizione.numero);
+    if (opera && !operaCompletata(opera)) cambia('operaInCorso', opera.id);
     setSchermata('quadro');
-  }, [quadri]);
+  }, [quadri, cambia]);
 
   /** «Gioca» sull'obiettivo: se c'e' un ALTRO livello a meta', prima si chiede (PO-008, E1). */
   const avviaQuadro = useCallback(() => {
@@ -810,6 +838,7 @@ export function App() {
 
   const finestraConferma = conferma ? (
     <ConfermaPerdita
+      icona={conferma.icona}
       titolo={conferma.titolo}
       testo={conferma.testo}
       etichettaTorna={conferma.etichettaTorna}
@@ -937,7 +966,8 @@ export function App() {
             onRivincita={() => {
               // Dalla risposta di un amico: se c'e' un duello da finire o da mandare, prima si avverte.
               const stato = d.soloVista ? statoDelDuello(leggiDuello()) : null;
-              if (stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
+              const senzaRegole = REGOLE_ANCHE_DAL_RISULTATO && d.soloVista && !impostazioni.introVista;
+              if (senzaRegole || stato === 'aMeta' || stato === 'daMandare') { duello.chiudi(); setInvito({ ...invito, altre: null }); setSchermata('duello'); return; }
               const via = () => avviaDuello(d.chi, d.seme, d.sue);
               if (!RIVINCITA_CHIEDE || d.chi !== 'amico' || d.soloVista || d.mandato !== false) { via(); return; }
               setConferma({
@@ -989,7 +1019,13 @@ export function App() {
       // arriva quando e' finito il Ponte, quella della Torre quando e' finita la Torre.
       const opera = operaDelQuadro(quadri.quadro.numero);
       const percorso = riepilogoPercorso(undefined, livelliDellOpera(opera), opera.da);
-      const successiva = operaSuccessiva(opera);
+      const successiva = operaDaFare(opera);
+      const diventaExpert = opera.id === OPERE[0].id;
+      const entra = (o) => {
+        const primo = o ? quadroNumero(prossimoQuadro(TOTALE_QUADRI, undefined, o.id)) : null;
+        if (primo) apriQuadro(primo);
+        else tornaAiQuadri();
+      };
       const atto = appenaVinto
         ? riepilogoAtto(attoDelQuadro(quadri.quadro.numero), appenaVinto)
         : null;
@@ -1006,13 +1042,12 @@ export function App() {
               opera={opera}
               successiva={successiva}
               // La festa di un'opera annuncia gia' la successiva: l'avviso non deve ripeterlo.
+              // Quella del Ponte annuncia il titolo di PLINTO Expert e tutte le opere aperte.
               onMostrata={successiva && AVVISO_TORRE
-                ? () => cambia(chiaveAvviso(successiva.id), true) : undefined}
-              onSuccessiva={() => {
-                const primo = successiva ? quadroNumero(successiva.da) : null;
-                if (primo) apriQuadro(primo);
-                else tornaAiQuadri();
-              }}
+                ? () => (diventaExpert ? avvisiVistiConExpert() : [chiaveAvviso(successiva.id)])
+                  .forEach((chiave) => cambia(chiave, true)) : undefined}
+              expert={diventaExpert}
+              onEntra={entra}
               animazioni={impostazioni.animazioni}
               onLibera={iniziaNuova}
               onElenco={tornaAiQuadri}
@@ -1145,6 +1180,7 @@ export function App() {
           operaCorrente={operaDelQuadro(livelloCorrente).id}
           livelloCorrente={livelloCorrente}
           livelloInSospeso={livelloInSospeso}
+          expert={eExpert()}
           versione={__APP_VERSION__}
           animazioni={impostazioni.animazioni}
           onQuadri={() => setSchermata('quadri')}
@@ -1177,6 +1213,7 @@ export function App() {
           onApri={apriQuadro}
           operaIniziale={operaMappa}
           onOpera={setOperaGuardata}
+          operaInCorso={impostazioni.operaInCorso}
           animazioni={impostazioni.animazioni}
           onIndietro={() => setSchermata('home')}
           // Dopo l'azzeramento il conteggio va riletto: la mappa si ridisegna da sola

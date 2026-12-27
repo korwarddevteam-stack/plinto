@@ -38,8 +38,9 @@
 import {
   allPlacements, placeShape, findCompletedGroups, clearGroups, fillRatio, idx,
   quadrantCells, QUADRANT_COUNT, gradiniPosati, detonaBombe, svuotaCelle, righeDaPosare, ACQUA,
+  FONTANA, MATTONE, eMattone, rowCells, colCells,
 } from '../core/grid.js';
-import { dopoLaMossa, haNovita, rampa, vicine, ospiteDelPezzo } from '../core/novita.js';
+import { dopoLaMossa, haNovita, rampa, vicine, ospiteDelPezzo, intorno } from '../core/novita.js';
 import { GRID_SIZE } from '../config/rules.js';
 import { accoglienza } from './accoglienza.mjs';
 
@@ -297,6 +298,19 @@ function prova(s, pezzo, row, col, gradinata) {
   return { grid: x.grid, novita: x.novita, gruppi: x.gruppi.length ? [...gruppi, ...x.gruppi] : gruppi, mosse: s.mosse + 1 };
 }
 
+const LINEE = [...Array(GRID_SIZE).keys()].flatMap((k) => [rowCells(k), colCells(k), QUADRANTI[k]]);
+/** Quanto sono avanti le righe, le colonne e i quadranti che passano da queste caselle: tessere da scoprire, mattoni da rompere. */
+function versoLeCaselle(grid, celle) {
+  const mancano = new Set(celle);
+  let x = 0;
+  for (const linea of LINEE) {
+    let piene = 0; let nuove = 0;
+    for (const i of linea) { if (grid[i]) piene += 1; if (mancano.has(i)) nuove += 1; }
+    x += nuove * (piene / GRID_SIZE) ** 3 * 45;
+  }
+  return x;
+}
+
 /** Quanto vale il passo avanti fatto verso la novita' del livello. */
 function versoLaNovita(prima, dopo) {
   const n = dopo.novita; const p = prima.novita; let x = 0;
@@ -307,6 +321,18 @@ function versoLaNovita(prima, dopo) {
     if (p.ospiti.length > n.ospiti.length && !gradiniPosati(dopo.grid)) x -= 150;
   }
   if (haNovita(n, 'fiume')) x -= n.livello * n.livello * 60;
+  if (haNovita(n, 'mosaico')) x += (n.messe.length - p.messe.length) * 150 + versoLeCaselle(dopo.grid, n.disegno.flatMap((c, i) => (c && !n.messe.includes(i) ? [i] : [])));
+  if (haNovita(n, 'fontane')) {
+    x += (n.accese.length - p.accese.length) * 2500;
+    dopo.grid.forEach((v, i) => {
+      if (v === FONTANA && !n.accese.includes(i)) x += (intorno(i).filter((k) => dopo.grid[k]).length / 8) ** 2 * 420;
+    });
+  }
+  if (haNovita(n, 'mattoni')) {
+    const celle = [];
+    dopo.grid.forEach((v, i) => { if (eMattone(v)) { celle.push(i); x -= v === MATTONE ? 460 : 230; } });
+    x += versoLeCaselle(dopo.grid, celle) * 2;
+  }
   return x;
 }
 

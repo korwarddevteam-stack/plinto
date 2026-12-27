@@ -27,7 +27,7 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { QUADRI, OPERE, quadroNumero } from '../../src/config/quadri.js';
 import { traduttore } from '../../src/i18n/index.js';
-import { ACQUA, SABBIA, eMasso, eGradino, idx } from '../../src/core/grid.js';
+import { ACQUA, FONTANA, CREPATO, eMattone, SABBIA, eMasso, eGradino, idx } from '../../src/core/grid.js';
 import { tempiDelFilm, conAcqua } from '../../src/core/novita.js';
 import { iniziaQuadro, giocaNelQuadro } from '../../src/core/quadro.js';
 import { allPlacements } from '../../src/core/grid.js';
@@ -77,7 +77,7 @@ async function apri(n, { lingua = 'it', w = 360, h = 640, grafica = 'leggera', p
   await page.evaluate(({ n: num, l, g, p, tent, anim }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
-      versione: 2, introVista: true, lingua: l, animazioni: anim, avvisoTorre: true, avvisoArena: true, grafica: g,
+      versione: 2, introVista: true, lingua: l, animazioni: anim, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, grafica: g,
     }));
     const livelli = {};
     for (let i = 1; i < num; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
@@ -114,7 +114,8 @@ function differenze(viste, partita, t) {
   viste.forEach((v, i) => {
     const val = partita.grid[i];
     const cosa = val === 0 ? 'cellaLibera' : eMasso(val) ? 'cellaMasso' : eGradino(val) ? 'cellaGradino'
-      : val === ACQUA ? 'cellaAcqua' : val === SABBIA ? 'cellaSabbia'
+      : val === ACQUA ? 'cellaAcqua' : val === SABBIA ? 'cellaSabbia' : val === FONTANA ? 'cellaFontana'
+          : val === CREPATO ? 'cellaCrepato' : eMattone(val) ? 'cellaMattone'
         : partita.novita?.ospiti?.includes(i) ? 'cellaSpettatore' : 'cellaOccupata';
     // «Casella riga 3 colonna 4, acqua», e sulle due caselle della strada anche «partenza» o «arrivo».
     const detto = v.split(', ').slice(1).join(', ');
@@ -172,7 +173,7 @@ for (const lingua of ['it', 'en']) {
     const { contesto, page } = await apri(q.numero, { lingua, w: 320, h: 640 });
     const dove = `N2 livello ${q.numero} (${lingua})`;
     const testo = await page.locator('body').innerText();
-    const DETTO = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori' };
+    const DETTO = { carro: 'carri', crollo: 'crolli', spettatori: 'spettatori', mosaico: 'tessere', fontane: 'fontane', mattoni: 'mattoni' };
     for (const tipo of q.novita.tipi) {
       if (q.obiettivi.some((o) => o.tipo === DETTO[tipo])) continue; // lo spiega l'obiettivo
       const regola = tl(`novita.regole.${tipo}`, { ogni: q.novita.ogni });

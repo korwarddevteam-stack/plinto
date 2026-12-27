@@ -1,4 +1,5 @@
 import { Logo } from '../Logo.jsx';
+import { Galloni } from '../Galloni.jsx';
 import { Scena, SCENE_DELLE_OPERE } from '../Scena.jsx';
 import { Citta } from '../Tre.jsx';
 import { useGrafica3D } from '../tre/supporto.js';
@@ -159,7 +160,7 @@ const RIPRENDI_ANGOLI_DELLA_CARD = true;
  */
 export function SchermoHome({
   record, cePartitaSalvata, sfidaOggi, sfidaInCorso, quadriFatti, quadriTotali,
-  livelloCorrente, operaCorrente = 'ponte', livelloInSospeso = null, versione, animazioni = true,
+  livelloCorrente, operaCorrente = 'ponte', livelloInSospeso = null, expert = false, versione, animazioni = true,
   onGioca, onRiprendi, onSfida, onArchivio, onDuello, onQuadri, onGiocaLivello, onVai, onSostieni, t,
 }) {
   const tre = useGrafica3D();
@@ -199,7 +200,11 @@ export function SchermoHome({
       ) : null}
       <div className="pl-home__testata">
         <Logo />
-        <p className="pl-home__claim">{t('gioco.claim')}</p>
+        {/* I galloni di PLINTO Expert (PO-093) prendono il posto del motto: stessa riga, stessa
+            altezza, perche' a 360x640 la home non deve scorrere. */}
+        {expert
+          ? <p className="pl-home__claim pl-home__claim--expert"><Galloni />{t('expert.titolo')}</p>
+          : <p className="pl-home__claim">{t('gioco.claim')}</p>}
       </div>
 
       <div className="pl-home__azioni">

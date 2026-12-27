@@ -18,6 +18,8 @@ export function scrittaDelPasso(p, t) {
   if (p.tipo === 'chiude') return p.crollo ? c(p.volta > 1 ? 'ancora' : 'crollo') : c('chiuso');
   if (p.tipo === 'siedono') return p.siedono.length === 0 ? c('senzaPosto') : p.siedono.length === 1 ? c('sedutiUno') : c('seduti', { n: p.siedono.length });
   if (p.tipo === 'acqua') return c(p.sale ? 'sale' : 'scende');
+  if (p.tipo === 'fontana') return c('fontana');
+  if (p.tipo === 'tessere') return p.finito ? c('mosaico') : null;
   if (p.tipo === 'vento' || p.tipo === 'sabbia') return c(p.tipo);
   return null;
 }
@@ -62,7 +64,7 @@ export function useFilm({ partita, animazioni, t }) {
       if (testo) setColpo({ chiave: `${m.moveNumber}-${k}`, testo });
       if (animazioni) setVista({ ...base, ...(p.tipo === 'siedono' ? { ospiti: novita.ospiti } : {}), ...p, passo: k });
       if (p.tipo === 'chiude') { suonoEliminazione(Math.min(4, p.gruppi.length + p.volta), 3 + p.volta); vibraEliminazione(2); }
-      if (p.tipo === 'carro' || (p.tipo === 'siedono' && p.siedono.length)) suonoGrandeCombo(4);
+      if (p.tipo === 'carro' || p.tipo === 'fontana' || p.finito || (p.tipo === 'siedono' && p.siedono.length)) suonoGrandeCombo(4);
     }, quando[k])));
     attese.push(setTimeout(() => setVista(null), fine));
     attese.push(setTimeout(() => setColpo(null), fine + CODA_DEL_COLPO));

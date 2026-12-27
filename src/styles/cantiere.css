@@ -109,6 +109,7 @@
 @media (max-height: 719px) { .pl-tre .pl-home__azioni { gap: 10px; } .pl-tre .pl-home--tre .pl-home__testata { padding-top: 6px; } }
 @media (max-height: 659px) { .pl-tre .pl-home__azioni { gap: 9px; } .pl-tre .pl-home__azioni .pl-btn--primario { min-height: 56px; } .pl-tre .pl-home__azioni .pl-sfida-avvio { min-height: 46px; } }
 @media (max-height: 759px) { .pl-testata__quote:has(> span + span) { font-size: min(15px, 4.7vw); } }
+.pl-testata__quote--strette.pl-testata__quote:has(> span + span) { font-size: min(15px, 4vw); gap: 7px; }
 .pl-tre .pl-mini { --pl-brand: #ffae1a; --pl-brand-deep: #d98a00; }
 /* Il titolo della festa: una targa come le carte della partita, non un velo scuro. */
 .pl-mondo.pl-tre { --pl-velo: var(--carta); --pl-velo-bordo: transparent; }

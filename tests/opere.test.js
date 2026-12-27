@@ -2,24 +2,26 @@ import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
-  QUADRI, ATTI, OPERE, TOTALE_QUADRI, operaDelQuadro, operaSuccessiva, attiDellOpera,
+  QUADRI, ATTI, OPERE, TOTALE_QUADRI, operaDelQuadro, attiDellOpera,
   livelliDellOpera, attoDelQuadro,
 } from '../src/config/quadri.js';
 import * as ponte from '../src/config/opere/ponte.js';
 import * as torre from '../src/config/opere/torre.js';
 import * as arena from '../src/config/opere/arena.js';
+import * as piazza from '../src/config/opere/piazza.js';
 import {
+  eExpert, mancantiPerExpert, operaDaFare, avvisiVistiConExpert,
   quadroSbloccato, apertoPerInsistenza, prossimoQuadro, riepilogoPercorso, riepilogoAtto,
   operaCompletata, superatiNellOpera, operaDaAnnunciare, chiaveAvviso, TENTATIVI_PER_APRIRE,
 } from '../src/persistence/progressi.js';
 import { gridFromString, findCompletedGroups } from '../src/core/grid.js';
 
 /**
- * LE OPERE: il Ponte (livelli 1-100) e la Torre (101-200).
+ * LE OPERE: il Ponte (livelli 1-100) e quelle che si aprono finendolo.
  *
  * Tre promesse, ognuna con la sua prova:
  *   1. il Ponte resta quello pubblicato, livello per livello;
- *   2. la Torre si apre solo finendo TUTTO il Ponte, ogni livello con la spunta;
+ *   2. le altre si aprono insieme, e solo finendo TUTTO il Ponte (PO-093);
  *   3. conteggi, atti e festa finale si leggono opera per opera.
  */
 
@@ -56,20 +58,21 @@ describe('i livelli pubblicati non cambiano', () => {
 });
 
 describe('le novita\' delle opere (PO-058)', () => {
-  const SUE = { ponte: ['carro', 'fiume'], torre: ['crollo', 'vento'], arena: ['spettatori', 'sabbia'] };
-  const opere = Object.entries({ ponte, torre, arena });
+  const SUE = { ponte: ['carro', 'fiume'], torre: ['crollo', 'vento'], arena: ['spettatori', 'sabbia'], piazza: ['mattoni', 'mosaico', 'fontane'] };
+  const opere = Object.entries({ ponte, torre, arena, piazza });
   const di = (q) => q.novita?.tipi ?? [];
 
-  it('ogni opera ha solo le sue, e tutte e due', () => {
+  it('ogni opera ha solo le sue, e tutte', () => {
     for (const [id, o] of opere) expect([...new Set(o.QUADRI.flatMap(di))].sort(), id).toEqual([...SUE[id]].sort());
   });
 
-  it('la prima si impara da sola nel primo capitolo, la seconda da sola nel terzo, insieme dal quarto', () => {
+  it('le novita\' si imparano una per volta nei primi tre capitoli, e stanno insieme dal quarto', () => {
     for (const [id, o] of opere) {
       const primo = (f) => o.ATTI.findIndex((a) => a.id === o.QUADRI.find(f).atto);
       expect(primo((q) => di(q).includes(SUE[id][0])), id).toBe(0);
-      expect(primo((q) => di(q).includes(SUE[id][1])), id).toBe(2);
-      expect(primo((q) => di(q).length === 2), id).toBe(3);
+      // La Piazza ne ha tre: una per capitolo nei primi tre.
+      SUE[id].slice(1).forEach((r, i) => expect(primo((q) => di(q).includes(r)), `${id}, ${r}`).toBe(SUE[id].length === 3 ? i + 1 : 2));
+      expect(primo((q) => di(q).length >= 2), id).toBe(3);
     }
   });
 
@@ -98,9 +101,13 @@ describe('l opera appena aperta si annuncia una volta', () => {
   it('solo se e\' aperta, non cominciata e non gia\' annunciata', () => {
     expect(operaDaAnnunciare({}, {})).toBeNull();
     expect(operaDaAnnunciare({}, superati(intervallo(1, 99)))).toBeNull();
-    expect(operaDaAnnunciare({ avvisoTorre: false }, ponteFatto).id).toBe('torre');
-    expect(operaDaAnnunciare({ avvisoTorre: true }, ponteFatto)).toBeNull();
-    expect(operaDaAnnunciare({}, superati(intervallo(1, 101)))).toBeNull();
+    // Prima il titolo di PLINTO Expert, che annuncia tutte le opere aperte in quel momento.
+    expect(operaDaAnnunciare({}, ponteFatto)).toBeNull();
+    const visti = Object.fromEntries(avvisiVistiConExpert().map((k) => [k, true]));
+    expect(operaDaAnnunciare(visti, ponteFatto)).toBeNull();
+    // Poi, un'opera per volta, quelle che arrivano dopo.
+    expect(operaDaAnnunciare({ ...visti, avvisoTorre: false }, ponteFatto).id).toBe('torre');
+    expect(operaDaAnnunciare({ ...visti, avvisoTorre: false }, superati(intervallo(1, 101)))).toBeNull();
   });
 
   it('ogni opera dopo la prima ha i testi dell avviso e della festa, in due lingue', async () => {
@@ -110,9 +117,20 @@ describe('l opera appena aperta si annuncia una volta', () => {
         for (const [nome, testo] of Object.entries({
           avviso: testi.avvisoOpera.testi[id], titolo: testi.trionfo.titoli[id],
           aperta: testi.trionfo.aperta[id], vai: testi.trionfo.vai[id],
-          chiusa: testi.quadri.operaChiusa[id], nome: testi.opere[id],
+          nome: testi.opere[id],
         })) expect(typeof testo, `${lingua}, ${id}: ${nome}`).toBe('string');
       }
+    }
+  });
+
+  it('la regola di PLINTO Expert nomina ogni opera che apre, dove si guadagna, dove si festeggia e nell aiuto', async () => {
+    for (const lingua of ['it', 'en']) {
+      const testi = (await import(`../src/i18n/${lingua}.js`)).default;
+      for (const { id } of OPERE.slice(1)) {
+        const nome = testi.opere[id].replace(/^(La |L'|The )/, '');
+        for (const testo of [testi.expert.premio, testi.expert.breve, testi.expert.aperte, testi.aiuto.expert]) expect(testo, lingua).toContain(nome);
+      }
+      expect(testi.expert.regola).toContain('{ponte}');
     }
   });
 });
@@ -125,8 +143,6 @@ describe('le opere in fila', () => {
     for (const o of OPERE) expect(livelliDellOpera(o), o.id).toBe(100);
     expect(TOTALE_QUADRI).toBe(OPERE.length * 100);
     QUADRI.forEach((q, i) => expect(q.numero).toBe(i + 1));
-    expect(operaSuccessiva(OPERE[0]).id).toBe('torre');
-    expect(operaSuccessiva(OPERE[OPERE.length - 1])).toBeNull();
   });
 
   it('ogni livello sta nell atto e nell opera giusti', () => {
@@ -156,6 +172,58 @@ describe('le opere in fila', () => {
         expect(riga, `livello ${q.numero}, riga ${r}`).not.toBe('MMMMMMMMM');
       }
     }
+  });
+});
+
+describe('PLINTO Expert: finito il Ponte si aprono tutte le altre opere (PO-093)', () => {
+  const ponteFatto = intervallo(1, 100);
+
+  it('con 99 livelli sono tutte chiuse, con 100 tutte aperte', () => {
+    const quasi = superati(intervallo(1, 99));
+    expect(eExpert(quasi)).toBe(false);
+    expect(mancantiPerExpert(quasi)).toBe(1);
+    for (const o of OPERE.slice(1)) expect(quadroSbloccato(o.da, quasi), o.id).toBe(false);
+    expect(eExpert(superati(ponteFatto))).toBe(true);
+    for (const o of OPERE.slice(1)) {
+      expect(quadroSbloccato(o.da, superati(ponteFatto)), o.id).toBe(true);
+      expect(quadroSbloccato(o.da + 1, superati(ponteFatto)), o.id).toBe(false);
+    }
+  });
+
+  it('nessuno resta fuori da un opera che giocava gia\'', () => {
+    // Con la regola di prima l'Arena voleva tutta la Torre, che voleva tutto il Ponte.
+    const prima = superati(intervallo(1, 230));
+    for (let n = 1; n <= 231; n += 1) expect(quadroSbloccato(n, prima), `livello ${n}`).toBe(true);
+    // E chi ci ha superato un livello la tiene aperta anche se nel Ponte gli manca qualcosa.
+    expect(quadroSbloccato(201, superati([...intervallo(1, 50), 201]))).toBe(true);
+    expect(quadroSbloccato(202, superati([...intervallo(1, 50), 201]))).toBe(true);
+  });
+
+  it('la home riparte dall opera in cui si sta giocando, non da quella piu\' avanti', () => {
+    const saltata = superati([...ponteFatto, ...intervallo(201, 210)]);
+    expect(prossimoQuadro(TOTALE_QUADRI, saltata)).toBe(211);
+    expect(prossimoQuadro(TOTALE_QUADRI, saltata, 'torre')).toBe(101);
+    expect(prossimoQuadro(TOTALE_QUADRI, saltata, 'arena')).toBe(211);
+    // Un'opera finita, chiusa o che non esiste non blocca niente.
+    expect(prossimoQuadro(TOTALE_QUADRI, saltata, 'ponte')).toBe(101);
+    expect(prossimoQuadro(TOTALE_QUADRI, superati(intervallo(1, 5)), 'torre')).toBe(6);
+    expect(prossimoQuadro(TOTALE_QUADRI, superati(intervallo(1, 5)), 'boh')).toBe(6);
+  });
+
+  it('finita un opera si propone la prima ancora da finire, anche se viene prima', () => {
+    const [, torre, arena] = OPERE;
+    expect(operaDaFare(OPERE[0], superati(ponteFatto)).id).toBe('torre');
+    const senzaTorre = superati([...ponteFatto, ...intervallo(201, TOTALE_QUADRI)]);
+    expect(operaDaFare(arena, senzaTorre).id).toBe('torre');
+    expect(prossimoQuadro(TOTALE_QUADRI, senzaTorre, 'arena')).toBe(101);
+    expect(operaDaFare(torre, superati(intervallo(1, TOTALE_QUADRI)))).toBeNull();
+    expect(prossimoQuadro(TOTALE_QUADRI, superati(intervallo(1, TOTALE_QUADRI)))).toBe(TOTALE_QUADRI);
+  });
+
+  it('l ultimo livello di un opera vuole sempre tutti quelli prima', () => {
+    const conBuco = superati([...ponteFatto, ...intervallo(101, 199).filter((n) => n !== 150)]);
+    expect(quadroSbloccato(200, conBuco)).toBe(false);
+    expect(prossimoQuadro(TOTALE_QUADRI, conBuco, 'torre')).toBe(150);
   });
 });
 

@@ -7,6 +7,32 @@ Tutte le modifiche degne di nota a PLINTO. Il formato segue una versione semplif
 La versione è dichiarata in un solo posto — il campo `version` di `package.json` — e
 `vite.config.js` la inietta nel bundle come `__APP_VERSION__`.
 
+## [Prossima versione] — la Piazza, prevista il 2 febbraio 2027
+
+- **La Piazza, livelli 301-400** (PO-092), con tre regole scelte dal proprietario: i vecchi mattoni, il mosaico,
+  le fontane. È nel codice ma fuori dal gioco: rientra con `git revert ba06b82 6d8e236`.
+- **La vittoria col piccone** (PO-092): se il piccone toglie l'ultimo mattone o scopre l'ultima tessera il livello
+  finisce e si salva. Controllo: `npm run e2e-piazza`, P2.
+
+## [2.4.0] — 27 dicembre 2026 — PLINTO Expert
+
+Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano.
+
+### Aggiunto
+
+- **PLINTO Expert** (PO-093): chi finisce i 100 livelli del Ponte riceve i galloni, e si aprono insieme la Torre e
+  l'Arena, da giocare nell'ordine che vuole. Prima l'Arena si apriva solo finendo anche la Torre. La regola sta sulle
+  opere chiuse, sul Ponte e nell'aiuto, col punto a cui si è; i galloni restano nella home e nel profilo. Chi ha già
+  un livello superato in un'opera ci rientra comunque. La home riparte dall'opera in cui si sta giocando.
+
+### Corretto
+
+- **Le regole anche da «Gioca anche tu»** (PO-091): chi non ha mai giocato e apre il link di un risultato passa
+  dall'invito, che spiega come si gioca; prima si apriva subito la griglia. Controllo: `npm run e2e-duello`,
+  giro `nuovo`, rosso con l'interruttore spento.
+- **Col telefono coricato** la riga della novità copriva l'obiettivo del livello (grafica leggera): adesso sta sotto.
+- **La festa del Ponte nelle finestre basse**: «Condividi il traguardo» finiva 68 px sotto i pulsanti.
+
 ## [2.3.3] — 25 dicembre 2026 — Rifiniture del Duello
 
 Solo sito: il pacchetto Android resta il 11917. Livelli, record e gettoni non cambiano; i link già mandati si

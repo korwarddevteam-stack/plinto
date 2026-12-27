@@ -116,8 +116,8 @@ export function createGame(options = {}) {
         ? options.seed >>> 0
         : randomSeed();
 
-  const novita = creaNovita(options.novita);
   const vuota = options.grigliaIniziale ? Uint8Array.from(options.grigliaIniziale) : createGrid();
+  const novita = creaNovita(options.novita, vuota);
   const grid = novita?.livello ? conAcqua(vuota, novita.livello).grid : vuota;
   const modalita = options.modalita === MODALITA.ANTEPRIMA ? MODALITA.ANTEPRIMA : MODALITA.BASE;
   const dealt = generateHand(grid, seed, []);
@@ -485,6 +485,11 @@ export function scavaCella(state, index) {
   // Con il blocco se ne va anche il suo spettatore: non si e' seduto, e non deve sedersi dopo.
   const novita = state.novita?.ospiti.includes(index)
     ? { ...state.novita, ospiti: state.novita.ospiti.filter((i) => i !== index) } : state.novita;
+  // Dove sparisce un blocco compare la sua tessera, anche se a toglierlo e' il piccone (PO-092):
+  // la regola che si legge nel gioco non fa eccezioni.
+  if (novita?.messe && novita.disegno?.[index] && !novita.messe.includes(index)) {
+    return { ...state, grid, novita: { ...novita, messe: [...novita.messe, index] } };
+  }
   return { ...state, grid, novita };
 }
 /**

@@ -15,6 +15,7 @@
  * Uso: npm run e2e-trionfo
  */
 
+import { avvisiVistiConExpert } from '../../src/persistence/progressi.js';
 import { chiudiAllUscita } from '../../tools/server-di-prova.mjs';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
@@ -64,15 +65,17 @@ page.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.
  */
 async function preparaEGioca(superati) {
   await page.goto(INDIRIZZO, { waitUntil: 'networkidle' });
-  await page.evaluate(({ numeri }) => {
+  await page.evaluate(({ numeri, avvisi }) => {
     window.localStorage.clear();
     window.localStorage.setItem('plinto:settings', JSON.stringify({
       introVista: true, lingua: 'it', tema: 'scuro', animazioni: true, aiutoVisivo: true,
+      // PO-093: qui si prova la festa, non gli avvisi della home.
+      ...avvisi,
     }));
     const livelli = {};
     for (const n of numeri) livelli[n] = { mosse: 12, punteggio: 300, tentativi: 1 };
     window.localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
-  }, { numeri: superati });
+  }, { numeri: superati, avvisi: Object.fromEntries(avvisiVistiConExpert().map((k) => [k, true])) });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /^Mappa dei livelli/ }).click();
   await page.waitForSelector('.pl-tappe');
@@ -206,9 +209,9 @@ if (await vinciIlPrimo()) {
       errori.push(`TRIONFO: il titolo non e quello del Ponte. Testo: "${testo.replace(/\n/g, ' | ')}"`);
     }
 
-    // Alla fine del Ponte la Torre si e' appena aperta: la festa lo dice.
-    if (!testo.includes(traduttore('it')('trionfo.aperta.torre'))) {
-      errori.push('TRIONFO: la festa del Ponte non dice che la Torre si e aperta');
+    // Alla fine del Ponte si diventa PLINTO Expert e le altre opere sono aperte: la festa lo dice.
+    if (!testo.includes(traduttore('it')('expert.aperte'))) {
+      errori.push('TRIONFO: la festa del Ponte non dice che le altre opere sono aperte');
     }
     if (/\b(20\d\d|presto|settiman|mes[ei])\b/i.test(testo)) {
       errori.push(`TRIONFO: la schermata promette una data. Testo: "${testo.replace(/\n/g, ' | ')}"`);

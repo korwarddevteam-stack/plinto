@@ -88,7 +88,7 @@ async function apri(superati, aMeta, { lingua = 'it', conUnaMossa = false } = {}
     window.localStorage.clear();
     // avvisoTorre: la finestra della Torre (PO-040) e' gia' stata vista: qui conta il pulsante.
     window.localStorage.setItem('plinto:settings', JSON.stringify({
-      versione: 2, introVista: true, lingua: l, animazioni: false, avvisoTorre: true,
+      versione: 2, introVista: true, lingua: l, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true,
     }));
     const livelli = {};
     for (const n of numeri) livelli[n] = { mosse: 12, punteggio: 300, tentativi: 1 };
@@ -145,7 +145,7 @@ const salvato = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('p
   const livelli = Object.fromEntries(da(1, 10).map((n) => [n, { mosse: 12, punteggio: 300, tentativi: 1 }]));
   const dati = {
     quadri: { versione: 1, livelli },
-    settings: { versione: 2, introVista: true, lingua: 'it', animazioni: false, avvisoTorre: true },
+    settings: { versione: 2, introVista: true, lingua: 'it', animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true },
   };
   const testoFile = JSON.stringify({ gioco: 'plinto', formato: 1, versioneGioco: 'prova', impronta: impronta(dati), dati });
 

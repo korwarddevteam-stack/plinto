@@ -102,7 +102,7 @@ async function apri({ superati = 0, dati = {}, impostazioni = {}, ancora = '' } 
     sessionStorage.setItem('pronto', '1');
     Object.entries(tutto).forEach(([k, v]) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v)));
   }, {
-    settings: { introVista: true, lingua: process.env.PLINTO_LINGUA ?? 'it', audio: false, vibrazione: false, animazioni: false, avvisoTorre: true, torreVista: true, arenaVista: true, grafica: '3d', ...impostazioni },
+    settings: { introVista: true, lingua: process.env.PLINTO_LINGUA ?? 'it', audio: false, vibrazione: false, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true, torreVista: true, arenaVista: true, grafica: '3d', ...impostazioni },
     quadri: { versione: 1, livelli },
     attrezzi: { versione: 1, disponibili: 0, riscossi: Math.floor(superati / 5) },
     ...dati,

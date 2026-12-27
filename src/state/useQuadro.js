@@ -222,6 +222,38 @@ export function useQuadro() {
     dimenticaPosto();
   }, [esito]);
 
+  /** Se la partita e' finita, si registra e si apre l'esito. Vale per una mossa e per il piccone. */
+  const chiudiSeFinita = useCallback((dopo) => {
+    const stato = statoQuadro(quadro, dopo);
+    if (stato.finito && !registrato) {
+      setRegistrato(true);
+      const riepilogo = summarize(dopo);
+      // La prova non e' un livello: non entra nei progressi e non fa guadagnare gettoni.
+      const { miglioramento, primaVolta } = quadro.prova ? { miglioramento: null, primaVolta: false } : registraTentativo(quadro.numero, {
+        superato: stato.completato,
+        mosse: riepilogo.moves,
+        punteggio: riepilogo.score,
+      });
+      // Si prende SOLO cio' che serve alla schermata, invece di riversarci dentro
+      // tutto quello che la funzione restituisce. Prima era `{ ...stato,
+      // ...registrazione }`, e un campo omonimo dell'una sovrascriveva quello
+      // dell'altra: la schermata di sconfitta chiamava .map() su un oggetto e il
+      // gioco si spegneva. Elencare i campi costa una riga e chiude la categoria.
+      // Il livello vinto la PRIMA volta puo' maturare un attrezzo. Si riscuote qui,
+      // dove si sa che e' la prima volta: rigiocare un livello gia' vinto non paga.
+      const paga = stato.completato && primaVolta ? riscuoti(quantiSuperati()) : null;
+      if (paga) setAttrezzi(paga.attrezzi.disponibili);
+      setEsito({
+        ...stato, miglioramento, primaVolta, riepilogo,
+        attrezzoGuadagnato: paga?.guadagnati ?? 0,
+        attrezzoPerso: paga?.persi ?? 0,
+        // Quanti ne ha IN MANO dopo l'incasso: e' il numero che serve a decidere se
+        // usarne uno, e non si puo' ricavare da "quanti ne hai appena guadagnati".
+        attrezziOra: paga?.attrezzi.disponibili ?? 0,
+      });
+    }
+  }, [quadro, registrato]);
+
   const gioca = useCallback((handIndex, row, col) => {
     if (!quadro) return;
     setPartita((prec) => {
@@ -230,37 +262,10 @@ export function useQuadro() {
       if (dopo === prec) return prec;
       setSuggerimento(null);
 
-      const stato = statoQuadro(quadro, dopo);
-      if (stato.finito && !registrato) {
-        setRegistrato(true);
-        const riepilogo = summarize(dopo);
-        // La prova non e' un livello: non entra nei progressi e non fa guadagnare gettoni.
-        const { miglioramento, primaVolta } = quadro.prova ? { miglioramento: null, primaVolta: false } : registraTentativo(quadro.numero, {
-          superato: stato.completato,
-          mosse: riepilogo.moves,
-          punteggio: riepilogo.score,
-        });
-        // Si prende SOLO cio' che serve alla schermata, invece di riversarci dentro
-        // tutto quello che la funzione restituisce. Prima era `{ ...stato,
-        // ...registrazione }`, e un campo omonimo dell'una sovrascriveva quello
-        // dell'altra: la schermata di sconfitta chiamava .map() su un oggetto e il
-        // gioco si spegneva. Elencare i campi costa una riga e chiude la categoria.
-        // Il livello vinto la PRIMA volta puo' maturare un attrezzo. Si riscuote qui,
-        // dove si sa che e' la prima volta: rigiocare un livello gia' vinto non paga.
-        const paga = stato.completato && primaVolta ? riscuoti(quantiSuperati()) : null;
-        if (paga) setAttrezzi(paga.attrezzi.disponibili);
-        setEsito({
-          ...stato, miglioramento, primaVolta, riepilogo,
-          attrezzoGuadagnato: paga?.guadagnati ?? 0,
-          attrezzoPerso: paga?.persi ?? 0,
-          // Quanti ne ha IN MANO dopo l'incasso: e' il numero che serve a decidere se
-          // usarne uno, e non si puo' ricavare da "quanti ne hai appena guadagnati".
-          attrezziOra: paga?.attrezzi.disponibili ?? 0,
-        });
-      }
+      chiudiSeFinita(dopo);
       return dopo;
     });
-  }, [quadro, registrato]);
+  }, [quadro, chiudiSeFinita]);
 
   // Anche nei livelli: e' anzi il posto dove serve di piu', perche' li' ogni mossa e'
   // contata e uno scivolone costa il record.
@@ -307,8 +312,11 @@ export function useQuadro() {
     setAttrezzi(quantiAttrezzi());
     // La griglia non e' piu' quella di cui parlava il gesso.
     setSuggerimento(null);
+    // Nella Piazza l'ultimo mattone, o l'ultima tessera, puo' toglierlo il piccone (PO-092): senza,
+    // il livello restava aperto con l'obiettivo gia' completo.
+    chiudiSeFinita(dopo);
     return true;
-  }, [partita]);
+  }, [partita, chiudiSeFinita]);
 
   /** LA MENSOLA: appoggiare costa un attrezzo. Stessa regola di sempre sul pagamento. */
   const usaMensola = useCallback((handIndex) => {

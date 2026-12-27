@@ -16,8 +16,8 @@ const piena = (riga) => !riga.includes('.');
 const parole = (testo) => testo.split(/\s+/).filter(Boolean).length;
 
 describe('esempi animati', () => {
-  it('ogni novita usata nei trecento livelli ha la sua scena, oppure e spiegata dal suo obiettivo', () => {
-    const DALL_OBIETTIVO = { carro: 'carri', spettatori: 'spettatori' };
+  it('ogni novita usata nei livelli ha la sua scena, oppure e spiegata dal suo obiettivo', () => {
+    const DALL_OBIETTIVO = { carro: 'carri', spettatori: 'spettatori', mosaico: 'tessere' };
     for (const quadro of QUADRI) {
       for (const tipo of quadro.novita?.tipi ?? []) {
         expect(SCENE[DALL_OBIETTIVO[tipo] ?? tipo], `livello ${quadro.numero}: ${tipo}`).toBeTruthy();
@@ -34,7 +34,7 @@ describe('esempi animati', () => {
       expect(scena.foto[scena.fermo], `${nome}: fermo`).toBeTruthy();
       for (const f of scena.foto) {
         expect(f.g, nome).toHaveLength(5);
-        for (const riga of f.g) expect(riga, nome).toMatch(/^[1-6A-F.~:G]{9}$/);
+        for (const riga of f.g) expect(riga, nome).toMatch(/^[1-6A-F.~:GoOmM]{9}$/);
         expect(f.ms, nome).toBeGreaterThan(100);
       }
     }

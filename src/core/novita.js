@@ -1,9 +1,9 @@
 /**
- * Le novita' delle opere (PO-058): due regole in piu' per ogni opera, applicate DOPO la mossa di
+ * Le novita' delle opere (PO-058): le regole in piu' di ogni opera, applicate DOPO la mossa di
  * sempre. Le accende il livello (`quadro.novita`): senza, il motore non passa mai di qui.
  *
  * In uno stesso livello ne possono stare due insieme (`tipi`). L'ordine e' fisso, e a schermo si
- * vede cosi': carro, crollo, imprevisto (fiume, vento o sabbia), spettatori.
+ * vede cosi': carro, crollo, fontane, mosaico, imprevisto (fiume, vento o sabbia), spettatori.
  *
  * Funzioni pure: (novita', che cosa e' successo) -> novita' dopo, griglia dopo, e il FILM, cioe' i
  * passi in ordine, perche' un crollo si capisce solo vedendolo un passo alla volta. Niente
@@ -15,30 +15,58 @@
  *   fiume       Ponte. L'acqua sale di una riga ogni tanto; scende se chiudi qualcosa o passa il carro.
  *   vento       Torre. Ogni tanto tutti i blocchi si spostano di una casella.
  *   sabbia      Arena. Ogni tanto la sabbia riempie due caselle vuote.
+ *   mosaico     Piazza. Sotto la griglia c'e' un disegno: dove sparisce un blocco compare la sua tessera.
+ *   fontane     Piazza. Riempi le otto caselle intorno a una fontana: si accende e quelle si svuotano.
+ *   mattoni     Piazza. Se ne vanno in due volte: la prima si crepano (`svuotaCelle` in grid.js).
  */
 import { GRID_SIZE, GROUP_BASE_POINTS } from '../config/rules.js';
 import {
-  idx, rowOf, colOf, eFisso, findCompletedGroups, svuotaCelle, gradiniPosati, righeDaPosare, ACQUA, SABBIA,
+  idx, rowOf, colOf, eFisso, eMattone, findCompletedGroups, svuotaCelle, gradiniPosati, righeDaPosare,
+  ACQUA, SABBIA, FONTANA,
 } from './grid.js';
 
 const N = GRID_SIZE;
 /** Tutte le novita', opera per opera. */
-export const NOVITA = ['carro', 'fiume', 'crollo', 'vento', 'spettatori', 'sabbia'];
+export const NOVITA = ['carro', 'fiume', 'crollo', 'vento', 'spettatori', 'sabbia', 'mosaico', 'fontane', 'mattoni'];
 /** Quanti spettatori stanno su un gradino: uno per casella. */
 export const POSTI_PER_GRADINO = N;
 const PUNTI_CARRO = 60;
 const PUNTI_SPETTATORE = 10;
+const PUNTI_FONTANA = 60;
+const PUNTI_TESSERA = 5;
 
 /** Il livello ha questa novita'? */
 export const haNovita = (n, tipo) => n?.tipi.includes(tipo) ?? false;
 
-/** Lo stato di partenza. `definizione` e' `quadro.novita`: `{ tipi, rampe?, ogni?, livello?, ospiti? }`. */
-export function creaNovita(definizione) {
+/**
+ * Lo stato di partenza. `definizione` e' `quadro.novita`: `{ tipi, rampe?, ogni?, livello?, ospiti?,
+ * disegno? }`. `disegno` e' il mosaico: 81 colori in fila, 0 dove non c'e' niente. `grid` serve solo
+ * a contare i mattoni di partenza.
+ */
+export function creaNovita(definizione, grid = null) {
   if (!definizione) return null;
   return {
     carri: 0, crolli: 0, seduti: 0, ospiti: [], livello: 0, ...definizione,
     fra: definizione.ogni ?? 0, verso: definizione.verso ?? 1,
+    ...(definizione.tipi.includes('mosaico') ? { messe: [] } : {}),
+    ...(definizione.tipi.includes('fontane') ? { accese: [] } : {}),
+    ...(definizione.tipi.includes('mattoni') ? { mattoni: grid?.reduce((s, v) => s + (eMattone(v) ? 1 : 0), 0) ?? 0 } : {}),
   };
+}
+
+/** Le otto caselle intorno a una casella che non sta sul bordo. */
+export function intorno(i) {
+  return [i - N - 1, i - N, i - N + 1, i - 1, i + 1, i + N - 1, i + N, i + N + 1];
+}
+
+/** Le fontane spente che hanno intorno otto caselle piene. L'acqua non riempie. */
+export function fontanePronte(novita, grid) {
+  const pronte = [];
+  grid.forEach((v, i) => {
+    if (v === FONTANA && !novita.accese.includes(i)
+      && intorno(i).every((k) => grid[k] !== 0 && grid[k] !== ACQUA)) pronte.push(i);
+  });
+  return pronte;
 }
 
 /** Da quale riga a quale riga deve passare il prossimo carro. */
@@ -183,6 +211,25 @@ export function dopoLaMossa(n, m) {
 
   if (haNovita(n, 'crollo') && m.gruppi.length) crolla(1);
 
+  // Si guarda la griglia col pezzo appena appoggiato: chiudere il quadrante della fontana la accende.
+  if (haNovita(n, 'fontane')) {
+    const pronte = fontanePronte(n, m.posata);
+    if (pronte.length) {
+      nuova.accese = [...n.accese, ...pronte]; punti += pronte.length * PUNTI_FONTANA;
+      const via = svuotaCelle(grid, pronte.flatMap(intorno).filter((i) => grid[i]));
+      film.push({ tipo: 'fontana', prima: grid, grid: via.grid, accese: pronte, morti: via.clearedCells });
+      grid = via.grid; tolte.push(...via.clearedCells);
+    }
+  }
+
+  if (haNovita(n, 'mosaico')) {
+    const nate = n.disegno.flatMap((c, i) => (c && !n.messe.includes(i) && m.posata[i] && !eFisso(m.posata[i]) && !grid[i] ? [i] : []));
+    if (nate.length) {
+      nuova.messe = [...n.messe, ...nate]; punti += nate.length * PUNTI_TESSERA;
+      film.push({ tipo: 'tessere', grid, tessere: nate, finito: nuova.messe.length === n.disegno.filter(Boolean).length });
+    }
+  }
+
   if (n.ogni) {
     nuova.fra = n.fra - 1;
     const ora = nuova.fra <= 0;
@@ -230,7 +277,7 @@ export function dopoLaMossa(n, m) {
 }
 
 /** Quanto dura il film, in millisecondi, e quando comincia ogni passo. */
-const DURATE = { carro: 1150, sparisce: 250, cade: 430, chiude: 420, siedono: 750, acqua: 350, vento: 480, sabbia: 350 };
+const DURATE = { carro: 1150, sparisce: 250, cade: 430, chiude: 420, siedono: 750, acqua: 350, vento: 480, sabbia: 350, fontana: 900, tessere: 350 };
 export function tempiDelFilm(film, primaChiusura) {
   let t = primaChiusura ? 420 : 200;
   const quando = film.map((p) => { const q = t; t += DURATE[p.tipo]; return q; });

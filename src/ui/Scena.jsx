@@ -1,13 +1,13 @@
 import { memo, useId } from 'react';
 
 /**
- * LE SCENE DELLE OPERE: il ponte, la torre e l'arena, disegnati e costruiti livello per
+ * LE SCENE DELLE OPERE: il ponte, la torre, l'arena e la piazza, disegnati e costruiti livello per
  * livello (richiesta del proprietario, 24 dicembre 2026: «spingi tanto sulla grafica!»).
  *
  * Prima le tre opere erano solo tre nomi: stesso fondo scuro, stessa mappa, stessi colori.
  * Il gioco dice da sempre che si sta costruendo qualcosa, e non lo mostrava mai. Qui
  * ogni opera ha il suo posto e la sua ora (il ponte di notte sul fiume, la torre al
- * crepuscolo sulla citta', l'arena al tramonto) e CRESCE: dieci parti, una ogni dieci
+ * crepuscolo sulla citta', l'arena al tramonto, la piazza di prima mattina) e CRESCE: dieci parti, una ogni dieci
  * livelli, e dentro la parte in corso un pezzetto a ogni livello superato. Quello che
  * manca e' tratteggiato in ottone, come la casella vuota del marchio.
  *
@@ -346,11 +346,154 @@ function Arena({ id, stato }) {
   );
 }
 
-const DISEGNI = { ponte: Ponte, torre: Torre, arena: Arena };
+/* ------------------------------------------------------------ la piazza --- */
+
+/** Dieci parti: il selciato in due meta', la fontana, quattro campate di portico, tre pezzi di campanile. */
+const SUOLO = TERRA + 18;
+const PEZZI_PIAZZA = [
+  { tipo: 'selciato', x: 236, y: TERRA, w: 364, h: 42 },
+  { tipo: 'selciato', x: 600, y: TERRA, w: 364, h: 42 },
+  { tipo: 'fontana', x: 566, y: SUOLO - 112, w: 148, h: 118 },
+  ...[250, 346, 758, 854].map((x) => ({ tipo: 'portico', x, y: SUOLO - 128, w: 96, h: 128 })),
+  { tipo: 'campanile', x: 458, y: SUOLO - 110, w: 66, h: 110 },
+  { tipo: 'campanile', x: 458, y: SUOLO - 204, w: 66, h: 94 },
+  { tipo: 'cella', x: 452, y: SUOLO - 312, w: 78, h: 108 },
+];
+
+function sagomaPiazza({ tipo, x, y, w, h }) {
+  if (tipo === 'selciato') return x < 600 ? `M${x} ${y + h} L${x + 70} ${y} H${x + w} V${y + h}Z` : `M${x} ${y} H${x + w - 70} L${x + w} ${y + h} H${x}Z`;
+  if (tipo === 'fontana') return `M${x} ${y + h} L${x + 8} ${y + 82} H${x + 60} L${x + 66} ${y + 52} H${x + 34} L${x + 44} ${y + 40} H${x + 68} V${y + 22} H${x + 80} V${y + 40} H${x + 104} L${x + 114} ${y + 52} H${x + 82} L${x + 88} ${y + 82} H${x + 140} L${x + w} ${y + h}Z`;
+  if (tipo === 'cella') return `M${x + 6} ${y + h} V${y + 52} H${x} L${x + w / 2} ${y} L${x + w} ${y + 52} H${x + w - 6} V${y + h}Z`;
+  return `M${x} ${y} H${x + w} V${y + h} H${x}Z`;
+}
+
+const TESSERE = ['#1fa39a', '#f2c14e', '#d9604a', '#f7ebd2'];
+
+function PezzoPiazza({ p, id }) {
+  const { tipo, x, y, w, h } = p;
+  const d = sagomaPiazza(p);
+  if (tipo === 'selciato') {
+    return (
+      <>
+        <path d={d} fill="#d9c7a0" />
+        {Array.from({ length: 14 }, (_, k) => {
+          const verso = x < 600 ? -1 : 1;
+          const a = 600 + verso * (k * 21 + 4);
+          return <path key={k} d={`M${a} ${y + 21} l10 -9 l10 9 l-10 9Z`} transform={verso < 0 ? 'translate(-20 0)' : undefined} fill={TESSERE[k % 4]} />;
+        })}
+        <path d={`M${x < 600 ? x + 70 : x} ${y + 1} h${w - 70}`} stroke="#fff6dc" strokeWidth="2.5" />
+      </>
+    );
+  }
+  if (tipo === 'fontana') {
+    const c = x + w / 2;
+    return (
+      <>
+        <path d={d} fill={`url(#${id}-pietra)`} />
+        <ellipse cx={c} cy={y + 84} rx="62" ry="7" fill="#49c3ea" /><ellipse cx={c} cy={y + 41} rx="29" ry="4.5" fill="#49c3ea" />
+        {[-1, 1].map((s) => (
+          <g key={s} fill="none" stroke="#c9f3ff" strokeLinecap="round">
+            <path className="pl-scena__viva" d={`M${c} ${y + 20} q${s * 16} -16 ${s * 22} 20`} strokeWidth="3.4" />
+            <path className="pl-scena__viva" d={`M${c + s * 28} ${y + 44} q${s * 18} 6 ${s * 22} 38`} strokeWidth="3.4" style={{ animationDelay: '900ms' }} />
+          </g>
+        ))}
+        <path d={`M${x + 4} ${y + 92} H${x + w - 4}`} stroke="#fff6dc" strokeWidth="2.5" opacity="0.8" />
+      </>
+    );
+  }
+  if (tipo === 'portico') {
+    return (
+      <>
+        <path d={d} fill={`url(#${id}-intonaco)`} />
+        <rect x={x - 3} y={y - 5} width={w + 6} height="10" rx="2" fill="#b9563a" />
+        {[0, 1].map((k) => (
+          <g key={k}>
+            <path d={`M${x + 8 + k * 46} ${y + h} v-44 a17 17 0 0 1 34 0 v44Z`} fill="#234c52" />
+            <path d={`M${x + 6 + k * 46} ${y + h - 44} a19 19 0 0 1 38 0`} fill="none" stroke="#fff6dc" strokeWidth="2.4" />
+            <rect x={x + 16 + k * 46} y={y + 20} width="18" height="25" rx="2" fill="#2d6b66" />
+            <path d={`M${x + 25 + k * 46} ${y + 20} v25`} stroke="#fff6dc" strokeWidth="1.6" />
+          </g>
+        ))}
+        <rect x={x} y={y + 55} width={w} height="4" fill="#fff6dc" opacity="0.75" />
+      </>
+    );
+  }
+  if (tipo === 'cella') {
+    const c = x + w / 2;
+    return (
+      <>
+        <path d={d} fill={`url(#${id}-mattone)`} />
+        <path d={`M${x} ${y + 52} L${c} ${y} L${x + w} ${y + 52}Z`} fill="#b9563a" />
+        <path d={`M${c - 15} ${y + h - 8} v-26 a15 15 0 0 1 30 0 v26Z`} fill="#1c3f4a" />
+        <path d={`M${c - 9} ${y + h - 14} q3 -4 3 -12 a6 6 0 0 1 12 0 q0 8 3 12Z`} fill="#f2c14e" />
+        <rect x={x} y={y + 50} width={w} height="5" rx="2" fill="#fff6dc" />
+      </>
+    );
+  }
+  return (
+    <>
+      <path d={d} fill={`url(#${id}-mattone)`} />
+      <path d={`M${x + 27} ${y + h - 30} v-20 a6 6 0 0 1 12 0 v20Z`} fill="#1c3f4a" />
+      <rect x={x - 3} y={y} width={w + 6} height="5" rx="2" fill="#fff6dc" />
+      {[24, 46, 68, 90].filter((k) => k < h).map((k) => <path key={k} d={`M${x} ${y + k} h${w}`} stroke="#7a3a2c" strokeWidth="1.2" opacity="0.3" />)}
+    </>
+  );
+}
+
+function Piazza({ id, stato }) {
+  const ora = PEZZI_PIAZZA[Math.min(stato.finite, PARTI - 1)];
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-cielo`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0f4a63" /><stop offset="0.5" stopColor="#2f93a0" />
+          <stop offset="0.85" stopColor="#ffd9a0" /><stop offset="1" stopColor="#ffe9c4" />
+        </linearGradient>
+        <linearGradient id={`${id}-pietra`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff2d4" /><stop offset="1" stopColor="#b79b72" />
+        </linearGradient>
+        <linearGradient id={`${id}-intonaco`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f3c08a" /><stop offset="1" stopColor="#dd9a6a" />
+        </linearGradient>
+        <linearGradient id={`${id}-mattone`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e89a72" /><stop offset="1" stopColor="#a4553f" />
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="400" fill={`url(#${id}-cielo)`} />
+      {stato.fondale ? null : <circle cx="860" cy="150" r="34" fill="#fff3cf" />}
+      {[[330, 84, 150], [640, 58, 170], [920, 96, 130], [180, 140, 120]].map(([x, y, w]) => (
+        <g key={x} fill="#fff" opacity="0.4">
+          <rect x={x} y={y} width={w} height="7" rx="3.5" /><rect x={x + 26} y={y + 11} width={w * 0.6} height="5" rx="2.5" />
+        </g>
+      ))}
+      {/* I tetti della citta' intorno, in controluce. */}
+      <path d={`M0 ${TERRA + 6} V262 l40 -18 l40 18 V240 h52 v-24 l30 -14 l30 14 v34 h60 l34 -16 l34 16 v-14 h70 v20 l36 -16 l36 16 h110 v-26 h48 v22 l40 -18 l40 18 h70 v-30 l32 -14 l32 14 v24 h64 l38 -18 l38 18 v-22 h62 v28 h200 V${TERRA + 6}Z`} fill="#2b6d78" />
+      <rect y={TERRA} width="1200" height="70" fill="#17414a" />
+      {PEZZI_PIAZZA.map((p, i) => (
+        <Parte key={i} i={i} stato={stato} id={id} sagoma={sagomaPiazza(p)} riquadro={[p.x - 4, p.y - 6, p.w + 8, p.h + 6]}>
+          <PezzoPiazza p={p} id={id} />
+        </Parte>
+      ))}
+      {/* A piazza finita, le bandierine della festa. */}
+      {stato.finite >= PARTI ? (
+        <g data-bandiera="">
+          <path d={`M530 ${SUOLO - 236} Q650 ${SUOLO - 150} 762 ${SUOLO - 130}`} fill="none" stroke="#fff6dc" strokeWidth="2" />
+          {[0.12, 0.26, 0.4, 0.54, 0.68, 0.82].map((q, k) => {
+            const x = (1 - q) ** 2 * 530 + 2 * q * (1 - q) * 650 + q * q * 762;
+            const y = SUOLO - ((1 - q) ** 2 * 236 + 2 * q * (1 - q) * 150 + q * q * 130);
+            return <path key={q} className="pl-scena__bandiera" d={`M${x - 8} ${y} h16 l-8 17Z`} fill={TESSERE[k % 3]} />;
+          })}
+        </g>
+      ) : <PlintoMuratore stato={stato} x={ora.x + ora.w / 2} y={ora.y + ora.h - ora.h * stato.parziale} />}
+    </>
+  );
+}
+
+const DISEGNI = { ponte: Ponte, torre: Torre, arena: Arena, piazza: Piazza };
 
 /**
  * @param {object} p
- * @param {'ponte'|'torre'|'arena'} p.opera
+ * @param {'ponte'|'torre'|'arena'|'piazza'} p.opera
  * @param {number} p.superati livelli superati in quest'opera
  * @param {number} [p.totale]
  * @param {'eroe'|'fondale'} [p.uso]

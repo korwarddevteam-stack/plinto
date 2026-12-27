@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { formattaSchedaTrionfo, FIRMA_TRIONFO, RIGA_DISEGNATA, LIMITE } from '../src/core/scheda.js';
+import { ATTI as ATTI_PIAZZA } from '../src/config/opere/piazza.js';
 import { ATTI, OPERE, TOTALE_QUADRI, attoDelQuadro } from '../src/config/quadri.js';
 import { traduttore, LINGUE } from '../src/i18n/index.js';
 
@@ -150,9 +151,8 @@ describe('chiusura di un atto', () => {
         expect(typeof dizionario.trionfo?.titoli?.[opera.id], `${lingua}: trionfo.titoli.${opera.id}`).toBe('string');
         expect(typeof dizionario.scheda?.trionfoOpera?.[opera.id], `${lingua}: scheda.trionfoOpera.${opera.id}`).toBe('string');
       }
-      // E ogni opera che ne ha una prima dice come si apre, e come ci si entra.
+      // E ogni opera dopo la prima dice che e' aperta, e come ci si entra.
       for (const opera of OPERE.slice(1)) {
-        expect(typeof dizionario.quadri?.operaChiusa?.[opera.id], `${lingua}: quadri.operaChiusa.${opera.id}`).toBe('string');
         expect(typeof dizionario.trionfo?.aperta?.[opera.id], `${lingua}: trionfo.aperta.${opera.id}`).toBe('string');
         expect(typeof dizionario.trionfo?.vai?.[opera.id], `${lingua}: trionfo.vai.${opera.id}`).toBe('string');
       }
@@ -172,7 +172,7 @@ describe('chiusura di un atto', () => {
     for (const lingua of Object.keys(LINGUE)) {
       // Per nome dell'atto, non per posizione: con due opere "il primo atto" sono due.
       const frasi = LINGUE[lingua].strings.quadri.attoFrasi;
-      expect(Object.keys(frasi).sort(), lingua).toEqual(ATTI.map((a) => a.id).sort());
+      expect(Object.keys(frasi).sort(), lingua).toEqual([...ATTI, ...ATTI_PIAZZA].map((a) => a.id).sort());
       for (const f of Object.values(frasi)) expect(f.trim().length, `${lingua}: "${f}"`).toBeGreaterThan(10);
     }
   });

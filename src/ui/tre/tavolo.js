@@ -15,7 +15,7 @@ import {
   MeshStandardMaterial, MeshBasicMaterial, DataTexture, Color, Vector3, LinearFilter, WebGLRenderTarget,
   HalfFloatType,
 } from 'three';
-import { coloreDi, eBomba, eMasso, eGradino, ACQUA, SABBIA } from '../../core/grid.js';
+import { coloreDi, eBomba, eMasso, eGradino, eMattone, ACQUA, SABBIA, FONTANA, MATTONE } from '../../core/grid.js';
 import { haNovita, tempiDelFilm, ospiteDelPezzo, rampa } from '../../core/novita.js';
 import { ritardoOnda } from '../../feel/onda.js';
 import { VOLO_FINALE } from '../../feel/useFinale.js';
@@ -32,6 +32,9 @@ const FIUME = { chiaro: '#7fd0f5', scuro: '#66c0ec', fondo: '#3f9bd6', rampa: '#
 const PELLE = ['#ffd8b0', '#f0b27e', '#a86f48', '#ffe0c4'].map((x) => new Color(x));
 const CAPELLI = ['#5a3216', '#1d1a22', '#c9502a', '#e8b93a', '#7a4a9a'].map((x) => new Color(x));
 const NERO = new Color('#241a10');
+/** La Piazza (PO-092): i mattoncini visti dall'alto, [x, z, larghezza]; nel mattone crepato ne mancano tre. */
+const MATTONCINI = [[-0.24, -0.29, 0.42], [0.24, -0.29, 0.42], [-0.36, 0, 0.2], [0, 0, 0.42], [0.36, 0, 0.2], [-0.24, 0.29, 0.42], [0.24, 0.29, 0.42]];
+const CADUTI = [1, 3, 5];
 const ASSE = new Vector3(0.5, 0.7, 0.5).normalize();
 
 /** Gli stessi colori di `--pl-block-*` in src/styles/cantiere.css: li confronta tests/tre.test.js. */
@@ -139,6 +142,10 @@ export function creaTavolo(ambiente, citta) {
   const acque = nuovo(cubo(0.05, 2), new MeshPhysicalMaterial({ transparent: true, opacity: 0.86, roughness: 0.08, clearcoat: 1, envMapIntensity: 1 }), 81, false);
   const sabbie = nuovo(cubo(0.2, 3), opaco('#fff', { roughness: 0.95 }), 81);
   const teste = nuovo(new SphereGeometry(0.5, 20, 14), new MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.6, envMapIntensity: 0.5 }), 900);
+  const mosaici = nuovo(cubo(0.08, 1), new MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.8, envMapIntensity: 0.5 }), 81 * 9, false);
+  mosaici.receiveShadow = true;
+  const vasche = nuovo(new CylinderGeometry(0.5, 0.5, 1, 32), new MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 0.5, envMapIntensity: 0.5 }), 81);
+  const mattoncini = nuovo(cubo(0.06, 1), opaco('#fff', { roughness: 0.9 }), 81 * 8);
   fasci.renderOrder = 5; scintille.renderOrder = 6;
 
   const mat = {
@@ -209,6 +216,8 @@ export function creaTavolo(ambiente, citta) {
   let coda = []; let vista = null; let discese = new Map(); let viaggio = null; let carriVisti = 0;
   let ospiti = []; let seduti = 0; let siedono = [];
   let finaleVisto = 0;
+  // La Piazza: le tessere gia' scoperte (casella -> quando), le fontane accese.
+  let messe = new Map(); let accese = new Set();
   let vita = 0; let attivoFino = 0; let dormeDa = 0;
   const c = new Color(); const c2 = new Color();
   const q = [0, 0, 1];
@@ -314,13 +323,16 @@ export function creaTavolo(ambiente, citta) {
     p.nate?.forEach((i, k) => nati.set(i, t + (p.tipo === 'acqua' ? 0 : k * 0.04)));
     if (p.tipo === 'carro') viaggio = { via: p.via, t0: t };
     if (p.tipo === 'sparisce') { carriVisti += 1; gioia = t + 1.6; }
-    if (p.morti && p.prima) morenti.push(...p.morti.map((i) => ({ i, colore: coloreDi(p.prima[i]) || 4, quando: t + 0.1 + (p.tipo === 'sparisce' ? p.morti.indexOf(i) * 0.02 : 0), forza: 1.2 + (p.volta ?? 0) * 0.25 })));
+    if (p.morti && p.prima) morenti.push(...p.morti.map((i) => ({ i, colore: eMattone(p.prima[i]) ? 5 : coloreDi(p.prima[i]) || 4, quando: t + 0.1 + (p.tipo === 'sparisce' ? p.morti.indexOf(i) * 0.02 : 0), forza: 1.2 + (p.volta ?? 0) * 0.25 })));
     p.gruppi?.forEach((g, n) => {
       const righe = new Set(g.cells.map((i) => Math.floor(i / 9))); const col = new Set(g.cells.map((i) => i % 9));
       strisce.push({ a: Math.min(...g.cells), z: Math.max(...g.cells), tipo: righe.size === 1 ? 'riga' : col.size === 1 ? 'colonna' : 'quadro', t0: t + n * 0.07 });
       gioia = t + 1.4;
     });
     if (p.tipo === 'vento') for (const r of [1, 4, 7]) strisce.push({ a: r * 9, z: r * 9 + 8, tipo: 'riga', t0: t + r * 0.03, vento: true });
+    p.accese?.forEach((i) => { accese.add(i); gioia = t + 1.6; });
+    p.tessere?.forEach((i, k) => messe.set(i, t + k * 0.05));
+    if (p.finito) gioia = t + 2;
     if (p.tipo === 'siedono') {
       p.siedono.forEach((i, k) => siedono.push({ da: i, posto: p.da + k, t0: t + k * 0.06, chi: i }));
       p.persi.forEach((i) => siedono.push({ da: i, posto: -1, t0: t, chi: i }));
@@ -330,7 +342,7 @@ export function creaTavolo(ambiente, citta) {
 
   function mossaNuova(s, t) {
     const m = s.lastMove;
-    const pronta = () => { coda = []; discese = new Map(); viaggio = null; siedono = []; nati = new Map(); morenti = []; carriVisti = s.novita?.carri ?? 0; ospiti = s.novita?.ospiti ?? []; seduti = s.novita?.seduti ?? 0; griglia = vista = s.grid; };
+    const pronta = () => { coda = []; discese = new Map(); viaggio = null; siedono = []; nati = new Map(); morenti = []; carriVisti = s.novita?.carri ?? 0; messe = new Map(s.novita?.messe?.map((i) => [i, 0])); accese = new Set(s.novita?.accese); ospiti = s.novita?.ospiti ?? []; seduti = s.novita?.seduti ?? 0; griglia = vista = s.grid; };
     if (s.partita !== partita) { partita = s.partita; mossa = m?.moveNumber ?? 0; pronta(); return; }
     if (vista === s.grid) return;
     const prima = coda.length ? vista : griglia;
@@ -343,6 +355,9 @@ export function creaTavolo(ambiente, citta) {
       const chi = film.find((p) => p.tipo === 'siedono');
       ospiti = [...s.novita.ospiti, ...(chi ? [...chi.siedono, ...chi.persi] : [])];
       seduti = chi ? chi.da : s.novita.seduti;
+      const dopo = new Set(film.flatMap((p) => p.tessere ?? []));
+      messe = new Map((s.novita.messe ?? []).filter((i) => !dopo.has(i)).map((i) => [i, 0]));
+      const poi = new Set(film.flatMap((p) => p.accese ?? [])); accese = new Set((s.novita.accese ?? []).filter((i) => !poi.has(i)));
       carriVisti = s.novita.carri - (film.some((p) => p.tipo === 'carro') ? 1 : 0);
       if (film.length) {
         // Finche' il carro deve passare la strada resta, anche se la mossa ha chiuso una sua riga.
@@ -357,7 +372,7 @@ export function creaTavolo(ambiente, citta) {
     (m.righePosate ?? []).forEach((r) => { for (let k = 0; k < 9; k += 1) nati.set(r * 9 + k, t + 0.12 + k * 0.03); });
     const uniti = Math.max(0, m.groups.length - 1);
     morenti = m.clearedCells.map((i) => ({
-      i, colore: posate.has(i) ? m.color : (coloreDi(prima[i]) || m.color), quando: t + 0.12 + ritardoOnda(i, m.placedCells) / 1000,
+      i, colore: posate.has(i) ? m.color : eMattone(prima[i]) ? 5 : (coloreDi(prima[i]) || m.color), quando: t + 0.12 + ritardoOnda(i, m.placedCells) / 1000,
       forza: m.celleEsplose?.includes(i) ? 1.7 : 1 + Math.min(3, uniti) * 0.22,
     }));
     if (m.groups.length) {
@@ -425,7 +440,7 @@ export function creaTavolo(ambiente, citta) {
       if (st.animazioni) vita += dt;
       arreda(); sfondo(renderer);
       const { cella } = geo; const h = cella * ALTO;
-      let ac = 0; let sa = 0; let te = 0;
+      let ac = 0; let sa = 0; let te = 0; let mo = 0; let va = 0; let mt = 0;
       let b = 0; let bo = 0; let gr = 0; let ma = 0; const se = [0, 0, 0, 0, 0, 0];
 
       // Dove guardano tutti: il dito, se c'e'; altrimenti in giro, piano.
@@ -457,6 +472,46 @@ export function creaTavolo(ambiente, citta) {
         if (k >= 0) { posa(segni[k], se[k], x, cima - s * 0.012, z, s * 1.14, s, s * 1.14); segni[k].setColorAt(se[k], c.lerp(BIANCO, k === 3 ? 0.62 : 0.35)); se[k] += 1; }
       };
 
+      const palla = (x, y, z, sx, sy, sz, col, giro = 0) => { if (te < 890) { posa(teste, te, x, y, z, sx, sy, sz, giro); teste.setColorAt(te, col); te += 1; } };
+      const tondo = (x, y, z, largo, alto, col) => { posa(vasche, va, x, y, z, largo, alto, largo); vasche.setColorAt(va, c2.set(col)); va += 1; };
+      /** La fontana vista dall'alto: vasca, acqua, colonna. Accesa, l'acqua e' azzurra e zampilla. */
+      const metteFontana = (x, z, viva) => {
+        const s = cella;
+        tondo(x, -h * 0.1, z, s * 0.98, h * 0.8, '#f1e6d2'); tondo(x, h * 0.24, z, s * 0.76, h * 0.2, viva ? '#1f9bff' : '#a99f8f');
+        tondo(x, h * 0.4, z, s * 0.4, h * 0.5, '#f1e6d2'); tondo(x, h * 0.62, z, s * 0.26, h * 0.12, viva ? '#8fdcff' : '#a99f8f');
+        if (!viva) return;
+        for (let k = 0; k < 12; k += 1) {
+          const u = (vita * 0.9 + k / 12) % 1; const a = k * 2.4; const l = s * 0.42 * u;
+          const su = h * 0.7 + Math.sin(Math.min(1, u * 1.15) * Math.PI) * s * 0.5; const g = s * 0.13 * (1 - u * 0.4);
+          palla(x + Math.cos(a) * l, su, z + Math.sin(a) * l, g, g, g, c2.set(k % 3 ? '#bfeaff' : '#fff'));
+        }
+      };
+      /** Il mattone: un pezzo di muro. Crepato, ha perso dei mattoncini e si vede la calce scura. */
+      const metteMattone = (x, y, z, intero, chi) => {
+        const s = cella * 0.96; const pezzo = (dx, dy, dz, w, a, d, col) => { posa(mattoncini, mt, x + dx * s, y + dy, z + dz * s, w * s, a, d * s); mattoncini.setColorAt(mt, col); mt += 1; };
+        pezzo(0, 0, 0, 1, h * (intero ? 0.9 : 0.7), 1, c2.set(intero ? '#efe2cb' : '#5d4a40'));
+        MATTONCINI.forEach(([dx, dz, w], k) => {
+          if (!intero && CADUTI.includes(k)) return;
+          pezzo(dx, h * (intero ? 0.4 : 0.3), dz, w, h * 0.3, 0.24, c2.set('#b4623f').multiplyScalar(0.88 + fisso(chi * 9 + k) * 0.24));
+        });
+      };
+      /* Il mosaico sta sul pavimento: un rombo dove manca la tessera, nove tesserine dove c'e'. */
+      if (haNovita(st.novita, 'mosaico')) {
+        const pavimento = -h * 0.5; const k = (D - pavimento) / D;
+        st.novita.disegno.forEach((colore, i) => {
+          if (!colore) return;
+          const [px, py] = centro(i); sotto(px, py, pavimento); const [x, z] = q; const nata = messe.get(i);
+          if (nata === undefined) {
+            posa(mosaici, mo, x, pavimento + h * 0.02, z, cella * 0.42, h * 0.1, cella * 0.42, Math.PI / 4); mosaici.setColorAt(mo, c.copy(colori[colore - 1]).lerp(BIANCO, 0.15)); mo += 1; return;
+          }
+          const e = Math.max(0, Math.min(1, (t - nata) / 0.35)); const l = cella * k * 0.31 * (0.4 + 0.6 * e);
+          for (let n = 0; n < 9; n += 1) {
+            posa(mosaici, mo, x + ((n % 3) - 1) * cella * k * 0.325, pavimento + h * 0.03 + Math.sin(e * Math.PI) * cella * 0.5, z + (Math.floor(n / 3) - 1) * cella * k * 0.325, l, h * 0.12, l);
+            mosaici.setColorAt(mo, c.copy(colori[colore - 1]).lerp(BIANCO, fisso(i * 9 + n) * 0.16)); mo += 1;
+          }
+        });
+      }
+
       const prossimi = st.anteprima?.incandidate;
       for (let i = 0; i < 81; i += 1) {
         const valore = griglia[i];
@@ -481,6 +536,10 @@ export function creaTavolo(ambiente, citta) {
         if (eMasso(valore)) {
           posa(massi, ma, px, -h * 0.05, py, cella * 0.92, cella * 0.8, cella * 0.92, i * 1.7);
           massi.setColorAt(ma, c.set('#8b93a3')); ma += 1; continue;
+        }
+        if (valore === FONTANA) { metteFontana(px, py, accese.has(i)); continue; }
+        if (eMattone(valore)) {
+          const su = prossimi?.has(i) ? cella * 0.1 : 0; sotto(px, py, su); metteMattone(q[0], su, q[1], valore === MATTONE, i); continue;
         }
         if (valore === ACQUA) {
           posa(acque, ac, px, -h * 0.12 + Math.sin(vita * 2 + i * 0.9) * h * 0.05, py, geo.passo, h * 0.6 * Math.max(0.1, e), geo.passo);
@@ -562,6 +621,7 @@ export function creaTavolo(ambiente, citta) {
         const [fx, fz] = centro(a * 9 + 8); sotto(fx + cella * 0.42, fz, h * 0.6);
         bandiera.position.set(q[0], h * 0.6, q[1]); bandiera.scale.setScalar(cella * 0.9);
       }
+      aggiornato(mosaici, mo); aggiornato(vasche, va); aggiornato(mattoncini, mt);
       aggiornato(acque, ac); aggiornato(sabbie, sa); aggiornato(teste, te);
       aggiornato(blocchi, b); aggiornato(bombe, bo); aggiornato(micce, bo); aggiornato(massi, ma); aggiornato(gradini, gr);
       segni.forEach((m, k) => aggiornato(m, se[k]));

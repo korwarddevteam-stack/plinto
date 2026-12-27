@@ -217,7 +217,7 @@ for (const [da, entra, attesi] of [
   const fuori = new URL('fuori-di-prova', INDIRIZZO).href;
   await p.route(fuori, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,"><p id="fuori">fuori</p>' }));
   await p.goto(fuori);
-  await p.evaluate(() => window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni: false, avvisoTorre: true, avvisoArena: true })));
+  await p.evaluate(() => window.localStorage.setItem('plinto:settings', JSON.stringify({ versione: 2, introVista: true, lingua: 'it', audio: false, vibrazione: false, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true })));
   await p.goto(INDIRIZZO, { waitUntil: 'networkidle' });
   await p.waitForSelector('.pl-home__azioni');
   await entra(p);

@@ -7,6 +7,7 @@
  *   11..16   = come sopra, ma la cella e' una BOMBA (colore + VALORE_BOMBA)
  *   30       = un MASSO (vedi MASSO qui sotto)
  *   31       = un GRADINO dell'Arena (vedi GRADINO qui sotto)
+ *   32..34   = la FONTANA, il MATTONE intero e il MATTONE crepato della Piazza
  * Un array solo invece di due: copie, salvataggi e simulazioni restano quelli di prima.
  */
 
@@ -68,9 +69,22 @@ export function eGradino(valore) {
 export const ACQUA = 40;
 export const SABBIA = 41;
 
-/** Quello che non si elimina: masso, gradino, acqua. */
+/**
+ * La Piazza (PO-092). La FONTANA e' pietra: conta come piena e non sparisce. Il MATTONE conta come
+ * pieno ma se ne va in due volte: la prima si crepa (`svuotaCelle`).
+ */
+export const FONTANA = 32;
+export const MATTONE = 33;
+export const CREPATO = 34;
+
+/** La cella e' un mattone, intero o crepato? */
+export function eMattone(valore) {
+  return valore === MATTONE || valore === CREPATO;
+}
+
+/** Quello che non si elimina: masso, gradino, acqua, fontana. */
 export function eFisso(valore) {
-  return valore === MASSO || valore === GRADINO || valore === ACQUA;
+  return valore === MASSO || valore === GRADINO || valore === ACQUA || valore === FONTANA;
 }
 
 if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
@@ -79,13 +93,13 @@ if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
 
 /** Colore di una cella, bomba o no. 0 se vuota, e 0 anche per la pietra: non ha colore. */
 export function coloreDi(valore) {
-  if (valore === 0 || eFisso(valore) || valore === SABBIA) return 0;
+  if (valore === 0 || valore >= MASSO) return 0;
   return ((valore - 1) % VALORE_BOMBA) + 1;
 }
 
 /** La cella contiene una bomba? */
 export function eBomba(valore) {
-  return valore > VALORE_BOMBA && !eFisso(valore) && valore !== SABBIA;
+  return valore > VALORE_BOMBA && valore < MASSO;
 }
 
 /** Valore di cella per un blocco-bomba del colore dato. */
@@ -384,8 +398,13 @@ export function righeDaPosare(grid, groups) {
 export function svuotaCelle(grid, celle, posate = []) {
   const next = grid.slice();
   for (const r of posate) for (let c = 0; c < GRID_SIZE; c += 1) next[idx(r, c)] = GRADINO;
-  const elencate = [...new Set(celle)].filter((cella) => !eFisso(next[cella]));
-  for (const cella of elencate) next[cella] = 0;
+  const elencate = [];
+  for (const cella of new Set(celle)) {
+    if (eFisso(next[cella])) continue;
+    // Il mattone intero si crepa e resta: non e' stato eliminato, quindi non e' fra le svuotate.
+    if (next[cella] === MATTONE) { next[cella] = CREPATO; continue; }
+    next[cella] = 0; elencate.push(cella);
+  }
   return { grid: next, clearedCells: elencate };
 }
 
@@ -423,7 +442,7 @@ export function gridToString(grid) {
 
 /**
  * Inverso di gridToString: comodo per costruire scenari nei test, ed e' anche il formato
- * delle griglie di partenza dei livelli. `.` vuota, `M` masso, `G` gradino, qualunque altro carattere
+ * delle griglie di partenza dei livelli. `.` vuota, `M` masso, `G` gradino, `F` fontana, `B` mattone, qualunque altro carattere
  * una casella piena del colore indicato.
  */
 export function gridFromString(text, color = 1) {
@@ -433,6 +452,8 @@ export function gridFromString(text, color = 1) {
     for (let c = 0; c < line.length; c += 1) {
       if (line[c] === 'M') grid[idx(r, c)] = MASSO;
       else if (line[c] === 'G') grid[idx(r, c)] = GRADINO;
+      else if (line[c] === 'F') grid[idx(r, c)] = FONTANA;
+      else if (line[c] === 'B') grid[idx(r, c)] = MATTONE;
       else if (line[c] !== '.' && line[c] !== ' ') grid[idx(r, c)] = color;
     }
   });

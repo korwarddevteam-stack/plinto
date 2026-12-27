@@ -10,6 +10,9 @@ import { numero } from '../i18n/formato.js';
  * Plinto lo disegna la tela dentro `.pl-testata__plinto`, che e' anche il pulsante del menu:
  * le tre righe in un angolo lo dicono, perche' una faccia da sola non sembra un pulsante.
  */
+/** «33/33» e «450/450» in fila uscivano dalla carta di 5 px (livelli 381 e 387): si stringono. */
+export const quoteStrette = (obiettivi) => obiettivi.length > 1 && obiettivi.reduce((s, o) => s + `${o.quanti}/${o.quanti}`.length, 0) > 11;
+
 export function Testata({ quadro, stato, punteggio, record, onMenu, conPunti = true, mosse = null, t }) {
   const livello = Boolean(quadro && stato);
   const sfida = mosse !== null;
@@ -20,7 +23,7 @@ export function Testata({ quadro, stato, punteggio, record, onMenu, conPunti = t
         <h2>{quadro?.prova ? t('quadri.prova') : livello ? t('quadri.quadro').replace('{n}', quadro.numero) : sfida ? t('quadri.mosse') : t('hud.record')}</h2>
         {livello ? (
           <div>
-            <strong className="pl-testata__quote" aria-hidden="true">
+            <strong className={`pl-testata__quote${quoteStrette(stato.progressi) ? ' pl-testata__quote--strette' : ''}`} aria-hidden="true">
               {stato.progressi.map((p) => (
                 <span key={p.tipo} className={p.completo ? 'pl-testata__fatta' : ''}>{p.completo ? '✓' : `${p.fatto}/${p.quanti}`}</span>
               ))}

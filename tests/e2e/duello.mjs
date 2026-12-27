@@ -73,6 +73,20 @@ async function nuovo() {
   await page.getByRole('button', { name: /^Gioca$/i }).click({ timeout: 5000 }).catch(() => {});
   await page.waitForSelector('.pl-plancia', { timeout: 6000 }).catch(() => errori.push('nuovo: GIOCA non apre la prova'));
   await contesto.close();
+  // Lo stesso amico, ma il link e' quello di un risultato: «Gioca anche tu» gli spiega come si gioca (PO-091).
+  const altro = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: 'it-IT' });
+  const p = await altro.newPage();
+  p.on('pageerror', (e) => errori.push(`nuovo, risultato: ${e.message}`));
+  await p.goto(new URL(rottaDuello(codifica(seme, io.p.mosse, amico.p.mosse), 'duello-finito'), URLO).href);
+  await p.getByRole('button', { name: /Guarda il film/ }).click({ timeout: 8000 });
+  await p.getByRole('button', { name: /Gioca anche tu/ }).click({ timeout: 8000 });
+  await p.waitForTimeout(600); await p.screenshot({ path: `${OUT}/nuovo-risultato.png` });
+  if (!/Trascina i pezzi/.test(await p.locator('.pl-duello-regole').innerText({ timeout: 2000 }).catch(() => ''))) errori.push('nuovo: «Gioca anche tu» apre la griglia senza dire come si gioca');
+  else {
+    await p.getByRole('button', { name: /Accetta il duello/ }).click();
+    await p.waitForSelector('.pl-duello-barra', { timeout: 8000 }).catch(() => errori.push('nuovo: dal risultato il duello non parte'));
+  }
+  await altro.close();
   console.log('nuovo: dal link all\'invito, poi la guida al ritorno');
 }
 async function prova(grafica, w, h, lingua) {
@@ -88,7 +102,7 @@ async function prova(grafica, w, h, lingua) {
   await page.evaluate(({ g, l }) => {
     const livelli = {}; for (let i = 1; i <= 41; i += 1) livelli[i] = { mosse: 12, punteggio: 300, tentativi: 1 };
     const s = (k, v) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
-    s('settings', { versione: 2, introVista: true, lingua: l, audio: false, grafica: g, avvisoTorre: true, avvisoArena: true });
+    s('settings', { versione: 2, introVista: true, lingua: l, audio: false, grafica: g, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true });
     s('quadri', { versione: 1, livelli });
   }, { g: grafica, l: lingua });
   await page.goto(URLO);
@@ -164,7 +178,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
       if (no) Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('no'); } } });
       if (sessionStorage.pronto) return; sessionStorage.pronto = '1';
       const s = (k, v) => localStorage.setItem(`plinto:${k}`, JSON.stringify(v));
-      s('settings', { versione: 2, introVista: true, lingua: 'it', audio: false, grafica: g, animazioni: false, avvisoTorre: true, avvisoArena: true });
+      s('settings', { versione: 2, introVista: true, lingua: 'it', audio: false, grafica: g, animazioni: false, avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true });
       if (d) s('duello', { versione: 1, seme: d.seme, chi: d.chi, sue: d.sue, mosse: d.mosse, mandato: d.mandato });
     }, [duello, grafica, rifiutaTutto]);
     await page.goto(URLO); await page.waitForSelector('.pl-home__menu');
