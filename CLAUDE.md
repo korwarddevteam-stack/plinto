@@ -177,7 +177,7 @@ I commenti nel codice e i rapporti scritti prima del 5 dicembre 2026 citano
   `localStorage` per numero di livello, non per contenuto -- ma i record di mosse gia'
   registrati si riferiscono a livelli diversi, e va scritto nel changelog.
 - **PLINTO Expert** (PO-093, 27 dicembre 2026): chi supera tutti i 100 livelli del Ponte apre insieme
-  Torre, Arena e Piazza (`eExpert` in `src/persistence/progressi.js`); l'opera da cui riparte la home
+  tutte le altre opere (la Piazza e' pronta ma fuori dal gioco fino al 2 febbraio 2027: `git revert 6d8e236`) (`eExpert` in `src/persistence/progressi.js`); l'opera da cui riparte la home
   e' l'impostazione `operaInCorso`. Nelle prove che non guardano gli avvisi si parte da `avvisiVistiConExpert()`.
 - Non modificare `docs/` di altri progetti, ne' il progetto in `../` : si lavora qui.
 - Non committare `.env` ne' chiavi. Il `.gitignore` le esclude gia'.

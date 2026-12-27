@@ -255,3 +255,5 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-27 | figlia | PO-092 | Il piccone toglie i mattoni e scopre le tessere, e può vincere il livello; non toglie le fontane. | «Dove sparisce un blocco compare la tessera» vale senza eccezioni |
 | 2026-12-27 | PO | PO-092 | La difficoltà della Piazza resta com'è. | «ok alla difficoltà», dopo la prova |
 | 2026-12-27 | PO | PO-093 | La regola si legge così: «Finisci i 100 livelli del Ponte e diventi PLINTO Expert. Premio: si aprono Torre, Arena e Piazza. Sei a 57 su 100.» | «rendila più chiara», poi «si chiara» |
+| 2026-12-27 | PO | PO-092, PO-093 | Prima esce PLINTO Expert, che apre Torre e Arena; la Piazza il 2 febbraio 2027. | «Prima Expert, poi la Piazza», sulla scheda |
+| 2026-12-27 | figlia | PO-092 | La Piazza resta nel codice, fuori dal gioco, tolta in un commit solo (6d8e236): il 2 febbraio si annulla quello. | Nessun interruttore in più da mantenere, e tornano insieme livelli, testi e prove |
