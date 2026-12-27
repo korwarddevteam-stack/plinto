@@ -7,13 +7,13 @@
  *
  * Una scena e' un elenco di fotogrammi su una griglia larga nove caselle, come quella vera, e alta
  * cinque. Le lettere: 1-6 blocchi, `.` vuota, `~` acqua, `:` sabbia, `G` gradino. Una maiuscola di
- * Per la Piazza (PO-092): `o` fontana, `O` fontana accesa, `m` mattone, `M` crepato, `p` piccione; `t`
- * e' il disegno sotto la griglia (righe di colori) e `T` quante sue righe si vedono gia' finite.
+ * Per la Piazza (PO-092): `o` fontana, `O` fontana accesa, `m` mattone, `M` crepato; `disegno`
+ * e' il disegno sotto la griglia (righe di colori) e `messe` le sue righe che si vedono gia' finite.
  * PEZZO (A-F) e' il blocco appena appoggiato, che si vede arrivare. `via` sono le righe che
  * spariscono. Con le animazioni spente resta fermo il fotogramma `fermo`, quello che dice di piu'.
  */
 import { useEffect, useState } from 'react';
-import { Bandiera, Carro, Spettatore, Fontana, Mattone, Piccione } from './Novita.jsx';
+import { Bandiera, Carro, Spettatore, Fontana, Mattone } from './Novita.jsx';
 import { Gradino } from './Gradino.jsx';
 
 const V = '.........';
@@ -126,15 +126,6 @@ export const SCENE = {
       { g: [V, V, V, V, V], ms: 1200 },
     ],
   },
-  piccioni: {
-    fermo: 1,
-    foto: [
-      { g: [V, '.22......', '.22......', V, V], ms: 900 },
-      { g: [V, '.22......', '.22..p...', V, V], ms: 1200 },
-      { g: [V, '.22......', '.22.Cp...', '....C....', V], ms: 700 },
-      { g: [V, '.22......', '.22.3....', '....3....', V], ms: 1400 },
-    ],
-  },
   righe: {
     fermo: 1,
     foto: [
@@ -148,7 +139,7 @@ export const SCENE = {
 // La regola del crollo e l'obiettivo «Fai un crollo» fanno vedere la stessa cosa.
 SCENE.crollo = SCENE.crolli;
 
-const SEGNI = { o: <Fontana />, O: <Fontana accesa />, m: <Mattone />, M: <Mattone crepato />, p: <Piccione /> };
+const SEGNI = { o: <Fontana />, O: <Fontana accesa />, m: <Mattone />, M: <Mattone crepato /> };
 const PEZZO = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6 };
 const dove = ([r, c]) => ({ left: `calc(${c} * var(--passo))`, top: `calc(${r} * var(--passo))` });
 

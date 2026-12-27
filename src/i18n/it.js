@@ -815,7 +815,6 @@ export default {
     cellaFontana: 'fontana',
     cellaMattone: 'mattone',
     cellaCrepato: 'mattone crepato',
-    cellaPiccione: 'piccione',
     pezzoSpettatore: 'con uno spettatore',
     partenza: 'qui parte il carro',
     arrivo: 'qui arriva il carro',

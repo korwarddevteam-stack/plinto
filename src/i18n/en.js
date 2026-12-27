@@ -714,7 +714,6 @@ export default {
     cellaFontana: 'fountain',
     cellaMattone: 'brick',
     cellaCrepato: 'cracked brick',
-    cellaPiccione: 'pigeon',
     pezzoSpettatore: 'with a spectator',
     partenza: 'the cart starts here',
     arrivo: 'the cart arrives here',

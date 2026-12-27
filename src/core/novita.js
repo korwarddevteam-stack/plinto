@@ -1,9 +1,9 @@
 /**
- * Le novita' delle opere (PO-058): due regole in piu' per ogni opera, applicate DOPO la mossa di
+ * Le novita' delle opere (PO-058): le regole in piu' di ogni opera, applicate DOPO la mossa di
  * sempre. Le accende il livello (`quadro.novita`): senza, il motore non passa mai di qui.
  *
  * In uno stesso livello ne possono stare due insieme (`tipi`). L'ordine e' fisso, e a schermo si
- * vede cosi': carro, crollo, imprevisto (fiume, vento o sabbia), spettatori.
+ * vede cosi': carro, crollo, fontane, mosaico, imprevisto (fiume, vento o sabbia), spettatori.
  *
  * Funzioni pure: (novita', che cosa e' successo) -> novita' dopo, griglia dopo, e il FILM, cioe' i
  * passi in ordine, perche' un crollo si capisce solo vedendolo un passo alla volta. Niente
@@ -15,23 +15,19 @@
  *   fiume       Ponte. L'acqua sale di una riga ogni tanto; scende se chiudi qualcosa o passa il carro.
  *   vento       Torre. Ogni tanto tutti i blocchi si spostano di una casella.
  *   sabbia      Arena. Ogni tanto la sabbia riempie due caselle vuote.
- *
- * Candidate per la Piazza (PO-092): il proprietario ne sceglie due provandole. Finche' non ha scelto
- * non stanno in NOVITA, quindi l'aiuto non le racconta e nessun livello le ha.
- *   mosaico     Sotto la griglia c'e' un disegno: dove sparisce un blocco compare la sua tessera.
- *   fontane     Riempi le otto caselle intorno a una fontana: si accende e quelle si svuotano.
- *   mattoni     Se ne vanno in due volte: la prima si crepano (lo fa `svuotaCelle` in grid.js).
- *   piccioni    Ogni tanto un piccione si posa su una casella vuota; vola via se gli appoggi accanto.
+ *   mosaico     Piazza. Sotto la griglia c'e' un disegno: dove sparisce un blocco compare la sua tessera.
+ *   fontane     Piazza. Riempi le otto caselle intorno a una fontana: si accende e quelle si svuotano.
+ *   mattoni     Piazza. Se ne vanno in due volte: la prima si crepano (`svuotaCelle` in grid.js).
  */
 import { GRID_SIZE, GROUP_BASE_POINTS } from '../config/rules.js';
 import {
   idx, rowOf, colOf, eFisso, eMattone, findCompletedGroups, svuotaCelle, gradiniPosati, righeDaPosare,
-  ACQUA, SABBIA, FONTANA, PICCIONE,
+  ACQUA, SABBIA, FONTANA,
 } from './grid.js';
 
 const N = GRID_SIZE;
 /** Tutte le novita', opera per opera. */
-export const NOVITA = ['carro', 'fiume', 'crollo', 'vento', 'spettatori', 'sabbia'];
+export const NOVITA = ['carro', 'fiume', 'crollo', 'vento', 'spettatori', 'sabbia', 'mosaico', 'fontane', 'mattoni'];
 /** Quanti spettatori stanno su un gradino: uno per casella. */
 export const POSTI_PER_GRADINO = N;
 const PUNTI_CARRO = 60;
@@ -63,12 +59,12 @@ export function intorno(i) {
   return [i - N - 1, i - N, i - N + 1, i - 1, i + 1, i + N - 1, i + N, i + N + 1];
 }
 
-/** Le fontane spente che hanno intorno otto caselle piene. L'acqua e i piccioni non riempiono. */
+/** Le fontane spente che hanno intorno otto caselle piene. L'acqua non riempie. */
 export function fontanePronte(novita, grid) {
   const pronte = [];
   grid.forEach((v, i) => {
     if (v === FONTANA && !novita.accese.includes(i)
-      && intorno(i).every((k) => grid[k] !== 0 && grid[k] !== ACQUA && grid[k] !== PICCIONE)) pronte.push(i);
+      && intorno(i).every((k) => grid[k] !== 0 && grid[k] !== ACQUA)) pronte.push(i);
   });
   return pronte;
 }
@@ -166,7 +162,7 @@ const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x
  * @param {object} n lo stato della novita'
  * @param {object} m `posata` la griglia col pezzo appoggiato, `svuotata` dopo le eliminazioni di
  *   sempre, `gruppi` chiusi, `tolte` le caselle svuotate, `posate` le righe diventate gradino,
- *   `celle` le caselle del pezzo appena appoggiato, `gradinata` se la riga in fondo diventa un gradino, `ospite` la casella dello spettatore appena arrivato (o -1), `mosse` il numero della mossa
+ *   `gradinata` se la riga in fondo diventa un gradino, `ospite` la casella dello spettatore appena arrivato (o -1), `mosse` il numero della mossa
  * @returns {{novita:object, grid:Uint8Array, film:object[], gruppi:object[], tolte:number[], punti:number}}
  */
 export function dopoLaMossa(n, m) {
@@ -234,16 +230,6 @@ export function dopoLaMossa(n, m) {
     }
   }
 
-  if (haNovita(n, 'piccioni')) {
-    // Prima volano via quelli disturbati, poi, piu' sotto, ne arriva uno.
-    const accanto = new Set((m.celle ?? []).flatMap(vicine));
-    const volano = [...accanto].filter((i) => grid[i] === PICCIONE);
-    if (volano.length) {
-      grid = grid.slice(); for (const i of volano) grid[i] = 0;
-      film.push({ tipo: 'vola', grid, volano });
-    }
-  }
-
   if (n.ogni) {
     nuova.fra = n.fra - 1;
     const ora = nuova.fra <= 0;
@@ -262,16 +248,6 @@ export function dopoLaMossa(n, m) {
         grid = v.grid;
         film.push({ tipo: 'vento', grid, cadute: v.cadute, verso: n.verso });
         if (chiudi(1) && haNovita(n, 'crollo')) crolla(2);
-      }
-    }
-    if (haNovita(n, 'piccioni') && ora) {
-      // Mai accanto al pezzo appena posato: sembrerebbe che la mossa non lo abbia spaventato.
-      const vicino = new Set((m.celle ?? []).flatMap(vicine));
-      const libere = []; grid.forEach((v, i) => { if (!v && !vicino.has(i)) libere.push(i); });
-      if (libere.length > 12) {
-        const dove = libere[Math.floor(caso(m.mosse * 5 + 2) * libere.length)];
-        grid = grid.slice(); grid[dove] = PICCIONE;
-        film.push({ tipo: 'posa', grid, posano: [dove] });
       }
     }
     if (haNovita(n, 'sabbia') && ora) {
@@ -301,7 +277,7 @@ export function dopoLaMossa(n, m) {
 }
 
 /** Quanto dura il film, in millisecondi, e quando comincia ogni passo. */
-const DURATE = { carro: 1150, sparisce: 250, cade: 430, chiude: 420, siedono: 750, acqua: 350, vento: 480, sabbia: 350, fontana: 900, tessere: 350, vola: 250, posa: 450 };
+const DURATE = { carro: 1150, sparisce: 250, cade: 430, chiude: 420, siedono: 750, acqua: 350, vento: 480, sabbia: 350, fontana: 900, tessere: 350 };
 export function tempiDelFilm(film, primaChiusura) {
   let t = primaChiusura ? 420 : 200;
   const quando = film.map((p) => { const q = t; t += DURATE[p.tipo]; return q; });

@@ -7,7 +7,7 @@
  *   11..16   = come sopra, ma la cella e' una BOMBA (colore + VALORE_BOMBA)
  *   30       = un MASSO (vedi MASSO qui sotto)
  *   31       = un GRADINO dell'Arena (vedi GRADINO qui sotto)
- *   32..35   = la FONTANA, il MATTONE intero, il MATTONE crepato, il PICCIONE della Piazza
+ *   32..34   = la FONTANA, il MATTONE intero e il MATTONE crepato della Piazza
  * Un array solo invece di due: copie, salvataggi e simulazioni restano quelli di prima.
  */
 
@@ -70,24 +70,21 @@ export const ACQUA = 40;
 export const SABBIA = 41;
 
 /**
- * Le regole candidate per la Piazza (PO-092, prototipo): nessun livello uscito le usa.
- * La FONTANA e' pietra: conta come piena e non sparisce. Il MATTONE conta come pieno ma se ne va in
- * due volte: la prima si crepa (`svuotaCelle`). Il PICCIONE occupa una casella finche' non vola via:
- * come l'acqua, dove c'e' lui non si chiude niente.
+ * La Piazza (PO-092). La FONTANA e' pietra: conta come piena e non sparisce. Il MATTONE conta come
+ * pieno ma se ne va in due volte: la prima si crepa (`svuotaCelle`).
  */
 export const FONTANA = 32;
 export const MATTONE = 33;
 export const CREPATO = 34;
-export const PICCIONE = 35;
 
 /** La cella e' un mattone, intero o crepato? */
 export function eMattone(valore) {
   return valore === MATTONE || valore === CREPATO;
 }
 
-/** Quello che non si elimina: masso, gradino, acqua, fontana, piccione. */
+/** Quello che non si elimina: masso, gradino, acqua, fontana. */
 export function eFisso(valore) {
-  return valore === MASSO || valore === GRADINO || valore === ACQUA || valore === FONTANA || valore === PICCIONE;
+  return valore === MASSO || valore === GRADINO || valore === ACQUA || valore === FONTANA;
 }
 
 if (!Number.isInteger(QUADRANTS_PER_SIDE)) {
@@ -324,7 +321,7 @@ function gruppoChiuso(grid, cells) {
   let soloPietra = true;
   for (let i = 0; i < cells.length; i += 1) {
     const v = grid[cells[i]];
-    if (v === 0 || v === ACQUA || v === PICCIONE) return false;
+    if (v === 0 || v === ACQUA) return false;
     if (!eFisso(v)) soloPietra = false;
   }
   return !soloPietra;

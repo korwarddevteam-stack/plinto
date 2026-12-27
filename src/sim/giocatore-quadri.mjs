@@ -38,7 +38,7 @@
 import {
   allPlacements, placeShape, findCompletedGroups, clearGroups, fillRatio, idx,
   quadrantCells, QUADRANT_COUNT, gradiniPosati, detonaBombe, svuotaCelle, righeDaPosare, ACQUA,
-  FONTANA, MATTONE, PICCIONE, eMattone, rowCells, colCells,
+  FONTANA, MATTONE, eMattone, rowCells, colCells,
 } from '../core/grid.js';
 import { dopoLaMossa, haNovita, rampa, vicine, ospiteDelPezzo, intorno } from '../core/novita.js';
 import { GRID_SIZE } from '../config/rules.js';
@@ -68,7 +68,7 @@ function vicinanza(grid) {
     let piene = 0;
     for (let k = 0; k < GRID_SIZE; k += 1) {
       const v = grid[cella(k)];
-      if (v === ACQUA || v === PICCIONE) return 0;
+      if (v === ACQUA) return 0;
       if (v !== 0) piene += 1;
     }
     return piene < GRID_SIZE ? (piene / GRID_SIZE) ** 3 : 0;
@@ -293,7 +293,7 @@ function prova(s, pezzo, row, col, gradinata) {
     ? svuotaCelle(p.grid, detonaBombe(p.grid, gruppi.flatMap((g) => g.cells)).tutte, posate).grid : p.grid;
   const k = haNovita(s.novita, 'spettatori') ? ospiteDelPezzo(pezzo) : -1;
   const x = dopoLaMossa(s.novita, {
-    posata: p.grid, svuotata: via, gruppi, posate, gradinata, ospite: k < 0 ? -1 : p.cells[k], celle: p.cells, mosse: s.mosse + 1,
+    posata: p.grid, svuotata: via, gruppi, posate, gradinata, ospite: k < 0 ? -1 : p.cells[k], mosse: s.mosse + 1,
   });
   return { grid: x.grid, novita: x.novita, gruppi: x.gruppi.length ? [...gruppi, ...x.gruppi] : gruppi, mosse: s.mosse + 1 };
 }
@@ -333,7 +333,6 @@ function versoLaNovita(prima, dopo) {
     dopo.grid.forEach((v, i) => { if (eMattone(v)) { celle.push(i); x -= v === MATTONE ? 460 : 230; } });
     x += versoLeCaselle(dopo.grid, celle) * 2;
   }
-  if (haNovita(n, 'piccioni')) for (const v of dopo.grid) x -= v === PICCIONE ? 70 : 0;
   return x;
 }
 

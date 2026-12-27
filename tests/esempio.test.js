@@ -34,7 +34,7 @@ describe('esempi animati', () => {
       expect(scena.foto[scena.fermo], `${nome}: fermo`).toBeTruthy();
       for (const f of scena.foto) {
         expect(f.g, nome).toHaveLength(5);
-        for (const riga of f.g) expect(riga, nome).toMatch(/^[1-6A-F.~:GoOmMp]{9}$/);
+        for (const riga of f.g) expect(riga, nome).toMatch(/^[1-6A-F.~:GoOmM]{9}$/);
         expect(f.ms, nome).toBeGreaterThan(100);
       }
     }

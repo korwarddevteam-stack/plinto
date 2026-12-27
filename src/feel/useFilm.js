@@ -20,8 +20,6 @@ export function scrittaDelPasso(p, t) {
   if (p.tipo === 'acqua') return c(p.sale ? 'sale' : 'scende');
   if (p.tipo === 'fontana') return c('fontana');
   if (p.tipo === 'tessere') return p.finito ? c('mosaico') : null;
-  if (p.tipo === 'vola') return c('vola');
-  if (p.tipo === 'posa') return c('posa');
   if (p.tipo === 'vento' || p.tipo === 'sabbia') return c(p.tipo);
   return null;
 }

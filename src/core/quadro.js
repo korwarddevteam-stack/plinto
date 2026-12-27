@@ -23,7 +23,7 @@
  */
 
 import { createGame, placePiece } from './engine.js';
-import { gridFromString, gradiniPosati, rowOf, colOf } from './grid.js';
+import { gridFromString, gradiniPosati, eMattone, rowOf, colOf } from './grid.js';
 import { seedFromString } from './rng.js';
 import { MODALITA, COLOR_COUNT } from '../config/rules.js';
 
@@ -74,6 +74,10 @@ export const OBIETTIVI = {
   carri:      { progresso: (s) => s.novita?.carri ?? 0 },
   crolli:     { progresso: (s) => s.novita?.crolli ?? 0 },
   spettatori: { progresso: (s) => s.novita?.seduti ?? 0 },
+  // La Piazza (PO-092). I mattoni si leggono dalla griglia: cosi' vale anche il piccone.
+  tessere:    { progresso: (s) => s.novita?.messe?.length ?? 0 },
+  fontane:    { progresso: (s) => s.novita?.accese?.length ?? 0 },
+  mattoni:    { progresso: (s) => (s.novita?.mattoni ?? 0) - s.grid.filter(eMattone).length },
 };
 
 /*

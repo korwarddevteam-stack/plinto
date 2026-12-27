@@ -36,7 +36,7 @@ export function Bandiera() {
     </svg>
   );
 }
-/** La Piazza (PO-092): fontana, mattone e piccione, per la griglia leggera e per gli esempi. */
+/** La Piazza (PO-092): fontana e mattone, per la griglia leggera e per gli esempi. */
 export function Fontana({ accesa = false }) {
   return (
     <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">
@@ -54,16 +54,6 @@ export function Mattone({ crepato = false }) {
       {[[2, 2, 7.4], [10.6, 2, 7.4], [2, 7.8, 3.6], [6.8, 7.8, 6.4], [14.4, 7.8, 3.6], [2, 13.6, 7.4], [10.6, 13.6, 7.4]]
         .filter((_, k) => !crepato || ![1, 3, 5].includes(k))
         .map(([x, y, w]) => <rect key={`${x}-${y}`} x={x} y={y} width={w} height="4.4" rx="0.8" fill="#b4623f" />)}
-    </svg>
-  );
-}
-export function Piccione() {
-  return (
-    <svg className="pl-novita-segno pl-novita-segno--piccione" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M2 14.5 L7 9 Q12 7 13.6 11.6 Q12.6 16.4 7.4 16 Z" fill="#dfe5f2" stroke="#1d2436" strokeWidth="1.1" strokeLinejoin="round" />
-      <path d="M5.4 13.4 Q8.6 9.6 11.4 12.4 Q9 14.8 5.4 13.4Z" fill="#8e9cbd" />
-      <circle cx="14" cy="7.2" r="3.4" fill="#7f91c0" stroke="#1d2436" strokeWidth="1.1" /><path d="M17 6.8 L19.4 7.8 L17 8.6Z" fill="#ff9a2e" />
-      <circle cx="14.7" cy="6.5" r="0.9" fill="#fff" />
     </svg>
   );
 }
@@ -101,7 +91,6 @@ export function testoCartello(partita, t) {
   if (haNovita(n, 'fiume')) parti.push(conta('fiume'));
   if (haNovita(n, 'vento')) parti.push(`${n.verso > 0 ? '→' : '←'} ${conta(n.verso > 0 ? 'ventoDestra' : 'ventoSinistra')}`);
   if (haNovita(n, 'sabbia')) parti.push(conta('sabbia'));
-  if (haNovita(n, 'piccioni')) parti.push(conta('piccioni'));
   if (!parti.length) parti.push(c(['carro', 'mosaico', 'fontane', 'mattoni'].find((x) => haNovita(n, x)) ?? 'crollo'));
   return parti.join(' · ');
 }

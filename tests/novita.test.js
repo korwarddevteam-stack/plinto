@@ -1,6 +1,6 @@
 /** Le novita' delle opere (PO-058, prototipo): regole pure, e spente se il livello non le chiede. */
 import { describe, it, expect } from 'vitest';
-import { findCompletedGroups, gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, FONTANA, MATTONE, CREPATO, PICCIONE, eBomba, coloreDi, svuotaCelle } from '../src/core/grid.js';
+import { findCompletedGroups, gridFromString, gridToString, idx, MASSO, ACQUA, SABBIA, FONTANA, MATTONE, CREPATO, eBomba, coloreDi, svuotaCelle } from '../src/core/grid.js';
 import { creaNovita, dopoLaMossa, strada, ospiteDelPezzo } from '../src/core/novita.js';
 import { createGame, placePiece, scavaCella, serializeGame, deserializeGame } from '../src/core/engine.js';
 import { allPlacements } from '../src/core/grid.js';
@@ -141,7 +141,7 @@ describe('il piccone nel fiume (PO-067, PO-068)', () => {
   });
 });
 
-describe('le regole candidate per la Piazza (PO-092)', () => {
+describe('le tre regole della Piazza (PO-092)', () => {
   const piena = (g, celle) => { for (const i of celle) g[i] = 2; return g; };
   it('la tessera compare dove sparisce un blocco del disegno, e una volta sola', () => {
     const disegno = Array(81).fill(0); disegno[0] = 4; disegno[40] = 4;
@@ -156,8 +156,6 @@ describe('le regole candidate per la Piazza (PO-092)', () => {
     const g = griglia(V); g[20] = FONTANA; piena(g, [10, 11, 12, 19, 21, 28, 29]);
     const n = creaNovita({ tipi: ['fontane'] });
     expect(dopoLaMossa(n, mossa(g)).novita.accese).toEqual([]);
-    const conPiccione = g.slice(); conPiccione[30] = PICCIONE;
-    expect(dopoLaMossa(n, mossa(conPiccione)).novita.accese).toEqual([]);
     piena(g, [30, 80]);
     const d = dopoLaMossa(n, mossa(g));
     expect(d.novita.accese).toEqual([20]);
@@ -171,21 +169,10 @@ describe('le regole candidate per la Piazza (PO-092)', () => {
     const a = svuotaCelle(g, righe[0].cells);
     expect(a.grid[idx(8, 4)]).toBe(CREPATO); expect(a.clearedCells).toHaveLength(8);
     expect(svuotaCelle(a.grid, [idx(8, 4)]).grid[idx(8, 4)]).toBe(0);
-    for (const v of [FONTANA, MATTONE, CREPATO, PICCIONE]) { expect(eBomba(v)).toBe(false); expect(coloreDi(v)).toBe(0); }
-  });
-  it('il piccione arriva quando dice, ferma la riga e vola via se gli appoggi accanto', () => {
-    const n = creaNovita({ tipi: ['piccioni'], ogni: 2 });
-    const uno = dopoLaMossa(n, mossa(griglia(V), { celle: [0] }));
-    expect(uno.film).toEqual([]); expect(uno.novita.fra).toBe(1);
-    const due = dopoLaMossa(uno.novita, mossa(griglia(V), { celle: [0], mosse: 2 }));
-    const dove = due.grid.indexOf(PICCIONE); expect(dove).toBeGreaterThan(1); expect(due.novita.fra).toBe(2);
-    const g = griglia('########.'); g[80] = PICCIONE;
-    expect(findCompletedGroups(g)).toEqual([]);
-    expect(dopoLaMossa(n, mossa(g, { celle: [79] })).grid[80]).toBe(0);
-    expect(dopoLaMossa(n, mossa(g, { celle: [70] })).grid[80]).toBe(PICCIONE);
+    for (const v of [FONTANA, MATTONE, CREPATO]) { expect(eBomba(v)).toBe(false); expect(coloreDi(v)).toBe(0); }
   });
   it('una partita salvata riprende uguale', () => {
-    const p = createGame({ seed: 7, novita: { tipi: ['mattoni', 'piccioni'], ogni: 3 }, grigliaIniziale: griglia('B.B......') });
+    const p = createGame({ seed: 7, novita: { tipi: ['mattoni', 'fontane'] }, grigliaIniziale: griglia('B.B......') });
     expect(p.novita.mattoni).toBe(2);
     const q = deserializeGame(JSON.parse(JSON.stringify(serializeGame(p))));
     expect(q.novita).toEqual(p.novita); expect([...q.grid]).toEqual([...p.grid]);

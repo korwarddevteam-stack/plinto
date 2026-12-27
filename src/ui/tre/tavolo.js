@@ -15,7 +15,7 @@ import {
   MeshStandardMaterial, MeshBasicMaterial, DataTexture, Color, Vector3, LinearFilter, WebGLRenderTarget,
   HalfFloatType,
 } from 'three';
-import { coloreDi, eBomba, eMasso, eGradino, eMattone, ACQUA, SABBIA, FONTANA, MATTONE, PICCIONE } from '../../core/grid.js';
+import { coloreDi, eBomba, eMasso, eGradino, eMattone, ACQUA, SABBIA, FONTANA, MATTONE } from '../../core/grid.js';
 import { haNovita, tempiDelFilm, ospiteDelPezzo, rampa } from '../../core/novita.js';
 import { ritardoOnda } from '../../feel/onda.js';
 import { VOLO_FINALE } from '../../feel/useFinale.js';
@@ -35,7 +35,6 @@ const NERO = new Color('#241a10');
 /** La Piazza (PO-092): i mattoncini visti dall'alto, [x, z, larghezza]; nel mattone crepato ne mancano tre. */
 const MATTONCINI = [[-0.24, -0.29, 0.42], [0.24, -0.29, 0.42], [-0.36, 0, 0.2], [0, 0, 0.42], [0.36, 0, 0.2], [-0.24, 0.29, 0.42], [0.24, 0.29, 0.42]];
 const CADUTI = [1, 3, 5];
-const PIUMA = { corpo: new Color('#dfe5f2'), ala: new Color('#8e9cbd'), testa: new Color('#5d6f9c'), collo: new Color('#2fb48f'), becco: new Color('#ff9a2e') };
 const ASSE = new Vector3(0.5, 0.7, 0.5).normalize();
 
 /** Gli stessi colori di `--pl-block-*` in src/styles/cantiere.css: li confronta tests/tre.test.js. */
@@ -217,8 +216,8 @@ export function creaTavolo(ambiente, citta) {
   let coda = []; let vista = null; let discese = new Map(); let viaggio = null; let carriVisti = 0;
   let ospiti = []; let seduti = 0; let siedono = [];
   let finaleVisto = 0;
-  // La Piazza: le tessere gia' scoperte (casella -> quando), le fontane accese, i piccioni in volo.
-  let messe = new Map(); let accese = new Set(); let inVolo = [];
+  // La Piazza: le tessere gia' scoperte (casella -> quando), le fontane accese.
+  let messe = new Map(); let accese = new Set();
   let vita = 0; let attivoFino = 0; let dormeDa = 0;
   const c = new Color(); const c2 = new Color();
   const q = [0, 0, 1];
@@ -334,8 +333,6 @@ export function creaTavolo(ambiente, citta) {
     p.accese?.forEach((i) => { accese.add(i); gioia = t + 1.6; });
     p.tessere?.forEach((i, k) => messe.set(i, t + k * 0.05));
     if (p.finito) gioia = t + 2;
-    p.volano?.forEach((i) => inVolo.push({ i, t0: t }));
-    p.posano?.forEach((i) => nati.set(i, t));
     if (p.tipo === 'siedono') {
       p.siedono.forEach((i, k) => siedono.push({ da: i, posto: p.da + k, t0: t + k * 0.06, chi: i }));
       p.persi.forEach((i) => siedono.push({ da: i, posto: -1, t0: t, chi: i }));
@@ -345,7 +342,7 @@ export function creaTavolo(ambiente, citta) {
 
   function mossaNuova(s, t) {
     const m = s.lastMove;
-    const pronta = () => { coda = []; discese = new Map(); viaggio = null; siedono = []; nati = new Map(); morenti = []; carriVisti = s.novita?.carri ?? 0; messe = new Map(s.novita?.messe?.map((i) => [i, 0])); accese = new Set(s.novita?.accese); inVolo = []; ospiti = s.novita?.ospiti ?? []; seduti = s.novita?.seduti ?? 0; griglia = vista = s.grid; };
+    const pronta = () => { coda = []; discese = new Map(); viaggio = null; siedono = []; nati = new Map(); morenti = []; carriVisti = s.novita?.carri ?? 0; messe = new Map(s.novita?.messe?.map((i) => [i, 0])); accese = new Set(s.novita?.accese); ospiti = s.novita?.ospiti ?? []; seduti = s.novita?.seduti ?? 0; griglia = vista = s.grid; };
     if (s.partita !== partita) { partita = s.partita; mossa = m?.moveNumber ?? 0; pronta(); return; }
     if (vista === s.grid) return;
     const prima = coda.length ? vista : griglia;
@@ -360,7 +357,7 @@ export function creaTavolo(ambiente, citta) {
       seduti = chi ? chi.da : s.novita.seduti;
       const dopo = new Set(film.flatMap((p) => p.tessere ?? []));
       messe = new Map((s.novita.messe ?? []).filter((i) => !dopo.has(i)).map((i) => [i, 0]));
-      const poi = new Set(film.flatMap((p) => p.accese ?? [])); accese = new Set((s.novita.accese ?? []).filter((i) => !poi.has(i))); inVolo = [];
+      const poi = new Set(film.flatMap((p) => p.accese ?? [])); accese = new Set((s.novita.accese ?? []).filter((i) => !poi.has(i)));
       carriVisti = s.novita.carri - (film.some((p) => p.tipo === 'carro') ? 1 : 0);
       if (film.length) {
         // Finche' il carro deve passare la strada resta, anche se la mossa ha chiuso una sua riga.
@@ -433,7 +430,7 @@ export function creaTavolo(ambiente, citta) {
     },
     stato(s) { st = s; const t = performance.now() / 1000; mossaNuova(s, t); contaFinale(s, t); attivoFino = t + 2; },
     /** Quando si muove solo Plinto bastano trenta immagini al secondo. */
-    calma: () => !st?.preso && !coda.length && !discese.size && !siedono.length && !inVolo.length && !viaggio && !morenti.length && !frammenti.length && !strisce.length && !volano.length && !nati.size,
+    calma: () => !st?.preso && !coda.length && !discese.size && !siedono.length && !viaggio && !morenti.length && !frammenti.length && !strisce.length && !volano.length && !nati.size,
     passo(dt, t, renderer) {
       if (!st || !geometria()) return true;
       // Un fotogramma chiesto dopo il riposo: Plinto respira un momento, poi si torna a dormire.
@@ -498,17 +495,6 @@ export function creaTavolo(ambiente, citta) {
           pezzo(dx, h * (intero ? 0.4 : 0.3), dz, w, h * 0.3, 0.24, c2.set('#b4623f').multiplyScalar(0.88 + fisso(chi * 9 + k) * 0.24));
         });
       };
-      /** Il piccione. `volo` da 0 a 1: batte le ali e se ne va. */
-      const mettePiccione = (x, y, z, s, volo = 0) => {
-        const ali = volo ? 0.34 + Math.abs(Math.sin(volo * 26)) * 0.3 : 0.27;
-        palla(x, y, z + s * 0.08, s * 0.52, s * 0.4, s * 0.66, PIUMA.corpo);
-        for (const l of [-1, 1]) palla(x + l * s * ali, y + s * 0.06, z + s * 0.12, s * (volo ? 0.6 : 0.24), s * 0.2, s * 0.5, PIUMA.ala, l * (volo ? 0.2 : -0.18));
-        palla(x, y - s * 0.02, z - s * 0.36, s * 0.26, s * 0.14, s * 0.3, PIUMA.ala);
-        palla(x, y + s * 0.14, z + s * 0.24, s * 0.36, s * 0.34, s * 0.34, PIUMA.collo);
-        palla(x, y + s * 0.26, z + s * 0.3, s * 0.36, s * 0.34, s * 0.36, PIUMA.testa);
-        palla(x, y + s * 0.32, z + s * 0.5, s * 0.13, s * 0.12, s * 0.2, PIUMA.becco);
-        for (const l of [-1, 1]) { palla(x + l * s * 0.11, y + s * 0.42, z + s * 0.34, s * 0.12, s * 0.08, s * 0.12, BIANCO); palla(x + l * s * 0.11, y + s * 0.46, z + s * 0.36, s * 0.06, s * 0.05, s * 0.06, NERO); }
-      };
       /* Il mosaico sta sul pavimento: un rombo dove manca la tessera, nove tesserine dove c'e'. */
       if (haNovita(st.novita, 'mosaico')) {
         const pavimento = -h * 0.5; const k = (D - pavimento) / D;
@@ -554,10 +540,6 @@ export function creaTavolo(ambiente, citta) {
         if (valore === FONTANA) { metteFontana(px, py, accese.has(i)); continue; }
         if (eMattone(valore)) {
           const su = prossimi?.has(i) ? cella * 0.1 : 0; sotto(px, py, su); metteMattone(q[0], su, q[1], valore === MATTONE, i); continue;
-        }
-        if (valore === PICCIONE) {
-          const giu = 1 - Math.min(1, e * 1.1); const su = giu * cella * 3; sotto(px + giu * W * 0.25, py - giu * cella * 2, su);
-          mettePiccione(q[0], su + Math.abs(Math.sin(vita * 2.6 + i)) * cella * 0.05, q[1], cella * 1.3, giu); continue;
         }
         if (valore === ACQUA) {
           posa(acque, ac, px, -h * 0.12 + Math.sin(vita * 2 + i * 0.9) * h * 0.05, py, geo.passo, h * 0.6 * Math.max(0.1, e), geo.passo);
@@ -621,11 +603,6 @@ export function creaTavolo(ambiente, citta) {
           return true;
         });
       }
-      inVolo = inVolo.filter((x) => {
-        const u = (t - x.t0) / 0.8; if (u >= 1) return false;
-        const [ax, ay] = centro(x.i); const su = h * 0.4 + u * cella * 3.4; sotto(ax + (ax < W / 2 ? -1 : 1) * u * u * W * 0.6, ay - u * cella * 3, su);
-        mettePiccione(q[0], su, q[1], cella * (1.3 + u * 0.4), Math.max(0.01, u)); return true;
-      });
       /* Il carro: aspetta alla rampa, e quando la strada c'e' la percorre tutta. */
       carro.visible = bandiera.visible = haNovita(st.novita, 'carro');
       if (carro.visible) {
@@ -726,7 +703,7 @@ export function creaTavolo(ambiente, citta) {
         }
         pl.o.visible = festa; pl.bocca.visible = !festa; pl.bocca.rotation.z = paura ? 0 : Math.PI; pl.bocca.position.y = paura ? -0.25 : -0.16;
       }
-      const siMuove = st.preso || coda.length || discese.size || siedono.length || inVolo.length || viaggio || morenti.length || frammenti.length || strisce.length || volano.length || nati.size || prossimi || festa;
+      const siMuove = st.preso || coda.length || discese.size || siedono.length || viaggio || morenti.length || frammenti.length || strisce.length || volano.length || nati.size || prossimi || festa;
       if (siMuove || (st.animazioni && t < attivoFino)) return true;
       if (!st.animazioni) return false;
       dormeDa = t;
