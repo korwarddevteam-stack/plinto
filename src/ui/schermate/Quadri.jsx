@@ -226,14 +226,19 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
                 <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni /><span>{conLivelliDelleOpere(t('expert.breve'))}</span></p>
               ) : null}
               <p className="pl-mappa-tre__obiettivo">{descriviObiettivi(quadroCorrente, t)}</p>
+            </>
+          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni />{regolaExpert}</p> : null}
+          {/* Uno sotto l'altro in piedi, affiancati col telefono coricato (PO-094). */}
+          <div className="pl-mappa-tre__tasti">
+            {daGiocare ? (
               <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={() => onApri(quadroCorrente)}>
                 {t('quadri.quadro').replace('{n}', corrente)}
               </button>
-            </>
-          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni />{regolaExpert}</p> : null}
-          <button type="button" className="pl-btn pl-btn--largo" onClick={() => setElenco(true)}>
-            {t('quadri.tuttiLivelli')}
-          </button>
+            ) : null}
+            <button type="button" className="pl-btn pl-btn--largo" onClick={() => setElenco(true)}>
+              {t('quadri.tuttiLivelli')}
+            </button>
+          </div>
         </section>
       </div>
     );
@@ -247,7 +252,7 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
 
       {tre ? null : (
         <Scena opera={opera.id} superati={superatiOpera} totale={totaleOpera}
-               animazioni={animazioni} className="pl-mappa__scena" />
+               animazioni={animazioni} className={`pl-mappa__scena${operaAperta ? '' : ' pl-mappa__scena--chiusa'}`} />
       )}
 
       <div className="pl-mappa__testata">
@@ -443,6 +448,8 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
                   valore={numero(superati)}
                 />
               </ul>
+              {/* I galloni si ricavano dai livelli: azzerati quelli, spariscono anche loro (PO-097). */}
+              {expert ? <p className="pl-azzera__testo pl-azzera__testo--forte">{t('expert.perdi')}</p> : null}
               <p className="pl-azzera__testo">{t('quadri.ricominciaAvviso')}</p>
             </>
           ) : (

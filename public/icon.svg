@@ -1,50 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-  <!-- Stessa geometria di src/ui/Logo.jsx (riquadri da 19, raggio 5, tratteggio 4 3), con le
-       finiture della Torre: blocchi come gemme, tratteggio e filo d'ottone, luce calda in alto.
-       I colori pieni sono ripetuti in esadecimale perche' un file in public/ non vede i token
-       CSS; tests/icona.test.js li confronta con i token del tema scuro. Le sfumature delle
-       gemme sono ricavate dagli stessi colori (piu' chiaro in alto, piu' scuro in basso).
-       Il fondo sta in un gruppo a se': tools/icone.mjs lo toglie per il primo piano di
-       Android, dove il colore lo mette il livello di sotto. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Il marchio di sempre (tre blocchi e una casella vuota tratteggiata) nello stile Cantiere:
+       scelta del PO, 27 dicembre 2026 (PO-060), fra tre proposte. Prima era il marchio scuro
+       della Torre, rimasto indietro quando il gioco e' passato al 3D.
+       I colori sono in esadecimale perche' un file in public/ non vede i token CSS: quelli dei
+       blocchi sono i colori di src/ui/tre/tavolo.js, e tests/icona.test.js li confronta.
+       Il fondo sta in un gruppo a se': tools/icone.mjs lo toglie dove il colore lo mette un
+       altro (icona adattiva di Android, ritagli dei launcher). -->
   <defs>
-    <radialGradient id="luce" cx="0.5" cy="0" r="0.9">
-      <stop offset="0" stop-color="#f2c14e" stop-opacity="0.35"/>
-      <stop offset="0.7" stop-color="#f2c14e" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gemma4" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe07a"/><stop offset="0.45" stop-color="#ffc212"/><stop offset="1" stop-color="#c9920b"/>
-    </linearGradient>
-    <linearGradient id="gemma2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7cf3d6"/><stop offset="0.45" stop-color="#12e1b0"/><stop offset="1" stop-color="#0b9c7a"/>
-    </linearGradient>
-    <linearGradient id="gemma3" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c99bff"/><stop offset="0.45" stop-color="#9b4dff"/><stop offset="1" stop-color="#6a2fc0"/>
-    </linearGradient>
-    <linearGradient id="riflesso" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="alone" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <linearGradient id="cielo" x2="0" y2="1"><stop offset="0" stop-color="#1f6bea"/><stop offset="1" stop-color="#8fd2ff"/></linearGradient>
+    <linearGradient id="tav" x2="0" y2="1"><stop offset="0" stop-color="#dbe7ff"/><stop offset="1" stop-color="#b4c8f3"/></linearGradient>
   </defs>
-  <g id="fondo">
-    <rect width="48" height="48" rx="11" fill="#0e1118"/>
-    <rect width="48" height="48" rx="11" fill="url(#luce)"/>
-    <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="10.3" fill="none" stroke="#e3b04a" stroke-opacity="0.55" stroke-width="1.5"/>
-  </g>
-  <rect x="3" y="3" width="19" height="19" rx="5" fill="#ffc212" opacity="0.55" filter="url(#alone)"/>
-  <rect x="26" y="3" width="19" height="19" rx="5" fill="#12e1b0" opacity="0.55" filter="url(#alone)"/>
-  <rect x="3" y="26" width="19" height="19" rx="5" fill="#9b4dff" opacity="0.55" filter="url(#alone)"/>
-  <rect x="3" y="3" width="19" height="19" rx="5" fill="url(#gemma4)"/>
-  <rect x="26" y="3" width="19" height="19" rx="5" fill="url(#gemma2)"/>
-  <rect x="3" y="26" width="19" height="19" rx="5" fill="url(#gemma3)"/>
-  <g fill="url(#riflesso)">
-    <rect x="5.5" y="4.5" width="14" height="6" rx="3"/>
-    <rect x="28.5" y="4.5" width="14" height="6" rx="3"/>
-    <rect x="5.5" y="27.5" width="14" height="6" rx="3"/>
-  </g>
-  <g fill="none" stroke-opacity="0.28" stroke-width="1.2">
-    <rect x="3.6" y="3.6" width="17.8" height="17.8" rx="4.4" stroke="white"/>
-    <rect x="26.6" y="3.6" width="17.8" height="17.8" rx="4.4" stroke="white"/>
-    <rect x="3.6" y="26.6" width="17.8" height="17.8" rx="4.4" stroke="white"/>
-  </g>
-  <rect x="26" y="26" width="19" height="19" rx="5" fill="none" stroke="#e3b04a" stroke-width="2" stroke-dasharray="4 3"/>
+  <g id="fondo"><rect width="512" height="512" rx="112" fill="url(#cielo)"/></g>
+  <rect x="54" y="60" width="404" height="404" rx="76" fill="#0d2f70" opacity=".45"/>
+  <rect x="54" y="48" width="404" height="404" rx="76" fill="#f7941d" stroke="#123a86" stroke-width="12"/>
+  <rect x="76" y="70" width="360" height="360" rx="56" fill="url(#tav)"/>
+  <g transform="translate(90 84)"><rect width="158" height="158" rx="31.6" fill="#0f7429" stroke="#123a86" stroke-width="7.9"/><rect width="158" height="142.2" rx="31.6" fill="#22b544"/><rect x="7.9" y="6.32" width="142.2" height="56.88" rx="25.28" fill="#3fd862"/><g fill="#fff" transform="translate(79 74.26) scale(1.72)"><path d="M-22-14L6-26L18-14L10-2L0-10L-14-4Z"/><path d="M0-8L26 24" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/></g></g>
+  <g transform="translate(264 84)"><rect width="158" height="158" rx="31.6" fill="#9c0f1b" stroke="#123a86" stroke-width="7.9"/><rect width="158" height="142.2" rx="31.6" fill="#e8202f"/><rect x="7.9" y="6.32" width="142.2" height="56.88" rx="25.28" fill="#ff5560"/><g fill="#fff" transform="translate(79 74.26) scale(1.72)"><rect x="-28" y="-24" width="34" height="13" rx="3"/><rect x="11" y="-24" width="17" height="13" rx="3"/><rect x="-28" y="-6" width="17" height="13" rx="3"/><rect x="-6" y="-6" width="34" height="13" rx="3"/><rect x="-28" y="12" width="34" height="13" rx="3"/><rect x="11" y="12" width="17" height="13" rx="3"/></g></g>
+  <g transform="translate(90 258)"><rect width="158" height="158" rx="31.6" fill="#5618a8" stroke="#123a86" stroke-width="7.9"/><rect width="158" height="142.2" rx="31.6" fill="#8b35f5"/><rect x="7.9" y="6.32" width="142.2" height="56.88" rx="25.28" fill="#a862ff"/><g fill="#fff" transform="translate(79 74.26) scale(1.72)"><g><rect x="-7" y="-28" width="14" height="56" rx="4" transform="rotate(0)"/><rect x="-7" y="-28" width="14" height="56" rx="4" transform="rotate(45)"/><rect x="-7" y="-28" width="14" height="56" rx="4" transform="rotate(90)"/><rect x="-7" y="-28" width="14" height="56" rx="4" transform="rotate(135)"/><path fill-rule="evenodd" d="M0-20A20 20 0 1 0 .1-20ZM0-9A9 9 0 1 1-.1-9Z"/></g><circle r="9" fill="#8b35f5"/></g></g>
+  <rect x="264" y="258" width="158" height="158" rx="32" fill="#fff" fill-opacity=".55" stroke="#f7941d" stroke-width="13" stroke-dasharray="34 21" stroke-linecap="round"/>
 </svg>

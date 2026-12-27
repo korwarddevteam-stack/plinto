@@ -40,6 +40,7 @@ export const MISURE = [
     // a quel valore il raggio del marchio era 230 pixel contro i 205 ammessi.
     margine: 0.18,
     zonaSicura: ZONA_SICURA_WEB,
+    soloMarchio: true,
     uso: 'Android, ritaglio adattivo',
   },
   { nome: 'icona-apple-180.png', lato: 180, margine: 0, uso: 'iOS, aggiunta alla schermata home' },
@@ -49,11 +50,12 @@ export const MISURE = [
   {
     nome: 'icona-android-primopiano-432.png',
     lato: 432,
-    // 0,28 porta gli angoli del marchio a raggio 129 su un cerchio sicuro da 132.
-    // Era 0,18, cioe' raggio 187: il valore scelto guardando il QUADRATO visibile
-    // (72 su 108) invece del CERCHIO garantito (66 su 108). Su un marchio quadrato la
-    // differenza fra le due misure e' proprio quella che si perde agli angoli.
-    margine: 0.28,
+    // 0,26 porta gli angoli del marchio a raggio 129 su un cerchio sicuro da 132 (0,28 con
+    // il marchio di prima, che aveva gli angoli meno tondi). All'inizio era 0,18, cioe'
+    // raggio 187: il valore scelto guardando il QUADRATO visibile (72 su 108) invece del
+    // CERCHIO garantito (66 su 108). Su un marchio quadrato la differenza fra le due
+    // misure e' proprio quella che si perde agli angoli.
+    margine: 0.26,
     zonaSicura: ZONA_SICURA_ANDROID,
     trasparente: true,
     uso: 'Android, primo piano dell\'icona adattiva',
@@ -65,9 +67,8 @@ export const MISURE = [
   {
     nome: 'icona-android-classica-432.png',
     lato: 432,
-    // 0,29 e non 0,28: nella Torre i blocchi hanno un alone, e su fondo dipinto l'alone
-    // conta come marchio. A 0,28 arrivava a 133 pixel su 132.
-    margine: 0.29,
+    // 0,27 e non 0,26: un pixel di respiro in piu' dentro la maschera dei launcher.
+    margine: 0.27,
     zonaSicura: ZONA_SICURA_ANDROID,
     soloMarchio: true,
     uso: 'Android, icona classica',

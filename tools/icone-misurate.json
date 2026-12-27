@@ -5,21 +5,21 @@
       "lato": 512,
       "margine": 0.18,
       "zonaSicura": 0.4,
-      "raggio": 0.39252
+      "raggio": 0.39815
     },
     {
       "nome": "icona-android-primopiano-432.png",
       "lato": 432,
-      "margine": 0.28,
+      "margine": 0.26,
       "zonaSicura": 0.3055555555555556,
-      "raggio": 0.30283
+      "raggio": 0.2997
     },
     {
       "nome": "icona-android-classica-432.png",
       "lato": 432,
-      "margine": 0.29,
+      "margine": 0.27,
       "zonaSicura": 0.3055555555555556,
-      "raggio": 0.29463
+      "raggio": 0.28504
     }
   ]
 }

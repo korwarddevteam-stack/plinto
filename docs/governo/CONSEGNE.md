@@ -27,7 +27,7 @@ correggi questo file.
    sul ramo (`MANDATO-GIRO.md`, § 4).
 2. **Versione.** La precedente si legge da `ULTIMO-RILASCIO.json`. Alza `version` in
    `package.json` **e** `versionName` in `android/app/build.gradle` (li confronta
-   `tests/android.test.js`). Le versioni solo sito tengono il `versionCode` (oggi 11917);
+   `tests/android.test.js`). Le versioni solo sito tengono il `versionCode` (oggi 11918);
    si alza solo se il PO carica un AAB. Voce in `docs/CHANGELOG.md`: cosa, perché, cosa è
    stato misurato; riga in `docs/ROADMAP.md`.
 3. **Catena completa dei controlli** sul commit da pubblicare: `npm run verifica`, oppure i

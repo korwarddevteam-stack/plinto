@@ -308,4 +308,7 @@ body:has(.pl-app.pl-tre) {
 }
 @media (max-height: 480px) {
   .pl-tre .pl-mappa-tre__pannello { gap: 9px; padding-block: 10px 14px; }
+  /* La riga di PLINTO Expert spingeva «Tutti i livelli» 15-45 px sotto il bordo (PO-094). */
+  .pl-mappa-tre__tasti { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .pl-mappa-tre__tasti .pl-btn { padding-inline: 8px; }
 }

@@ -37,9 +37,11 @@ if (!(await risponde())) {
 const ESEGUIBILE = [process.env.PLINTO_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
 const browser = await chromium.launch({ executablePath: ESEGUIBILE, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 /** Alla quindicesima mossa: si ricarica la pagina, poi si esce e si riprende. Restano quindici mosse. */
+// Tempo largo, come per il risultato ricaricato piu' sotto: in 3D, col processore che disegna al posto della
+// scheda video, la pagina ricaricata ci mette 9-11 s (misurato il 27 dicembre 2026, PO-099) e il duello c'e'.
 async function daCapoOAMeta(page, grafica) {
   const quindici = async () => {
-    const ok = await page.waitForSelector('.pl-duello-barra', { timeout: 6000 }).then(() => true, () => false);
+    const ok = await page.waitForSelector('.pl-duello-barra', { timeout: 40000 }).then(() => true, () => false);
     if (ok) await page.waitForTimeout(grafica === '3d' ? 1500 : 300);
     return ok && /15/.test(await page.locator('.pl-duello-barra span').innerText());
   };
@@ -47,7 +49,7 @@ async function daCapoOAMeta(page, grafica) {
   if (!await quindici()) return false;
   await page.goBack();
   const riprendi = page.getByRole('button', { name: /Riprendi il duello|Resume the duel/ });
-  if (!await riprendi.waitFor({ timeout: 4000 }).then(() => true, () => false)) return false;
+  if (!await riprendi.waitFor({ timeout: 40000 }).then(() => true, () => false)) return false;
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/a-meta-${grafica}-${page.viewportSize().width}.png` });
   await riprendi.click();
@@ -185,7 +187,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
     return { page, contesto };
   };
   const tasto = (page, nome) => page.getByRole('button', { name: nome });
-  const attendi = (l) => l.waitFor({ timeout: 6000 }).then(() => true, () => false);
+  const attendi = (l) => l.waitFor({ timeout: 40000 }).then(() => true, () => false);
   const visibile = (l) => l.evaluate((n) => { const b = n.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && n.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); }).catch(() => false);
   const foto = (page, nome) => page.waitForTimeout(500).then(() => page.screenshot({ path: `${OUT}/amici-${nome}-${grafica}-${w}x${h}.png` }));
   const no = (cosa) => errori.push(`${dove}: ${cosa}`);
@@ -218,7 +220,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   // 2. L'amico ha giocato: la risposta porta il risultato.
   const b = await apri({ seme, chi: 'amico', sue: decodifica(/duello\/([\w-]+)$/.exec(sfida)?.[1])?.mosse ?? amico.p.mosse, mosse: io.p.mosse, mandato: false });
   await tasto(b.page, /^Duello/).click();
-  await tasto(b.page, /Duello da mandare/).click({ timeout: 6000 }); await b.page.waitForSelector('.pl-fine-duello'); await foto(b.page, 'risposta');
+  await tasto(b.page, /Duello da mandare/).click({ timeout: 40000 }); await b.page.waitForSelector('.pl-fine-duello'); await foto(b.page, 'risposta');
   const rispondi = b.page.locator('.pl-fine-duello .pl-btn--primario');
   if (!await visibile(rispondi)) no('il tasto per rispondere non si vede senza scorrere');
   if (!await visibile(b.page.locator('.pl-duello-lato strong').first())) no('i punti non si vedono senza scorrere');
@@ -244,7 +246,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   const esito = await a.page.locator('.pl-quadro-esito').innerText();
   if (!esito.includes(String(Math.abs(scarto))) || !(scarto > 0 ? /vinto/ : /perso/).test(esito)) no(`chi ha sfidato legge «${esito}», lo scarto e' ${scarto}`);
   if (await salvato() !== prima) no('guardare la risposta ha cambiato il duello salvato');
-  await tasto(a.page, /^Rivincita/).click(); await a.page.waitForSelector('.pl-duello-barra', { timeout: 6000 }).catch(() => no('la rivincita non parte'));
+  await tasto(a.page, /^Rivincita/).click(); await a.page.waitForSelector('.pl-duello-barra', { timeout: 40000 }).catch(() => no('la rivincita non parte'));
   // 4. Chi l'ha mandata e la riapre la vede dal suo lato, non rovesciata.
   await b.page.evaluate((x) => { window.location.hash = x; }, ancora);
   await b.page.waitForTimeout(700);
@@ -252,7 +254,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   // Da un telefono che non c'entra: niente «tu», niente «il tuo amico».
   const d = await apri(null);
   await d.page.evaluate((x) => { window.location.hash = x; }, ancora);
-  await tasto(d.page, /Guarda il film/).waitFor({ timeout: 6000 }); await foto(d.page, 'estraneo');
+  await tasto(d.page, /Guarda il film/).waitFor({ timeout: 40000 }); await foto(d.page, 'estraneo');
   const letto = await d.page.locator('.pl-duello-testo').innerText();
   if (/amico|\btu\b/i.test(letto)) no(`a chi non ha sfidato il risultato dice «${letto.replace(/\s+/g, ' ')}»`);
   await tasto(d.page, /Guarda il film/).click(); await d.page.waitForSelector('.pl-fine-duello'); await foto(d.page, 'estraneo-fine');
@@ -260,7 +262,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   await d.contesto.close();
   // Chi ha sfidato e poi ha giocato altri duelli riconosce lo stesso la risposta.
   await a.page.evaluate(() => { localStorage.removeItem('plinto:duello'); localStorage.removeItem('plinto:ripresa'); }); await a.page.reload(); await a.page.waitForSelector('.pl-home__menu');
-  await a.page.evaluate((x) => { window.location.hash = x; }, ancora); await tasto(a.page, /Guarda il film/).waitFor({ timeout: 6000 });
+  await a.page.evaluate((x) => { window.location.hash = x; }, ancora); await tasto(a.page, /Guarda il film/).waitFor({ timeout: 40000 });
   if (!/amico ha risposto/.test(await a.page.locator('.pl-duello-testo').innerText())) no('chi ha sfidato non riconosce la risposta dopo un altro duello');
   await a.contesto.close(); await b.contesto.close();
 
@@ -272,7 +274,7 @@ async function fraAmici(w, h, grafica, rifiutaTutto = false) {
   if (cornici !== 2) no(`pareggio: la cornice sta su ${cornici}`);
   // 6. L'invito: accettare si vede senza scorrere.
   await c.page.evaluate((x) => { window.location.hash = `#/duello/${x}`; }, codice);
-  await tasto(c.page, /Accetta il duello/).waitFor({ timeout: 6000 }); await foto(c.page, 'invito');
+  await tasto(c.page, /Accetta il duello/).waitFor({ timeout: 40000 }); await foto(c.page, 'invito');
   if (!await visibile(tasto(c.page, /Accetta il duello/))) no('«Accetta il duello» non si vede senza scorrere');
   await c.contesto.close();
   console.log(`${dove}: mandata, risposta, vista`);

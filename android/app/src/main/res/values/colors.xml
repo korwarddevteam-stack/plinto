@@ -5,5 +5,6 @@
          un lampo di un altro colore. -->
     <color name="coloreTema">#0E1118</color>
     <color name="coloreSfondo">#0E1118</color>
-    <color name="sfondoIcona">#0E1118</color>
+    <!-- Il cielo dell'icona (public/icon.svg), a meta' della sua sfumatura. -->
+    <color name="sfondoIcona">#579FF5</color>
 </resources>
