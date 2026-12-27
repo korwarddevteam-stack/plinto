@@ -108,7 +108,7 @@ async function apri({ superati = 0, dati = {}, impostazioni = {}, ancora = '' } 
     ...dati,
   });
   await page.goto(INDIRIZZO + ancora, { waitUntil: 'networkidle' });
-  await page.waitForSelector('.pl-tre', { timeout: 20000 });
+  await page.waitForSelector('.pl-tre', { timeout: 60000 });
   return { page, chiudi: () => contesto.close() };
 }
 
@@ -116,7 +116,7 @@ const nome = (page, n) => page.getByRole('button', { name: n });
 /** Quando la tela c'e', si aspetta che abbia disegnato. */
 async function assesta(page) {
   if (await page.locator('.pl-citta, .pl-tavolo-tre').count()) {
-    await page.waitForSelector('[data-pronta] canvas', { timeout: 20000 }).catch(() => {});
+    await page.waitForSelector('[data-pronta] canvas', { timeout: 60000 }).catch(() => {});
   }
   await page.waitForTimeout(700);
 }
@@ -218,7 +218,14 @@ async function fineLivello(dove, numero, vinto, superati = numero - 1, dati = {}
   await page.waitForSelector('.pl-plancia');
   await assesta(page);
   await posa(page, mossa);
-  await page.waitForSelector('.pl-quadro-esito, .pl-trionfo', { timeout: 12000 });
+  // Sul runner carico il gesto puo' passare fra un fotogramma e l'altro e non posare niente (corsa 52161734370):
+  // si riprova una volta, e lo si scrive. Che la presa funzioni lo controlla `npm run precisione`.
+  const esito = '.pl-quadro-esito, .pl-trionfo';
+  if (!(await page.waitForSelector(esito, { timeout: 20000 }).catch(() => null))) {
+    console.log(`  ${dove}: la mossa non ha chiuso il livello, si riprova`);
+    await posa(page, mossa).catch(() => {});
+    await page.waitForSelector(esito, { timeout: 40000 });
+  }
   await guardaTutta(dove, page);
   await chiudi();
 }
