@@ -374,6 +374,9 @@ function misuraNellaPagina({ minimo }) {
     for (let j = i + 1; j < righe.length; j += 1) {
       const a = righe[i], b = righe[j];
       if (a.el === b.el) continue;
+      // Le schede delle opere restano ferme in cima, su un fondo pieno: quello che ci passa sotto
+      // scorrendo e' coperto, non sovrapposto (la mappa del Ponte e' piu' lunga dal PO-093).
+      if (Boolean(a.el.closest('.pl-opere-fila')) !== Boolean(b.el.closest('.pl-opere-fila'))) continue;
       const lx = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const ly = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       // 2 px di tolleranza: le righe contigue con interlinea stretta si sfiorano.
@@ -471,7 +474,7 @@ async function provaFormato(formato, { eRiferimento = false } = {}) {
     await page.evaluate(() => {
       window.localStorage.clear();
       window.localStorage.setItem('plinto:settings', JSON.stringify({
-        introVista: true, tema: 'scuro', lingua: 'it',
+        introVista: true, tema: 'scuro', lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true,
         audio: false, vibrazione: false, animazioni: false, aiutoVisivo: true,
       }));
       window.localStorage.setItem('plinto:records', JSON.stringify({ best: 18740 }));
@@ -790,7 +793,7 @@ async function telefono(formato, { testo = 1 } = {}) {
       window.localStorage.clear();
       if (!guida) {
         window.localStorage.setItem('plinto:settings', JSON.stringify({
-          introVista: true, tema: 'scuro', lingua: 'it',
+          introVista: true, tema: 'scuro', lingua: 'it', avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true,
           audio: false, vibrazione: false, animazioni: false, aiutoVisivo: true,
         }));
       }

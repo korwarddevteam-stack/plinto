@@ -1,40 +1,43 @@
-# PO-092: la Piazza, quattro regole da provare
+# PO-092 e PO-093: la Piazza e PLINTO Expert
 
-26 dicembre 2026. Il PO ha scelto **«La Piazza, dopo l'Arena»** per l'inizio di febbraio 2027:
-100 livelli nuovi (301-400) con due regole nuove, aperti a chi ha superato i 300 di oggi.
-**Niente è pubblicato**: qui c'è la prova da cui il PO sceglie due regole su quattro.
+27 dicembre 2026. **Niente è pubblicato**: è tutto sul ramo, e il PO ha una prova giocabile.
 
-| Regola | Che cosa fa il giocatore |
-| --- | --- |
-| **Il mosaico** | Sotto la griglia c'è un disegno: dove sparisce un blocco compare la tessera. Si scopre tutto |
-| **Le fontane** | Si riempiono le otto caselle intorno alla fontana: si accende, e quelle si svuotano |
-| **I vecchi mattoni** | Il mattone va via in due colpi: il primo lo crepa, il secondo lo toglie |
-| **I piccioni** | Ogni poche mosse ne arriva uno e occupa una casella; un pezzo appoggiato accanto lo fa volare via |
+- 26 dicembre: il PO sceglie «La Piazza, dopo l'Arena» per l'inizio di febbraio 2027 e prova quattro regole.
+- 27 dicembre: «tutto tranne i piccioni». Restano mosaico, fontane e vecchi mattoni (regole in `docs/GAMEPLAY_RULES.md`).
+- 27 dicembre: chi completa i primi 100 livelli è PLINTO Expert e apre Torre, Arena e Piazza (PO-093).
 
-## Livelli della prova, misurati
+## I livelli 301-400
 
-`node prove/piazza/misura.mjs 100`: cento partite del giocatore artificiale per livello.
+Generati da `tools/genera-livelli.mjs piazza`. Riuscite del giocatore artificiale, cento partite per livello:
 
-| | Facile | Medio | Difficile |
+| Capitolo | Livelli | Riuscite | Mosse in media |
 | --- | --- | --- | --- |
-| Mosaico (301-303) | 95% | 80% | 84% |
-| Fontane (304-306) | 97% | 93% | 68% |
-| Mattoni (307-309) | 95% | 95% | 86% |
-| Piccioni (310-312) | 96% | 84% | 86% |
+| Lo sgombero | 10 | 97% | 25 |
+| Il selciato | 14 | 92% | 25 |
+| L'acquedotto | 16 | 87% | 18 |
+| Le botteghe | 18 | 74% | 28 |
+| I portici | 18 | 62% | 26 |
+| Il campanile | 16 | 52% | 32 |
+| L'inaugurazione | 8 | 46% | 35 |
 
-Quota di livelli superati. Non dice se una regola diverte: quello lo dice il PO giocando.
-Fontane 306 è il più duro: qui il giocatore artificiale a volte non finisce mai, e la causa non è stata cercata.
+Le novità si imparano una per volta nei primi tre capitoli e stanno insieme dal quarto.
+
+## Difetti trovati e corretti strada facendo
+
+- Il piccone toglieva un blocco senza scoprire la tessera, e se toglieva l'ultimo mattone il livello non finiva.
+- Col telefono coricato, in grafica leggera, la riga della novità copriva l'obiettivo (capitava già nell'Arena).
+- In 3D «33/33 450/450» usciva dalla carta dell'obiettivo; nella festa del Ponte «Condividi» finiva sotto i pulsanti.
 
 ## Che cosa è stato provato
 
-Tutti e dodici i livelli giocati e vinti in Chromium, ogni regola almeno una volta in 3D a 390x844; a 360x640
-il 3D (mattoni) e la grafica leggera (mosaico, fontane, piccioni). Nessun errore di pagina.
-**Non provato**: telefoni veri, telefono in orizzontale, inglese, gate intero.
+- Vitest: 827 prove, l'unica rossa era una prova da aggiornare alla Piazza, corretta e rifatta da sola.
+- Tutti gli scenari nel browser del gate, tranne quelli elencati sotto.
+- `tools/collaudo-livelli.mjs` sui livelli 301-400, profili esperto, distratto e coricato: nessuna differenza fra schermo e motore.
 
-## Che cosa manca dopo la scelta
+**Non provato**: telefoni veri; gate intero in un giro solo; `geometria`, `livelli` (tutti i 400), `soak`.
 
-- Togliere dal codice le due regole scartate; testi in italiano e inglese; aiuto.
-- I 100 livelli col generatore, a difficoltà graduale, e la scena della Piazza.
-- Gate, prova su telefoni veri, pubblicazione col sì del PO.
+## Che cosa manca
 
-La prova sta in `prove/piazza/`; si rifà con `node prove/piazza/costruisci.mjs <uscita.html>`.
+- Il parere del PO sui livelli e sui testi di PLINTO Expert.
+- Prima di pubblicare: gate intero, telefoni veri, impronta dei livelli in `tests/opere.test.js`, `PUBBLICATE.piazza` nel
+  generatore, versione nuova, sì del PO.
