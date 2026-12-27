@@ -75,8 +75,8 @@ const icona = await readFile(`${RADICE}public/icon.svg`, 'utf8');
 const marchio = icona
   .replace(/<!--[\s\S]*?-->/, '')
   .replace(/<g id="fondo">[\s\S]*?<\/g>/, '')
-  .replace('viewBox="0 0 48 48" width="48" height="48"', 'viewBox="3 3 42 42" width="76" height="76"');
-if (marchio === icona || !marchio.includes('viewBox="3 3 42 42"')) {
+  .replace('viewBox="0 0 512 512" width="512" height="512"', 'viewBox="48 42 416 422" width="76" height="76"');
+if (marchio === icona || !marchio.includes('viewBox="48 42 416 422"')) {
   throw new Error('public/icon.svg e\' cambiato: il ritaglio del marchio va rifatto');
 }
 

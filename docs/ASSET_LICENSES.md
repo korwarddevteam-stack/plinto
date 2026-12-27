@@ -53,7 +53,7 @@ array di frequenze in hertz: sono numeri, non una registrazione.
 
 | Asset | Tipo | Origine | Licenza | Note |
 | --- | --- | --- | --- | --- |
-| `public/icon.svg` | icona SVG | originale del progetto | del progetto | 4 rettangoli disegnati a mano nei colori di `tokens.css`; nessun tracciato importato |
+| `public/icon.svg` | icona SVG | originale del progetto | del progetto | marchio disegnato nel codice nei colori di `cantiere.css`; nessun tracciato importato |
 | `src/ui/Logo.jsx` | marchio SVG inline | originale del progetto | del progetto | disegnato in codice, non è un font e non è un file immagine |
 | icone di interfaccia (menu a tre righe, freccia indietro) | SVG inline | originale del progetto | del progetto | `<rect>` e `<path>` scritti a mano in `Hud.jsx` e `Pagina.jsx`; **nessuna libreria di icone** |
 | suoni del gioco | **nessun file** | sintetizzati a runtime in `src/audio/suoni.js` | non applicabile | oscillatori e rumore filtrato della Web Audio API; vedi la sezione qui sopra |

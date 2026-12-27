@@ -11,6 +11,9 @@ revisione: aggiornare testi e immagini NON richiede un rilascio nuovo.
 Inviati a Google lo stesso giorno alle 18:27, ora italiana, con le immagini di `store/scheda-2.1/`,
 in italiano e nelle sette varianti inglesi. Il vecchio video e' stato tolto e le 18 immagini sono
 dichiarate come fatte con l'IA, per scelta del PO.
+Secondo invio il 27 dicembre alle 19:28, pubblicato la sera stessa: video di lancio, quinta e sesta
+schermata (`store/scheda-2.4/`), frase su PLINTO Expert. Terzo invio alle 19:55: la sola icona
+(`store/icona-cantiere/icona-play-512.png`), in revisione, dichiarata anche lei come fatta con l'IA.
 
 ---
 
