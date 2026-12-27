@@ -418,8 +418,12 @@ export default {
   expert: {
     titolo: 'PLINTO Expert',
     sei: 'Sei un PLINTO Expert!',
-    regola: 'Supera tutti i {ponte} livelli del Ponte: diventi PLINTO Expert e si aprono la Torre, l\'Arena e la Piazza.',
-    breve: 'Con tutti i {ponte} livelli diventi PLINTO Expert e apri le altre opere.',
+    // Tre frasi corte, una per riga: che cosa fare, che cosa si vince, a che punto si e' (27 dicembre 2026,
+    // «rendila più chiara»).
+    regola: 'Finisci i {ponte} livelli del Ponte e diventi PLINTO Expert.',
+    premio: 'Premio: si aprono Torre, Arena e Piazza.',
+    punto: 'Sei a {n} su {ponte}.',
+    breve: 'Finisci i {ponte} livelli e diventi PLINTO Expert: si aprono Torre, Arena e Piazza.',
     aperte: 'Hai finito il Ponte e hai ricevuto i galloni. La Torre, l\'Arena e la Piazza sono aperte: giocale nell\'ordine che vuoi.',
     vaiMappa: 'Vai alla mappa',
   },
@@ -552,8 +556,6 @@ export default {
     bloccato: 'Supera il livello precedente',
     opere: 'Le opere',
     operaChiusaBreve: 'chiusa',
-    operaMancano: 'Ti mancano {n} livelli.',
-    operaMancaUno: 'Ti manca 1 livello.',
     // O2 (collaudo 1.22.0): sotto il nome della scheda chiusa, in piccolo. Senza punto: e'
     // un'etichetta, non una frase.
     schedaMancano: 'mancano {n}',
@@ -796,7 +798,7 @@ export default {
     duello: 'Nel Duello si gioca in due: {n} mosse, gli stessi pezzi, vince chi fa più punti. Puoi sfidare Plinto, passare il telefono a chi ti sta vicino, o giocare per primo e mandare il link a un amico. Quando l\'amico ha giocato può mandarti un link: lo apri e vedi chi ha vinto. Il Duello non cambia i tuoi livelli, i record e i gettoni.',
     sfidaMosse: 'Dal {anno} la Sfida del giorno dura {n} mosse, uguali per tutti: conta come le usi. Le sfide di prima, nell\'archivio, non hanno un limite.',
     citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
-    expert: 'Quando hai superato tutti i {ponte} livelli del Ponte diventi PLINTO Expert: ricevi i galloni, e si aprono insieme la Torre, l\'Arena e la Piazza. Le giochi nell\'ordine che vuoi. I galloni li vedi nella schermata iniziale e nel tuo profilo di gioco.',
+    expert: 'Finisci i {ponte} livelli del Ponte e diventi PLINTO Expert. Ricevi i galloni, e si aprono Torre, Arena e Piazza. Le giochi nell\'ordine che vuoi. I galloni li vedi nella schermata iniziale e nel tuo profilo di gioco.',
     operaCresce: 'Il Ponte, la Torre, l\'Arena e la Piazza si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',
     titolo: 'Come si gioca',
     intro: 'Le regole stanno tutte qui. Non ce ne sono altre nascoste: quello che leggi è tutto quello che succede.',

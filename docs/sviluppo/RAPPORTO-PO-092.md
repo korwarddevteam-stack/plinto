@@ -38,6 +38,6 @@ Le novità si imparano una per volta nei primi tre capitoli e stanno insieme dal
 
 ## Che cosa manca
 
-- Il parere del PO sui livelli e sui testi di PLINTO Expert.
+- Niente dal PO su livelli e testi: approvati il 27 dicembre («ok alla difficoltà», «si chiara»).
 - Prima di pubblicare: gate intero, telefoni veri, impronta dei livelli in `tests/opere.test.js`, `PUBBLICATE.piazza` nel
   generatore, versione nuova, sì del PO.

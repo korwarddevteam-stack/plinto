@@ -121,9 +121,12 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
   // opera chiusa e sul Ponte finche' non e' finito, che e' dove si guadagna.
   const expert = eExpert(progressi);
   const mancanti = mancantiPerExpert(progressi);
-  const testoExpert = `${conLivelliDelleOpere(t('expert.regola'))} ${mancanti === 1
-    ? t('quadri.operaMancaUno')
-    : t('quadri.operaMancano').replace('{n}', numero(mancanti))}`;
+  const frasiExpert = ['regola', 'premio', 'punto'].map((k) => conLivelliDelleOpere(t(`expert.${k}`))
+    .replace('{n}', numero(livelliDellOpera(OPERE[0]) - mancanti)));
+  const testoExpert = frasiExpert.join(' ');
+  const regolaExpert = (
+    <span><strong>{frasiExpert[0]}</strong>{frasiExpert.slice(1).map((f) => <span key={f}>{f}</span>)}</span>
+  );
   const testoChiusa = operaAperta ? '' : testoExpert;
 
   // Si va dove sta il giocatore, senza animazione: all'apertura di una schermata
@@ -227,7 +230,7 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
                 {t('quadri.quadro').replace('{n}', corrente)}
               </button>
             </>
-          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni /><span>{testoChiusa}</span></p> : null}
+          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni />{regolaExpert}</p> : null}
           <button type="button" className="pl-btn pl-btn--largo" onClick={() => setElenco(true)}>
             {t('quadri.tuttiLivelli')}
           </button>
@@ -260,7 +263,7 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
       </div>
 
       {!operaAperta || (opera.id === OPERE[0].id && !expert) ? (
-        <p className="pl-opera-chiusa pl-regola-expert"><Galloni /><span>{testoExpert}</span></p>
+        <p className="pl-opera-chiusa pl-regola-expert"><Galloni />{regolaExpert}</p>
       ) : null}
       {opera.id === OPERE[0].id && expert ? (
         <p className="pl-opera-chiusa pl-regola-expert"><Galloni /><strong>{t('expert.sei')}</strong></p>

@@ -269,6 +269,8 @@
 .pl-home__claim--expert { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; text-transform: none; letter-spacing: 0.04em; }
 .pl-home__claim--expert .pl-galloni { width: 17px; height: 17px; }
 .pl-regola-expert { display: flex; align-items: center; gap: 12px; text-align: left; }
+.pl-regola-expert > span > * { display: block; }
+.pl-regola-expert > span > * + * { margin-top: 3px; }
 .pl-aiuto__bomba > .pl-galloni { width: 34px; height: 34px; }
 .pl-azzera > .pl-galloni { display: block; width: 64px; height: 64px; margin: 2px auto 0; }
 .pl-trionfo__expert { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-weight: 800; font-size: 1.15rem; color: var(--pl-text); }

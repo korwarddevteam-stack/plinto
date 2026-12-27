@@ -128,7 +128,7 @@ describe('l opera appena aperta si annuncia una volta', () => {
       const testi = (await import(`../src/i18n/${lingua}.js`)).default;
       for (const { id } of OPERE.slice(1)) {
         const nome = testi.opere[id].replace(/^(La |L'|The )/, '');
-        for (const testo of [testi.expert.regola, testi.expert.aperte, testi.aiuto.expert]) expect(testo, lingua).toContain(nome);
+        for (const testo of [testi.expert.premio, testi.expert.breve, testi.expert.aperte, testi.aiuto.expert]) expect(testo, lingua).toContain(nome);
       }
       expect(testi.expert.regola).toContain('{ponte}');
     }

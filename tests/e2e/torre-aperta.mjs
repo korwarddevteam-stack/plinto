@@ -442,7 +442,7 @@ console.log('O3. Torre chiusa: nessun atto dice «Si apre quando arrivi al livel
   });
   if (!vista || vista.top < 0 || vista.bottom > vista.h) errori.push(`O2: toccando «La Torre» dal livello 58 il riquadro «Te ne mancano» non si vede (${JSON.stringify(vista)})`);
   await page.screenshot({ path: `${OUT}/o3-torre-chiusa-360x640.png`, fullPage: false });
-  if (!/Ti mancano 43 livelli/.test(riquadro)) errori.push(`O3: il riquadro della Torre chiusa non dice «Ti mancano 43 livelli»: «${riquadro}»`);
+  if (!/Sei a 57 su 100/.test(riquadro)) errori.push(`O3: il riquadro della Torre chiusa non dice «Sei a 57 su 100»: «${riquadro}»`);
   const doppie = righe.filter((r) => /Si apre quando arrivi/.test(r));
   if (doppie.length) errori.push(`O3: sulla Torre chiusa ${doppie.length} atti dicono ancora «${doppie[0]}»`);
   await contesto.close();

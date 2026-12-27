@@ -253,3 +253,5 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-27 | PO | PO-093 | Chi completa i livelli 1-100 è PLINTO Expert e può giocare Torre, Arena e Piazza; la regola deve essere chiara nel gioco. Sostituisce «aperta a chi ha superato i 300» (PO-092). | Parole del PO nella chat del progetto |
 | 2026-12-27 | figlia | PO-093 | Le tre opere si aprono insieme, in ordine libero; chi ha già livelli superati in un'opera ci rientra anche senza aver finito il Ponte. | Nessuno perde quello che stava giocando |
 | 2026-12-27 | figlia | PO-092 | Il piccone toglie i mattoni e scopre le tessere, e può vincere il livello; non toglie le fontane. | «Dove sparisce un blocco compare la tessera» vale senza eccezioni |
+| 2026-12-27 | PO | PO-092 | La difficoltà della Piazza resta com'è. | «ok alla difficoltà», dopo la prova |
+| 2026-12-27 | PO | PO-093 | La regola si legge così: «Finisci i 100 livelli del Ponte e diventi PLINTO Expert. Premio: si aprono Torre, Arena e Piazza. Sei a 57 su 100.» | «rendila più chiara», poi «si chiara» |
