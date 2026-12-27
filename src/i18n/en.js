@@ -364,9 +364,9 @@ export default {
     punto: 'You are at {n} of {ponte}.',
     breve: 'Finish the {ponte} levels to become a PLINTO Expert: the Tower and the Arena open.',
     aperte: 'You finished the Bridge and earned your stripes. The Tower and the Arena are open: play them in any order you like.',
+    vaiMappa: 'Go to the map',
     tutte: 'You finished the Bridge and earned your stripes. And you have already finished all the other works too: well done!',
     perdi: 'You also lose your PLINTO Expert stripes: the other works close again until you finish the whole Bridge.',
-    vaiMappa: 'Go to the map',
   },
 
   attrezzi: {
