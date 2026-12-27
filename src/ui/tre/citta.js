@@ -17,6 +17,7 @@ import {
   DataTexture, SRGBColorSpace, LinearFilter,
   CylinderGeometry,
 } from 'three';
+import { OPERE as OPERE_IN_GIOCO } from '../../config/quadri.js';
 import { cubo, fisso, opaco, posa, aggiornato } from './materia.js';
 
 const PIETRA = ['#eedcb8', '#e2cca2', '#d6bd92', '#f4e6c8'];
@@ -38,6 +39,8 @@ const SGUARDI = {
   piazza: { c: [-13, 4.2, 12], d: 48, az: 0.5, alt: 0.42 },
   tutta: { c: [0, 2, 0], d: 88, az: 0.72, alt: 0.5 },
 };
+
+const IN_GIOCO = new Set(OPERE_IN_GIOCO.map((o) => o.id));
 
 function costruisciOpere() {
   const opere = { ponte: [], torre: [], arena: [], piazza: [] };
@@ -138,7 +141,8 @@ function costruisciOpere() {
   opere.ponte.sort((a, b) => a.y - b.y || a.x - b.x);
   opere.torre.sort((a, b) => Math.floor(a.y) - Math.floor(b.y));
   opere.arena.sort((a, b) => Math.floor(a.y / 1.01) - Math.floor(b.y / 1.01));
-  return opere;
+  // Un'opera disegnata ma non ancora nel gioco non si vede nemmeno in trasparenza.
+  return Object.fromEntries(Object.entries(opere).filter(([id]) => IN_GIOCO.has(id)));
 }
 
 function costruisciCase() {
@@ -146,7 +150,7 @@ function costruisciCase() {
   const libero = (x, z) => Math.abs(x) > 6 && Math.abs(x) < 20 && Math.abs(z) < 21.4
     && !(Math.abs(z - 4) < 3.2 && Math.abs(x) < 12)
     && Math.hypot(x + 12.5, z + 11) > 6.6 && Math.hypot((x - 13) / 9.7, (z + 9.5) / 10.4) > 1
-    && !(x < -5.5 && z > 4 && z < 20.5);
+    && !(IN_GIOCO.has('piazza') && x < -5.5 && z > 4 && z < 20.5);
   const case_ = [];
   for (let i = 0; i < 2400 && case_.length < 100; i += 1) {
     const x = Math.round((fisso(i) - 0.5) * 42);

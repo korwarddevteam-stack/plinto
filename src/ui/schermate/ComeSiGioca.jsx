@@ -13,7 +13,7 @@ import { IconaCantiere } from '../IconeCantiere.jsx';
 import { TRE_DIMENSIONI, useGrafica3D } from '../tre/supporto.js';
 import { getShape } from '../../core/shapes.js';
 import { REGOLE_INTRO } from '../../config/intro.js';
-import { conLivelliDelleOpere } from '../../config/quadri.js';
+import { conLivelliDelleOpere, QUADRI } from '../../config/quadri.js';
 import {
   CHAIN_MAX, INTRECCIO_STEP, CHAIN_GRACE, TINTA_SOGLIA,
   ESPLOSIONE_SOGLIA, PUNTI_CELLA_ESPLOSA, GRID_SIZE,
@@ -199,11 +199,12 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       </div>
       <p className="pl-testo">{t('aiuto.gradiniEccezioni')}</p>
 
-      {/* LE NOVITA' DELLE OPERE (PO-058): l'elenco viene dal motore, cosi' una novita' in piu'
+      {/* LE NOVITA' DELLE OPERE (PO-058): l'elenco viene dal motore, e si vede quella che i
+          livelli in gioco usano davvero: cosi' una novita' in piu'
           senza la sua spiegazione si vede subito. */}
       <h2 className="pl-sezione">{t('aiuto.novitaTitolo')}</h2>
       <p className="pl-testo">{t('aiuto.novita')}</p>
-      {NOVITA.map((tipo) => (
+      {NOVITA.filter((n) => QUADRI.some((q) => q.novita?.tipi.includes(n))).map((tipo) => (
         <div className="pl-aiuto__bomba" key={tipo}>
           <IconaNovita tipo={tipo} />
           <p className="pl-testo"><strong>{t(`novita.nomi.${tipo}`)}</strong>{' — '}{t(`aiuto.${tipo}`, { posti: POSTI_PER_GRADINO })}</p>
