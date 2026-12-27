@@ -1856,7 +1856,7 @@ button {
       'plancia hud'
       'plancia titolo'
       'plancia catena'
-      'plancia .'
+      'plancia avviso'
       'plancia riga'
       'plancia vassoio'
       'plancia anteprima';
@@ -1878,6 +1878,9 @@ button {
   .pl-screen--gioco.pl-screen--orizzontale .pl-hud__record { display: block; }
   .pl-screen--orizzontale .pl-obiettivo,
   .pl-screen--orizzontale .pl-modalita { grid-area: titolo; max-width: none; }
+  /* Nei livelli l'obiettivo e la riga della novita' stavano nella stessa casella, una scritta
+     sull'altra: «Riempi le otto caselle intorno alla fontana» copriva «Livello 325». */
+  .pl-screen--orizzontale .pl-obiettivo ~ .pl-cartello { grid-area: avviso; align-self: center; }
   .pl-screen--orizzontale .pl-tavolo .pl-catena { grid-area: catena; max-width: none; padding: 2px 4px; }
   .pl-screen--gioco.pl-screen--orizzontale .pl-suggerimento {
     grid-area: riga;

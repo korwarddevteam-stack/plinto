@@ -233,6 +233,7 @@ async function riposo() {
   const fuori = await page.evaluate(async () => {
     const [{ QUADRI }, { descriviObiettivi }, { traduttore }] = await Promise.all([
       import('/src/config/quadri.js'), import('/src/ui/schermate/Quadri.jsx'), import('/src/i18n/index.js')]);
+    const { quoteStrette } = await import('/src/ui/Testata.jsx');
     const carta = document.querySelector('.pl-testata__carta > div');
     const [quote, frase] = carta.children;
     const male = [];
@@ -240,6 +241,7 @@ async function riposo() {
       const t = traduttore(lingua);
       for (const q of QUADRI) {
         quote.innerHTML = q.obiettivi.map((o) => `<span>${o.quanti}/${o.quanti}</span>`).join('');
+        quote.classList.toggle('pl-testata__quote--strette', quoteStrette(q.obiettivi));
         frase.textContent = descriviObiettivi(q, t);
         if (quote.scrollWidth > carta.clientWidth || quote.offsetWidth > carta.clientWidth || carta.scrollHeight > carta.clientHeight || frase.scrollHeight > frase.clientHeight + 1) male.push(`${lingua} ${q.numero}: ${quote.textContent} ${frase.textContent}`);
       }
@@ -373,7 +375,8 @@ await Promise.all([
   giro('ponte', 57, { width: 390, height: 844 }).then(() => giro('torre', 140, { width: 844, height: 390 })),
   giro('torre', 157, { width: 390, height: 700 }).then(leggera),
   giro('arena', 257, { width: 360, height: 640 }).then(() => vittoria(12)),
-  giro('piazza', 357, { width: 390, height: 844 }),
+  // Il 357, senza mosaico: le sue tessere si vedono apposta nelle caselle vuote.
+  giro('piazza', 356, { width: 390, height: 844 }),
   riposo(),
 ]);
 
