@@ -40,7 +40,7 @@ UN CANTIERE IN 3D
 La griglia è in rilievo, con blocchi lucidi e un simbolo del cantiere per ogni colore: cono, martello, ingranaggio, casco, mattoni, chiave inglese. In alto c'è Plinto, che segue il tuo dito, esulta quando va bene e si preoccupa quando restano poche mosse. La mappa dei livelli è una città da girare col dito: ogni livello superato aggiunge un pezzetto all'opera, e ogni tre nasce una casa. Se il tuo telefono fa fatica, c'è la grafica Leggera: il gioco è lo stesso.
 
 300 LIVELLI IN TRE OPERE
-Prima si costruisce il Ponte, poi si sale sulla Torre, infine si costruisce l'Arena: cento livelli ciascuna. Un'opera si apre quando hai superato tutta quella prima. Ogni livello ha un obiettivo dichiarato e un numero di mosse, e più avanti alcuni ne chiedono due insieme. Prima di uscire, ogni livello è stato giocato molte volte da un giocatore simulato, che è riuscito a superarlo. Se uno proprio non ti riesce, dopo otto tentativi il successivo si apre lo stesso. Solo l'ultimo livello di ogni opera non fa sconti: si apre quando hai superato tutti gli altri.
+Il Ponte, la Torre e l'Arena: cento livelli ciascuna. Si comincia dal Ponte. Quando lo hai finito sei un PLINTO Expert: si aprono insieme la Torre e l'Arena, e le giochi nell'ordine che vuoi. Ogni livello ha un obiettivo dichiarato e un numero di mosse, e più avanti alcuni ne chiedono due insieme. Prima di uscire, ogni livello è stato giocato molte volte da un giocatore simulato, che è riuscito a superarlo. Se uno proprio non ti riesce, dopo otto tentativi il successivo si apre lo stesso. Solo l'ultimo livello di ogni opera non fa sconti: si apre quando hai superato tutti gli altri.
 
 I MASSI DELLA TORRE
 Caselle grigie che contano come piene ma non spariscono mai. Aiutano a chiudere la riga, la colonna e il quadrante in cui stanno, e restano lì.
@@ -72,7 +72,7 @@ Dopo la prima apertura si gioca anche offline.
 ACCESSIBILE
 Ogni colore ha il suo simbolo, si gioca anche da tastiera, ci sono descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
 ```
-*3184 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
+*3210 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093).*
 
 ## In inglese (Play Console → Traduzioni)
 
@@ -103,7 +103,7 @@ A BUILDING SITE IN 3D
 The board stands out in relief, with glossy blocks and a building-site symbol for each colour: cone, hammer, gear, hard hat, bricks, wrench. At the top is Plinto, who follows your finger, cheers when things go well and worries when few moves are left. The level map is a city you turn with your finger: every level cleared adds a piece to the work, and every three a house appears. If your phone struggles, there are Light graphics: the game is the same.
 
 300 LEVELS IN THREE WORKS
-First you build the Bridge, then you climb the Tower, and finally you build the Arena: a hundred levels each. A work opens once you have cleared the whole one before it. Each level has a stated goal and a number of moves, and further on some ask for two goals at once. Before release, every level was played many times by a simulated player, who managed to clear it. If one really will not go, after eight attempts the next one opens anyway. Only the last level of each work makes no allowances: it opens once you have cleared all the others.
+The Bridge, the Tower and the Arena: a hundred levels each. You start with the Bridge. When you finish it you are a PLINTO Expert: the Tower and the Arena open together, and you play them in any order you like. Each level has a stated goal and a number of moves, and further on some ask for two goals at once. Before release, every level was played many times by a simulated player, who managed to clear it. If one really will not go, after eight attempts the next one opens anyway. Only the last level of each work makes no allowances: it opens once you have cleared all the others.
 
 THE TOWER'S BOULDERS
 Grey squares that count as filled but never disappear. They help close the row, the column and the quadrant they sit in, and they stay put.
@@ -135,7 +135,7 @@ After the first launch, it plays without a connection too.
 ACCESSIBLE
 Every colour has its own symbol, you can play from a keyboard, there are descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
 ```
-*3081 caratteri. Riscritta il 24 dicembre 2026 per la 2.0.1 (PO-060).*
+*3122 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093).*
 
 ## Note di rilascio della Torre («Novità»)
 
