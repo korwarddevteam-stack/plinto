@@ -311,6 +311,7 @@ export default {
       ponte: 'Il Ponte è finito',
       torre: 'La Torre è finita',
       arena: 'L\'Arena è finita',
+      piazza: 'La Piazza è finita',
     },
     tuttiILivelli: 'Tutti i {totale} livelli superati',
     mosseInTutto: '{mosse} mosse in tutto',
@@ -385,6 +386,7 @@ export default {
       ponte: 'Il Ponte è finito.',
       torre: 'La Torre è finita.',
       arena: 'L\'Arena è finita.',
+      piazza: 'La Piazza è finita.',
     },
     sotto: '{totale} livelli, dal primo all\'ultimo.',
     livelli: 'livelli superati',
@@ -400,12 +402,26 @@ export default {
     aperta: {
       torre: 'È aperta: altri cento livelli e regole nuove: i massi, il crollo e il vento.',
       arena: 'È aperta: altri cento livelli e regole nuove: i gradini, gli spettatori e la sabbia.',
+      piazza: 'È aperta: altri cento livelli e regole nuove: i vecchi mattoni, il mosaico e le fontane.',
     },
     vai: {
       torre: 'Entra nella Torre',
       arena: 'Entra nell\'Arena',
+      piazza: 'Entra nella Piazza',
     },
     libera: 'Gioca in partita libera',
+  },
+
+  // PLINTO Expert (PO-093): il titolo di chi ha superato tutti i livelli del Ponte. Apre insieme
+  // tutte le altre opere, che si giocano nell'ordine che si vuole. Il proprietario vuole che
+  // «deve essere chiara questa regola»: la stessa frase su ogni opera chiusa e sul Ponte.
+  expert: {
+    titolo: 'PLINTO Expert',
+    sei: 'Sei un PLINTO Expert!',
+    regola: 'Supera tutti i {ponte} livelli del Ponte: diventi PLINTO Expert e si aprono la Torre, l\'Arena e la Piazza.',
+    breve: 'Con tutti i {ponte} livelli diventi PLINTO Expert e apri le altre opere.',
+    aperte: 'Hai finito il Ponte e hai ricevuto i galloni. La Torre, l\'Arena e la Piazza sono aperte: giocale nell\'ordine che vuoi.',
+    vaiMappa: 'Vai alla mappa',
   },
 
   /**
@@ -428,11 +444,12 @@ export default {
     gessetto: 'Il gessetto',
     gessettoSpiega: 'Ti mostra dove conviene mettere un pezzo.',
     piccone: 'Il piccone',
-    picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi e le righe dell\'acqua. Non costa una mossa.',
+    picconeSpiega: 'Svuota una casella occupata della griglia, tranne i massi, le fontane e le righe dell\'acqua. Non costa una mossa.',
     picconeScegli: 'Quale casella svuoto?',
     picconeScegliMassi: 'Quale casella svuoto? I massi no: restano dove sono.',
     picconeScegliAcqua: 'Quale casella svuoto? Non nelle righe dell\'acqua.',
     picconeScegliGradini: 'Quale casella svuoto? I gradini no: restano dove sono.',
+    picconeScegliFontane: 'Quale casella svuoto? Le fontane no: restano dove sono.',
     mensola: 'La mensola',
     mensolaSpiega: 'Mette da parte un pezzo: lo riprendi quando vuoi.',
     mensolaScegli: 'Quale pezzo metto da parte?',
@@ -478,12 +495,21 @@ export default {
     arcate: 'Le arcate',
     uscite: 'Le uscite',
     velario: 'Il velario',
+    // La Piazza: si sgombra, si lastrica, arriva l'acqua, si costruisce intorno, si inaugura.
+    sgombero: 'Lo sgombero',
+    selciato: 'Il selciato',
+    acquedotto: 'L\'acquedotto',
+    botteghe: 'Le botteghe',
+    portici: 'I portici',
+    campanile: 'Il campanile',
+    inaugurazione: 'L\'inaugurazione',
   },
 
   opere: {
     ponte: 'Il Ponte',
     torre: 'La Torre',
     arena: 'L\'Arena',
+    piazza: 'La Piazza',
   },
 
   salvataggio: {
@@ -526,17 +552,12 @@ export default {
     bloccato: 'Supera il livello precedente',
     opere: 'Le opere',
     operaChiusaBreve: 'chiusa',
-    // Per opera e per intero, per la stessa ragione dei titoli del trionfo.
-    operaChiusa: {
-      torre: 'La Torre si apre quando hai superato tutti i livelli del Ponte, ognuno con la spunta.',
-      arena: 'L\'Arena si apre quando hai superato tutti i livelli della Torre, ognuno con la spunta.',
-    },
-    operaMancano: 'Te ne mancano {n}.',
-    operaMancaUno: 'Te ne manca uno.',
+    operaMancano: 'Ti mancano {n} livelli.',
+    operaMancaUno: 'Ti manca 1 livello.',
     // O2 (collaudo 1.22.0): sotto il nome della scheda chiusa, in piccolo. Senza punto: e'
     // un'etichetta, non una frase.
-    schedaMancano: 'mancano {n} livelli',
-    schedaMancaUno: 'manca 1 livello',
+    schedaMancano: 'mancano {n}',
+    schedaMancaUno: 'manca 1',
     massiRegola: 'Le caselle grigie sono massi: non spariscono mai.',
     ultimoChiuso: 'Il livello {n} si apre quando hai superato tutti gli altri. Ti mancano: {elenco}.',
     ultimoChiusoUno: 'Il livello {n} si apre quando hai superato tutti gli altri. Ti manca il livello {m}.',
@@ -566,7 +587,7 @@ export default {
     // per insistenza, e dire "li hai superati tutti" a chi ne ha lasciati cinque e' la
     // bugia piu' facile da dire e la piu' facile da scoprire.
     finitoConBuchi: 'Sei in fondo al percorso, ma qualche livello è ancora da superare: li trovi in elenco senza la spunta.',
-    finitoConBuchiApre: 'Hai vinto l\'ultimo livello di quest\'opera, ma qualche livello è ancora da superare: li trovi in elenco senza la spunta. Superali tutti per aprire l\'opera successiva: {opera}.',
+    finitoConBuchiApre: 'Hai vinto l\'ultimo livello di quest\'opera, ma qualche livello è ancora da superare: li trovi in elenco senza la spunta. Superali tutti e diventi PLINTO Expert.',
     attoChiuso: '{nome}: completo',
     attoFatti: 'Tutti i livelli dal {da} al {a}, superati.',
     // Una frase per atto, nell'ordine del percorso. Dice che cosa ha chiesto DAVVERO
@@ -598,6 +619,13 @@ export default {
       arcate: 'Più gradini, più spettatori e la sabbia sempre in arrivo.',
       uscite: 'Sedici livelli in cui il margine di mosse si fa sottile.',
       velario: 'Gli ultimi otto livelli: l\'Arena è completa.',
+      sgombero: 'Dieci livelli per demolire i vecchi mattoni e fare posto alla piazza.',
+      selciato: 'Qui è arrivato il mosaico, nascosto sotto la griglia.',
+      acquedotto: 'Qui è arrivata l\'acqua: fontane da accendere, una dopo l\'altra.',
+      botteghe: 'Due regole nello stesso livello, per la prima volta.',
+      portici: 'Diciotto livelli in cui il margine di mosse si fa sottile.',
+      campanile: 'Mattoni, mosaico e fontane, tutti nello stesso cantiere.',
+      inaugurazione: 'Gli ultimi otto livelli: la Piazza è pronta per la festa.',
     },
     attiChiusi: '{n} atti su {totale} completati.',
     // Le forme al singolare. "1 atti su 7 completati" e' il genere di dettaglio che fa
@@ -620,6 +648,9 @@ export default {
       carri: 'Costruisci una strada di blocchi dal carro alla bandiera, e il carro passa.',
       crolli: 'Chiudi qualcosa: i blocchi cadono. Se cadendo chiudono altro, è un crollo.',
       spettatori: 'Fai sparire i blocchi con gli spettatori: si siedono sui gradini.',
+      tessere: 'Dove fai sparire un blocco, sotto compare il mosaico. Scoprilo tutto.',
+      fontane: 'Riempi le otto caselle intorno alla fontana: si accende, e quelle si svuotano.',
+      mattoni: 'Chiudi una riga con un mattone: si crepa. Chiudila ancora: sparisce.',
       righe: 'Riempi nove caselle in fila, da sinistra a destra.',
       colonne: 'Riempi nove caselle una sopra l\'altra.',
       quadranti: 'Riempi un quadrante: tre caselle per tre.',
@@ -637,6 +668,9 @@ export default {
       carri: 'Se chiudi una riga o una colonna, quel pezzo di strada sparisce. Falla passare dove c\'è più vuoto.',
       crolli: 'Prepara in basso una riga quasi piena. Poi chiudi quella sopra: i blocchi cadono nei buchi.',
       spettatori: 'Prima costruisci un gradino: senza posto, lo spettatore se ne va.',
+      tessere: 'Guarda dove manca il disegno, e chiudi le righe e le colonne che passano di lì.',
+      fontane: 'Lascia per ultime le caselle piccole, dove entra quasi ogni pezzo. Attento a non chiudere righe che svuotano il giro.',
+      mattoni: 'Un mattone conta come pieno: la sua riga ha una casella in meno da riempire. Comincia da lì.',
       righe: 'Scegline una e finiscila, invece di riempirne tre a metà. E non lasciare buchi da una casella sola: poi serve esattamente il pezzo giusto.',
       colonne: 'I pezzi alti e stretti sono i tuoi amici. Tieni libera la colonna che stai costruendo.',
       quadranti: 'Spesso è la strada più corta: un quadrante lo riempi da tre lati invece che da uno solo.',
@@ -657,6 +691,12 @@ export default {
       crolliUno: 'Fai un crollo',
       spettatori: 'Fai sedere {n} spettatori',
       spettatoriUno: 'Fai sedere uno spettatore',
+      tessere: 'Scopri {n} tessere del mosaico',
+      tessereUno: 'Scopri una tessera del mosaico',
+      fontane: 'Accendi {n} fontane',
+      fontaneUno: 'Accendi la fontana',
+      mattoni: 'Togli {n} vecchi mattoni',
+      mattoniUno: 'Togli un vecchio mattone',
       punteggio: 'Fai {n} punti',
       gruppi: 'Chiudi {n} gruppi',
       righe: 'Chiudi {n} righe',
@@ -677,9 +717,9 @@ export default {
       sopravvivi: 'Resisti {n} mosse',
     },
   },
-  // Le novita' delle opere (PO-058): due per opera, src/core/novita.js.
+  // Le novita' delle opere (PO-058): due per opera, tre nella Piazza (PO-092), src/core/novita.js.
   novita: {
-    nomi: { carro: 'Il carro', fiume: 'Il fiume', crollo: 'Il crollo', vento: 'Il vento', spettatori: 'Gli spettatori', sabbia: 'La sabbia' },
+    nomi: { carro: 'Il carro', fiume: 'Il fiume', crollo: 'Il crollo', vento: 'Il vento', spettatori: 'Gli spettatori', sabbia: 'La sabbia', mosaico: 'Il mosaico', fontane: 'Le fontane', mattoni: 'I vecchi mattoni' },
     // Prima del livello, una frase per novita'. Il carro e gli spettatori li spiega gia' l'obiettivo.
     regole: {
       fiume: 'Ogni {ogni} mosse l\'acqua sale. Chiudi qualcosa e scende.',
@@ -691,6 +731,9 @@ export default {
     cartello: {
       carro: 'Costruisci la strada dal carro alla bandiera',
       crollo: 'Chiudi qualcosa e tutti i blocchi cadono',
+      mosaico: 'Fai sparire i blocchi sopra il disegno',
+      fontane: 'Riempi le otto caselle intorno alla fontana',
+      mattoni: 'Ogni mattone va colpito due volte',
       posti: 'Posti liberi: {n}', postiZero: 'Nessun posto: costruisci un gradino',
       fiume: 'Il fiume sale fra {n} mosse', fiumeUno: 'Il fiume sale alla prossima mossa',
       ventoDestra: 'Vento a destra fra {n} mosse', ventoDestraUno: 'Vento a destra alla prossima mossa',
@@ -702,6 +745,7 @@ export default {
       carro: 'Passa il carro!', crollo: 'Crollo!', ancora: 'Un altro crollo!', chiuso: 'Chiuso!',
       seduti: '{n} seduti!', sedutiUno: 'Uno seduto!', senzaPosto: 'Nessun posto libero!',
       sale: 'Il fiume sale!', scende: 'Il fiume scende!', vento: 'Vento!', sabbia: 'Sabbia!',
+      fontana: 'Fontana accesa!', mosaico: 'Mosaico finito!',
     },
   },
   sfida: {
@@ -731,7 +775,7 @@ export default {
     intreccioTitolo: 'L\'Intreccio',
     tintaTitolo: 'La Tinta',
     percorsoTitolo: 'Il percorso',
-    percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte, poi {torre} nella Torre e {arena} nell\'Arena. Ognuno ti dice che cosa fare e in quante mosse. A volte gli obiettivi sono due insieme. Ogni opera ha le sue sorprese: carri e fiume nel Ponte, crolli e vento nella Torre, spettatori e sabbia nell\'Arena. Ogni {attrezziOgni} livelli superati guadagni 1 gettone per usare un attrezzo: la carriola, il gessetto, il piccone o la mensola.',
+    percorso: 'Il gioco vero sono i livelli: {ponte} nel Ponte, poi {torre} nella Torre, {arena} nell\'Arena e {piazza} nella Piazza. Ognuno ti dice che cosa fare e in quante mosse. A volte gli obiettivi sono due insieme. Ogni opera ha le sue sorprese: carri e fiume nel Ponte, crolli e vento nella Torre, spettatori e sabbia nell\'Arena, vecchi mattoni, mosaico e fontane nella Piazza. Ogni {attrezziOgni} livelli superati guadagni 1 gettone per usare un attrezzo: la carriola, il gessetto, il piccone o la mensola.',
     altreModalita: 'Ci sono anche la partita libera, che dura finché entra un pezzo, e la Sfida del giorno, che parte uguale per tutti.',
   },
   // Le spiegazioni date mentre si gioca, la prima volta che la cosa succede (PO-072).
@@ -749,7 +793,8 @@ export default {
     duello: 'Nel Duello si gioca in due: {n} mosse, gli stessi pezzi, vince chi fa più punti. Puoi sfidare Plinto, passare il telefono a chi ti sta vicino, o giocare per primo e mandare il link a un amico. Quando l\'amico ha giocato può mandarti un link: lo apri e vedi chi ha vinto. Il Duello non cambia i tuoi livelli, i record e i gettoni.',
     sfidaMosse: 'Dal {anno} la Sfida del giorno dura {n} mosse, uguali per tutti: conta come le usi. Le sfide di prima, nell\'archivio, non hanno un limite.',
     citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
-    operaCresce: 'Il Ponte, la Torre e l\'Arena si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',
+    expert: 'Quando hai superato tutti i {ponte} livelli del Ponte diventi PLINTO Expert: ricevi i galloni, e si aprono insieme la Torre, l\'Arena e la Piazza. Le giochi nell\'ordine che vuoi. I galloni li vedi nella schermata iniziale e nel tuo profilo di gioco.',
+    operaCresce: 'Il Ponte, la Torre, l\'Arena e la Piazza si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',
     titolo: 'Come si gioca',
     intro: 'Le regole stanno tutte qui. Non ce ne sono altre nascoste: quello che leggi è tutto quello che succede.',
     baseTitolo: 'Le regole',
@@ -773,13 +818,16 @@ export default {
     gradini: 'Nell\'Arena costruisci una gradinata, dal basso verso l\'alto. Quando chiudi la riga più in basso, quella riga non sparisce: diventa un gradino di pietra e resta lì. Poi tocca alla riga subito sopra, e così via. La riga da costruire è segnata. Vinci quando hai costruito tutti i gradini richiesti e raggiunto gli altri obiettivi, se ci sono.',
     gradiniEccezioni: 'Le altre righe, se le chiudi, spariscono come sempre. Un gradino conta come pieno, quindi aiuta a chiudere le colonne, ma non sparisce mai: non ci si può appoggiare sopra, le bombe non lo portano via e il piccone non lo toglie. Un quadrante con dentro un gradino non si chiude più.',
     novitaTitolo: 'Le novità di ogni opera',
-    novita: 'Ogni opera ha due regole tutte sue. Le incontri una alla volta, poi anche insieme. Prima di ogni livello ti dico quali ci sono.',
+    novita: 'Ogni opera ha regole tutte sue: due nel Ponte, nella Torre e nell\'Arena, tre nella Piazza. Le incontri una alla volta, poi anche insieme. Prima di ogni livello ti dico quali ci sono.',
     carro: 'Nel Ponte devi far passare il carro. Costruisci una strada di blocchi dal carro alla bandiera: i blocchi devono toccarsi di lato. Quando la strada è finita il carro passa e quei blocchi spariscono. Poi carro e bandiera si spostano.',
     fiume: 'Ogni tanto il fiume del Ponte sale di una riga e riempie le caselle vuote. Sull\'acqua non puoi appoggiare niente, nelle sue righe il piccone non funziona, il carro non ci passa, e una riga, una colonna o un quadrante con dentro dell\'acqua non si chiude. Scende di una riga ogni volta che chiudi qualcosa o fai passare un carro.',
     crollo: 'In molti livelli della Torre, quando chiudi qualcosa tutti i blocchi cadono in fondo. Se cadendo chiudono qualcos\'altro, sparisce anche quello: è un crollo, e vale più punti. I massi non cadono, e fermano quello che hanno sopra.',
     vento: 'Nella Torre a volte soffia il vento: ogni blocco si sposta di una casella, se davanti ha posto. La scritta sopra la griglia ti dice quando arriva e da che parte va. Anche il vento può chiudere una riga per te. I massi non si spostano.',
     spettatori: 'Nell\'Arena alcuni blocchi portano uno spettatore. Quando il blocco sparisce, lo spettatore va a sedersi su un gradino. Ogni gradino ha {posti} posti: se sono tutti occupati, lo spettatore se ne va.',
     sabbia: 'Nell\'Arena ogni tanto arriva la sabbia e riempie due caselle vuote. Conta come piena e sparisce come un blocco normale. Non ha colore.',
+    mosaico: 'In molti livelli della Piazza sotto la griglia c\'è un mosaico. Dove fai sparire un blocco compare la sua tessera, e non si copre più. Vinci quando hai scoperto tutto il disegno.',
+    fontane: 'Nella Piazza trovi delle fontane di pietra. Riempi tutte e otto le caselle intorno a una fontana: l\'acqua parte, e quelle caselle si svuotano. Una fontana conta come piena, ma non sparisce mai: le bombe non la portano via e il piccone non la toglie.',
+    mattoni: 'I vecchi mattoni sono già sulla griglia della Piazza. Contano come pieni, ma vanno colpiti due volte: la prima volta che chiudi la loro riga, colonna o quadrante si crepano, la seconda spariscono. Anche una bomba li colpisce. Il piccone li toglie con un colpo solo.',
     bombe: 'La bomba è una casella segnata dentro un pezzo, e capita ogni tanto. Appoggiata sulla griglia non fa niente: esplode quando viene eliminata insieme al suo gruppo, e allora porta via anche le otto caselle intorno.',
     bombeCatena: 'Due bombe che si toccano si innescano a vicenda: tre in fila portano via quindici caselle. Se fra l\'una e l\'altra c\'è una casella libera, non succede. Le caselle fatte saltare fanno punti e seguono la Catena.',
     bombeGrandi: 'Ogni casella fatta saltare vale {punti} punti. E le esplosioni grandi rendono di più: oltre le {soglia} caselle, ogni casella in più fa valere un {premio}% in più tutta l\'esplosione, non solo quella casella. Per questo a volte conviene aspettare il momento buono invece di usare la bomba appena arriva.',
@@ -867,8 +915,9 @@ export default {
     riprendiLibera: 'Riprendi la partita',
     nuovaLibera: 'Nuova partita',
   },
-  // O1 (collaudo 1.22.0, decisione del PO del 3 novembre 2026): a chi aveva gia' finito il
-  // Ponte prima della 1.22.0 la Torre non l'ha annunciata nessuno. Una volta sola. Il titolo
+  // O1 (collaudo 1.22.0, decisione del PO del 3 novembre 2026): l'opera nuova si annuncia una
+  // volta sola a chi puo' gia' giocarla. Dalla PO-093 il primo annuncio e' quello del titolo
+  // (`expert`), che dice tutte le opere aperte in quel momento. Il titolo
   // e' il nome dell'opera (opere.torre); il pulsante e' quello della festa del Ponte
   // (trionfo.vai.torre). «cento» e' scritto in lettere come in trionfo.aperta.torre: lo
   // tiene allineato al numero vero dei livelli della Torre tests/avviso-torre.test.js.
@@ -876,6 +925,7 @@ export default {
     testi: {
       torre: 'La Torre è aperta: altri cento livelli e regole nuove: i massi, il crollo e il vento.',
       arena: 'L\'Arena è aperta: altri cento livelli e regole nuove: i gradini, gli spettatori e la sabbia.',
+      piazza: 'La Piazza è aperta: altri cento livelli e regole nuove: i vecchi mattoni, il mosaico e le fontane.',
     },
     nonOra: 'Non ora',
   },

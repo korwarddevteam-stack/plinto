@@ -90,6 +90,8 @@
 .pl-icona-novita--crollo { background: #8a4b1c; }
 .pl-icona-novita--vento { background: #2b6f78; }
 .pl-icona-novita--spettatori { background: #7b2f8e; padding: 2px; }
+.pl-icona-novita--mosaico { background: #0f7a6c; }
+.pl-icona-novita--fontane, .pl-icona-novita--mattoni { background: #ffe9c4; }
 .pl-icona-novita--sabbia { background: #e8c877; color: #4a3208; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -261,3 +263,16 @@
 }
 .pl-blocco.pl-blocco--cosa { background: none; box-shadow: none; }
 .pl-esempio__cosa { position: absolute; inset: 0; z-index: 2; }
+
+/* PLINTO Expert (PO-093): i galloni, uguali ovunque; cambia solo quanto sono grandi. */
+.pl-galloni { flex: none; width: 26px; height: 26px; }
+.pl-home__claim--expert { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; text-transform: none; letter-spacing: 0.04em; }
+.pl-home__claim--expert .pl-galloni { width: 17px; height: 17px; }
+.pl-regola-expert { display: flex; align-items: center; gap: 12px; text-align: left; }
+.pl-aiuto__bomba > .pl-galloni { width: 34px; height: 34px; }
+.pl-azzera > .pl-galloni { display: block; width: 64px; height: 64px; margin: 2px auto 0; }
+.pl-trionfo__expert { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-weight: 800; font-size: 1.15rem; color: var(--pl-text); }
+.pl-trionfo__expert .pl-galloni { width: 36px; height: 36px; }
+.pl-trionfo__scelte { display: grid; gap: 8px; margin-top: 12px; }
+.pl-tre .pl-home__claim--expert { display: inline-flex; }
+.pl-mappa-tre__obiettivo.pl-regola-expert .pl-galloni { width: 22px; height: 22px; }

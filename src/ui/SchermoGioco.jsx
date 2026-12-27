@@ -806,6 +806,8 @@ export function SchermoGioco({
                   ? t('attrezzi.picconeScegliGradini')
                   : modoAttrezzo === 'piccone' && partita.novita?.livello > 0
                   ? t('attrezzi.picconeScegliAcqua')
+                  : modoAttrezzo === 'piccone' && haNovita(partita.novita, 'fontane')
+                  ? t('attrezzi.picconeScegliFontane')
                   : t(`attrezzi.${modoAttrezzo}Scegli`)}
                 <button type="button" className="pl-attrezzi__annulla"
                         onClick={() => setModoAttrezzo('chiuso')}>

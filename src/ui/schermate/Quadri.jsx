@@ -5,16 +5,17 @@ import { Scena } from '../Scena.jsx';
 import { Citta } from '../Tre.jsx';
 import { useGrafica3D } from '../tre/supporto.js';
 import {
-  QUADRI, OPERE, TOTALE_QUADRI, operaDelQuadro, operaPrecedente, livelliDellOpera, attiDellOpera,
+  QUADRI, OPERE, TOTALE_QUADRI, operaDelQuadro, livelliDellOpera, attiDellOpera, conLivelliDelleOpere,
 } from '../../config/quadri.js';
 import { ConfermaDoppia, VoceCancellata } from '../ConfermaDoppia.jsx';
 import {
   caricaProgressi, quadroSbloccato, quadroSuperato, prossimoQuadro, azzeraProgressi, quantiSuperati,
-  superatiNellOpera,
+  superatiNellOpera, eExpert, mancantiPerExpert,
   mancantiPerUltimo,
 } from '../../persistence/progressi.js';
 import { numero } from '../../i18n/formato.js';
 import { CondividiPercorso } from '../Condividi.jsx';
+import { Galloni } from '../Galloni.jsx';
 import { IconaCassetta } from '../Attrezzi.jsx';
 import { OGNI_LIVELLI, tappeDelProssimoAttrezzo } from '../../persistence/attrezzi.js';
 
@@ -58,7 +59,7 @@ export const ATTI_SENZA_RIGA_SE_CHIUSA = true;
  * chiusa, per la stessa ragione delle tappe chiuse: sapere cosa arriva dopo, e cosa serve
  * per aprirla, e' quello che fa venire voglia di arrivarci.
  */
-export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = null, onOpera, animazioni = true, t }) {
+export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = null, operaInCorso = null, onOpera, animazioni = true, t }) {
   // Ricominciare da capo si conferma DUE volte. Non e' burocrazia: e' un'azione che
   // cancella ore di gioco e non si puo' annullare, e sta nella stessa schermata che
   // si apre per scegliere un livello. Un tocco solo, da un pollice che scorre, la
@@ -88,11 +89,11 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
     [progressi, superati],
   );
 
-  const corrente = prossimoQuadro(TOTALE_QUADRI, progressi);
+  const daRiprendere = prossimoQuadro(TOTALE_QUADRI, progressi, operaInCorso);
   const tappaCorrente = useRef(null);
   // `operaIniziale`: l'avviso della Torre aperta apre la mappa sulla Torre (App.jsx).
   const [operaVista, setOperaVista] = useState(
-    () => (OPERE.some((o) => o.id === operaIniziale) ? operaIniziale : operaDelQuadro(corrente).id),
+    () => (OPERE.some((o) => o.id === operaIniziale) ? operaIniziale : operaDelQuadro(daRiprendere).id),
   );
   const tre = useGrafica3D();
   const [elenco, setElenco] = useState(false);
@@ -108,18 +109,22 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
   };
   const opera = OPERE.find((o) => o.id === operaVista) ?? OPERE[0];
   const totaleOpera = livelliDellOpera(opera);
+  // Le opere si giocano nell'ordine che si vuole (PO-093): in ognuna Plinto sta sul livello a cui
+  // si e' arrivati li', e il pulsante della mappa apre quello, non quello di un'altra opera.
+  const corrente = prossimoQuadro(TOTALE_QUADRI, progressi, opera.id);
   // Il mondo dietro alla mappa segue la scheda (Telaio.jsx). useLayoutEffect: prima che si
   // veda, altrimenti la mappa lampeggia un istante coi colori dell'altra opera.
   useLayoutEffect(() => { onOpera?.(opera); }, [opera, onOpera]);
   const superatiOpera = superatiNellOpera(opera, progressi);
   const operaAperta = quadroSbloccato(opera.da, progressi);
-  const prima = operaPrecedente(opera);
-  const mancantiPrima = prima ? livelliDellOpera(prima) - superatiNellOpera(prima, progressi) : 0;
-  const testoChiusa = !operaAperta && prima
-    ? `${t(`quadri.operaChiusa.${opera.id}`)} ${mancantiPrima === 1
-      ? t('quadri.operaMancaUno')
-      : t('quadri.operaMancano').replace('{n}', numero(mancantiPrima))}`
-    : '';
+  // La regola di PLINTO Expert (PO-093), con quanti livelli mancano: la stessa frase su ogni
+  // opera chiusa e sul Ponte finche' non e' finito, che e' dove si guadagna.
+  const expert = eExpert(progressi);
+  const mancanti = mancantiPerExpert(progressi);
+  const testoExpert = `${conLivelliDelleOpere(t('expert.regola'))} ${mancanti === 1
+    ? t('quadri.operaMancaUno')
+    : t('quadri.operaMancano').replace('{n}', numero(mancanti))}`;
+  const testoChiusa = operaAperta ? '' : testoExpert;
 
   // Si va dove sta il giocatore, senza animazione: all'apertura di una schermata
   // uno scorrimento animato e' solo attesa.
@@ -155,11 +160,9 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
         {OPERE.map((o, i) => {
           const scelta = o.id === opera.id;
           const aperta = quadroSbloccato(o.da, progressi);
-          // Quanti livelli dell'opera prima mancano per aprire questa (O2): lo stesso
-          // conto del riquadro sotto le schede, qui per ogni scheda chiusa.
-          const precedente = operaPrecedente(o);
-          const mancano = !aperta && precedente
-            ? livelliDellOpera(precedente) - superatiNellOpera(precedente, progressi) : 0;
+          // Quanti livelli del Ponte mancano per aprirla (O2, poi PO-093): lo stesso conto
+          // del riquadro sotto le schede, qui per ogni scheda chiusa.
+          const mancano = aperta ? 0 : mancanti;
           const testoMancano = SCHEDE_FISSE && mancano > 0
             ? (mancano === 1 ? t('quadri.schedaMancaUno')
               : t('quadri.schedaMancano').replace('{n}', numero(mancano)))
@@ -216,12 +219,15 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
           </div>
           {daGiocare ? (
             <>
+              {opera.id === OPERE[0].id && !expert ? (
+                <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni /><span>{conLivelliDelleOpere(t('expert.breve'))}</span></p>
+              ) : null}
               <p className="pl-mappa-tre__obiettivo">{descriviObiettivi(quadroCorrente, t)}</p>
               <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={() => onApri(quadroCorrente)}>
                 {t('quadri.quadro').replace('{n}', corrente)}
               </button>
             </>
-          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo">{testoChiusa}</p> : null}
+          ) : testoChiusa ? <p className="pl-mappa-tre__obiettivo pl-regola-expert"><Galloni /><span>{testoChiusa}</span></p> : null}
           <button type="button" className="pl-btn pl-btn--largo" onClick={() => setElenco(true)}>
             {t('quadri.tuttiLivelli')}
           </button>
@@ -253,7 +259,12 @@ export function SchermoQuadri({ onApri, onIndietro, onAzzerato, operaIniziale = 
         </div>
       </div>
 
-      {testoChiusa ? <p className="pl-opera-chiusa">{testoChiusa}</p> : null}
+      {!operaAperta || (opera.id === OPERE[0].id && !expert) ? (
+        <p className="pl-opera-chiusa pl-regola-expert"><Galloni /><span>{testoExpert}</span></p>
+      ) : null}
+      {opera.id === OPERE[0].id && expert ? (
+        <p className="pl-opera-chiusa pl-regola-expert"><Galloni /><strong>{t('expert.sei')}</strong></p>
+      ) : null}
 
       {/* LA LEGENDA DELLA CASSETTA. Un'icona che nessuno ha mai visto non spiega niente
           da sola: chi guarda la mappa vede un simbolo su una casella ogni cinque e deve

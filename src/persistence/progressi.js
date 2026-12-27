@@ -25,7 +25,7 @@
  */
 
 import {
-  ATTI, OPERE, operaDelQuadro, operaPrecedente, livelliDellOpera,
+  ATTI, OPERE, operaDelQuadro, livelliDellOpera,
 } from '../config/quadri.js';
 import { KEYS } from './storage.js';
 import { leggiDocumento, scriviDocumento } from './documenti.js';
@@ -100,6 +100,30 @@ export function operaCompletata(opera, progressi = caricaProgressi()) {
 }
 
 /**
+ * PLINTO EXPERT (PO-093): chi ha superato tutti i livelli della prima opera. E' il titolo che
+ * apre tutte le altre. Si ricava dai livelli superati e non si salva: cosi' ce l'ha subito
+ * anche chi il Ponte l'aveva finito prima che il titolo esistesse.
+ */
+export function eExpert(progressi = caricaProgressi()) {
+  return operaCompletata(OPERE[0], progressi);
+}
+
+/** Quanti livelli mancano per diventare PLINTO Expert. */
+export function mancantiPerExpert(progressi = caricaProgressi()) {
+  return livelliDellOpera(OPERE[0]) - superatiNellOpera(OPERE[0], progressi);
+}
+
+/**
+ * L'opera da proporre dopo aver finito questa: la prima non ancora finita fra quelle dopo, e
+ * poi fra quelle prima (le opere si giocano nell'ordine che si vuole). null se sono finite tutte.
+ */
+export function operaDaFare(opera, progressi = caricaProgressi()) {
+  const i = OPERE.findIndex((o) => o.id === opera.id);
+  return [...OPERE.slice(i + 1), ...OPERE.slice(0, i)]
+    .find((o) => !operaCompletata(o, progressi) && quadroSbloccato(o.da, progressi)) ?? null;
+}
+
+/**
  * L'ULTIMO LIVELLO SI GUADAGNA PER INTERO. Regola del proprietario (9 ottobre 2026):
  * l'ultimo livello di un'opera -- 100, 200, 300 -- si apre solo quando TUTTI i
  * livelli prima di lui sono superati. La via d'uscita degli otto tentativi vale per gli
@@ -121,11 +145,14 @@ export function mancantiPerUltimo(numero, progressi = caricaProgressi()) {
  * precedente, oppure dopo averci provato abbastanza volte. L'ultimo di un'opera solo con
  * tutti i precedenti di quell'opera superati (vedi `mancantiPerUltimo`).
  *
- * IL PRIMO LIVELLO DI UN'OPERA E' L'ECCEZIONE: si apre solo quando l'opera precedente e'
- * finita TUTTA, ogni livello con la spunta. Deciso il 3 ottobre 2026 per la Torre: e' il
- * premio di chi ha costruito il Ponte, e la via dell'insistenza qui non vale. Quella
- * esiste perche' un muro non chiuda tutti i livelli dopo; ma i livelli lasciati indietro
- * restano li', aperti, e finirli e' sempre possibile.
+ * IL PRIMO LIVELLO DI UN'OPERA E' L'ECCEZIONE. Dal 27 dicembre 2026 (PO-093, regola del
+ * proprietario) si apre a chi e' PLINTO Expert, cioe' a chi ha finito TUTTO il Ponte, ogni
+ * livello con la spunta: la Torre, l'Arena e le opere dopo si aprono insieme, e si giocano
+ * nell'ordine che si vuole. Prima ognuna chiedeva quella prima di lei, e la terza opera la
+ * vedeva solo chi aveva superato duecento livelli. La via dell'insistenza qui non vale: i
+ * livelli lasciati indietro restano li', aperti, e finirli e' sempre possibile.
+ * Nessuno che gioca gia' un'opera ne resta fuori: per aprirla con la regola di prima doveva
+ * aver finito il Ponte, e in piu' chi ci ha gia' superato un livello la tiene aperta.
  *
  * Un livello GIA' SUPERATO resta giocabile sempre: chi aveva vinto il 100 prima che
  * esistesse la regola dell'ultimo livello lo tiene, e puo' rigiocarlo (decisione del
@@ -135,10 +162,7 @@ export function quadroSbloccato(numero, progressi = caricaProgressi()) {
   if (numero === 1) return true;
   if (quadroSuperato(numero, progressi)) return true;
   const opera = operaDelQuadro(numero);
-  if (numero === opera.da) {
-    const prima = operaPrecedente(opera);
-    return !prima || operaCompletata(prima, progressi);
-  }
+  if (numero === opera.da) return eExpert(progressi) || superatiNellOpera(opera, progressi) > 0;
   if (mancantiPerUltimo(numero, progressi).length > 0) return false;
   return quadroSuperato(numero - 1, progressi)
     || tentativiDi(numero - 1, progressi) >= TENTATIVI_PER_APRIRE;
@@ -152,11 +176,23 @@ export function chiaveAvviso(id) {
   return `avviso${id[0].toUpperCase()}${id.slice(1)}`;
 }
 
+/** Il campo delle impostazioni che ricorda il titolo di PLINTO Expert gia' annunciato. */
+export const AVVISO_EXPERT = 'avvisoExpert';
+
+/** Le impostazioni dopo aver annunciato il titolo: con lui sono annunciate anche le opere. */
+export function avvisiVistiConExpert() {
+  return [AVVISO_EXPERT, ...OPERE.slice(1).map((o) => chiaveAvviso(o.id))];
+}
+
 /**
- * L'opera da annunciare in home: aperta, mai cominciata, avviso non ancora mostrato. Mai
+ * L'opera nuova da annunciare in home: aperta, mai cominciata, avviso non ancora mostrato. Mai
  * la prima, che e' aperta da sempre. null se non c'e' niente da annunciare.
+ *
+ * Il primo annuncio e' quello del titolo di PLINTO Expert (App.jsx), che dice in una volta
+ * sola tutte le opere aperte in quel momento: finche' non e' stato mostrato, qui si tace.
  */
 export function operaDaAnnunciare(impostazioni, progressi = caricaProgressi()) {
+  if (!impostazioni[AVVISO_EXPERT]) return null;
   return OPERE.slice(1).find((o) => !impostazioni[chiaveAvviso(o.id)]
     && quadroSbloccato(o.da, progressi)
     && superatiNellOpera(o, progressi) === 0) ?? null;
@@ -187,20 +223,36 @@ export function apertoPerInsistenza(numero, progressi = caricaProgressi()) {
  * il 5, il "continua" resta il 5; appena si vince il 6, diventa il 7. Il livello lasciato
  * indietro non sparisce: resta nella mappa, senza spunta, da riprendere quando si vuole.
  * Semplicemente smette di essere il punto in cui si riprende.
+ *
+ * UN'OPERA ALLA VOLTA (PO-093). Da quando le opere si giocano nell'ordine che si vuole, "il
+ * livello superato piu' avanti" non dice piu' dove si sta giocando: chi ha provato la Piazza
+ * e poi e' tornato alla Torre si sarebbe ritrovato in home sempre la Piazza. `operaInCorso` e'
+ * l'opera dell'ultimo livello aperto; senza, vale quella del livello superato piu' avanti. Finita
+ * quell'opera si passa alla prima ancora da finire.
  */
-export function prossimoQuadro(totale, progressi = caricaProgressi()) {
-  let ultimoSuperato = 0;
+export function prossimoQuadro(totale, progressi = caricaProgressi(), operaInCorso = null) {
+  const opere = OPERE.filter((o) => o.da <= totale);
+  let ultimoSuperato = 1;
   for (let n = 1; n <= totale; n += 1) if (quadroSuperato(n, progressi)) ultimoSuperato = n;
-  let candidato = totale;   // percorso finito: si torna sull'ultimo
-  for (let n = ultimoSuperato + 1; n <= totale; n += 1) {
-    if (!quadroSuperato(n, progressi)) { candidato = n; break; }
+  const scelta = opere.find((o) => o.id === operaInCorso && quadroSbloccato(o.da, progressi))
+    ?? operaDelQuadro(ultimoSuperato);
+  const i = opere.findIndex((o) => o.id === scelta.id);
+  for (const o of [scelta, ...opere.slice(i + 1), ...opere.slice(0, i)]) {
+    const n = quadroSbloccato(o.da, progressi) ? frontiera(o, Math.min(o.a, totale), progressi) : null;
+    if (n !== null) return n;
   }
-  // Il primo livello di un'opera puo' essere ancora chiuso anche dopo aver vinto l'ultimo
-  // di quella prima, se dietro ne sono rimasti alcuni senza spunta. Allora il punto in
-  // cui si riprende e' il primo di quelli: e' l'unica strada che apre l'opera nuova.
-  if (quadroSbloccato(candidato, progressi)) return candidato;
-  for (let n = 1; n < candidato; n += 1) if (!quadroSuperato(n, progressi)) return n;
-  return candidato;
+  return totale;   // percorso finito: si resta sull'ultimo
+}
+
+/** Il punto in cui si riprende dentro un'opera; null se e' finita. */
+function frontiera(opera, fine, progressi) {
+  let ultimo = opera.da - 1;
+  for (let n = opera.da; n <= fine; n += 1) if (quadroSuperato(n, progressi)) ultimo = n;
+  // Subito dopo l'ultimo superato, se e' aperto. L'ultimo livello dell'opera puo' essere
+  // chiuso finche' ne manca qualcuno: allora si riprende dal primo lasciato indietro.
+  if (ultimo < fine && quadroSbloccato(ultimo + 1, progressi)) return ultimo + 1;
+  for (let n = opera.da; n <= fine; n += 1) if (!quadroSuperato(n, progressi)) return n;
+  return null;
 }
 
 /**

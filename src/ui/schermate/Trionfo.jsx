@@ -4,6 +4,7 @@ import { Scena } from '../Scena.jsx';
 import { Citta } from '../Tre.jsx';
 import { useGrafica3D } from '../tre/supporto.js';
 import { OPERE } from '../../config/quadri.js';
+import { Galloni } from '../Galloni.jsx';
 import { CondividiTrionfo } from '../Condividi.jsx';
 import { InvitoRecensione } from '../Recensisci.jsx';
 import { suonoTrionfo } from '../../audio/suoni.js';
@@ -12,9 +13,10 @@ import { vibraCelebrazione } from '../../feel/vibrazione.js';
 /**
  * La schermata di chi ha finito TUTTI i livelli di un'opera.
  *
- * CON DUE OPERE HA DUE FINALI. Alla fine del Ponte e' il passaggio: la Torre si e' appena
- * aperta, e il pulsante grande porta li'. Alla fine dell'ultima opera e' la festa finale,
- * e quello che viene dopo si dice senza nome e senza data.
+ * HA TRE FINALI. Alla fine del Ponte si diventa PLINTO Expert (PO-093): i galloni, e tutte le
+ * altre opere aperte insieme, fra cui scegliere. Alla fine di un'altra opera il pulsante grande
+ * porta a quella ancora da finire. Finite tutte e' la festa finale, e quello che viene dopo si
+ * dice senza nome e senza data.
  *
  * E' l'unico momento in cui il gioco alza la voce, e per questo e' anche l'unico in cui
  * puo' permetterselo: chi arriva qui ha giocato cento livelli, e liquidarlo con la
@@ -72,7 +74,7 @@ const PIOGGIA = Array.from({ length: BLOCCHI_PIOGGIA }, (_, i) => ({
 
 export function SchermoTrionfo({
   riepilogo, opera = OPERE[0], successiva = null, animazioni = true,
-  onElenco, onLibera, onSuccessiva, onMostrata, t,
+  expert = false, onElenco, onLibera, onEntra, onMostrata, t,
 }) {
   const tre = useGrafica3D();
   // Chi la vede ha gia' saputo che l'opera dopo e' aperta (App.jsx, AVVISO_TORRE).
@@ -130,6 +132,7 @@ export function SchermoTrionfo({
           <p className="pl-trionfo__sotto">
             {t('trionfo.sotto').replace('{totale}', riepilogo.totale)}
           </p>
+          {expert ? <p className="pl-trionfo__expert"><Galloni />{t('expert.sei')}</p> : null}
         </div>
 
         {/* I numeri del percorso. Ognuno esiste solo se ha qualcosa da dire: una riga
@@ -157,11 +160,20 @@ export function SchermoTrionfo({
             livelli vorrebbe dire mostrarla a chi e' al livello 3, cioe' promettere una
             cosa che non esiste a chi non ha ancora finito quella che esiste.
 
-            Alla fine del Ponte la Torre c'e' gia', e si dice che e' aperta. Alla fine
-            dell'ultima opera niente nome e niente data: vedi il commento in testa al file. */}
+            Alla fine del Ponte ci sono gia' tutte, e si dice che sono aperte. Finite tutte
+            niente nome e niente data: vedi il commento in testa al file. */}
         <div className="pl-trionfo__annuncio">
           <p className="pl-trionfo__annuncioTitolo">{t('trionfo.prossimiTitolo')}</p>
-          {successiva ? (
+          {expert ? (
+            <>
+              <p className="pl-trionfo__annuncioTesto">{t('expert.aperte')}</p>
+              <div className="pl-trionfo__scelte">
+                {OPERE.slice(1).filter((o) => o.id !== successiva?.id).map((o) => (
+                  <button key={o.id} type="button" className="pl-btn" onClick={() => onEntra(o)}>{t(`trionfo.vai.${o.id}`)}</button>
+                ))}
+              </div>
+            </>
+          ) : successiva ? (
             <>
               <p className="pl-trionfo__annuncioOpera">{t(`opere.${successiva.id}`)}</p>
               <p className="pl-trionfo__annuncioTesto">{t(`trionfo.aperta.${successiva.id}`)}</p>
@@ -186,7 +198,7 @@ export function SchermoTrionfo({
 
       <div className="pl-fine__azioni">
         {successiva ? (
-          <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={onSuccessiva}>
+          <button type="button" className="pl-btn pl-btn--primario pl-btn--largo" onClick={() => onEntra(successiva)}>
             {t(`trionfo.vai.${successiva.id}`)}
           </button>
         ) : (

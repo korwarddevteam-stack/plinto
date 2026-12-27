@@ -105,7 +105,7 @@ export const FUOCO_TORNA_A_CHI_APRE = true;
  * fuori e Indietro continuano a non perdere niente.
  */
 export function ConfermaPerdita({
-  titolo, testo, etichettaTorna, etichettaContinua, onTorna, onContinua, onAnnulla, ripiego,
+  icona = null, titolo, testo, etichettaTorna, etichettaContinua, onTorna, onContinua, onAnnulla, ripiego,
   primaContinua = false,
 }) {
   const sicuro = useRef(null);
@@ -141,6 +141,7 @@ export function ConfermaPerdita({
         aria-label={titolo}
         onClick={(e) => e.stopPropagation()}
       >
+        {icona}
         <p className="pl-azzera__titolo">{titolo}</p>
         <p className="pl-azzera__testo">{testo}</p>
         <div className="pl-azzera__scelte">

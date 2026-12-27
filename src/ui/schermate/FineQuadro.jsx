@@ -8,7 +8,7 @@ import { CondividiQuadro } from '../Condividi.jsx';
 import { quadroSbloccato, quadroSuperato } from '../../persistence/progressi.js';
 import { IconaCassetta } from '../Attrezzi.jsx';
 import { MASSIMO as GETTONI_MASSIMO } from '../../persistence/attrezzi.js';
-import { OPERE, livelliDellOpera, operaSuccessiva } from '../../config/quadri.js';
+import { OPERE, livelliDellOpera } from '../../config/quadri.js';
 import { InvitoRecensione } from '../Recensisci.jsx';
 import { useEffect } from 'react';
 import { suonoVittoria, suonoSconfitta, suonoGettone, RITARDO_GETTONE } from '../../audio/suoni.js';
@@ -117,7 +117,6 @@ export function SchermoFineQuadro({
   opera = OPERE[0], animazioni = true, onRiprova, onProssimo, onElenco, t,
 }) {
   const tre = useGrafica3D();
-  const successiva = operaSuccessiva(opera);
   const vinto = esito.completato;
   const gettone = esito.attrezzoGuadagnato > 0;
   useEffect(() => {
@@ -131,7 +130,8 @@ export function SchermoFineQuadro({
   // Il livello successivo si e' aperto lo stesso, per quante volte ci si e' provati.
   // Solo se QUESTO e' ancora da superare: chi ripeteva un livello gia' vinto e lo perdeva leggeva
   // «questo resta da superare», che non era vero (PO-068).
-  const sbloccaIlProssimo = !vinto && !ultimo && !quadroSuperato(quadro.numero) && quadroSbloccato(quadro.numero + 1);
+  // Mai sull'ultimo livello di un'opera: quella dopo si apre col Ponte, non a forza di provare.
+  const sbloccaIlProssimo = !vinto && !ultimo && quadro.numero < opera.a && !quadroSuperato(quadro.numero) && quadroSbloccato(quadro.numero + 1);
   // La frase dell'atto. La chiave si compone qui in forma letterale perche' il controllo
   // delle traduzioni riconosce i prefissi dinamici solo scritti cosi': spezzarla in una
   // variabile farebbe risultare orfane tutte le frasi. Si cerca per NOME dell'atto e non
@@ -344,8 +344,8 @@ export function SchermoFineQuadro({
             tutti non vede questa schermata, vede la festa finale. */}
         {vinto && ultimo && !percorsoCompleto ? (
           <p className="pl-fine__extra">
-            {successiva
-              ? t('quadri.finitoConBuchiApre').replace('{opera}', t(`opere.${successiva.id}`))
+            {opera.id === OPERE[0].id
+              ? t('quadri.finitoConBuchiApre')
               : t('quadri.finitoConBuchi')}
           </p>
         ) : null}

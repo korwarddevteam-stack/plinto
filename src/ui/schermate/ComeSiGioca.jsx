@@ -5,6 +5,7 @@ import { Pezzo } from '../Pezzo.jsx';
 import { Bomba } from '../Bomba.jsx';
 import { Masso } from '../Masso.jsx';
 import { Gradino } from '../Gradino.jsx';
+import { Galloni } from '../Galloni.jsx';
 import { IconaNovita } from '../Novita.jsx';
 import { NOVITA, POSTI_PER_GRADINO } from '../../core/novita.js';
 import { Plinto } from '../Plinto.jsx';
@@ -107,6 +108,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
           questa pagina dice gia' meglio. */}
       <h2 className="pl-sezione">{t('guida.percorsoTitolo')}</h2>
       <p className="pl-testo">{conLivelliDelleOpere(t('guida.percorso')).replace('{attrezziOgni}', OGNI_LIVELLI)}</p>
+      <div className="pl-aiuto__bomba"><Galloni /><p className="pl-testo">{conLivelliDelleOpere(t('aiuto.expert'))}</p></div>
       <p className="pl-testo">{t('aiuto.operaCresce')}</p>
       <p className="pl-testo">{t('aiuto.avanzate')}</p>
       {TRE_DIMENSIONI ? <p className="pl-testo">{t('aiuto.citta')}</p> : null}

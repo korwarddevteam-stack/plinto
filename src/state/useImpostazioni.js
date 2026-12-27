@@ -62,6 +62,10 @@ function leggiImpostazioni() {
       // Ponte, che lo dice gia'). Un campo nuovo con il suo predefinito: un documento
       // scritto da una versione precedente non ce l'ha e lo legge come «non ancora».
       avvisoTorre: false,
+      // PO-093: il titolo di PLINTO Expert gia' annunciato, e l'opera in cui si sta giocando
+      // (le opere aperte si giocano nell'ordine che si vuole). null: la dicono i progressi.
+      avvisoExpert: false,
+      operaInCorso: null,
       // PO-054: 'auto' (il 3D se il telefono lo regge), '3d' o 'leggera'.
       grafica: 'auto',
     },

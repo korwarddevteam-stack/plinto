@@ -1,6 +1,7 @@
 /*
  * I MONDI: ogni opera ha la sua ora del giorno (24 dicembre 2026, «spingi tanto sulla
  * grafica!»). Ponte: notte sul fiume. Torre: crepuscolo sulla citta'. Arena: tramonto.
+ * Piazza: prima mattina.
  *
  * Caricato per ultimo. Tutto sta sotto `.pl-mondo`, la classe che mette Telaio.jsx quando
  * SCENE_DELLE_OPERE (src/ui/Scena.jsx) e' acceso: spento, il gioco torna com'era.
@@ -39,6 +40,16 @@
   --pl-line: #463039;
   --mondo: #ff9d66;
   --mondo-cielo: #351421;
+}
+
+.pl-mondo--piazza {
+  --pl-ink: #0a1615;
+  --pl-ink-2: #0f1f1e;
+  --pl-surface: #152a29;
+  --pl-surface-2: #1c3634;
+  --pl-line: #264643;
+  --mondo: #6fdcb0;
+  --mondo-cielo: #0e3034;
 }
 
 /* ----------------------------------------------------------- il fondale --- */

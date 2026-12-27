@@ -61,12 +61,15 @@ const TRATTI = {
   fiume: 'M2 8 Q5 5 8 8 T14 8 T20 8 M2 13 Q5 10 8 13 T14 13 T20 13',
   vento: 'M2 7 H12 Q16 7 15 4.4 Q13.6 2.8 12.2 4.4 M2 11 H16 Q19 11.4 17.6 14 M2 15 H10',
   sabbia: 'M4 15 H16 M6.5 12 H13.5 M9 9 H11 M6 5 V5.1 M10 4 V4.1 M14 5.4 V5.5',
+  mosaico: 'M10 2.5 L17.5 10 L10 17.5 L2.5 10Z M6.2 6.2 L13.8 13.8 M13.8 6.2 L6.2 13.8',
   crollo: 'M10 2.5 V11 M6.4 7.8 L10 11.4 L13.6 7.8 M3 16.5 H17',
 };
 /** L'icona di una novita', per la presentazione del livello e per l'aiuto. */
 export function IconaNovita({ tipo }) {
   if (tipo === 'carro') return <span className="pl-icona-novita pl-icona-novita--carro"><Carro /></span>;
   if (tipo === 'spettatori') return <span className="pl-icona-novita pl-icona-novita--spettatori"><Spettatore /></span>;
+  if (tipo === 'fontane') return <span className="pl-icona-novita pl-icona-novita--fontane"><Fontana accesa /></span>;
+  if (tipo === 'mattoni') return <span className="pl-icona-novita pl-icona-novita--mattoni"><Mattone /></span>;
   return (
     <span className={`pl-icona-novita pl-icona-novita--${tipo}`}>
       <svg className="pl-novita-segno" viewBox="0 0 20 20" aria-hidden="true">

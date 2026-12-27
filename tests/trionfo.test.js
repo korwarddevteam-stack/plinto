@@ -150,9 +150,8 @@ describe('chiusura di un atto', () => {
         expect(typeof dizionario.trionfo?.titoli?.[opera.id], `${lingua}: trionfo.titoli.${opera.id}`).toBe('string');
         expect(typeof dizionario.scheda?.trionfoOpera?.[opera.id], `${lingua}: scheda.trionfoOpera.${opera.id}`).toBe('string');
       }
-      // E ogni opera che ne ha una prima dice come si apre, e come ci si entra.
+      // E ogni opera dopo la prima dice che e' aperta, e come ci si entra.
       for (const opera of OPERE.slice(1)) {
-        expect(typeof dizionario.quadri?.operaChiusa?.[opera.id], `${lingua}: quadri.operaChiusa.${opera.id}`).toBe('string');
         expect(typeof dizionario.trionfo?.aperta?.[opera.id], `${lingua}: trionfo.aperta.${opera.id}`).toBe('string');
         expect(typeof dizionario.trionfo?.vai?.[opera.id], `${lingua}: trionfo.vai.${opera.id}`).toBe('string');
       }
