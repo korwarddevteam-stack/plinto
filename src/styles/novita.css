@@ -282,3 +282,5 @@
 @media (max-height: 800px) { .pl-trionfo__dentro:has(.pl-trionfo__expert) .pl-trionfo__plinto { display: none; } }
 .pl-tre .pl-home__claim--expert { display: inline-flex; }
 .pl-mappa-tre__obiettivo.pl-regola-expert .pl-galloni { width: 22px; height: 22px; }
+/* Quattro schede a 360 px: «mancano 43» toccava il bordo della scheda scelta. */
+@media (max-width: 379px) { .pl-opere__mancano { letter-spacing: -0.035em; } }

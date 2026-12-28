@@ -482,7 +482,7 @@ const fuori = (luogo) => luogo.evaluate((el) => Math.max(0, Math.ceil(el.getBoun
 
 console.log('PO-094. Coricato e in 3D, sulla mappa del Ponte «Tutti i livelli» si vede intero...');
 for (const lingua of ['it', 'en']) {
-  for (const [w, h] of [[844, 390], [740, 360], [640, 360]]) {
+  for (const [w, h] of [[844, 390], [740, 360], [640, 360], [568, 320]]) {
     const t = lingua === 'it' ? it : en;
     const { contesto, page } = await apri({ superati: da(1, 57), lingua, viewport: { width: w, height: h }, impostazioni: { grafica: '3d' } });
     await page.locator('.pl-sfida-avvio--mappa').click();

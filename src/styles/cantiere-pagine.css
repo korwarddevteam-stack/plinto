@@ -307,7 +307,10 @@ body:has(.pl-app.pl-tre) {
   .pl-tre .pl-attrezzi__icona svg { width: 38px; height: 38px; }
 }
 @media (max-height: 480px) {
-  .pl-tre .pl-mappa-tre__pannello { gap: 9px; padding-block: 10px 14px; }
+  /* Conteggio e barra sulla stessa riga: con quattro opere la regola in inglese ne prende tre. */
+  .pl-tre .pl-mappa-tre__pannello { grid-template-columns: auto 1fr; align-items: center; gap: 7px 12px; padding-block: 8px 12px; }
+  .pl-mappa-tre__pannello > :not(.pl-mappa__conteggio, .pl-mappa__barra) { grid-column: 1 / -1; }
+  .pl-mappa-tre__pannello .pl-mappa__barra { margin: 0; }
   /* La riga di PLINTO Expert spingeva «Tutti i livelli» 15-45 px sotto il bordo (PO-094). */
   .pl-mappa-tre__tasti { grid-auto-flow: column; grid-auto-columns: 1fr; }
   .pl-mappa-tre__tasti .pl-btn { padding-inline: 8px; }
