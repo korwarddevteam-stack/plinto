@@ -22,7 +22,7 @@ npm install
 npm run dev                    # http://localhost:5173, anche dal telefono in Wi-Fi
 npm run build                  # dist/ — inietta la versione e precarica il service worker
 npm test                       # 28 file Vitest, ~25 s
-npm run verifica               # IL GATE: 44 controlli; ~2 h 25 min con 200 livelli, con 400 non misurato
+npm run verifica               # IL GATE: 44 controlli; ~1 h 45 min in CI con 300 livelli, con 400 stimate 2 h
 npm run verifica -- --veloce   # ~10 min: salta i cento livelli SOLO se il diff lo permette
 ```
 Gli altri script di `package.json` sono singoli controlli o strumenti (`schermate`,

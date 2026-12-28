@@ -41,3 +41,15 @@ Le novità si imparano una per volta nei primi tre capitoli e stanno insieme dal
 - Niente dal PO su livelli e testi: approvati il 27 dicembre («ok alla difficoltà», «si chiara»).
 - Prima di pubblicare: gate intero, telefoni veri, impronta dei livelli in `tests/opere.test.js`, `PUBBLICATE.piazza` nel
   generatore, versione nuova, sì del PO.
+
+## 28 dicembre 2026: di nuovo nel gioco, sul ramo, come 2.5.0
+
+- Annullati i due commit che tenevano fuori la Piazza. I cento livelli sono bloccati da un'impronta in
+  `tests/opere.test.js`; il generatore si rifiuta di riscriverli.
+- Chi era già PLINTO Expert con la 2.4 vede l'annuncio della Piazza una volta sola (`npm run e2e-torre-aperta`).
+- Con quattro opere la mappa coricata in inglese usciva di 19 px a 740x360: conteggio e barra stanno sulla stessa
+  riga, e la prova guarda anche 568x320.
+- Controllo completo su `3ce9ef0`, senza il carattere Inter come in CI: 44 su 44, 400 livelli vinti nel browser.
+- Non provato: telefoni veri, CI.
+- Quando si tocca `main`, l'uscita va fatta il 2 febbraio 2027 col sì del PO. Una correzione urgente prima di allora
+  parte da `main`, non da questo ramo.
