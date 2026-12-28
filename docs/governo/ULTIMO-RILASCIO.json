@@ -13,7 +13,7 @@
     "Cloudflare Pages: deployment 57953c4b, success, commit f884b59",
     "https://plinto-ccl.pages.dev/ aperto col browser: le sei icone sono quelle nuove, byte per byte; PLINTO Expert come nella 2.4.0; coricato in 3D «Tutti i livelli» si vede intero; nessun errore",
     "Gate a pezzi verde su 58b5715, 43 controlli su 43, 300 livelli vinti; dopo sono cambiati solo versionCode e documenti",
-    "CI: run 52161734370 rossa, 41 controlli su 43: due attese troppo corte nelle prove in 3D (e2e-tre, e2e-omogenea), non il gioco: 2.4.0 e 2.4.1 si aprono in 3D negli stessi tempi. Attese corrette (PO-099), si aspetta il verde della corsa dopo",
+    "CI: run 52181871480 verde, 43 controlli su 43, su 5be302e (stesso gioco di f884b59). La prima corsa, 52161734370, era rossa 41 su 43 per due attese troppo corte nelle prove in 3D, corrette (PO-099)",
     "Non provata su telefoni veri. Pacchetto Android 11918 pronto, non caricato"
   ],
   "prossima_versione": "la Piazza, 2 febbraio 2027 (PO-092)"
