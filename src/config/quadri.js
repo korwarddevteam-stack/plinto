@@ -15,6 +15,7 @@
 import * as ponte from './opere/ponte.js';
 import * as torre from './opere/torre.js';
 import * as arena from './opere/arena.js';
+import * as piazza from './opere/piazza.js';
 
 /**
  * L'ordine e' quello in cui si giocano. Il nome di ogni opera sta nelle traduzioni,
@@ -24,8 +25,7 @@ const ELENCO = [
   ['ponte', ponte],
   ['torre', torre],
   ['arena', arena],
-  // La Piazza (301-400, PO-092) e' pronta e aspetta il 2 febbraio 2027: si rimette annullando il
-  // commit che l'ha tolta da qui (git revert), che rimette anche i suoi testi e le sue prove.
+  ['piazza', piazza],
 ];
 
 for (const [id, opera] of ELENCO) {
