@@ -378,7 +378,7 @@ export default {
     gessetto: 'The chalk',
     gessettoSpiega: 'Shows you where a piece fits best.',
     piccone: 'The pickaxe',
-    picconeSpiega: 'Empties one filled square on the grid, except boulders and the water rows. It costs no move.',
+    picconeSpiega: 'Empties one filled square on the grid, except boulders, fountains and the water rows. It costs no move.',
     picconeScegliMassi: 'Which square do I empty? Not the boulders: they stay where they are.',
     picconeScegliAcqua: 'Which square do I empty? Not in the water rows.',
     picconeScegliGradini: 'Which square do I empty? Not the steps: they stay where they are.',
