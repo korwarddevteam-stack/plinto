@@ -42,6 +42,7 @@ describe('i livelli pubblicati non cambiano', () => {
     ['ponte', ponte, 'e65e4fc5fff3de4131ccceb92cdf860ecd35d8c312dd9bd42d42061ed277e476'],
     ['torre', torre, 'e2f21388c28226d942dd9cc3f1b5dc35bdf6c6262d7d53a05993e63c362d5fab'],
     ['arena', arena, 'ca726ff47a85f64c03d47445fa385d6802236d23eed2d2caaee86b4fc3f93cca'],
+    ['piazza', piazza, 'b908c009cc03d0ed88da45ea91a29ed424018f5e689c733102856c5424f03c43'],
   ])('%s: i cento livelli sono quelli generati', (_, opera, attesa) => {
     expect(opera.QUADRI).toHaveLength(100);
     expect(createHash('sha256').update(JSON.stringify(opera.QUADRI)).digest('hex')).toBe(attesa);

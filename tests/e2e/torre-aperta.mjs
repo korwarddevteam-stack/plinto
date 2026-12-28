@@ -160,6 +160,22 @@ console.log('O1. Chi gioca gia\' le altre opere riceve il titolo lo stesso; chi 
   if (!/LIVELLO 231/i.test(await page.locator('.pl-home').innerText())) errori.push('O1: chi era al 231 non riparte da li\'');
   await contesto.close();
 }
+console.log('PO-092. Chi era gia\' PLINTO Expert con la 2.4 vede annunciata la Piazza, una volta sola...');
+for (const [lingua, t, superati] of [['it', it, ponteFinito()], ['en', en, da(1, 300)]]) {
+  const { contesto, page } = await apri({ superati, lingua, impostazioni: { avvisoExpert: true, avvisoTorre: true, avvisoArena: true } });
+  const testo = await finestra(page).innerText().catch(() => '');
+  if (!testo.includes(t('avvisoOpera.testi.piazza'))) errori.push(`PO-092 (${lingua}): la Piazza non viene annunciata: «${testo}»`);
+  else {
+    await page.screenshot({ path: `${OUT}/piazza-avviso-${lingua}.png` });
+    await page.getByRole('button', { name: t('trionfo.vai.piazza') }).click();
+    await page.waitForSelector('.pl-tappe');
+    const scelta = await page.locator('[role="tab"][aria-selected="true"]').innerText();
+    if (!scelta.includes(t('opere.piazza'))) errori.push(`PO-092 (${lingua}): l'avviso porta su «${scelta}»`);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('.pl-home__menu'); await page.waitForTimeout(300);
+    if (await finestra(page).count()) errori.push(`PO-092 (${lingua}): l'avviso della Piazza torna dopo una ricarica`);
+  }
+  await contesto.close();
+}
 console.log('O1. Tutte le altre opere si aprono insieme, e la home riparte da quella in cui si gioca...');
 {
   const { contesto, page } = await apri({ superati: ponteFinito(), impostazioni: { avvisoExpert: true, avvisoTorre: true, avvisoArena: true, avvisoPiazza: true } });
