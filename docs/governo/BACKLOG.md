@@ -106,3 +106,4 @@ Stati: **aperta** · **in corso** · **in attesa del PO** · **chiusa**.
 | PO-097 | Collaudo 2.4.0, minore, D5: «Ricomincia dal livello 1» non dice che si perdono i galloni e che le altre opere si richiudono | online con la 2.4.1 (`f884b59`) | `npm run e2e-torre-aperta` |
 | PO-098 | Collaudo 2.4.0, minore, D4: coricato, grafica leggera, la regola sull'opera chiusa finisce sotto il bordo | online con la 2.4.1 (`f884b59`) | `npm run e2e-torre-aperta` |
 | PO-099 | Collaudo 2.4.0, minore, prova `e2e-duello` rossa a caso in 3D: attesa di 6 s contro 9-11 s misurati, il gioco è a posto | online con la 2.4.1 (`f884b59`) | `npm run e2e-duello` |
+| PO-100 | «falla diventare la slide del gioco questa musichetta e usala per tutti i video» (29 dicembre 2026), letto come sigla e confermato: «Perfetta, questa è la sigla del gioco» | sul ramo con la 2.5.0, esce con la Piazza | `src/audio/sigla.js`, `npm run e2e-sigla` |

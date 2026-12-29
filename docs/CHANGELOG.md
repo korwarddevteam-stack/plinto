@@ -20,8 +20,13 @@ Livelli già giocati, record e gettoni non cambiano.
   nella schermata iniziale. Regole nell'aiuto, disegno nella mappa e nella città in 3D.
 - **La vittoria col piccone** (PO-092): se il piccone toglie l'ultimo mattone o scopre l'ultima tessera il livello
   finisce e si salva.
+- **La sigla** (PO-100): nella schermata iniziale c'è in sottofondo la musica dei video di gennaio, scelta dal
+  proprietario. Senza batteria, perché qui gira per minuti. Parte al primo tocco, perché prima i browser non fanno
+  uscire suoni, e si ferma quando si gioca, sotto la guida e in secondo piano. Si spegne da sola con «Musica nella
+  schermata iniziale», nelle Impostazioni. Nessun file audio: è calcolata dal gioco. Non ancora ascoltata dentro il
+  gioco su un telefono vero.
 
-Controlli: `npm run e2e-piazza`, `tests/piazza.test.js`; i cento livelli sono bloccati da un'impronta in
+Controlli: `npm run e2e-piazza`, `npm run e2e-sigla`, `tests/piazza.test.js`; i cento livelli sono bloccati da un'impronta in
 `tests/opere.test.js`, e il generatore si rifiuta di riscriverli.
 
 ## [2.4.1] — 27 dicembre 2026 — Icona nuova

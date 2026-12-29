@@ -21,8 +21,8 @@ una **Trusted Web Activity** senza codice nativo. E' **pubblico su Google Play d
 npm install
 npm run dev                    # http://localhost:5173, anche dal telefono in Wi-Fi
 npm run build                  # dist/ — inietta la versione e precarica il service worker
-npm test                       # 28 file Vitest, ~25 s
-npm run verifica               # IL GATE: 44 controlli; ~1 h 45 min in CI con 300 livelli, con 400 stimate 2 h
+npm test                       # 62 file Vitest, ~25 s
+npm run verifica               # IL GATE: 45 controlli; ~1 h 45 min in CI con 300 livelli, con 400 stimate 2 h
 npm run verifica -- --veloce   # ~10 min: salta i cento livelli SOLO se il diff lo permette
 ```
 Gli altri script di `package.json` sono singoli controlli o strumenti (`schermate`,
