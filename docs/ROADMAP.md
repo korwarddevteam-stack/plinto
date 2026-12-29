@@ -51,3 +51,5 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | da decidere | senza data | La città che cresce opera dopo opera: Ponte, Torre, Arena, Piazza e le prossime | PO-101 | solo registrata (29 dicembre 2026); non tocca la 2.5.0 |
 | da decidere | dopo la 2.5.0 | Il Porto, livelli 401-500 | PO-103 | opera approvata dal PO (29 dicembre 2026); regole da provare dopo il 2 febbraio |
 | da decidere | dopo il Porto | Il Castello, livelli 501-600 | PO-104 | opera approvata dal PO (29 dicembre 2026); regole da provare |
+| da decidere | dopo il Castello | Il Mulino, livelli 601-700 | PO-105 | opera approvata dal PO (29 dicembre 2026); regole da provare |
+| da decidere | dopo il Mulino | La Cattedrale, livelli 701-800 | PO-106 | opera approvata dal PO (29 dicembre 2026); regole da provare |
