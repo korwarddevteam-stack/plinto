@@ -51,6 +51,8 @@ function leggiImpostazioni() {
     versione: VERSIONE,
     predefiniti: {
       audio: true,
+      // PO-100: la sigla nella schermata iniziale. Senza i suoni (`audio`) tace comunque.
+      musica: true,
       vibrazione: true,
       animazioni: !menoMovimento(),
       lingua: linguaDelBrowser(),

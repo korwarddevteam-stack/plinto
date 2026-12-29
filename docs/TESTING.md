@@ -276,7 +276,8 @@ Le schermate vengono salvate in `/tmp/plinto-e2e` (o in `PLINTO_E2E_OUT`).
   `/opt/pw-browsers/chromium` (il collegamento che non cambia con la versione di Playwright) e
   `/opt/pw-browsers/chromium-1194/chrome-linux/chrome`; se nessuno esiste, decide Playwright
   (è il caso della CI).
-- **Non verifica l'audio.** Nessuna asserzione tocca la Web Audio API.
+- **Dell'audio verifica poco.** `e2e-sigla` misura il segnale che esce nella schermata iniziale, `e2e-finale` conta
+  le note dell'esito. Come suonano, e tutti gli altri suoni, restano a un orecchio.
 - **Non verifica i contrasti né il tema chiaro.** Per i contrasti c'è `npm run contrasti`,
   che però misura i token e non quello che il browser disegna davvero.
 - Le asserzioni sono `if (...) errori.push(...)`, non un framework: non c'è isolamento fra i

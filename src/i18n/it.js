@@ -223,6 +223,7 @@ export default {
   impostazioni: {
     titolo: 'Impostazioni',
     audio: 'Suoni',
+    musica: 'Musica nella schermata iniziale',
     vibrazione: 'Vibrazione',
     lingua: 'Lingua',
     grafica: 'Grafica',
@@ -800,6 +801,7 @@ export default {
     duello: 'Nel Duello si gioca in due: {n} mosse, gli stessi pezzi, vince chi fa più punti. Puoi sfidare Plinto, passare il telefono a chi ti sta vicino, o giocare per primo e mandare il link a un amico. Quando l\'amico ha giocato può mandarti un link: lo apri e vedi chi ha vinto. Il Duello non cambia i tuoi livelli, i record e i gettoni.',
     sfidaMosse: 'Dal {anno} la Sfida del giorno dura {n} mosse, uguali per tutti: conta come le usi. Le sfide di prima, nell\'archivio, non hanno un limite.',
     citta: 'Con la grafica 3D la mappa dei livelli è una città. Trascina il dito per girarci intorno, usa due dita per avvicinarti, tocca un\'opera per guardarla. Ogni 3 livelli superati nasce una casa. Mentre giochi, tocca Plinto in alto per aprire il menu. Ogni colore ha un suo simbolo del cantiere, come il casco o il martello: serve solo a riconoscerlo meglio. Se il gioco va a scatti, nelle impostazioni scegli la grafica Leggera.',
+    sigla: 'Nella schermata iniziale c\'è la musica di PLINTO: parte al primo tocco e si ferma quando giochi. Se vuoi il silenzio, apri le Impostazioni e spegni la musica. I suoni del gioco restano.',
     expert: 'Finisci i {ponte} livelli del Ponte e diventi PLINTO Expert. Ricevi i galloni, e si aprono Torre, Arena e Piazza. Le giochi nell\'ordine che vuoi. I galloni li vedi nella schermata iniziale e nel tuo profilo di gioco.',
     operaCresce: 'Il Ponte, la Torre, l\'Arena e la Piazza si costruiscono mentre giochi: ogni livello superato aggiunge un pezzetto. Le linee tratteggiate mostrano quello che manca. Il disegno è in cima alla mappa dei livelli.',
     titolo: 'Come si gioca',

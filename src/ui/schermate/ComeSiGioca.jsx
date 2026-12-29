@@ -112,6 +112,7 @@ export function SchermoComeSiGioca({ onIndietro, t }) {
       <p className="pl-testo">{t('aiuto.operaCresce')}</p>
       <p className="pl-testo">{t('aiuto.avanzate')}</p>
       {TRE_DIMENSIONI ? <p className="pl-testo">{t('aiuto.citta')}</p> : null}
+      <p className="pl-testo">{t('aiuto.sigla')}</p>
       <p className="pl-testo">{t('guida.altreModalita')}</p>
       <p className="pl-testo">{t('aiuto.sfidaMosse', { n: MOSSE_SFIDA, anno: SFIDA_CORTA_DAL.slice(0, 4) })}</p>
       <p className="pl-testo">{t('aiuto.duello', { n: MOSSE_DUELLO })}</p>
