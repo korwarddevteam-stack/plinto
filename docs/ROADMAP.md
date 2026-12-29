@@ -49,3 +49,5 @@ nel `docs/CHANGELOG.md`; da qui in avanti si scrive anche questa riga.
 | 2.4.1 | 2026-12-27 | Icona nuova «Marchio a blocchi» sul sito; i cinque minori del collaudo 2.4.0 | PO-060, PO-094 … PO-099 | pubblicata (`f884b59`, 27 dicembre): Cloudflare `57953c4b`, `assets/index-SO6Ekelf.js`; CI 52181871480 verde (`5be302e`) |
 | 2.5.0 | 2027-02-02 (prevista) | La Piazza, livelli 301-400, con tre regole nuove; la sigla nella schermata iniziale | PO-092, PO-003, PO-100, PO-102 | sul ramo; la Piazza da sola 44 controlli su 44 e 400 livelli vinti (28 dicembre 2026), con la sigla 45 su 45 (29 dicembre 2026); sì del PO per il 2 febbraio (29 dicembre); mancano telefoni veri e CI |
 | da decidere | senza data | La città che cresce opera dopo opera: Ponte, Torre, Arena, Piazza e le prossime | PO-101 | solo registrata (29 dicembre 2026); non tocca la 2.5.0 |
+| da decidere | dopo la 2.5.0 | Il Porto, livelli 401-500 | PO-103 | opera approvata dal PO (29 dicembre 2026); regole da provare dopo il 2 febbraio |
+| da decidere | dopo il Porto | Il Castello, livelli 501-600 | PO-104 | opera approvata dal PO (29 dicembre 2026); regole da provare |
