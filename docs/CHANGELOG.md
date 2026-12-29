@@ -26,7 +26,12 @@ Livelli già giocati, record e gettoni non cambiano.
   schermata iniziale», nelle Impostazioni. Nessun file audio: è calcolata dal gioco. Non ancora ascoltata dentro il
   gioco su un telefono vero.
 
-Controlli: `npm run e2e-piazza`, `npm run e2e-sigla`, `tests/piazza.test.js`; i cento livelli sono bloccati da un'impronta in
+### Cambiato
+
+- **Nella città in 3D 13 case e 3 alberi cambiano posto** (PO-102): stavano sul terreno della Piazza. Le case restano
+  39. Senza il trasloco, chi ha 200 livelli o più ne avrebbe trovate 29 dopo l'aggiornamento.
+
+Controlli: `npm run e2e-piazza`, `npm run e2e-sigla`, `tests/case-citta.test.js`, `tests/piazza.test.js`; i cento livelli sono bloccati da un'impronta in
 `tests/opere.test.js`, e il generatore si rifiuta di riscriverli.
 
 ## [2.4.1] — 27 dicembre 2026 — Icona nuova

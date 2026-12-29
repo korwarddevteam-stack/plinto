@@ -19,6 +19,7 @@ import {
 } from 'three';
 import { OPERE as OPERE_IN_GIOCO } from '../../config/quadri.js';
 import { cubo, fisso, opaco, posa, aggiornato } from './materia.js';
+import { costruisciCase } from './case.js';
 
 const PIETRA = ['#eedcb8', '#e2cca2', '#d6bd92', '#f4e6c8'];
 const COLORI = ['#ff6a2b', '#12e1b0', '#9b4dff', '#ffc212', '#ff3d71', '#2e97ff'].map((c) => new Color(c));
@@ -145,25 +146,6 @@ function costruisciOpere() {
   return Object.fromEntries(Object.entries(opere).filter(([id]) => IN_GIOCO.has(id)));
 }
 
-function costruisciCase() {
-  const intonaco = ['#f2b880', '#e98f6b', '#f7dca4', '#c9d7c0', '#e7a7a0', '#f6efe0', '#a9c6d4'];
-  const libero = (x, z) => Math.abs(x) > 6 && Math.abs(x) < 20 && Math.abs(z) < 21.4
-    && !(Math.abs(z - 4) < 3.2 && Math.abs(x) < 12)
-    && Math.hypot(x + 12.5, z + 11) > 6.6 && Math.hypot((x - 13) / 9.7, (z + 9.5) / 10.4) > 1
-    && !(IN_GIOCO.has('piazza') && x < -5.5 && z > 4 && z < 20.5);
-  const case_ = [];
-  for (let i = 0; i < 2400 && case_.length < 100; i += 1) {
-    const x = Math.round((fisso(i) - 0.5) * 42);
-    const z = Math.round((fisso(i + 5000) - 0.5) * 43);
-    if (!libero(x, z) || case_.some((c) => Math.abs(c.x - x) < 2.4 && Math.abs(c.z - z) < 2.4)) continue;
-    case_.push({
-      x, z, h: 1.6 + Math.floor(fisso(i + 77) * 3) * 0.9, c: intonaco[Math.floor(fisso(i + 9) * 7)],
-      albero: fisso(i + 31) < 0.32, l: 1.7 + fisso(i + 3) * 0.5,
-    });
-  }
-  return case_.sort((a, b) => Math.hypot(a.x, a.z - 4) - Math.hypot(b.x, b.z - 4));
-}
-
 export function creaCitta(ambiente) {
   const scena = new Scene();
   scena.environment = ambiente;
@@ -214,7 +196,7 @@ export function creaCitta(ambiente) {
   }
 
   const OPERE = costruisciOpere();
-  const CASE = costruisciCase();
+  const CASE = costruisciCase(IN_GIOCO.has('piazza'));
   const TUTTI = Object.values(OPERE).reduce((s, o) => s + o.length, 0);
   const matLuce = new MeshStandardMaterial({ color: '#8b6a3a', emissive: '#ffb84a', emissiveIntensity: 0, roughness: 0.4 });
   const pietre = new InstancedMesh(blocco, opaco('#fff', { roughness: 0.7, envMapIntensity: 0.55 }), TUTTI);
