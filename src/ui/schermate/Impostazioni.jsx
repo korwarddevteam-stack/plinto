@@ -44,6 +44,12 @@ export function SchermoImpostazioni({ impostazioni, cambia, inverti, onAzzera, o
       <div className="pl-lista">
         <Interruttore etichetta={t('impostazioni.audio')} attivo={impostazioni.audio}
                       onCambia={() => inverti('audio')} />
+        {/* Un sottofondo stanca prima di un effetto: chi vuole sentire le mosse e non la sigla non deve
+            spegnere tutto (PO-100). Senza i suoni non c'e' niente da scegliere, e la voce sparisce. */}
+        {impostazioni.audio ? (
+          <Interruttore etichetta={t('impostazioni.musica')} attivo={impostazioni.musica}
+                        onCambia={() => inverti('musica')} />
+        ) : null}
         <Interruttore etichetta={t('impostazioni.vibrazione')} attivo={impostazioni.vibrazione}
                       onCambia={() => inverti('vibrazione')} />
       </div>

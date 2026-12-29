@@ -85,7 +85,12 @@ try {
 /** Da chiamare al primo tocco: sblocca l'audio sui browser che lo sospendono. */
 export function sbloccaAudio() {
   const c = assicuraContesto();
-  if (c && c.state === 'suspended') c.resume().catch(() => {});
+  return c && c.state === 'suspended' ? c.resume().catch(() => {}) : Promise.resolve();
+}
+
+/** L'uscita audio, solo se l'audio e' acceso e un tocco l'ha gia' sbloccata; non la crea. Per la sigla. */
+export function contestoAcceso() {
+  return attivo && ctx?.state === 'running' ? { ctx, master } : null;
 }
 
 /**

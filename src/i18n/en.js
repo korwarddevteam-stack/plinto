@@ -186,6 +186,7 @@ export default {
   impostazioni: {
     titolo: 'Settings',
     audio: 'Sound',
+    musica: 'Music on the home screen',
     vibrazione: 'Vibration',
     lingua: 'Language',
     grafica: 'Graphics',
@@ -695,6 +696,7 @@ export default {
     duello: 'A Duel is for two: {n} moves, the same pieces, the most points wins. You can challenge Plinto, pass the phone to someone near you, or play first and send the link to a friend. When your friend has played, they can send you a link: open it to see who won. A Duel does not change your levels, records or tokens.',
     sfidaMosse: 'From {anno} the Daily challenge lasts {n} moves, the same for everyone: what counts is how you use them. Earlier challenges, in the archive, have no limit.',
     citta: 'With 3D graphics the level map is a city. Drag to look around, use two fingers to zoom, tap a work to look at it. A new house appears every 3 levels you clear. While you play, tap Plinto at the top to open the menu. Each colour has its own building-site symbol, like the helmet or the hammer: it only helps you tell colours apart. If the game stutters, choose Light graphics in the settings.',
+    sigla: 'The home screen plays the PLINTO tune: it starts at your first tap and stops when you play. If you prefer silence, open Settings and turn the music off. The game sounds stay on.',
     expert: 'Finish the {ponte} levels of the Bridge to become a PLINTO Expert. You earn your stripes, and the Tower, the Arena and the Piazza open. You play them in any order you like. You see your stripes on the home screen and in your play profile.',
     operaCresce: 'The Bridge, the Tower, the Arena and the Piazza are built as you play: every level you beat adds a small piece. The dashed lines show what is still missing. The drawing is at the top of the level map.',
     titolo: 'How to play',

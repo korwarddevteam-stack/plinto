@@ -4,6 +4,7 @@ import { useImpostazioni } from '../state/useImpostazioni.js';
 import { traduttore } from '../i18n/index.js';
 import { impostaLingua, dataDistesa } from '../i18n/formato.js';
 import { impostaAudio, suonoBottone, sbloccaAudio } from '../audio/suoni.js';
+import { accendiSottofondo, spegniSottofondo } from '../audio/sottofondo.js';
 import { impostaVibrazione } from '../feel/vibrazione.js';
 import { clearAll, RECORD_SEPARATI } from '../persistence/storage.js';
 import { deadPieces } from '../core/engine.js';
@@ -278,6 +279,10 @@ export function App() {
   // allineate, cosi' i componenti non devono passarsele di mano in mano.
   useEffect(() => { impostaAudio(impostazioni.audio); }, [impostazioni.audio]);
   useEffect(() => { impostaVibrazione(impostazioni.vibrazione); }, [impostazioni.vibrazione]);
+  // La sigla gira solo nella schermata iniziale (PO-100), e non sotto la guida del primo avvio, che la copre.
+  // Sta dopo `impostaAudio`: accendere i suoni e tornare alla home deve trovarli gia' accesi.
+  const conSigla = schermata === 'home' && (impostazioni.introVista || guidaSaltata) && impostazioni.audio && impostazioni.musica;
+  useEffect(() => { if (conSigla) accendiSottofondo(); else spegniSottofondo(); }, [conSigla]);
   // La lingua dei numeri si imposta PRIMA di disegnare, insieme ai testi: in un effetto arrivava
   // dopo, e in inglese la home diceva «Best 18.740» col punto italiano (PO-063).
   const t = useMemo(() => {
