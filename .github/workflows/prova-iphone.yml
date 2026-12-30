@@ -1,0 +1,46 @@
+# Il gioco ONLINE provato nel Safari del simulatore di iPhone. Vive solo su un ramo di lavoro:
+# non fa parte del gate, non compila e non pubblica niente. Le schermate e gli esiti tornano
+# sul ramo stesso, in docs/sviluppo/iphone/<telefono>/.
+name: prova-iphone
+
+on:
+  push:
+    branches: [claude/project-thread-p8zvu2]
+    paths: ['tools/iphone/**', '.github/workflows/prova-iphone.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  prova:
+    # Macchina standard: gratuita per i repository pubblici. Le «-large» e «-xlarge» si pagano.
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        telefono: ${{ fromJSON('["iPhone 17"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Strumenti
+        run: |
+          npm install --no-save --no-audit --no-fund appium@4.2.0 appium-xcuitest-driver@13.17.4 webdriverio@10.2.0
+          xcrun simctl list devicetypes | grep iPhone
+          xcrun simctl list runtimes
+      - name: Prova
+        run: node tools/iphone/prova.mjs "${{ matrix.telefono }}"
+      - name: Esiti sul ramo
+        if: always()
+        run: |
+          git config user.name Claude
+          git config user.email noreply@anthropic.com
+          git add docs/sviluppo/iphone
+          git commit -m "Esiti della prova su ${{ matrix.telefono }} (simulatore)" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
