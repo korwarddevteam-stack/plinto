@@ -13,9 +13,10 @@ permissions:
 
 jobs:
   prova:
-    # Macchina standard: gratuita per i repository pubblici. Le «-large» e «-xlarge» si pagano.
-    runs-on: macos-26
-    timeout-minutes: 60
+    # Macchina standard: gratuita per i repository pubblici. Intel perche' il 30 dicembre le arm64 erano esaurite
+    # («capacity constraints»). Attenzione: le «-large» e «-xlarge» si pagano.
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
