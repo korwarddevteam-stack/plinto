@@ -208,12 +208,22 @@ await passo('livello 1 dal primo avvio, col dito', async () => {
     window.__err = []; addEventListener('error', (e) => window.__err.push(e.message)); addEventListener('unhandledrejection', (e) => window.__err.push(String(e.reason)));
     const V = window.AudioContext; window.__audio = []; window.AudioContext = class extends V { constructor(...a) { super(...a); window.__audio.push(this); } };
   });
-  await premi('^Gioca$'); await aspetta('.pl-plancia'); await dormi(2500);
+  await js(() => {
+    // Diario della grafica automatica: quando la tela c'e', quanto e' densa, quando si passa alla leggera.
+    window.__diario = []; let ultimo = '';
+    setInterval(() => {
+      const t = document.querySelector('.pl-tavolo-tre canvas');
+      const s = JSON.stringify({ tela: t ? t.width : 0, tre: Boolean(document.querySelector('.pl-tre')), lenta: localStorage.getItem('plinto:grafica-lenta') });
+      if (s !== ultimo) { ultimo = s; window.__diario.push([Math.round(performance.now()), s]); }
+    }, 100);
+  });
+  await premi('^Gioca$'); await aspetta('.pl-plancia');
+  for (let i = 0; i < 12; i += 1) { await foto(`attimo-${i}`); await dormi(1500); }
   await misura(); await foto('livello-1');
   const f = await forma();
   const g = await giocaLivello(1, Infinity, 1);
   await dormi(3000); await foto('livello-1-finito');
-  return { ...g, forma: f, fine: await js(() => document.querySelector('.pl-quadro-esito')?.innerText), errori: await js(() => window.__err), audio: await js(() => window.__audio.map((a) => a.state)), tela: await tela() };
+  return { ...g, forma: f, fine: await js(() => document.querySelector('.pl-quadro-esito')?.innerText), errori: await js(() => window.__err), audio: await js(() => window.__audio.map((a) => a.state)), diario: await js(() => window.__diario), tela: await tela() };
 });
 await passo('audio dopo essere usciti e rientrati', async () => {
   await nativo(); await d.execute('mobile: backgroundApp', { seconds: 4 }); await dormi(2000);
