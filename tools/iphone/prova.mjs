@@ -36,13 +36,13 @@ simctl('boot', udid);
 simctl('bootstatus', udid, '-b');
 
 const registro = openSync('/tmp/appium.log', 'w');
-const appium = spawn('npx', ['appium', '--port', '4723'], { stdio: ['ignore', registro, registro], env: { ...process.env, APPIUM_HOME: process.cwd() } });
-for (let i = 0; i < 90; i += 1) {
+const appium = spawn('npx', ['appium', '--port', '4723', '--keep-alive-timeout', '0', '--request-timeout', '0'], { stdio: ['ignore', registro, registro], env: { ...process.env, APPIUM_HOME: process.cwd() } });
+for (let i = 0; i < 400; i += 1) {
   try { if ((await fetch('http://127.0.0.1:4723/status')).ok) break; } catch { /* non ancora */ }
   await dormi(1000);
 }
 
-const d = await remote({
+const apriSessione = () => remote({
   hostname: '127.0.0.1', port: 4723, logLevel: 'warn', connectionRetryTimeout: 1500000, connectionRetryCount: 0,
   capabilities: {
     platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': udid,
@@ -51,9 +51,17 @@ const d = await remote({
     'appium:wdaLaunchTimeout': 900000, 'appium:wdaConnectionTimeout': 900000, 'appium:simulatorStartupTimeout': 600000,
     'appium:newCommandTimeout': 900, 'appium:webviewConnectTimeout': 60000, 'appium:showSafariConsoleLog': false,
     'appium:additionalWebviewBundleIds': ['com.apple.webapp'], 'appium:includeSafariInWebviews': true,
-    'appium:safariInitialUrl': 'about:blank',
+    'appium:safariInitialUrl': 'about:blank', 'appium:usePrebuiltWDA': true, 'appium:derivedDataPath': `${process.env.HOME}/wda`,
   },
 });
+let d;
+for (let i = 1; !d; i += 1) {
+  try { d = await apriSessione(); } catch (e) {
+    console.log(`sessione, tentativo ${i}: ${String(e.message).slice(-400)}`);
+    if (i === 4) throw e;
+    await dormi(10000);
+  }
+}
 
 // --- gli attrezzi
 let dove = '';

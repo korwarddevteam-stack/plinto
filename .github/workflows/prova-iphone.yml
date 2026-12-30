@@ -15,12 +15,16 @@ jobs:
   prova:
     # Macchina standard: gratuita per i repository pubblici. Intel perche' il 30 dicembre le arm64 erano esaurite
     # («capacity constraints»). Attenzione: le «-large» e «-xlarge» si pagano.
-    runs-on: macos-26-intel
-    timeout-minutes: 90
+    runs-on: ${{ matrix.macchina }}
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        telefono: ${{ fromJSON('["iPhone 17", "iPhone SE (3rd generation)", "iPhone 17 Pro Max"]') }}
+        include:
+          - { telefono: iPhone 17, macchina: macos-26-intel }
+          - { telefono: iPhone SE (3rd generation), macchina: macos-26-intel }
+          - { telefono: iPhone 17 Pro Max, macchina: macos-26-intel }
+          - { telefono: iPhone 17 Pro, macchina: macos-26 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,8 +35,26 @@ jobs:
           npm install --no-save --no-audit --no-fund appium@4.2.0 appium-xcuitest-driver@13.17.4 webdriverio@10.2.0
           xcrun simctl list devicetypes | grep iPhone
           xcrun simctl list runtimes
+      # WebDriverAgent si compila PRIMA e una volta sola: compilato dentro la sessione superava i
+      # tempi della connessione e la prova moriva senza cominciare (corsa 52836989823).
+      - uses: actions/cache@v4
+        id: wda
+        with:
+          path: ~/wda
+          key: wda-${{ matrix.macchina }}-13.17.4-26.5-a
+      - name: Compila lo strumento dei tocchi
+        if: steps.wda.outputs.cache-hit != 'true'
+        run: |
+          P=$(find node_modules -name WebDriverAgent.xcodeproj -maxdepth 8 | head -1)
+          xcodebuild build-for-testing -project "$P" -scheme WebDriverAgentRunner -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ~/wda \
+            ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          ls ~/wda/Build/Products
       - name: Prova
         run: node tools/iphone/prova.mjs "${{ matrix.telefono }}"
+      - name: Registro degli strumenti
+        if: always()
+        run: grep -vE 'base64|[A-Za-z0-9+/]{400}' /tmp/appium.log | cut -c1-300 | tail -400 || true
       - name: Esiti sul ramo
         if: always()
         run: |
