@@ -42,27 +42,29 @@
      "lenta": null
     }
    },
-   "secondi": 62
+   "secondi": 64
   },
   {
    "nome": "livello 1 dal primo avvio, col dito",
-   "errore": "Non arriva .pl-plancia",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/02-errore-livello-1-dal-primo-avvio-col-.jpg",
-   "secondi": 34
+   "errore": "Mossa 3 non presa dopo 3 tentativi; {\"mosse\":8,\"giocate\":2,\"aVuoto\":3}",
+   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/16-errore-livello-1-dal-primo-avvio-col-.jpg",
+   "secondi": 401
   },
   {
    "nome": "audio dopo essere usciti e rientrati",
    "esito": {
-    "subito": [],
+    "subito": [
+     "running"
+    ],
     "errori": [],
     "tela": {
-     "tele": 0,
+     "tele": 1,
      "pronta": false,
-     "tre": true,
-     "lenta": null
+     "tre": false,
+     "lenta": "true"
     }
    },
-   "secondi": 18
+   "secondi": 9
   },
   {
    "nome": "home in 3D",
@@ -97,12 +99,12 @@
      "lenta": null
     }
    },
-   "secondi": 49
+   "secondi": 68
   },
   {
    "nome": "installa: le istruzioni",
    "esito": "Tocca il pulsante Condividi in basso, poi «Aggiungi alla schermata Home». Il gioco si apre come un'app, a schermo intero e anche senza connessione.",
-   "secondi": 6
+   "secondi": 165
   },
   {
    "nome": "mappa in 3D",
@@ -200,19 +202,72 @@
      "lenta": null
     }
    },
-   "secondi": 42
+   "secondi": 230
   },
   {
    "nome": "livello 25 in 3D e ripresa",
-   "errore": "WebDriverError: TypeError: null is not an object (evaluating 'document.querySelector('.pl-apertura__azioni .pl-btn--primario').click') when running \"execute/sync\" with method \"POST\" and args \"() => { document.querySelector('.pl-apertura__azioni .pl-btn--primario').click(); }\"",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/09-errore-livello-25-in-3D-e-ripresa.jpg",
-   "secondi": 9
+   "esito": {
+    "mosse": 16,
+    "giocate": 4,
+    "aVuoto": 0,
+    "stessaPartita": true,
+    "presentazione": {
+     "finestra": [
+      440,
+      796
+     ],
+     "schermo": [
+      440,
+      956
+     ],
+     "scorreLaPagina": [
+      0,
+      0,
+      0
+     ],
+     "scorreLaSchermata": 0,
+     "fuori": [],
+     "tagliati": [],
+     "sotto": []
+    },
+    "forma": {
+     "finestra": [
+      440,
+      796
+     ],
+     "schermo": [
+      440,
+      956
+     ],
+     "scorreLaPagina": [
+      0,
+      0,
+      0
+     ],
+     "scorreLaSchermata": 0,
+     "fuori": [],
+     "tagliati": [],
+     "sotto": []
+    },
+    "tela": {
+     "tele": 2,
+     "pronta": true,
+     "tre": true,
+     "lenta": null
+    }
+   },
+   "secondi": 182
   },
   {
    "nome": "coricato",
    "errore": "WebDriverError: Unable To Rotate Device when running \"orientation\" with method \"POST\" and args \"{\"orientation\":\"LANDSCAPE\"}\"",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/10-errore-coricato.jpg",
-   "secondi": 3
+   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/27-errore-coricato.jpg",
+   "secondi": 26
+  },
+  {
+   "nome": "di nuovo dritto",
+   "esito": "fatto",
+   "secondi": 4
   },
   {
    "nome": "schermata come-si-gioca",
@@ -235,7 +290,7 @@
     "tagliati": [],
     "sotto": []
    },
-   "secondi": 15
+   "secondi": 58
   },
   {
    "nome": "schermata impostazioni",
@@ -256,9 +311,14 @@
     "scorreLaSchermata": 0,
     "fuori": [],
     "tagliati": [],
-    "sotto": []
+    "sotto": [
+     "Copia il testo",
+     "Scegli un file da importare",
+     "Oppure incolla qui un salvatag",
+     "Azzera i miei dati"
+    ]
    },
-   "secondi": 19
+   "secondi": 110
   },
   {
    "nome": "schermata statistiche",
@@ -281,13 +341,30 @@
     "tagliati": [],
     "sotto": []
    },
-   "secondi": 15
+   "secondi": 65
   },
   {
    "nome": "schermata profilo",
-   "errore": "Pulsante «^Profilo» non trovato",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/14-errore-schermata-profilo.jpg",
-   "secondi": 17
+   "esito": {
+    "finestra": [
+     440,
+     796
+    ],
+    "schermo": [
+     440,
+     956
+    ],
+    "scorreLaPagina": [
+     0,
+     0,
+     0
+    ],
+    "scorreLaSchermata": 0,
+    "fuori": [],
+    "tagliati": [],
+    "sotto": []
+   },
+   "secondi": 46
   },
   {
    "nome": "schermata info",
@@ -333,7 +410,7 @@
     "tagliati": [],
     "sotto": []
    },
-   "secondi": 12
+   "secondi": 67
   },
   {
    "nome": "schermata sfida",
@@ -356,7 +433,7 @@
     "tagliati": [],
     "sotto": []
    },
-   "secondi": 67
+   "secondi": 39
   },
   {
    "nome": "schermata partita-libera",
@@ -379,44 +456,134 @@
     "tagliati": [],
     "sotto": []
    },
-   "secondi": 28
+   "secondi": 44
   },
   {
    "nome": "service worker",
-   "errore": "d.executeAsync is not a function",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/19-errore-service-worker.jpg",
-   "secondi": 9
+   "esito": {
+    "attivo": "https://plinto-ccl.pages.dev/sw.js?v=2.4.1",
+    "stato": "activated",
+    "cache": [
+     [
+      "plinto-2.4.1",
+      6
+     ]
+    ]
+   },
+   "secondi": 7
   },
   {
    "nome": "aggiungi alla schermata Home",
-   "errore": "«Aggiungi alla schermata Home» non trovato",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/25-errore-aggiungi-alla-schermata-Home.jpg",
-   "secondi": 1435
+   "esito": [
+    "Altro",
+    "Condividi",
+    "Visualizza altro",
+    "Aggiungi alla schermata Home"
+   ],
+   "secondi": 148
   },
   {
    "nome": "aperto dall'icona",
-   "errore": "Icona PLINTO non trovata",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/26-errore-aperto-dall-icona.jpg",
-   "secondi": 166
+   "esito": {
+    "contesti": [
+     {
+      "id": "NATIVE_APP"
+     },
+     {
+      "id": "WEBVIEW_54918.2",
+      "title": "PLINTO",
+      "url": "https://plinto-ccl.pages.dev/",
+      "bundleId": "com.apple.SafariViewService"
+     }
+    ]
+   },
+   "secondi": 66
   },
   {
    "nome": "senza rete: Safari",
-   "errore": "Command failed: xcrun simctl terminate 3F49849C-C3B8-47E7-BA26-BFBE5C9E3900 com.apple.mobilesafari\nAn error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):\nSimulator device failed to terminate com.apple.mobilesafari.\nfound nothing to terminate\nUnderlying error (domain=NSPOSIXErrorDomain, code=3):\n\tThe request to terminate \"com.apple.mobilesafari\" failed. found nothing to terminate\n\tfound nothing to terminate\n",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/27-errore-senza-rete-Safari.jpg",
-   "secondi": 3
+   "esito": {
+    "titolo": "PLINTO",
+    "home": true
+   },
+   "secondi": 27
   },
   {
    "nome": "senza rete: la rete manca davvero",
-   "errore": "d.executeAsync is not a function",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/28-errore-senza-rete-la-rete-manca-davve.jpg",
-   "secondi": 3
+   "esito": "nessuna risposta: TypeError: Response served by service worker is an error",
+   "secondi": 1
   },
   {
    "nome": "senza rete: dall'icona",
-   "errore": "Command failed: xcrun simctl terminate 3F49849C-C3B8-47E7-BA26-BFBE5C9E3900 com.apple.mobilesafari\nAn error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):\nSimulator device failed to terminate com.apple.mobilesafari.\nfound nothing to terminate\nUnderlying error (domain=NSPOSIXErrorDomain, code=3):\n\tThe request to terminate \"com.apple.mobilesafari\" failed. found nothing to terminate\n\tfound nothing to terminate\n",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/29-errore-senza-rete-dall-icona.jpg",
-   "secondi": 2
+   "esito": "fatto",
+   "secondi": 40
   }
  ],
- "ios": "26.5"
+ "ios": "26.5",
+ "tocchi": [
+  [
+   "^Gioca$",
+   1,
+   4965
+  ],
+  [
+   "^Installa sul telefono",
+   1,
+   3787
+  ],
+  [
+   "^Mappa dei livelli",
+   1,
+   18296
+  ],
+  [
+   "^Tutti i livelli",
+   1,
+   4344
+  ],
+  [
+   "^Livello 25",
+   1,
+   3944
+  ],
+  [
+   "^Come si gioca",
+   1,
+   3666
+  ],
+  [
+   "^Impostazioni",
+   1,
+   3141
+  ],
+  [
+   "^Statistiche",
+   1,
+   4513
+  ],
+  [
+   "profilo di gioco",
+   1,
+   3702
+  ],
+  [
+   "^Info",
+   1,
+   4509
+  ],
+  [
+   "^Duello",
+   1,
+   14433
+  ],
+  [
+   "^Sfida del giorno",
+   1,
+   15878
+  ],
+  [
+   "^Partita libera",
+   1,
+   10291
+  ]
+ ]
 }
