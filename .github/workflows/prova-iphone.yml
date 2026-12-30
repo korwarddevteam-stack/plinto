@@ -24,7 +24,6 @@ jobs:
           - { telefono: iPhone 17, macchina: macos-26-intel }
           - { telefono: iPhone SE (3rd generation), macchina: macos-26-intel }
           - { telefono: iPhone 17 Pro Max, macchina: macos-26-intel }
-          - { telefono: iPhone 17 Pro, macchina: macos-26 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

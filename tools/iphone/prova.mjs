@@ -64,6 +64,8 @@ for (let i = 1; !d; i += 1) {
 }
 
 // --- gli attrezzi
+await d.updateSettings({ waitForIdleTimeout: 0, animationCoolOffTimeout: 0 });
+const chiudiSafari = () => { try { execFileSync('xcrun', ['simctl', 'terminate', udid, 'com.apple.mobilesafari'], { stdio: 'ignore' }); } catch { /* era gia' chiuso */ } };
 let dove = '';
 async function contesto(nome) { if (dove !== nome) { await d.switchContext(nome); dove = nome; } }
 const nativo = () => contesto('NATIVE_APP');
@@ -116,17 +118,29 @@ async function misura() {
   scarto = { x: x - t[0], y: y - t[1] };
   return scarto;
 }
-/** Un pulsante della pagina, per nome o testo, toccato dal vero. */
-async function premi(testo) {
-  const r = await js((s) => {
-    const re = new RegExp(s, 'i');
-    const b = [...document.querySelectorAll('button, a')].find((e) => e.getClientRects().length && (re.test(e.getAttribute('aria-label') ?? '') || re.test(e.innerText ?? '')));
-    if (!b) return null;
-    b.scrollIntoView({ block: 'nearest' });
-    const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2];
-  }, testo);
-  if (!r) throw new Error(`Pulsante «${testo}» non trovato`);
-  await tocca(r[0] + scarto.x, r[1] + scarto.y); await dormi(900);
+/** Che schermata e': cambia quando il gioco ha davvero reagito al tocco. */
+const firma = () => js(() => [...document.querySelectorAll('.pl-screen, .pl-elenco, [role=dialog], .pl-tappe')].map((e) => e.className).join('|') + (document.querySelector('h1, .pl-pagina__titolo')?.innerText ?? '') + document.querySelectorAll('button').length);
+/** Un pulsante della pagina, per nome o testo, toccato dal vero. Il simulatore e' lento: si aspetta la reazione, non un tempo. */
+const tocchi = [];
+async function premi(testo, sel = null) {
+  for (let k = 1; k <= 3; k += 1) {
+    const r = await js((s) => {
+      const re = new RegExp(s, 'i');
+      const b = [...document.querySelectorAll('button, a')].find((e) => e.getClientRects().length && (re.test(e.getAttribute('aria-label') ?? '') || re.test(e.innerText ?? '')));
+      if (!b) return null;
+      b.scrollIntoView({ block: 'nearest' });
+      const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2];
+    }, testo);
+    if (!r) throw new Error(`Pulsante «${testo}» non trovato`);
+    const prima = await firma(); const t0 = Date.now();
+    await tocca(r[0] + scarto.x, r[1] + scarto.y);
+    while (Date.now() - t0 < 20000) {
+      const ok = sel ? await js((q) => Boolean(document.querySelector(q)), sel) : prima !== await firma();
+      if (ok) { tocchi.push([testo, k, Date.now() - t0]); await dormi(2500); return; }
+      await dormi(300);
+    }
+  }
+  throw new Error(`«${testo}» toccato tre volte senza effetto`);
 }
 const aspetta = async (sel, ms = 20000) => {
   const fine = Date.now() + ms;
@@ -144,8 +158,16 @@ async function parti(superati, extra = {}) {
     localStorage.setItem('plinto:quadri', JSON.stringify({ versione: 1, livelli }));
   }, superati, extra);
   await vai(SITO);
+  if (!extra.grafica) await aspetta('.pl-citta--home[data-pronta] canvas', 40000).catch(() => {});
 }
 /** Che cosa non sta nello schermo. */
+async function inPagina(fn) {
+  // La politica di sicurezza del gioco vieta eval: la risposta si lascia in window.__r.
+  await js(() => { window.__r = null; });
+  await js(fn);
+  for (let i = 0; i < 40; i += 1) { const v = await js(() => window.__r ?? null); if (v) return v; await dormi(500); }
+  throw new Error('Nessuna risposta dalla pagina');
+}
 const forma = () => js(() => {
   const W = innerWidth, H = innerHeight;
   const s = document.scrollingElement; const p = document.querySelector('.pl-screen');
@@ -194,8 +216,9 @@ async function giocaLivello(numero, quante = Infinity, fotoA = -1) {
     for (let k = 0; k < 3 && !ok; k += 1) {
       const vassoio = () => js(() => (document.querySelector('.pl-tray') ? [...document.querySelectorAll('.pl-tray .pl-tray__posto')].map((q) => q.querySelector('.pl-pezzo')?.innerHTML.length ?? 0).join() : 'fine'));
       const prima = `${await plancia()}|${await vassoio()}`;
-      await trascina(m, { ferma: i === fotoA && k === 0 }); await dormi(1800);
-      ok = prima !== `${await plancia()}|${await vassoio()}`;
+      await trascina(m, { ferma: i === fotoA && k === 0 }); 
+      for (const t0 = Date.now(); !ok && Date.now() - t0 < 10000;) { ok = prima !== `${await plancia()}|${await vassoio()}`; if (!ok) await dormi(300); }
+      await dormi(2500);
       if (!ok) dati.aVuoto += 1;
     }
     if (!ok) throw new Error(`Mossa ${i + 1} non presa dopo 3 tentativi; ${JSON.stringify(dati)}`);
@@ -225,7 +248,7 @@ await passo('livello 1 dal primo avvio, col dito', async () => {
       if (s !== ultimo) { ultimo = s; window.__diario.push([Math.round(performance.now()), s]); }
     }, 100);
   });
-  await premi('^Gioca$'); await aspetta('.pl-plancia');
+  await premi('^Gioca$', '.pl-plancia');
   for (let i = 0; i < 12; i += 1) { await foto(`attimo-${i}`); await dormi(1500); }
   await misura(); await foto('livello-1');
   const f = await forma();
@@ -245,7 +268,7 @@ await passo('home in 3D', async () => {
   return { scarto, forma: await forma(), tela: await tela() };
 });
 await passo('installa: le istruzioni', async () => {
-  await premi('^Installa sul telefono'); await foto('istruzioni-installa');
+  await premi('^Installa sul telefono', '.pl-installa__come'); await foto('istruzioni-installa');
   return js(() => document.querySelector('.pl-installa__come')?.innerText);
 });
 await passo('mappa in 3D', async () => {
@@ -254,13 +277,13 @@ await passo('mappa in 3D', async () => {
   return { mappa: f, elenco: await forma(), tela: await tela() };
 });
 await passo('livello 25 in 3D e ripresa', async () => {
-  await parti(24); await misura(); await premi('^Livello 25'); await foto('presentazione-25');
+  await parti(24); await misura(); await premi('^Livello 25', '.pl-apertura__azioni'); await foto('presentazione-25');
   const f0 = await forma();
-  await js(() => { document.querySelector('.pl-apertura__azioni .pl-btn--primario').click(); }); await aspetta('.pl-plancia'); await dormi(4000);
+  await js(() => { document.querySelector('.pl-apertura__azioni .pl-btn--primario').click(); }); await aspetta('.pl-plancia', 40000); await dormi(4000);
   await misura(); await foto('livello-25-3d');
   const f = await forma(); const g = await giocaLivello(25, 4); await foto('livello-25-dopo-4-mosse');
   const prima = await plancia(); const t = await tela();
-  simctl('terminate', udid, 'com.apple.mobilesafari'); await dormi(2000);
+  chiudiSafari(); await dormi(2000);
   simctl('openurl', udid, SITO); await dormi(6000); dove = '';
   await aspetta('.pl-screen', 40000); await dormi(2500); await foto('safari-chiuso-e-riaperto');
   if (!(await js(() => Boolean(document.querySelector('.pl-plancia'))))) { await misura(); await premi('^Livello 25'); await dormi(2500); }
@@ -268,16 +291,17 @@ await passo('livello 25 in 3D e ripresa', async () => {
   return { ...g, stessaPartita: prima === dopo, presentazione: f0, forma: f, tela: t };
 });
 await passo('coricato', async () => {
-  await nativo(); await d.setOrientation('LANDSCAPE'); await dormi(3500); await foto('livello-coricato');
+  await nativo(); for (let i = 0; ; i += 1) { try { await d.setOrientation('LANDSCAPE'); break; } catch (e) { if (i === 4) throw e; await dormi(3000); } } await dormi(5000); await foto('livello-coricato');
   const livello = await forma(); await parti(24); await dormi(4000); await foto('home-coricata'); const home = await forma();
-  await nativo(); await d.setOrientation('PORTRAIT'); await dormi(2500); return { livello, home };
+  return { livello, home };
 });
-for (const [voce, nome] of [['^Come si gioca', 'come-si-gioca'], ['^Impostazioni', 'impostazioni'], ['^Statistiche', 'statistiche'], ['^Profilo', 'profilo'], ['^Info', 'info'], ['^Duello', 'duello'], ['^Sfida del giorno', 'sfida'], ['^Partita libera', 'partita-libera']]) {
+await passo('di nuovo dritto', async () => { await nativo(); await d.setOrientation('PORTRAIT').catch(() => {}); await dormi(4000); });
+for (const [voce, nome] of [['^Come si gioca', 'come-si-gioca'], ['^Impostazioni', 'impostazioni'], ['^Statistiche', 'statistiche'], ['profilo di gioco', 'profilo'], ['^Info', 'info'], ['^Duello', 'duello'], ['^Sfida del giorno', 'sfida'], ['^Partita libera', 'partita-libera']]) {
   await passo(`schermata ${nome}`, async () => { await parti(24); await misura(); await premi(voce); await dormi(2500); await foto(nome); return forma(); });
 }
 await passo('service worker', async () => {
   await vai(SITO); await dormi(4000);
-  return d.executeAsync((fatto) => { (async () => { const r = await navigator.serviceWorker.getRegistration(); const c = await caches.keys(); fatto({ attivo: r?.active?.scriptURL, stato: r?.active?.state, cache: await Promise.all(c.map(async (k) => [k, (await (await caches.open(k)).keys()).length])) }); })().catch((e) => fatto(String(e))); });
+  return inPagina(() => { (async () => { const r = await navigator.serviceWorker.getRegistration(); const c = await caches.keys(); window.__r = { attivo: r?.active?.scriptURL, stato: r?.active?.state, cache: await Promise.all(c.map(async (k) => [k, (await (await caches.open(k)).keys()).length])) }; })().catch((e) => { window.__r = String(e); }); });
 });
 
 /** Trova un comando di sistema fra piu' nomi possibili. */
@@ -291,7 +315,7 @@ async function comando(nomi, ms = 8000) {
   return null;
 }
 await passo('aggiungi alla schermata Home', async () => {
-  await parti(24); const via = [];
+  await parti(24, { grafica: 'leggera', animazioni: false }); const via = [];
   await nativo(); await foto('safari-comandi'); await albero('safari-comandi');
   let c = await comando(['Condividi', 'Share', 'ShareButton'], 3000);
   if (!c) { const m = await comando(['Altro', 'More', 'MoreMenuButton', 'PageFormatMenuButton'], 5000); if (!m) throw new Error('Nessun «Altro» e nessun «Condividi»'); via.push(await m.getAttribute('label')); await m.click(); await dormi(1500); await foto('safari-altro'); await albero('safari-altro'); c = await comando(['Condividi', 'Share', 'ShareButton']); }
@@ -301,7 +325,7 @@ await passo('aggiungi alla schermata Home', async () => {
   let a = await comando(nomi, 2000);
   const { width, height } = await d.getWindowSize();
   for (let i = 0; i < 5 && !a; i += 1) {
-    const altro = i === 0 ? await comando(['Mostra altro', 'Vedi altro', 'Altro', 'View More'], 1500) : null;
+    const altro = i === 0 ? await comando(['Visualizza altro', 'Mostra altro', 'View More'], 4000) : null;
     if (altro) { via.push(await altro.getAttribute('label')); await altro.click(); await dormi(1500); await foto('foglio-altro'); await albero('foglio-altro'); } else {
       await d.execute('mobile: dragFromToForDuration', { duration: 0.1, fromX: width / 2, fromY: height * 0.8, toX: width / 2, toY: height * 0.35 }); await dormi(1200);
     }
@@ -315,7 +339,7 @@ await passo('aggiungi alla schermata Home', async () => {
   return via;
 });
 async function apriIcona() {
-  simctl('terminate', udid, 'com.apple.mobilesafari'); await nativo();
+  chiudiSafari(); await nativo();
   await d.execute('mobile: pressButton', { name: 'home' }); await dormi(2500);
   await d.updateSettings({ defaultActiveApplication: 'com.apple.springboard' });
   let i = await comando(['PLINTO'], 4000);
@@ -331,18 +355,18 @@ await passo('aperto dall\'icona', async () => {
 });
 await passo('senza rete: Safari', async () => {
   await nativo(); await d.updateSettings({ defaultActiveApplication: 'auto' });
-  simctl('terminate', udid, 'com.apple.mobilesafari');
+  chiudiSafari();
   execFileSync('sudo', ['sh', '-c', `echo "127.0.0.1 ${new URL(SITO).host}\n::1 ${new URL(SITO).host}" >> /etc/hosts; dscacheutil -flushcache; killall -HUP mDNSResponder`]);
   await dormi(3000); simctl('openurl', udid, SITO); await dormi(7000); dove = '';
   await foto('senza-rete-safari'); await aspetta('.pl-screen', 30000);
   return js(() => ({ titolo: document.title, home: Boolean(document.querySelector('.pl-home')) }));
 });
-await passo('senza rete: la rete manca davvero', () => { return d.executeAsync((fatto) => { fetch(`./manca-${Date.now()}.json`, { cache: 'no-store' }).then((r) => fatto(`RISPONDE ${r.status}`), (e) => fatto(`nessuna risposta: ${e}`)); }); });
+await passo('senza rete: la rete manca davvero', () => { return inPagina(() => { fetch(`./manca-${Date.now()}.json`, { cache: 'no-store' }).then((r) => { window.__r = `RISPONDE ${r.status}`; }, (e) => { window.__r = `nessuna risposta: ${e}`; }); }); });
 await passo('senza rete: dall\'icona', async () => {
   await nativo(); try { await d.execute('mobile: terminateApp', { bundleId: 'com.apple.webapp' }); } catch { /* non era aperta */ }
   await apriIcona(); await foto('senza-rete-app');
 });
-salva();
+esiti.tocchi = tocchi; salva();
 await d.deleteSession().catch(() => {});
 appium.kill();
 process.exit(0);
