@@ -3,7 +3,7 @@
 La scheda ha 8 lingue (schermata del PO, 17 ottobre 2026): `it-IT` predefinita e sette
 varianti dell'inglese. Le note vanno date per tutte e 8, ognuna entro 500 caratteri.
 
-## 11918 (2.4.1, l'icona nuova) — inviato a Google il 27 dicembre 2026, alle 20:55
+## 11918 (2.4.1, l'icona nuova) — inviato il 27 dicembre 2026, pubblicato il 30
 
 Rispetto all'11917 cambiano solo l'icona, l'immagine di apertura e il numero di versione.
 
