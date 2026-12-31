@@ -42,3 +42,26 @@ ramo, parte a ogni push che li cambia). Schermate ed esiti in `docs/sviluppo/iph
   potrebbe essere solo quello. Serve un iPhone vero.
 - Coricato: il simulatore ha rifiutato la rotazione, non provato.
 - Fluidita', batteria, calore, suono: non misurabili qui.
+
+## Correzioni (31 dicembre 2026, richieste dal proprietario: «risolvi tutto quello che riesci»)
+
+Sul ramo `claude/project-thread-p8zvu2`, non pubblicate. Foto in `docs/sviluppo/iphone-correzioni/`.
+
+| Difetto | Correzione | Interruttore | Prima -> dopo |
+|---|---|---|---|
+| 1. L'app riparte da zero | «Copia i progressi» nella pagina «Installa»; nell'app, al primo avvio, «Ho gia' giocato nel browser» e «Incolla i progressi» (`InstallaApple.jsx`). Unisce, non cancella | `RIPRENDI_DAL_BROWSER` | nessuna strada indicata -> 24 livelli ritrovati (e2e) |
+| 2. Istruzioni | tre passi, validi con e senza «...» | stessa pagina | «Condividi in basso» -> strada misurata |
+| 3. La home scorre | «Installa l'app» sesta voce del menu (`VoceInstallaApple`); sotto i 630 px via il motto e meno respiri | `VOCE_INSTALLA_APPLE` e la regola `max-height: 630px` in `cantiere.css` | SE 141 -> 0 px (Safari del simulatore) |
+| 4. «Vibrazione» | non si mostra senza `navigator.vibrate` | `VIBRAZIONE_SOLO_SE_ESISTE` | acceso a vuoto -> assente |
+| 5. Fascia scura | altezza `100vh` nell'app su iOS (`app.css`) | la regola stessa | 894 px su 956 -> 956 |
+
+Guardiano: `npm run e2e-iphone`, nel gate. Con le correzioni spente: 20 problemi (home a +76 px, cinque voci,
+progressi e istruzioni irraggiungibili, «Vibrazione» presente). Con le correzioni: verde. La fascia la guarda
+`tests/css.test.js`, perche' Chromium non puo' riprodurla.
+
+**Passare i progressi da soli, scartato.** Quando si aggiunge l'icona iOS copia nell'app i cookie, ma non `localStorage`
+ne' la cache (misurato). Un cookie pero' parte verso il server a ogni richiesta, e PLINTO promette che niente lascia il
+telefono.
+
+Gate a pezzi: unitari verdi e tutti i controlli nel browser verdi. **Non girati:** `livelli` (cento livelli giocati nell'app)
+e `soak`, lunghi: li gira la CI su `main`. Non provati: iPhone vero, coricato, fluidita', suono.
