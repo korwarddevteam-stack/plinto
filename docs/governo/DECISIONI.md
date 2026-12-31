@@ -263,3 +263,4 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-31 | PO | PO-107 … PO-111 | Si correggono i difetti trovati su iPhone. | «risolvi tutto quello che riesci» |
 | 2026-12-31 | figlia | PO-107 | I progressi si copiano e si incollano a mano; non passano da soli con un cookie. | Il cookie è arrivato nell'app in una corsa sì e in una no, e parte verso il server a ogni richiesta: PLINTO promette che niente lascia il telefono |
 | 2026-12-31 | figlia | PO-109 | Sotto i 630 px di altezza la home perde il motto (e la riga di PLINTO Expert, che resta nel profilo). | Servivano 76 px senza toccare i pulsanti, che restano da 44 px in su |
+| 2026-12-31 | PO | PO-107 … PO-111 | La 2.4.2 si pubblica sul sito, con le correzioni per iPhone. | «Pubblica la 2.4.2», sulla scheda |

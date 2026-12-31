@@ -1,20 +1,20 @@
 {
-  "versione": "2.4.1",
-  "data": "2026-12-27",
-  "commit_su_main": "f884b59",
-  "bundle_servito": "assets/index-SO6Ekelf.js",
+  "versione": "2.4.2",
+  "data": "2026-12-31",
+  "commit_su_main": "e596163",
+  "bundle_servito": "assets/index-DNfL8Wb4.js",
   "android": {
     "versionCode_nel_repo": 11918,
-    "versionName_nel_repo": "2.4.1",
+    "versionName_nel_repo": "2.4.2",
     "in_produzione_sul_play_store": "11915 (1.21.25), secondo docs/PASSAGGIO-SESSIONE-MADRE.md § 4: non verificabile dal repository"
   },
-  "verificato_il": "2026-12-27T19:50Z",
+  "verificato_il": "2026-12-31T15:12Z",
   "come_e_stato_verificato": [
-    "Cloudflare Pages: deployment 57953c4b, success, commit f884b59",
-    "https://plinto-ccl.pages.dev/ aperto col browser: le sei icone sono quelle nuove, byte per byte; PLINTO Expert come nella 2.4.0; coricato in 3D «Tutti i livelli» si vede intero; nessun errore",
-    "Gate a pezzi verde su 58b5715, 43 controlli su 43, 300 livelli vinti; dopo sono cambiati solo versionCode e documenti",
-    "CI: run 52161734370 rossa, 41 controlli su 43: due attese troppo corte nelle prove in 3D (e2e-tre, e2e-omogenea), non il gioco: 2.4.0 e 2.4.1 si aprono in 3D negli stessi tempi. Attese corrette (PO-099), si aspetta il verde della corsa dopo",
-    "Non provata su telefoni veri. Pacchetto Android 11918 pronto, non caricato"
+    "Cloudflare Pages: deployment 2000af3f, success, commit e596163",
+    "https://plinto-ccl.pages.dev/ aperto col browser: dichiara v2.4.2; con le misure di un iPhone SE simulate in Chromium la home non scorre e la pagina «Installa» ha i passi nuovi; mappa e opere come nella 2.4.1; nessun errore",
+    "Gate a pezzi verde su 5eeb5fc, 44 controlli su 44, senza il carattere Inter, 300 livelli vinti",
+    "CI: run 52971829778 verde su e596163",
+    "Non provata su un iPhone vero. Nessun pacchetto Android nuovo: resta l'11918"
   ],
   "prossima_versione": "la Piazza, 2 febbraio 2027 (PO-092)"
 }
