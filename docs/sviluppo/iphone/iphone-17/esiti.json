@@ -1,60 +1,12 @@
 {
  "telefono": "iPhone 17",
- "sito": "https://plinto-ccl.pages.dev/",
+ "sito": "http://localhost:4173/",
  "passi": [
   {
    "nome": "primo avvio",
-   "esito": {
-    "scarto": {
-     "x": 0,
-     "y": 62
-    },
-    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-    "lingua": "it-IT",
-    "webgl2": true,
-    "capace": true,
-    "vibra": false,
-    "condivide": true,
-    "webp": 0,
-    "forma": {
-     "finestra": [
-      402,
-      714
-     ],
-     "schermo": [
-      402,
-      874
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "tela": {
-     "tele": 0,
-     "pronta": false,
-     "tre": true,
-     "lenta": null
-    }
-   },
-   "secondi": 37
-  },
-  {
-   "nome": "livello 1 dal primo avvio, col dito",
-   "errore": "Mossa 3 non presa dopo 3 tentativi; {\"mosse\":8,\"giocate\":2,\"aVuoto\":3}",
-   "foto": "docs/sviluppo/iphone/iphone-17/16-errore-livello-1-dal-primo-avvio-col-.jpg",
-   "secondi": 709
-  },
-  {
-   "nome": "audio dopo essere usciti e rientrati",
-   "errore": "WebDriverError: Error Domain=XCTDaemonErrorDomain Code=5 \"Timed out attempting to launch app.\" UserInfo={NSLocalizedDescription=Timed out attempting to launch app.} when running \"execute/sync\" with method \"POST\" and args \"mobile: backgroundApp\"",
-   "foto": "docs/sviluppo/iphone/iphone-17/17-errore-audio-dopo-essere-usciti-e-rie.jpg",
-   "secondi": 50
+   "errore": "Non arriva .pl-screen",
+   "foto": "docs/sviluppo/iphone/iphone-17/01-errore-primo-avvio.jpg",
+   "secondi": 182
   },
   {
    "nome": "home in 3D",
@@ -77,404 +29,183 @@
       0,
       0
      ],
-     "scorreLaSchermata": 50,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": [
-      "Sostieni il progetto\n"
-     ]
-    },
-    "tela": {
-     "tele": 1,
-     "pronta": true,
-     "tre": true,
-     "lenta": null
-    }
-   },
-   "secondi": 216
-  },
-  {
-   "nome": "installa: le istruzioni",
-   "esito": "Tocca il pulsante Condividi in basso, poi «Aggiungi alla schermata Home». Il gioco si apre come un'app, a schermo intero e anche senza connessione.",
-   "secondi": 57
-  },
-  {
-   "nome": "mappa in 3D",
-   "esito": {
-    "mappa": {
-     "finestra": [
-      402,
-      714
-     ],
-     "schermo": [
-      402,
-      874
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
      "scorreLaSchermata": 0,
      "fuori": [],
      "tagliati": [],
      "sotto": []
-    },
-    "elenco": {
-     "finestra": [
-      402,
-      714
-     ],
-     "schermo": [
-      402,
-      874
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": [
-      "47\n",
-      "48\n",
-      "49\n",
-      "50\n",
-      "51\n",
-      "52\n",
-      "53\n",
-      "54\n",
-      "55\n",
-      "56\n",
-      "57\n",
-      "58\n",
-      "59\n",
-      "60\n",
-      "61\n",
-      "62\n",
-      "63\n",
-      "64\n",
-      "65\n",
-      "66\n",
-      "67\n",
-      "68\n",
-      "69\n",
-      "70\n",
-      "71\n",
-      "72\n",
-      "73\n",
-      "74\n",
-      "75\n",
-      "76\n",
-      "77\n",
-      "78\n",
-      "79\n",
-      "80\n",
-      "81\n",
-      "82\n",
-      "83\n",
-      "84\n",
-      "85\n",
-      "86\n",
-      "87\n",
-      "88\n",
-      "89\n",
-      "90\n",
-      "91\n",
-      "92\n",
-      "93\n",
-      "94\n",
-      "95\n",
-      "96\n",
-      "97\n",
-      "98\n",
-      "99\n",
-      "100\n",
-      "Ricomincia dal livello 1"
-     ]
     },
     "tela": {
      "tele": 0,
      "pronta": false,
-     "tre": true,
+     "tre": false,
      "lenta": null
     }
    },
-   "secondi": 106
-  },
-  {
-   "nome": "livello 25 in 3D e ripresa",
-   "esito": {
-    "mosse": 16,
-    "giocate": 4,
-    "aVuoto": 0,
-    "stessaPartita": true,
-    "presentazione": {
-     "finestra": [
-      402,
-      714
-     ],
-     "schermo": [
-      402,
-      874
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "forma": {
-     "finestra": [
-      402,
-      714
-     ],
-     "schermo": [
-      402,
-      874
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "tela": {
-     "tele": 2,
-     "pronta": true,
-     "tre": true,
-     "lenta": null
-    }
-   },
-   "secondi": 265
-  },
-  {
-   "nome": "coricato",
-   "errore": "WebDriverError: Unable To Rotate Device when running \"orientation\" with method \"POST\" and args \"{\"orientation\":\"LANDSCAPE\"}\"",
-   "foto": "docs/sviluppo/iphone/iphone-17/27-errore-coricato.jpg",
-   "secondi": 12
-  },
-  {
-   "nome": "schermata come-si-gioca",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 35
-  },
-  {
-   "nome": "schermata impostazioni",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": [
-     "Scarica il file",
-     "Copia il testo",
-     "Scegli un file da importare",
-     "Oppure incolla qui un salvatag",
-     "Azzera i miei dati"
-    ]
-   },
-   "secondi": 20
-  },
-  {
-   "nome": "schermata statistiche",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 16
-  },
-  {
-   "nome": "schermata profilo",
-   "errore": "Pulsante «^Profilo» non trovato",
-   "foto": "docs/sviluppo/iphone/iphone-17/31-errore-schermata-profilo.jpg",
-   "secondi": 26
-  },
-  {
-   "nome": "schermata info",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": [
-     "Sostieni il progetto"
-    ]
-   },
-   "secondi": 22
-  },
-  {
-   "nome": "schermata duello",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 17
-  },
-  {
-   "nome": "schermata sfida",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 35
-  },
-  {
-   "nome": "schermata partita-libera",
-   "esito": {
-    "finestra": [
-     402,
-     714
-    ],
-    "schermo": [
-     402,
-     874
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 28
-  },
-  {
-   "nome": "service worker",
-   "errore": "d.executeAsync is not a function",
-   "foto": "docs/sviluppo/iphone/iphone-17/36-errore-service-worker.jpg",
-   "secondi": 10
+   "secondi": 136
   },
   {
    "nome": "aggiungi alla schermata Home",
-   "errore": "«Aggiungi alla schermata Home» non trovato",
-   "foto": "docs/sviluppo/iphone/iphone-17/42-errore-aggiungi-alla-schermata-Home.jpg",
-   "secondi": 674
+   "esito": [
+    "Altro",
+    "Condividi",
+    "Visualizza altro",
+    "Aggiungi alla schermata Home"
+   ],
+   "secondi": 198
   },
   {
    "nome": "aperto dall'icona",
-   "errore": "Icona PLINTO non trovata",
-   "foto": "docs/sviluppo/iphone/iphone-17/43-errore-aperto-dall-icona.jpg",
-   "secondi": 101
+   "esito": {
+    "contesti": [
+     {
+      "id": "NATIVE_APP"
+     },
+     {
+      "id": "WEBVIEW_50697.2",
+      "title": "PLINTO",
+      "url": "http://localhost:4173/",
+      "bundleId": "com.apple.SafariViewService"
+     }
+    ]
+   },
+   "secondi": 89
   },
   {
-   "nome": "senza rete: Safari",
-   "errore": "Command failed: xcrun simctl terminate 67247CC5-CED4-440F-8F42-DBF6ECDA82A2 com.apple.mobilesafari\nAn error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):\nSimulator device failed to terminate com.apple.mobilesafari.\nfound nothing to terminate\nUnderlying error (domain=NSPOSIXErrorDomain, code=3):\n\tThe request to terminate \"com.apple.mobilesafari\" failed. found nothing to terminate\n\tfound nothing to terminate\n",
-   "foto": "docs/sviluppo/iphone/iphone-17/44-errore-senza-rete-Safari.jpg",
-   "secondi": 15
+   "nome": "app: quanto e' alta, e che cosa ritrova",
+   "esito": {
+    "prima": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "ritrova": {
+     "cookie": "",
+     "cache": [
+      "plinto-2.4.1"
+     ],
+     "locale": [
+      "plinto:settings"
+     ]
+    },
+    "vh": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "lvh": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "schermo": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    }
+   },
+   "secondi": 45
   },
   {
-   "nome": "senza rete: la rete manca davvero",
-   "errore": "d.executeAsync is not a function",
-   "foto": "docs/sviluppo/iphone/iphone-17/45-errore-senza-rete-la-rete-manca-davve.jpg",
-   "secondi": 16
-  },
-  {
-   "nome": "senza rete: dall'icona",
-   "errore": "Command failed: xcrun simctl terminate 67247CC5-CED4-440F-8F42-DBF6ECDA82A2 com.apple.mobilesafari\nAn error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):\nSimulator device failed to terminate com.apple.mobilesafari.\nfound nothing to terminate\nUnderlying error (domain=NSPOSIXErrorDomain, code=3):\n\tThe request to terminate \"com.apple.mobilesafari\" failed. found nothing to terminate\n\tfound nothing to terminate\n",
-   "foto": "docs/sviluppo/iphone/iphone-17/46-errore-senza-rete-dall-icona.jpg",
-   "secondi": 13
+   "nome": "app: incolla i progressi di Safari",
+   "errore": "WebDriverError: A modal dialog was open, blocking this operation when running \"execute/sync\" with method \"POST\" and args \"() => document.querySelector('.pl-screen')?.innerText\"",
+   "foto": "docs/sviluppo/iphone/iphone-17/20-errore-app-incolla-i-progressi-di-Saf.jpg",
+   "secondi": 155
   }
  ],
- "ios": "26.5"
+ "ios": "26.5",
+ "copia": "Copiati. Adesso installa l'app.",
+ "semi": "segno=1",
+ "tocchi": [
+  [
+   "^Installa sul telefono",
+   1,
+   1638
+  ],
+  [
+   "^Copia i progressi",
+   1,
+   1332
+  ],
+  [
+   "^Ho già giocato nel browser",
+   1,
+   5146
+  ]
+ ]
 }
