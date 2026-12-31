@@ -907,7 +907,7 @@ export default {
     link: 'Ho già giocato nel browser',
     riprendiTitolo: 'Riprendi da dove eri',
     riprendi1: 'Apri PLINTO nel browser, tocca «Installa l\'app» e poi «Copia i progressi».',
-    riprendi2: 'Torna qui e tocca «Incolla i progressi».',
+    riprendi2: 'Torna qui e tocca «Incolla i progressi». Se il telefono chiede il permesso, tocca «Consenti».',
     incolla: 'Incolla i progressi',
     nonTrovati: 'Non trovo i tuoi progressi. Copiali di nuovo dal browser e riprova, oppure incollali qui sotto.',
   },

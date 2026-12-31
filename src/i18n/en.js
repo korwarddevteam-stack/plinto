@@ -800,7 +800,7 @@ export default {
     link: 'I already played in the browser',
     riprendiTitolo: 'Pick up where you left off',
     riprendi1: 'Open PLINTO in the browser, tap "Install the app" and then "Copy progress".',
-    riprendi2: 'Come back here and tap "Paste progress".',
+    riprendi2: 'Come back here and tap "Paste progress". If the phone asks for permission, tap "Allow".',
     incolla: 'Paste progress',
     nonTrovati: 'Your progress was not found. Copy it again from the browser and retry, or paste it below.',
   },

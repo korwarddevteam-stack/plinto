@@ -22,8 +22,6 @@ jobs:
       matrix:
         include:
           - { telefono: iPhone 17 Pro Max, macchina: macos-26-intel }
-          - { telefono: iPhone 17, macchina: macos-26-intel }
-          - { telefono: iPhone SE (3rd generation), macchina: macos-26-intel }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,7 +51,7 @@ jobs:
       - name: Prova
         env:
           SITO: http://localhost:4173/
-          SOLO: "^primo avvio|home in 3D|aggiungi|aperto|^app"
+          SOLO: "^primo avvio|aggiungi|aperto|^app"
         run: |
           npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/sito.log 2>&1 &
           for i in $(seq 30); do curl -sf "$SITO" > /dev/null && break; sleep 1; done

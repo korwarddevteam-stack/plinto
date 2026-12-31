@@ -384,7 +384,7 @@ if (LOCALE) await passo('app: incolla i progressi di Safari', async () => {
   await premi('^Ho già giocato nel browser', '.pl-installa-passi'); await dormi(1500); await foto('app-riprendi');
   const q = await js(() => { const e = [...document.querySelectorAll('button')].find((x) => /^Incolla i progressi/.test(x.innerText)); const z = e.getBoundingClientRect(); return [z.left + z.width / 2, z.top + z.height / 2]; });
   await tocca(q[0] + scarto.x, q[1] + scarto.y); await dormi(2500); await foto('app-incolla-chiede'); await albero('app-incolla-chiede');
-  const chiede = await comando(['Incolla', 'Paste', 'Consenti di incollare', 'Allow Paste'], 5000); if (chiede) await chiede.click();
+  const chiede = await comando(['Consenti', 'Allow', 'Incolla', 'Paste'], 5000); if (chiede) await chiede.click();
   await dormi(3000); await foto('app-incollato');
   const testo = await js(() => document.querySelector('.pl-screen')?.innerText);
   await premi('^Vai alla home', '.pl-home__menu'); await dormi(6000); await foto('app-home');
