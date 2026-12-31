@@ -42,435 +42,13 @@
      "lenta": null
     }
    },
-   "secondi": 64
+   "secondi": 71
   },
   {
    "nome": "livello 1 dal primo avvio, col dito",
    "errore": "Mossa 3 non presa dopo 3 tentativi; {\"mosse\":8,\"giocate\":2,\"aVuoto\":3}",
    "foto": "docs/sviluppo/iphone/iphone-17-pro-max/16-errore-livello-1-dal-primo-avvio-col-.jpg",
-   "secondi": 401
-  },
-  {
-   "nome": "audio dopo essere usciti e rientrati",
-   "esito": {
-    "subito": [
-     "running"
-    ],
-    "errori": [],
-    "tela": {
-     "tele": 1,
-     "pronta": false,
-     "tre": false,
-     "lenta": "true"
-    }
-   },
-   "secondi": 9
-  },
-  {
-   "nome": "home in 3D",
-   "esito": {
-    "scarto": {
-     "x": 0,
-     "y": 62
-    },
-    "forma": {
-     "finestra": [
-      440,
-      796
-     ],
-     "schermo": [
-      440,
-      956
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "tela": {
-     "tele": 1,
-     "pronta": true,
-     "tre": true,
-     "lenta": null
-    }
-   },
-   "secondi": 68
-  },
-  {
-   "nome": "installa: le istruzioni",
-   "esito": "Tocca il pulsante Condividi in basso, poi «Aggiungi alla schermata Home». Il gioco si apre come un'app, a schermo intero e anche senza connessione.",
-   "secondi": 165
-  },
-  {
-   "nome": "mappa in 3D",
-   "esito": {
-    "mappa": {
-     "finestra": [
-      440,
-      796
-     ],
-     "schermo": [
-      440,
-      956
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "elenco": {
-     "finestra": [
-      440,
-      796
-     ],
-     "schermo": [
-      440,
-      956
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": [
-      "55\n",
-      "56\n",
-      "57\n",
-      "58\n",
-      "59\n",
-      "60\n",
-      "61\n",
-      "62\n",
-      "63\n",
-      "64\n",
-      "65\n",
-      "66\n",
-      "67\n",
-      "68\n",
-      "69\n",
-      "70\n",
-      "71\n",
-      "72\n",
-      "73\n",
-      "74\n",
-      "75\n",
-      "76\n",
-      "77\n",
-      "78\n",
-      "79\n",
-      "80\n",
-      "81\n",
-      "82\n",
-      "83\n",
-      "84\n",
-      "85\n",
-      "86\n",
-      "87\n",
-      "88\n",
-      "89\n",
-      "90\n",
-      "91\n",
-      "92\n",
-      "93\n",
-      "94\n",
-      "95\n",
-      "96\n",
-      "97\n",
-      "98\n",
-      "99\n",
-      "100\n",
-      "Ricomincia dal livello 1"
-     ]
-    },
-    "tela": {
-     "tele": 0,
-     "pronta": false,
-     "tre": true,
-     "lenta": null
-    }
-   },
-   "secondi": 230
-  },
-  {
-   "nome": "livello 25 in 3D e ripresa",
-   "esito": {
-    "mosse": 16,
-    "giocate": 4,
-    "aVuoto": 0,
-    "stessaPartita": true,
-    "presentazione": {
-     "finestra": [
-      440,
-      796
-     ],
-     "schermo": [
-      440,
-      956
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "forma": {
-     "finestra": [
-      440,
-      796
-     ],
-     "schermo": [
-      440,
-      956
-     ],
-     "scorreLaPagina": [
-      0,
-      0,
-      0
-     ],
-     "scorreLaSchermata": 0,
-     "fuori": [],
-     "tagliati": [],
-     "sotto": []
-    },
-    "tela": {
-     "tele": 2,
-     "pronta": true,
-     "tre": true,
-     "lenta": null
-    }
-   },
-   "secondi": 182
-  },
-  {
-   "nome": "coricato",
-   "errore": "WebDriverError: Unable To Rotate Device when running \"orientation\" with method \"POST\" and args \"{\"orientation\":\"LANDSCAPE\"}\"",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/27-errore-coricato.jpg",
-   "secondi": 26
-  },
-  {
-   "nome": "di nuovo dritto",
-   "esito": "fatto",
-   "secondi": 4
-  },
-  {
-   "nome": "schermata come-si-gioca",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 58
-  },
-  {
-   "nome": "schermata impostazioni",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": [
-     "Copia il testo",
-     "Scegli un file da importare",
-     "Oppure incolla qui un salvatag",
-     "Azzera i miei dati"
-    ]
-   },
-   "secondi": 110
-  },
-  {
-   "nome": "schermata statistiche",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 65
-  },
-  {
-   "nome": "schermata profilo",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 46
-  },
-  {
-   "nome": "schermata info",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 28
-  },
-  {
-   "nome": "schermata duello",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 67
-  },
-  {
-   "nome": "schermata sfida",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 39
-  },
-  {
-   "nome": "schermata partita-libera",
-   "esito": {
-    "finestra": [
-     440,
-     796
-    ],
-    "schermo": [
-     440,
-     956
-    ],
-    "scorreLaPagina": [
-     0,
-     0,
-     0
-    ],
-    "scorreLaSchermata": 0,
-    "fuori": [],
-    "tagliati": [],
-    "sotto": []
-   },
-   "secondi": 44
-  },
-  {
-   "nome": "service worker",
-   "esito": {
-    "attivo": "https://plinto-ccl.pages.dev/sw.js?v=2.4.1",
-    "stato": "activated",
-    "cache": [
-     [
-      "plinto-2.4.1",
-      6
-     ]
-    ]
-   },
-   "secondi": 7
+   "secondi": 418
   },
   {
    "nome": "aggiungi alla schermata Home",
@@ -480,7 +58,7 @@
     "Visualizza altro",
     "Aggiungi alla schermata Home"
    ],
-   "secondi": 148
+   "secondi": 231
   },
   {
    "nome": "aperto dall'icona",
@@ -490,100 +68,134 @@
       "id": "NATIVE_APP"
      },
      {
-      "id": "WEBVIEW_54918.2",
+      "id": "WEBVIEW_42074.2",
       "title": "PLINTO",
       "url": "https://plinto-ccl.pages.dev/",
       "bundleId": "com.apple.SafariViewService"
      }
     ]
    },
-   "secondi": 66
+   "secondi": 73
   },
   {
-   "nome": "senza rete: Safari",
+   "nome": "app: quanto e' alta, e che cosa ritrova",
    "esito": {
-    "titolo": "PLINTO",
-    "home": true
+    "prima": {
+     "inner": 894,
+     "client": 894,
+     "visual": 894,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 893.984375,
+     "svh": 893.984375,
+     "cento": 894,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      894
+     ],
+     "radice": [
+      0,
+      894
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "ritrova": {
+     "cookie": "segno=1",
+     "cache": [
+      "plinto-2.4.1"
+     ],
+     "locale": [
+      "plinto:settings"
+     ]
+    },
+    "vh": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "lvh": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "schermo": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    }
    },
-   "secondi": 27
-  },
-  {
-   "nome": "senza rete: la rete manca davvero",
-   "esito": "nessuna risposta: TypeError: Response served by service worker is an error",
-   "secondi": 1
-  },
-  {
-   "nome": "senza rete: dall'icona",
-   "esito": "fatto",
-   "secondi": 40
+   "secondi": 11
   }
  ],
  "ios": "26.5",
+ "semi": "segno=1",
  "tocchi": [
   [
    "^Gioca$",
    1,
-   4965
-  ],
-  [
-   "^Installa sul telefono",
-   1,
-   3787
-  ],
-  [
-   "^Mappa dei livelli",
-   1,
-   18296
-  ],
-  [
-   "^Tutti i livelli",
-   1,
-   4344
-  ],
-  [
-   "^Livello 25",
-   1,
-   3944
-  ],
-  [
-   "^Come si gioca",
-   1,
-   3666
-  ],
-  [
-   "^Impostazioni",
-   1,
-   3141
-  ],
-  [
-   "^Statistiche",
-   1,
-   4513
-  ],
-  [
-   "profilo di gioco",
-   1,
-   3702
-  ],
-  [
-   "^Info",
-   1,
-   4509
-  ],
-  [
-   "^Duello",
-   1,
-   14433
-  ],
-  [
-   "^Sfida del giorno",
-   1,
-   15878
-  ],
-  [
-   "^Partita libera",
-   1,
-   10291
+   24493
   ]
  ]
 }
