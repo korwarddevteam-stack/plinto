@@ -321,7 +321,7 @@ async function comando(nomi, ms = 8000) {
 await passo('aggiungi alla schermata Home', async () => {
   await parti(24, { grafica: 'leggera', animazioni: false }); const via = [];
   if (LOCALE) {
-    await misura(); await premi('^Installa sul telefono', '.pl-installa-passi'); await premi('^Copia i progressi'); await dormi(1500); await foto('progressi-copiati');
+    await misura(); await premi('^Installa sul telefono', '.pl-installa-passi'); await premi('^Copia i progressi', '.pl-installa-esito:not(:empty)'); await dormi(1500); await foto('progressi-copiati');
     esiti.copia = await js(() => document.querySelector('.pl-installa-esito')?.innerText);
     await js(() => { document.querySelector('.pl-pagina__testata button').click(); }); await dormi(1500);
   }
@@ -386,7 +386,9 @@ if (LOCALE) await passo('app: incolla i progressi di Safari', async () => {
   await tocca(q[0] + scarto.x, q[1] + scarto.y); await dormi(2500); await foto('app-incolla-chiede'); await albero('app-incolla-chiede');
   const chiede = await comando(['Incolla', 'Paste', 'Consenti di incollare', 'Allow Paste'], 5000); if (chiede) await chiede.click();
   await dormi(3000); await foto('app-incollato');
-  return { chiede: Boolean(chiede), testo: await js(() => document.querySelector('.pl-screen')?.innerText), livelli: await js(() => Object.keys(JSON.parse(localStorage.getItem('plinto:quadri') ?? '{}').livelli ?? {}).length), forma: await forma() };
+  const testo = await js(() => document.querySelector('.pl-screen')?.innerText);
+  await premi('^Vai alla home', '.pl-home__menu'); await dormi(6000); await foto('app-home');
+  return { chiede: Boolean(chiede), testo, livelloInHome: await js(() => document.querySelector('.pl-home__azioni .pl-btn--primario')?.innerText), livelli: await js(() => Object.keys(JSON.parse(localStorage.getItem('plinto:quadri') ?? '{}').livelli ?? {}).length), forma: await forma() };
 });
 await passo('senza rete: Safari', async () => {
   await nativo(); await d.updateSettings({ defaultActiveApplication: 'auto' });
