@@ -63,5 +63,5 @@ progressi e istruzioni irraggiungibili, «Vibrazione» presente). Con le correzi
 ne' la cache (misurato). Un cookie pero' parte verso il server a ogni richiesta, e PLINTO promette che niente lascia il
 telefono.
 
-Gate a pezzi: unitari verdi e tutti i controlli nel browser verdi. **Non girati:** `livelli` (cento livelli giocati nell'app)
-e `soak`, lunghi: li gira la CI su `main`. Non provati: iPhone vero, coricato, fluidita', suono.
+Gate a pezzi: unitari verdi e tutti i controlli nel browser verdi. **Non girato:** `livelli` (i livelli giocati nell'app),
+che e' lungo: lo gira la CI su `main`. Non provati: iPhone vero, coricato, fluidita', suono.
