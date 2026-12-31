@@ -51,7 +51,7 @@ Sul ramo `claude/project-thread-p8zvu2`, non pubblicate. Foto in `docs/sviluppo/
 |---|---|---|---|
 | 1 (PO-107). L'app riparte da zero | «Copia i progressi» nella pagina «Installa»; nell'app, al primo avvio, «Ho gia' giocato nel browser» e «Incolla i progressi» (`InstallaApple.jsx`). Unisce, non cancella | `RIPRENDI_DAL_BROWSER` | nessuna strada indicata -> 24 livelli ritrovati (e2e) |
 | 2 (PO-108). Istruzioni | tre passi, validi con e senza «...» | stessa pagina | «Condividi in basso» -> strada misurata |
-| 3 (PO-109). La home scorre | «Installa l'app» sesta voce del menu (`VoceInstallaApple`); sotto i 630 px via il motto e meno respiri | `VOCE_INSTALLA_APPLE` e la regola `max-height: 630px` in `cantiere.css` | SE 141 -> 0 px (Safari del simulatore) |
+| 3 (PO-109). La home scorre | «Installa l'app» sesta voce del menu (`VoceInstallaApple`); sotto i 630 px via il motto e meno respiri | `VOCE_INSTALLA_APPLE` e la regola `max-height: 630px` in `cantiere.css` | SE 141 -> 0 px (simulatore); 17: 50 -> 0 px (Chromium) |
 | 4 (PO-110). «Vibrazione» | non si mostra senza `navigator.vibrate` | `VIBRAZIONE_SOLO_SE_ESISTE` | acceso a vuoto -> assente |
 | 5 (PO-111). Fascia scura | altezza `100vh` nell'app su iOS (`app.css`) | la regola stessa | 894 px su 956 -> 956 |
 
@@ -63,5 +63,12 @@ progressi e istruzioni irraggiungibili, «Vibrazione» presente). Con le correzi
 e' arrivato in una corsa si' e in una no, quindi non ci si puo' contare; e un cookie parte verso il server a ogni richiesta, e PLINTO promette che niente lascia il
 telefono.
 
-Gate a pezzi: unitari verdi e tutti i controlli nel browser verdi. **Non girato:** `livelli` (i livelli giocati nell'app),
-che e' lungo: lo gira la CI su `main`. Non provati: iPhone vero, coricato, fluidita', suono.
+Gate a pezzi: unitari verdi, tutti i controlli nel browser verdi, 300 livelli vinti su 300 giocandoli nell'app
+(184-200 rigirati: il server di prova era caduto a corsa finita, i livelli erano gia' vinti).
+
+**Riprova nel simulatore (iOS 26.5).** Fascia scura sparita su iPhone 17 (874 px su 874) e 17 Pro Max (956 su
+956). Home senza scorrimento in 3D su SE e Pro Max. Su iPhone 17 il simulatore ha aperto la grafica leggera: 0 px
+quella; il 3D a quella misura e' provato solo in Chromium (0 px). Il passo «primo avvio» su 17 e Pro Max risulta
+fallito per tempo scaduto sul simulatore lento; la foto mostra la schermata arrivata.
+
+Non provati: iPhone vero, coricato, fluidita', suono.
