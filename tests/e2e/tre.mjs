@@ -80,7 +80,9 @@ async function apri(superati, viewport, grafica = '3d', animazioni = false) {
   return { page, chiudi: () => contesto.close() };
 }
 
-const attendiTela = (page, dove) => page.waitForSelector(`${dove}[data-pronta] canvas`, { timeout: 20000 }).then(() => true, () => false);
+// 60 s: senza scheda video e con piu' pagine 3D insieme, sul runner carico 20 non bastavano (corsa 52161734370;
+// 2.4.0 e 2.4.1 misurate uguali, PO-099). Se la tela non arriva davvero resta rosso.
+const attendiTela = (page, dove) => page.waitForSelector(`${dove}[data-pronta] canvas`, { timeout: 60000 }).then(() => true, () => false);
 /** Si aspetta che la tela abbia disegnato e che la sua comparsa sia finita. */
 const ferma = (page) => page.waitForTimeout(900);
 
