@@ -26,4 +26,11 @@ describe('fogli di stile', () => {
       expect(warnings.map((w) => `${w.location?.line}: ${w.text}`)).toEqual([]);
     });
   }
+
+  // Chromium non puo' provarla (la condizione vale solo su iPhone): il guardiano vero e' il passo
+  // «app: quanto e' alta» di tools/iphone/prova.mjs. Qui ci si accorge se la regola sparisce.
+  it('su iPhone l\'app aperta dall\'icona arriva in fondo allo schermo', async () => {
+    const { code } = await transform(readFileSync(join(CARTELLA, 'app.css'), 'utf8'), { loader: 'css', minify: true });
+    expect(code).toMatch(/@supports \(-webkit-touch-callout:\s?none\)\{@media \(display-mode:\s?standalone\)\{:root,:root body,:root #root\{height:100vh\}/);
+  });
 });

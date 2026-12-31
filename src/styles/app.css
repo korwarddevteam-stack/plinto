@@ -5,6 +5,16 @@
 
 html, body, #root { height: 100%; }
 
+/* L'APP APERTA DALL'ICONA SU IPHONE: 100% non arriva in fondo. Misurato su iOS 26.5 (17 Pro Max):
+   schermo 956, `100%` 894, `100vh` 956; i 62 px che mancano sono la barra di stato, e sotto
+   restava una fascia scura. Solo iPhone e iPad (`-webkit-touch-callout` c'e' solo li') e solo
+   nell'app: dentro Safari 100vh passerebbe sotto le barre. Anche `tests/css.test.js`. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root, :root body, :root #root { height: 100vh; }
+  }
+}
+
 body {
   margin: 0;
   background: var(--pl-ink);
