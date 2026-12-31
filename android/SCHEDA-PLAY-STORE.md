@@ -14,7 +14,7 @@ dichiarate come fatte con l'IA, per scelta del PO.
 Secondo invio il 27 dicembre alle 19:28, pubblicato la sera stessa: video di lancio, quinta e sesta
 schermata (`store/scheda-2.4/`), frase su PLINTO Expert. Terzo invio alle 19:55: la sola icona
 (`store/icona-cantiere/icona-play-512.png`), online la sera stessa, dichiarata anche lei come fatta con l'IA.
-Quarto invio il 31 dicembre alle 13:37, in revisione: il Duello (PO-075) nella descrizione delle otto
+Quarto invio il 31 dicembre alle 13:37, online entro le 14:40 dello stesso giorno: il Duello (PO-075) nella descrizione delle otto
 lingue e, nelle sette inglesi, il video in inglese (<https://youtu.be/Zn5huei3Hs0>, file in
 `store/video-en/`) al posto di quello italiano. L'etichetta IA del video va data lingua per lingua.
 
