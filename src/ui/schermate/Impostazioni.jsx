@@ -8,6 +8,7 @@ import { loadRecords, loadStats } from '../../persistence/records.js';
 import { caricaSfide } from '../../persistence/sfide.js';
 import { ConfermaDoppia, VoceCancellata } from '../ConfermaDoppia.jsx';
 import { numero } from '../../i18n/formato.js';
+import { puoVibrare } from '../../feel/vibrazione.js';
 
 /**
  * Impostazioni. Ogni voce e' una scelta reale del giocatore, non una preferenza
@@ -44,8 +45,10 @@ export function SchermoImpostazioni({ impostazioni, cambia, inverti, onAzzera, o
       <div className="pl-lista">
         <Interruttore etichetta={t('impostazioni.audio')} attivo={impostazioni.audio}
                       onCambia={() => inverti('audio')} />
-        <Interruttore etichetta={t('impostazioni.vibrazione')} attivo={impostazioni.vibrazione}
-                      onCambia={() => inverti('vibrazione')} />
+        {puoVibrare() ? (
+          <Interruttore etichetta={t('impostazioni.vibrazione')} attivo={impostazioni.vibrazione}
+                        onCambia={() => inverti('vibrazione')} />
+        ) : null}
       </div>
 
       <div className="pl-gruppo">

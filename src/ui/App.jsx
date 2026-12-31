@@ -22,6 +22,7 @@ import { SchermoArchivio } from './schermate/Archivio.jsx';
 import { SchermoProfilo } from './schermate/Profilo.jsx';
 import { SchermoComeSiGioca } from './schermate/ComeSiGioca.jsx';
 import { SchermoFineQuadro } from './schermate/FineQuadro.jsx';
+import { SchermoInstallaApple, SchermoRiprendi } from './schermate/InstallaApple.jsx';
 import { SchermoTrionfo } from './schermate/Trionfo.jsx';
 import { AperturaQuadro } from './schermate/AperturaQuadro.jsx';
 import { Telaio } from './Telaio.jsx';
@@ -942,6 +943,7 @@ export function App() {
             setSchermata('quadro');
           }}
           onHome={esci}
+          onRiprendi={() => { esci(); setSchermata('riprendi'); }}
         />
       </Telaio>
     );
@@ -1257,6 +1259,14 @@ export function App() {
           onIndietro={() => setSchermata('home')}
           t={t}
         />
+      ) : null}
+
+      {schermata === 'installa' ? (
+        <SchermoInstallaApple onIndietro={() => setSchermata('home')} t={t} />
+      ) : null}
+
+      {schermata === 'riprendi' ? (
+        <SchermoRiprendi onIndietro={() => setSchermata('home')} onApplicato={rileggiTutto} t={t} />
       ) : null}
 
       {schermata === 'aiuto' ? (

@@ -7,7 +7,7 @@ import { numero } from '../../i18n/formato.js';
 import {
   IconaAiuto, IconaStatistiche, IconaProfilo, IconaImpostazioni, IconaInfo,
 } from '../IconeMenu.jsx';
-import { Installa, VoceScaricaApp } from '../Installa.jsx';
+import { Installa, VoceScaricaApp, VoceInstallaApple } from '../Installa.jsx';
 import { VoceRecensione } from '../Recensisci.jsx';
 import { CONTATTO } from '../../config/progetto.js';
 import { IconaCaffe, IconaIdea } from '../IconePie.jsx';
@@ -349,6 +349,8 @@ export function SchermoHome({
         <VoceRecensione t={t} />
         {/* Oppure, nel browser di un telefono Android, la sesta voce porta all'app. */}
         <VoceScaricaApp t={t} />
+        {/* O, su iPhone e iPad, spiega come installare il gioco. */}
+        <VoceInstallaApple t={t} onApri={() => onVai('installa')} />
       </nav>
 
       {/* Il sostegno sta in fondo e in piccolo, sotto tutto il resto e sopra la sola

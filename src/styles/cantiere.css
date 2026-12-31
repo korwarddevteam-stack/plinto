@@ -108,6 +108,21 @@
 .pl-tre .pl-tappa--qui { background: linear-gradient(180deg, #ffd95e, #ffb01f); color: #4a2300; }
 @media (max-height: 719px) { .pl-tre .pl-home__azioni { gap: 10px; } .pl-tre .pl-home--tre .pl-home__testata { padding-top: 6px; } }
 @media (max-height: 659px) { .pl-tre .pl-home__azioni { gap: 9px; } .pl-tre .pl-home__azioni .pl-btn--primario { min-height: 56px; } .pl-tre .pl-home__azioni .pl-sfida-avvio { min-height: 46px; } }
+/* LA HOME DENTRO SAFARI SU IPHONE SE: 375x549, perche' le barre di Safari si prendono 98 px.
+   Scorreva di 141 px (iOS 26.5); tolto il pulsante «Installa» ne restavano 76. Si prendono dal
+   motto, dai respiri e dai margini, mai dai bersagli da dito, che restano da 44 in su.
+   Solo in verticale e sotto i 630 px: i telefoni dove gia' entrava non cambiano. Lo prova
+   `npm run e2e-iphone`. Vale anche per la grafica leggera. */
+@media (max-height: 630px) and (orientation: portrait) {
+  .pl-home.pl-home--compatta { gap: 8px; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .pl-home--compatta .pl-home__claim { display: none; }
+  .pl-home--compatta .pl-home__testata, .pl-tre .pl-home--tre .pl-home__testata { padding-block: 0; }
+  .pl-home--compatta .pl-home__azioni, .pl-tre .pl-home--compatta .pl-home__azioni { gap: 7px; }
+  .pl-home--compatta .pl-home__azioni .pl-btn--primario, .pl-tre .pl-home--compatta .pl-home__azioni .pl-btn--primario { min-height: 50px; }
+  .pl-home--compatta .pl-home__azioni .pl-home__coppia .pl-btn { min-height: 44px; }
+  .pl-home--compatta .pl-home__menu { gap: 6px 8px; }
+  .pl-home--compatta .pl-home__pie, .pl-home--compatta .pl-home__pie .pl-home__sostieni { font-size: 11px; letter-spacing: 0; }
+}
 @media (max-height: 759px) { .pl-testata__quote:has(> span + span) { font-size: min(15px, 4.7vw); } }
 .pl-testata__quote--strette.pl-testata__quote:has(> span + span) { font-size: min(15px, 4vw); gap: 7px; }
 .pl-tre .pl-mini { --pl-brand: #ffae1a; --pl-brand-deep: #d98a00; }

@@ -3203,16 +3203,12 @@ button {
   display: grid;
   gap: 8px;
 }
-.pl-installa__come {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--pl-radius-md);
-  background: var(--pl-surface);
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--pl-text-dim);
-  text-align: left;
-}
+.pl-installa-passi { margin-bottom: 0; }
+.pl-installa-passi + .pl-btn { margin-top: 18px; }
+.pl-installa-esito + .pl-campo { margin-top: 12px; }
+.pl-installa-esito { margin: 12px 0 0; }
+.pl-installa-esito:empty { display: none; }
+.pl-guida__riprendi { margin-left: 22px; }
 
 /* ------------------------------------------------------- archivio sfide --- */
 /* Il calendario e' una <table> vera, quindi lo stile deve disfare un po' di

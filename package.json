@@ -64,6 +64,7 @@
     "e2e-duello": "node tests/e2e/duello.mjs",
     "e2e-sfida-mosse": "node tests/e2e/sfida-mosse.mjs",
     "e2e-novita": "node tests/e2e/novita.mjs",
+    "e2e-iphone": "node tests/e2e/iphone.mjs",
     "e2e-po041": "node tests/e2e/pulsante-livello.mjs",
     "versione-servita": "node tools/versione-servita.mjs"
   },
