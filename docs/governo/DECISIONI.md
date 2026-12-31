@@ -266,3 +266,7 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-29 | PO | PO-103, PO-104 | Dopo la Piazza vengono il Porto e poi il Castello. Stazione e Grattacielo sono scartati. | «Va bene il porto, il castello, ma le altre cose non le vedo medievali, un po' come adesso.» (29 dicembre 2026) |
 | 2026-12-29 | PO | PO-101, PO-103, PO-104 | Le opere nuove restano in stile medievale, come quelle di oggi. | Stesso messaggio: Stazione e Grattacielo non erano medievali |
 | 2026-12-29 | PO | PO-105, PO-106 | Dopo il Castello vengono il Mulino e poi la Cattedrale. | «Ok, meglio.», all'elenco corretto in stile medievale; letto come sì alle opere e all'ordine, non alle regole di gioco |
+| 2026-12-30 | PO | PO-107 | iPhone si prova nel simulatore gratuito di Apple, sulle macchine di GitHub; niente spese. | «ok vai di simulatore gratuito»; il PO non ha un iPhone |
+| 2026-12-31 | PO | PO-107 … PO-111 | Si correggono i difetti trovati su iPhone. | «risolvi tutto quello che riesci» |
+| 2026-12-31 | figlia | PO-107 | I progressi si copiano e si incollano a mano; non passano da soli con un cookie. | Il cookie è arrivato nell'app in una corsa sì e in una no, e parte verso il server a ogni richiesta: PLINTO promette che niente lascia il telefono |
+| 2026-12-31 | figlia | PO-109 | Sotto i 630 px di altezza la home perde il motto (e la riga di PLINTO Expert, che resta nel profilo). | Servivano 76 px senza toccare i pulsanti, che restano da 44 px in su |

@@ -16,15 +16,15 @@ import { IconaScarica } from './IconeMenu.jsx';
  *     finestra di installazione dopo, quando il giocatore tocca il pulsante. Se non
  *     arriva, il pulsante non esiste, perche' non ci sarebbe niente da aprire.
  *   - iOS / Safari: quell'evento non esiste e non esistera'. L'installazione si fa a
- *     mano dal menu Condividi. L'unica cosa onesta e' spiegare come, con le parole
- *     esatte che compaiono sullo schermo di quel telefono.
+ *     mano dal menu Condividi. La voce «Installa l'app» del menu (`VoceInstallaApple`) apre
+ *     la pagina che spiega come, e come portarsi i progressi (`InstallaApple.jsx`).
  *
  * E se il gioco e' GIA' installato non si mostra niente: chi sta giocando
  * dall'applicazione non ha bisogno di sapere come installarla.
  */
 
 /** Il gioco e' gia' aperto come applicazione installata? */
-function giaInstallato() {
+export function giaInstallato() {
   try {
     return window.matchMedia('(display-mode: standalone)').matches
       // Safari su iOS non supporta display-mode: standalone e usa una sua proprieta'.
@@ -44,7 +44,7 @@ function eAndroid() {
 }
 
 /** Siamo su iPhone o iPad, dove l'installazione e' solo manuale? */
-function eApple() {
+export function eApple() {
   try {
     const ua = window.navigator.userAgent;
     // iPadOS recente si dichiara "Macintosh": lo si riconosce dal tocco.
@@ -57,7 +57,6 @@ function eApple() {
 
 export function Installa({ t }) {
   const [invito, setInvito] = useState(null);      // l'evento catturato, se arriva
-  const [istruzioni, setIstruzioni] = useState(false);
   const [installato, setInstallato] = useState(() => giaInstallato());
 
   useEffect(() => {
@@ -105,25 +104,7 @@ export function Installa({ t }) {
     );
   }
 
-  // iOS: nessun invito, ma si puo' spiegare come si fa.
-  if (eApple()) {
-    return (
-      <div className="pl-installa">
-        <button
-          type="button"
-          className="pl-btn pl-btn--fantasma pl-btn--largo"
-          onClick={() => setIstruzioni((x) => !x)}
-          aria-expanded={istruzioni}
-        >
-          {t('installa.azione')}
-        </button>
-        {istruzioni ? (
-          <p className="pl-installa__come">{t('installa.apple')}</p>
-        ) : null}
-      </div>
-    );
-  }
-
+  // iPhone e iPad: la voce sta nel menu (`VoceInstallaApple`), che non allunga la home.
   // Altrove (desktop, o browser che non offrono l'installazione) non si promette
   // niente: un pulsante che non fa niente e' peggio di un pulsante che manca.
   return null;
@@ -159,5 +140,25 @@ export function VoceScaricaApp({ t }) {
       <span className="pl-home__voce-icona"><IconaScarica /></span>
       <span>{t('installa.voce')}</span>
     </a>
+  );
+}
+
+/**
+ * «Installa l'app» su iPhone e iPad, come sesta voce del menu. Era un pulsante largo sotto le
+ * modalita': con quello la home scorreva di 141 px su iPhone SE e di 50 su iPhone 17 (misurati
+ * nel Safari di iOS 26.5). Con cinque voci la griglia ha un posto libero, come per Android.
+ * Spento, la voce sparisce: `npm run e2e-iphone` e' rosso.
+ */
+const VOCE_INSTALLA_APPLE = true;
+
+export function VoceInstallaApple({ onApri, t }) {
+  const [visibile] = useState(() => VOCE_INSTALLA_APPLE && eApple() && !giaInstallato());
+  if (!visibile) return null;
+  return (
+    <button type="button" className="pl-btn pl-btn--fantasma pl-home__voce pl-home__voce--installa"
+            onClick={onApri} aria-label={t('installa.azione')}>
+      <span className="pl-home__voce-icona"><IconaScarica /></span>
+      <span>{t('installa.voceApple')}</span>
+    </button>
   );
 }

@@ -34,6 +34,22 @@ Livelli già giocati, record e gettoni non cambiano.
 Controlli: `npm run e2e-piazza`, `npm run e2e-sigla`, `tests/case-citta.test.js`, `tests/piazza.test.js`; i cento livelli sono bloccati da un'impronta in
 `tests/opere.test.js`, e il generatore si rifiuta di riscriverli.
 
+## [2.4.2] — 31 dicembre 2026 — PLINTO su iPhone
+
+Difetti trovati provando la 2.4.1 nel simulatore di iPhone di Apple (iOS 26.5); rapporto in
+`docs/sviluppo/RAPPORTO-IPHONE.md`. Solo sito: il pacchetto Android resta l'11918. Livelli, record e gettoni non cambiano. Nessun iPhone vero provato.
+
+- **I progressi si portano da Safari all'app** (PO-107). L'app aperta dall'icona ha un archivio suo e ripartiva da zero senza
+  dirlo. «Installa l'app» offre «Copia i progressi», e al primo avvio dell'app «Ho già giocato nel browser» li incolla.
+  Si uniscono sempre: non cancellano niente.
+- **Istruzioni per installare giuste anche su iOS 26** (PO-108), dove Condividi sta dentro «…»: erano una riga, sono tre passi.
+- **La home non scorre più** (PO-109) su iPhone SE (erano 141 px) e su iPhone 17 (50): «Installa» è la sesta voce del menu, e sotto
+  i 630 px di altezza il motto lascia il posto. Vale anche per gli Android bassi.
+- **«Vibrazione» non si mostra** (PO-110) dove il browser non sa vibrare: su iPhone era accesa e non faceva niente.
+- **Niente fascia scura in basso** (PO-111) nell'app aperta dall'icona (62 px su iPhone 17 Pro Max). Anche la città della
+  home arriva ai bordi: si fermava 62 px sotto l'alto e 34 sopra il fondo, dove restava una striscia di prato.
+- Controllo nuovo: `npm run e2e-iphone`, rosso con le correzioni spente.
+
 ## [2.4.1] — 27 dicembre 2026 — Icona nuova
 
 Il pacchetto Android 11918, con la stessa icona, è pronto e non ancora caricato. Livelli, record e gettoni non cambiano.

@@ -3,9 +3,16 @@ import { Logo } from '../Logo.jsx';
 import { Plinto } from '../Plinto.jsx';
 import { Esempio } from '../Esempio.jsx';
 import { REGOLE_GUIDA } from '../../config/intro.js';
+import { eApple, giaInstallato } from '../Installa.jsx';
 
 /** Coricato, l'esempio e le due frasi stanno affiancati (PO-080, `npm run guida`). */
 const GUIDA_CORICATA_AFFIANCATA = true;
+
+/**
+ * Su iPhone l'app aperta dall'icona non vede i progressi fatti in Safari: qui, al primo avvio,
+ * c'e' la strada per riprenderli (`InstallaApple.jsx`). Spento: `npm run e2e-iphone` e' rosso.
+ */
+const RIPRENDI_DAL_BROWSER = true;
 
 /**
  * Il primo avvio: una schermata sola, due frasi e la mossa che si vede (PO-072).
@@ -24,7 +31,8 @@ const GUIDA_CORICATA_AFFIANCATA = true;
  * riprendersi un salvataggio. Tutte e due valgono per sempre: una schermata cosi' corta non
  * ha bisogno di «per ora» e «mai piu'».
  */
-export function PrimoAvvio({ onGioca, onHome, animazioni, t }) {
+export function PrimoAvvio({ onGioca, onHome, onRiprendi, animazioni, t }) {
+  const nellApp = RIPRENDI_DAL_BROWSER && eApple() && giaInstallato();
   return (
     <div className="pl-screen pl-intro pl-guida">
       <div className="pl-scroll">
@@ -60,6 +68,11 @@ export function PrimoAvvio({ onGioca, onHome, animazioni, t }) {
           <button type="button" className="pl-guida__link pl-guida__link--comodo" onClick={onHome}>
             {t('guida.home')}
           </button>
+          {nellApp ? (
+            <button type="button" className="pl-guida__link pl-guida__link--comodo pl-guida__riprendi" onClick={onRiprendi}>
+              {t('installa.link')}
+            </button>
+          ) : null}
         </p>
       </div>
     </div>

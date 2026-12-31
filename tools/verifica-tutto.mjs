@@ -102,6 +102,7 @@ const VERIFICHE = [
   { nome: 'la home entra nello schermo', comando: 'npm', argomenti: ['run', 'impaginazione'] },
   // PO-009: la riga che spiega Partita libera e Sfida del giorno c'e', si legge e non
   // allunga la home.
+  { nome: 'iPhone: la home entra, istruzioni, progressi portati nell app, vibrazione', comando: 'npm', argomenti: ['run', 'e2e-iphone'] },
   { nome: 'home: riga che spiega le due modalita', comando: 'npm', argomenti: ['run', 'home-spiegazione'] },
   // La geometria del tavolo: dove sono le caselle e dove finisce un tocco. Costa dieci
   // secondi ed e' cio' che permette a una modifica di solo disegno di non pagarne

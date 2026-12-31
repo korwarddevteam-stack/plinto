@@ -91,7 +91,7 @@ body:has(.pl-app.pl-tre) {
 .pl-tre .pl-velo { background: rgba(9, 34, 84, 0.66); }
 .pl-tre .pl-foglio, .pl-tre .pl-menu, .pl-tre .pl-attrezzi__pannello, .pl-tre .pl-azzera, .pl-tre .pl-velo .pl-azzera,
 .pl-tre .pl-gruppo:has(> .pl-hud__etichetta:first-child), .pl-tre .pl-profilo__blocco, .pl-tre .pl-atto, .pl-tre .pl-opera-chiusa,
-.pl-tre .pl-lista, .pl-tre .pl-fine__dettagli, .pl-tre .pl-fine__uscita, .pl-tre .pl-installa__come {
+.pl-tre .pl-lista, .pl-tre .pl-fine__dettagli, .pl-tre .pl-fine__uscita {
   border: 0; border-radius: 20px; background: var(--carta); color: var(--carta-testo); box-shadow: var(--foglio);
 }
 .pl-tre .pl-foglio { padding: 14px 16px; margin: 0 0 20px; }

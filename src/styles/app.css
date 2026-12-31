@@ -5,6 +5,16 @@
 
 html, body, #root { height: 100%; }
 
+/* L'APP APERTA DALL'ICONA SU IPHONE: 100% non arriva in fondo. Misurato su iOS 26.5 (17 Pro Max):
+   schermo 956, `100%` 894, `100vh` 956; i 62 px che mancano sono la barra di stato, e sotto
+   restava una fascia scura. Solo iPhone e iPad (`-webkit-touch-callout` c'e' solo li') e solo
+   nell'app: dentro Safari 100vh passerebbe sotto le barre. Anche `tests/css.test.js`. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root, :root body, :root #root { height: 100vh; }
+  }
+}
+
 body {
   margin: 0;
   background: var(--pl-ink);
@@ -3203,16 +3213,12 @@ button {
   display: grid;
   gap: 8px;
 }
-.pl-installa__come {
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--pl-radius-md);
-  background: var(--pl-surface);
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--pl-text-dim);
-  text-align: left;
-}
+.pl-installa-passi { margin-bottom: 0; }
+.pl-installa-passi + .pl-btn { margin-top: 18px; }
+.pl-installa-esito + .pl-campo { margin-top: 12px; }
+.pl-installa-esito { margin: 12px 0 0; }
+.pl-installa-esito:empty { display: none; }
+.pl-guida__riprendi { margin-left: 22px; }
 
 /* ------------------------------------------------------- archivio sfide --- */
 /* Il calendario e' una <table> vera, quindi lo stile deve disfare un po' di

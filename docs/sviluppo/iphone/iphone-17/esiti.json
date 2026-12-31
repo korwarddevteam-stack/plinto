@@ -1,0 +1,211 @@
+{
+ "telefono": "iPhone 17",
+ "sito": "http://localhost:4173/",
+ "passi": [
+  {
+   "nome": "primo avvio",
+   "errore": "Non arriva .pl-screen",
+   "foto": "docs/sviluppo/iphone/iphone-17/01-errore-primo-avvio.jpg",
+   "secondi": 182
+  },
+  {
+   "nome": "home in 3D",
+   "esito": {
+    "scarto": {
+     "x": 0,
+     "y": 62
+    },
+    "forma": {
+     "finestra": [
+      402,
+      714
+     ],
+     "schermo": [
+      402,
+      874
+     ],
+     "scorreLaPagina": [
+      0,
+      0,
+      0
+     ],
+     "scorreLaSchermata": 0,
+     "fuori": [],
+     "tagliati": [],
+     "sotto": []
+    },
+    "tela": {
+     "tele": 0,
+     "pronta": false,
+     "tre": false,
+     "lenta": null
+    }
+   },
+   "secondi": 136
+  },
+  {
+   "nome": "aggiungi alla schermata Home",
+   "esito": [
+    "Altro",
+    "Condividi",
+    "Visualizza altro",
+    "Aggiungi alla schermata Home"
+   ],
+   "secondi": 198
+  },
+  {
+   "nome": "aperto dall'icona",
+   "esito": {
+    "contesti": [
+     {
+      "id": "NATIVE_APP"
+     },
+     {
+      "id": "WEBVIEW_50697.2",
+      "title": "PLINTO",
+      "url": "http://localhost:4173/",
+      "bundleId": "com.apple.SafariViewService"
+     }
+    ]
+   },
+   "secondi": 89
+  },
+  {
+   "nome": "app: quanto e' alta, e che cosa ritrova",
+   "esito": {
+    "prima": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "ritrova": {
+     "cookie": "",
+     "cache": [
+      "plinto-2.4.1"
+     ],
+     "locale": [
+      "plinto:settings"
+     ]
+    },
+    "vh": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "lvh": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "schermo": {
+     "inner": 874,
+     "client": 812,
+     "visual": 874,
+     "schermo": 874,
+     "scrollY": 0,
+     "vh": 874,
+     "lvh": 874,
+     "dvh": 874,
+     "svh": 812,
+     "cento": 874,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      874
+     ],
+     "radice": [
+      0,
+      874
+     ],
+     "standalone": true,
+     "media": true
+    }
+   },
+   "secondi": 45
+  },
+  {
+   "nome": "app: incolla i progressi di Safari",
+   "errore": "WebDriverError: A modal dialog was open, blocking this operation when running \"execute/sync\" with method \"POST\" and args \"() => document.querySelector('.pl-screen')?.innerText\"",
+   "foto": "docs/sviluppo/iphone/iphone-17/20-errore-app-incolla-i-progressi-di-Saf.jpg",
+   "secondi": 155
+  }
+ ],
+ "ios": "26.5",
+ "copia": "Copiati. Adesso installa l'app.",
+ "semi": "segno=1",
+ "tocchi": [
+  [
+   "^Installa sul telefono",
+   1,
+   1638
+  ],
+  [
+   "^Copia i progressi",
+   1,
+   1332
+  ],
+  [
+   "^Ho già giocato nel browser",
+   1,
+   5146
+  ]
+ ]
+}
