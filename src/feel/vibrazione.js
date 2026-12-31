@@ -9,6 +9,16 @@
 
 let attiva = true;
 
+/**
+ * Questo telefono sa vibrare? Safari su iPhone non ha `navigator.vibrate` (misurato su iOS 26.5):
+ * li' l'interruttore «Vibrazione» delle impostazioni era acceso e non faceva niente, e non si
+ * mostra piu'. Spento VIBRAZIONE_SOLO_SE_ESISTE torna sempre: `npm run e2e-iphone` e' rosso.
+ */
+const VIBRAZIONE_SOLO_SE_ESISTE = true;
+export function puoVibrare() {
+  return !VIBRAZIONE_SOLO_SE_ESISTE || (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
+}
+
 export function impostaVibrazione(accesa) {
   attiva = accesa;
 }

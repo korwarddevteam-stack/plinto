@@ -1,0 +1,240 @@
+{
+ "telefono": "iPhone 17 Pro Max",
+ "sito": "http://localhost:4173/",
+ "passi": [
+  {
+   "nome": "primo avvio",
+   "esito": {
+    "scarto": {
+     "x": 0,
+     "y": 62
+    },
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+    "lingua": "it-IT",
+    "webgl2": true,
+    "capace": true,
+    "vibra": false,
+    "condivide": true,
+    "webp": 0,
+    "forma": {
+     "finestra": [
+      440,
+      796
+     ],
+     "schermo": [
+      440,
+      956
+     ],
+     "scorreLaPagina": [
+      0,
+      0,
+      0
+     ],
+     "scorreLaSchermata": 0,
+     "fuori": [],
+     "tagliati": [],
+     "sotto": []
+    },
+    "tela": {
+     "tele": 0,
+     "pronta": false,
+     "tre": true,
+     "lenta": null
+    }
+   },
+   "secondi": 75
+  },
+  {
+   "nome": "aggiungi alla schermata Home",
+   "esito": [
+    "Altro",
+    "Condividi",
+    "Visualizza altro",
+    "Aggiungi alla schermata Home"
+   ],
+   "secondi": 359
+  },
+  {
+   "nome": "aperto dall'icona",
+   "esito": {
+    "contesti": [
+     {
+      "id": "NATIVE_APP"
+     },
+     {
+      "id": "WEBVIEW_39431.2",
+      "title": "PLINTO",
+      "url": "http://localhost:4173/",
+      "bundleId": "com.apple.SafariViewService"
+     }
+    ]
+   },
+   "secondi": 87
+  },
+  {
+   "nome": "app: quanto e' alta, e che cosa ritrova",
+   "esito": {
+    "prima": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "ritrova": {
+     "cookie": "",
+     "cache": [
+      "plinto-2.4.1"
+     ],
+     "locale": [
+      "plinto:settings"
+     ]
+    },
+    "vh": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "lvh": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    },
+    "schermo": {
+     "inner": 956,
+     "client": 894,
+     "visual": 956,
+     "schermo": 956,
+     "scrollY": 0,
+     "vh": 956,
+     "lvh": 956,
+     "dvh": 956,
+     "svh": 893.984375,
+     "cento": 956,
+     "sopra": 62,
+     "sotto": 34,
+     "app": [
+      0,
+      956
+     ],
+     "radice": [
+      0,
+      956
+     ],
+     "standalone": true,
+     "media": true
+    }
+   },
+   "secondi": 52
+  },
+  {
+   "nome": "app: incolla i progressi di Safari",
+   "esito": {
+    "chiede": true,
+    "testo": "\nRiprendi da dove eri\nPorta i tuoi progressi\n\nFatto. Adesso hai 24 livelli superati.\n\nVAI ALLA HOME",
+    "livelloInHome": "LIVELLO 25",
+    "livelli": 24,
+    "forma": {
+     "finestra": [
+      440,
+      956
+     ],
+     "schermo": [
+      440,
+      956
+     ],
+     "scorreLaPagina": [
+      0,
+      0,
+      0
+     ],
+     "scorreLaSchermata": 0,
+     "fuori": [],
+     "tagliati": [],
+     "sotto": []
+    }
+   },
+   "secondi": 228
+  }
+ ],
+ "ios": "26.5",
+ "copia": "Copiati. Adesso installa l'app.",
+ "semi": "segno=1",
+ "tocchi": [
+  [
+   "^Installa sul telefono",
+   1,
+   14369
+  ],
+  [
+   "^Copia i progressi",
+   1,
+   21012
+  ],
+  [
+   "^Ho già giocato nel browser",
+   1,
+   8115
+  ],
+  [
+   "^Vai alla home",
+   1,
+   1991
+  ]
+ ]
+}

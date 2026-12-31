@@ -1,0 +1,73 @@
+# Il gioco (qui la versione del ramo, servita dal runner stesso) provato nel Safari del simulatore di iPhone. Vive solo su un ramo di lavoro:
+# non fa parte del gate, non compila e non pubblica niente. Le schermate e gli esiti tornano
+# sul ramo stesso, in docs/sviluppo/iphone/<telefono>/.
+name: prova-iphone
+
+on:
+  push:
+    branches: [claude/project-thread-p8zvu2]
+    paths: ['tools/iphone/**', '.github/workflows/prova-iphone.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  prova:
+    # Macchina standard: gratuita per i repository pubblici. Intel perche' il 30 dicembre le arm64 erano esaurite
+    # («capacity constraints»). Attenzione: le «-large» e «-xlarge» si pagano.
+    runs-on: ${{ matrix.macchina }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { telefono: iPhone 17 Pro Max, macchina: macos-26-intel }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Strumenti
+        run: |
+          npm ci --no-audit --no-fund && npm run build
+          npm install --no-save --no-audit --no-fund appium@4.2.0 appium-xcuitest-driver@13.17.4 webdriverio@10.2.0
+          xcrun simctl list devicetypes | grep iPhone
+          xcrun simctl list runtimes
+      # WebDriverAgent si compila PRIMA e una volta sola: compilato dentro la sessione superava i
+      # tempi della connessione e la prova moriva senza cominciare (corsa 52836989823).
+      - uses: actions/cache@v4
+        id: wda
+        with:
+          path: ~/wda
+          key: wda-${{ matrix.macchina }}-13.17.4-26.5-a
+      - name: Compila lo strumento dei tocchi
+        if: steps.wda.outputs.cache-hit != 'true'
+        run: |
+          P=$(find node_modules -name WebDriverAgent.xcodeproj -maxdepth 8 | head -1)
+          xcodebuild build-for-testing -project "$P" -scheme WebDriverAgentRunner -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ~/wda \
+            ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
+          ls ~/wda/Build/Products
+      - name: Prova
+        env:
+          SITO: http://localhost:4173/
+          SOLO: "^primo avvio|aggiungi|aperto|^app"
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/sito.log 2>&1 &
+          for i in $(seq 30); do curl -sf "$SITO" > /dev/null && break; sleep 1; done
+          node tools/iphone/prova.mjs "${{ matrix.telefono }}"
+      - name: Registro degli strumenti
+        if: always()
+        run: grep -vE 'base64|[A-Za-z0-9+/]{400}' /tmp/appium.log | cut -c1-300 | tail -400 || true
+      - name: Esiti sul ramo
+        if: always()
+        run: |
+          git config user.name Claude
+          git config user.email noreply@anthropic.com
+          git add docs/sviluppo/iphone
+          git commit -m "Esiti della prova su ${{ matrix.telefono }} (simulatore)" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1

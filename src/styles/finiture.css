@@ -238,14 +238,13 @@ body,
 /* I riquadri: un filo d'ottone appena visibile e un velo di luce in alto, come
    l'obiettivo della partita. Valgono per le finestre (menu, attrezzi, conferme) e per i
    cartellini (numeri della festa, «E adesso?», esempi della guida, fumetto
-   dell'apertura, istruzioni per installare). */
+   dell'apertura). */
 .pl-menu,
 .pl-attrezzi__pannello,
 .pl-trionfo__numero,
 .pl-trionfo__annuncio,
 .pl-intro__esempio,
-.pl-apertura__fumetto,
-.pl-installa__come {
+.pl-apertura__fumetto {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--pl-brand) 7%, transparent), transparent 55%),
     var(--pl-surface);
