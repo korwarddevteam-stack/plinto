@@ -15,6 +15,8 @@ import { sequenzaVincente } from '../sequenza-vincente.mjs';
 
 const SITO = process.env.SITO ?? 'https://plinto-ccl.pages.dev/';
 const TELEFONO = process.argv[2] ?? 'iPhone 17';
+/** Una versione non ancora pubblicata, servita dal computer stesso: si provano anche le parti nuove. */
+const LOCALE = SITO.includes('localhost');
 const DIR = `docs/sviluppo/iphone/${TELEFONO.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(DIR, { recursive: true });
@@ -270,8 +272,8 @@ await passo('home in 3D', async () => {
   return { scarto, forma: await forma(), tela: await tela() };
 });
 await passo('installa: le istruzioni', async () => {
-  await premi('^Installa sul telefono', '.pl-installa__come'); await foto('istruzioni-installa');
-  return js(() => document.querySelector('.pl-installa__come')?.innerText);
+  await premi('^Installa sul telefono', '.pl-installa-passi'); await foto('istruzioni-installa');
+  return { testo: await js(() => document.querySelector('.pl-screen')?.innerText), forma: await forma() };
 });
 await passo('mappa in 3D', async () => {
   await parti(24); await misura(); await premi('^Mappa dei livelli'); await dormi(5000); await foto('mappa-3d');
@@ -318,6 +320,11 @@ async function comando(nomi, ms = 8000) {
 }
 await passo('aggiungi alla schermata Home', async () => {
   await parti(24, { grafica: 'leggera', animazioni: false }); const via = [];
+  if (LOCALE) {
+    await misura(); await premi('^Installa sul telefono', '.pl-installa-passi'); await premi('^Copia i progressi'); await dormi(1500); await foto('progressi-copiati');
+    esiti.copia = await js(() => document.querySelector('.pl-installa-esito')?.innerText);
+    await js(() => { document.querySelector('.pl-pagina__testata button').click(); }); await dormi(1500);
+  }
   // Un segno in ogni deposito: dall'icona si guarda quale si ritrova.
   esiti.semi = await inPagina(() => { (async () => { document.cookie = 'segno=1; max-age=86400; path=/'; const c = await caches.open('segno'); await c.put('./segno', new Response('1')); window.__r = document.cookie; })().catch((e) => { window.__r = String(e); }); });
   await nativo(); await foto('safari-comandi'); await albero('safari-comandi');
@@ -371,6 +378,15 @@ await passo('app: quanto e\' alta, e che cosa ritrova', async () => {
     await dormi(1500); r[nome] = await misure(); await foto(`alta-${nome}`);
   }
   return r;
+});
+if (LOCALE) await passo('app: incolla i progressi di Safari', async () => {
+  dove = ''; await pagina(); await js(() => { document.getElementById('prova-alta')?.remove(); }); await misura(); await foto('app-primo-avvio');
+  await premi('^Ho già giocato nel browser', '.pl-installa-passi'); await dormi(1500); await foto('app-riprendi');
+  const q = await js(() => { const e = [...document.querySelectorAll('button')].find((x) => /^Incolla i progressi/.test(x.innerText)); const z = e.getBoundingClientRect(); return [z.left + z.width / 2, z.top + z.height / 2]; });
+  await tocca(q[0] + scarto.x, q[1] + scarto.y); await dormi(2500); await foto('app-incolla-chiede'); await albero('app-incolla-chiede');
+  const chiede = await comando(['Incolla', 'Paste', 'Consenti di incollare', 'Allow Paste'], 5000); if (chiede) await chiede.click();
+  await dormi(3000); await foto('app-incollato');
+  return { chiede: Boolean(chiede), testo: await js(() => document.querySelector('.pl-screen')?.innerText), livelli: await js(() => Object.keys(JSON.parse(localStorage.getItem('plinto:quadri') ?? '{}').livelli ?? {}).length), forma: await forma() };
 });
 await passo('senza rete: Safari', async () => {
   await nativo(); await d.updateSettings({ defaultActiveApplication: 'auto' });

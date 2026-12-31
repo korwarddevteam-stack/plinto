@@ -1,4 +1,4 @@
-# Il gioco ONLINE provato nel Safari del simulatore di iPhone. Vive solo su un ramo di lavoro:
+# Il gioco (qui la versione del ramo, servita dal runner stesso) provato nel Safari del simulatore di iPhone. Vive solo su un ramo di lavoro:
 # non fa parte del gate, non compila e non pubblica niente. Le schermate e gli esiti tornano
 # sul ramo stesso, in docs/sviluppo/iphone/<telefono>/.
 name: prova-iphone
@@ -22,6 +22,7 @@ jobs:
       matrix:
         include:
           - { telefono: iPhone 17 Pro Max, macchina: macos-26-intel }
+          - { telefono: iPhone SE (3rd generation), macchina: macos-26-intel }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +30,7 @@ jobs:
           node-version: 24
       - name: Strumenti
         run: |
+          npm ci --no-audit --no-fund && npm run build
           npm install --no-save --no-audit --no-fund appium@4.2.0 appium-xcuitest-driver@13.17.4 webdriverio@10.2.0
           xcrun simctl list devicetypes | grep iPhone
           xcrun simctl list runtimes
@@ -49,8 +51,12 @@ jobs:
           ls ~/wda/Build/Products
       - name: Prova
         env:
-          SOLO: "primo avvio|aggiungi|aperto|^app"
-        run: node tools/iphone/prova.mjs "${{ matrix.telefono }}"
+          SITO: http://localhost:4173/
+          SOLO: "^primo avvio|home in 3D|installa|impostazioni|aggiungi|aperto|^app|livello 25"
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/sito.log 2>&1 &
+          for i in $(seq 30); do curl -sf "$SITO" > /dev/null && break; sleep 1; done
+          node tools/iphone/prova.mjs "${{ matrix.telefono }}"
       - name: Registro degli strumenti
         if: always()
         run: grep -vE 'base64|[A-Za-z0-9+/]{400}' /tmp/appium.log | cut -c1-300 | tail -400 || true
