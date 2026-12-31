@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <AppiumAUT>
-  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name=" " label=" " enabled="true" visible="true" accessible="false" x="0" y="0" width="375" height="667" index="0" traits="" processId="20888" bundleId="com.apple.springboard">
+  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name=" " label=" " enabled="true" visible="true" accessible="false" x="0" y="0" width="375" height="667" index="0" traits="" processId="18743" bundleId="com.apple.springboard">
     <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="true" accessible="false" x="0" y="0" width="375" height="667" index="0" traits="">
       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="-21" y="-37" width="417" height="742" index="0" traits="">
         <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="-21" y="-37" width="417" height="742" index="0" traits=""/>
@@ -74,20 +74,20 @@
                                         </XCUIElementTypeOther>
                                       </XCUIElementTypeIcon>
                                       <XCUIElementTypeIcon type="XCUIElementTypeIcon" value="17 app" name=" System" label="Cartella  System" enabled="true" visible="true" accessible="true" x="104" y="173" width="64" height="65" index="3" traits="UpdatesFrequently">
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Impostazioni" label="Impostazioni" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="0" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" value="mercoledì 30 dicembre" name="Calendario" label="Calendario" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="1" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Wallet" label="Wallet" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="2" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Password" label="Password" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="3" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Foto" label="Foto" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="4" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Promemoria" label="Promemoria" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="5" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Comandi Rapidi" label="Comandi Rapidi" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="6" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Contatti" label="Contatti" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="7" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="News" label="News" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="8" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Mappe" label="Mappe" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="9" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Salute" label="Salute" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="10" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Safari" label="Safari" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="11" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Messaggi" label="Messaggi" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="12" traits=""/>
-                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Anteprima" label="Anteprima" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="13" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Messaggi" label="Messaggi" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="0" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" value="giovedì 31 dicembre" name="Calendario" label="Calendario" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="1" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Salute" label="Salute" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="2" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="News" label="News" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="3" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Comandi Rapidi" label="Comandi Rapidi" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="4" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Mappe" label="Mappe" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="5" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Anteprima" label="Anteprima" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="6" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Password" label="Password" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="7" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Contatti" label="Contatti" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="8" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Impostazioni" label="Impostazioni" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="9" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Safari" label="Safari" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="10" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Promemoria" label="Promemoria" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="11" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Wallet" label="Wallet" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="12" traits=""/>
+                                        <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Foto" label="Foto" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="13" traits=""/>
                                       </XCUIElementTypeIcon>
                                     </XCUIElementTypeOther>
                                   </XCUIElementTypeOther>
@@ -111,7 +111,7 @@
               <XCUIElementTypeIcon type="XCUIElementTypeIcon" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="1" traits="">
                 <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Mappe" label="Mappe" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="0" traits=""/>
                 <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Calendario" label="Calendario" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="1" traits=""/>
-                <XCUIElementTypeIcon type="XCUIElementTypeIcon" value="mercoledì 30 dicembre" name="Calendario" label="Calendario" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="2" traits=""/>
+                <XCUIElementTypeIcon type="XCUIElementTypeIcon" value="giovedì 31 dicembre" name="Calendario" label="Calendario" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="2" traits=""/>
                 <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Foto" label="Foto" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="3" traits=""/>
                 <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="Promemoria" label="Promemoria" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="4" traits=""/>
                 <XCUIElementTypeIcon type="XCUIElementTypeIcon" name="News" label="News" enabled="true" visible="false" accessible="false" x="0" y="0" width="0" height="0" index="5" traits=""/>
@@ -184,7 +184,7 @@
           <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="375" height="20" index="0" traits="">
             <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Gestore" name="Gestore" label="Gestore" enabled="true" visible="true" accessible="true" x="6" y="3" width="46" height="15" index="0" traits="StaticText"/>
             <XCUIElementTypeOther type="XCUIElementTypeOther" value="SSID, 3 di 3 barre rete Wi-Fi" name="3 di 3 barre rete Wi-Fi" enabled="true" visible="true" accessible="true" x="55" y="4" width="16" height="12" index="1" traits=""/>
-            <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="22:53" name="22:53" label="22:53" enabled="true" visible="true" accessible="true" x="170" y="3" width="35" height="15" index="2" traits="StaticText, UpdatesFrequently"/>
+            <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="10:23" name="10:23" label="10:23" enabled="true" visible="true" accessible="true" x="171" y="3" width="34" height="15" index="2" traits="StaticText, UpdatesFrequently"/>
             <XCUIElementTypeOther type="XCUIElementTypeOther" value="Non in carica" name="Carica batteria: 100%" label="Carica batteria: 100%" enabled="true" visible="true" accessible="true" x="345" y="4" width="25" height="12" index="3" traits="UpdatesFrequently"/>
           </XCUIElementTypeOther>
         </XCUIElementTypeOther>
