@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <AppiumAUT>
-  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name=" " label=" " enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="" processId="21633" bundleId="com.apple.springboard">
+  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name=" " label=" " enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="" processId="14816" bundleId="com.apple.springboard">
     <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits=""/>
     </XCUIElementTypeWindow>
@@ -97,7 +97,7 @@
                     <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits=""/>
                   </XCUIElementTypeOther>
                 </XCUIElementTypeOther>
-                <XCUIElementTypeOther type="XCUIElementTypeOther" name="card:com.apple.webapp:sceneID:com.apple.webapp-FB893BE8B3D2479982A31FDF8994F57C" label="Web" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="1" traits="">
+                <XCUIElementTypeOther type="XCUIElementTypeOther" name="card:com.apple.webapp:sceneID:com.apple.webapp-98907604DAC343888988836BB9088424" label="Web" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="1" traits="">
                   <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                     <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
@@ -116,7 +116,7 @@
                                                 <XCUIElementTypeStatusBar type="XCUIElementTypeStatusBar" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="54" index="0" traits="">
                                                   <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="54" index="0" traits="">
                                                     <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="54" index="0" traits="">
-                                                      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="10:11" name="10:11" label="10:11" enabled="true" visible="true" accessible="true" x="62" y="22" width="43" height="22" index="0" traits="StaticText, UpdatesFrequently"/>
+                                                      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="11:08" name="11:08" label="11:08" enabled="true" visible="true" accessible="true" x="60" y="22" width="47" height="22" index="0" traits="StaticText, UpdatesFrequently"/>
                                                       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="65" y="14" width="37" height="38" index="1" traits=""/>
                                                       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="337" y="14" width="38" height="38" index="2" traits=""/>
                                                       <XCUIElementTypeOther type="XCUIElementTypeOther" value="Nessun segnale" name="Cellulare" label="Cellulare" enabled="true" visible="true" accessible="true" x="312" y="25" width="22" height="14" index="3" traits=""/>

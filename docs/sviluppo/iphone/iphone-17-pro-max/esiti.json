@@ -1,21 +1,20 @@
 {
  "telefono": "iPhone 17 Pro Max",
- "sito": "https://plinto-ccl.pages.dev/",
+ "sito": "http://localhost:4173/",
  "passi": [
   {
    "nome": "primo avvio",
+   "errore": "Non arriva .pl-screen",
+   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/01-errore-primo-avvio.jpg",
+   "secondi": 127
+  },
+  {
+   "nome": "home in 3D",
    "esito": {
     "scarto": {
      "x": 0,
      "y": 62
     },
-    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-    "lingua": "it-IT",
-    "webgl2": true,
-    "capace": true,
-    "vibra": false,
-    "condivide": true,
-    "webp": 0,
     "forma": {
      "finestra": [
       440,
@@ -36,19 +35,13 @@
      "sotto": []
     },
     "tela": {
-     "tele": 0,
-     "pronta": false,
+     "tele": 1,
+     "pronta": true,
      "tre": true,
      "lenta": null
     }
    },
-   "secondi": 71
-  },
-  {
-   "nome": "livello 1 dal primo avvio, col dito",
-   "errore": "Mossa 3 non presa dopo 3 tentativi; {\"mosse\":8,\"giocate\":2,\"aVuoto\":3}",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/16-errore-livello-1-dal-primo-avvio-col-.jpg",
-   "secondi": 418
+   "secondi": 401
   },
   {
    "nome": "aggiungi alla schermata Home",
@@ -58,7 +51,7 @@
     "Visualizza altro",
     "Aggiungi alla schermata Home"
    ],
-   "secondi": 231
+   "secondi": 213
   },
   {
    "nome": "aperto dall'icona",
@@ -68,44 +61,44 @@
       "id": "NATIVE_APP"
      },
      {
-      "id": "WEBVIEW_42074.2",
+      "id": "WEBVIEW_29100.2",
       "title": "PLINTO",
-      "url": "https://plinto-ccl.pages.dev/",
+      "url": "http://localhost:4173/",
       "bundleId": "com.apple.SafariViewService"
      }
     ]
    },
-   "secondi": 73
+   "secondi": 49
   },
   {
    "nome": "app: quanto e' alta, e che cosa ritrova",
    "esito": {
     "prima": {
-     "inner": 894,
+     "inner": 956,
      "client": 894,
-     "visual": 894,
+     "visual": 956,
      "schermo": 956,
      "scrollY": 0,
      "vh": 956,
      "lvh": 956,
-     "dvh": 893.984375,
+     "dvh": 956,
      "svh": 893.984375,
-     "cento": 894,
+     "cento": 956,
      "sopra": 62,
      "sotto": 34,
      "app": [
       0,
-      894
+      956
      ],
      "radice": [
       0,
-      894
+      956
      ],
      "standalone": true,
      "media": true
     },
     "ritrova": {
-     "cookie": "segno=1",
+     "cookie": "",
      "cache": [
       "plinto-2.4.1"
      ],
@@ -186,16 +179,33 @@
      "media": true
     }
    },
-   "secondi": 11
+   "secondi": 14
+  },
+  {
+   "nome": "app: incolla i progressi di Safari",
+   "errore": "WebDriverError: A modal dialog was open, blocking this operation when running \"execute/sync\" with method \"POST\" and args \"() => document.querySelector('.pl-screen')?.innerText\"",
+   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/20-errore-app-incolla-i-progressi-di-Saf.jpg",
+   "secondi": 59
   }
  ],
  "ios": "26.5",
+ "copia": "Copiati. Adesso installa l'app.",
  "semi": "segno=1",
  "tocchi": [
   [
-   "^Gioca$",
+   "^Installa sul telefono",
    1,
-   24493
+   10122
+  ],
+  [
+   "^Copia i progressi",
+   1,
+   1361
+  ],
+  [
+   "^Ho già giocato nel browser",
+   1,
+   2579
   ]
  ]
 }
