@@ -59,8 +59,8 @@ Guardiano: `npm run e2e-iphone`, nel gate. Con le correzioni spente: 20 problemi
 progressi e istruzioni irraggiungibili, «Vibrazione» presente). Con le correzioni: verde. La fascia la guarda
 `tests/css.test.js`, perche' Chromium non puo' riprodurla.
 
-**Passare i progressi da soli, scartato.** Quando si aggiunge l'icona iOS copia nell'app i cookie, ma non `localStorage`
-ne' la cache (misurato). Un cookie pero' parte verso il server a ogni richiesta, e PLINTO promette che niente lascia il
+**Passare i progressi da soli, scartato.** L'app non ritrova ne' `localStorage` ne' la cache di Safari (misurato). Un cookie
+e' arrivato in una corsa si' e in una no, quindi non ci si puo' contare; e un cookie parte verso il server a ogni richiesta, e PLINTO promette che niente lascia il
 telefono.
 
 Gate a pezzi: unitari verdi e tutti i controlli nel browser verdi. **Non girato:** `livelli` (i livelli giocati nell'app),
