@@ -14,6 +14,9 @@ dichiarate come fatte con l'IA, per scelta del PO.
 Secondo invio il 27 dicembre alle 19:28, pubblicato la sera stessa: video di lancio, quinta e sesta
 schermata (`store/scheda-2.4/`), frase su PLINTO Expert. Terzo invio alle 19:55: la sola icona
 (`store/icona-cantiere/icona-play-512.png`), online la sera stessa, dichiarata anche lei come fatta con l'IA.
+Quarto invio il 31 dicembre alle 13:37, in revisione: il Duello (PO-075) nella descrizione delle otto
+lingue e, nelle sette inglesi, il video in inglese (<https://youtu.be/Zn5huei3Hs0>, file in
+`store/video-en/`) al posto di quello italiano. L'etichetta IA del video va data lingua per lingua.
 
 ---
 
@@ -78,7 +81,7 @@ Dopo la prima apertura si gioca anche offline.
 ACCESSIBILE
 Ogni colore ha il suo simbolo, si gioca anche da tastiera, ci sono descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
 ```
-*3569 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093); il 31 il Duello (PO-075), NON ancora inviato.*
+*3569 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093); il 31 il Duello (PO-075), inviato alle 13:37.*
 
 ## In inglese (Play Console → Traduzioni)
 
@@ -144,7 +147,7 @@ After the first launch, it plays without a connection too.
 ACCESSIBLE
 Every colour has its own symbol, you can play from a keyboard, there are descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
 ```
-*3484 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093); il 31 il Duello (PO-075), NON ancora inviato.*
+*3484 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093); il 31 il Duello (PO-075), inviato alle 13:37.*
 
 ## Note di rilascio della Torre («Novità»)
 
@@ -234,7 +237,9 @@ menu, finestre e mappa (2, 5, 6, 7, 8); quelle dei livelli
 
 ### Il video (link YouTube)
 
-**Mostra ancora la grafica di prima della 2.0.0**: da rifare in 3D se la scheda ne ha uno.
+**Dal 27 dicembre 2026 la scheda usa il video di lancio in 3D** (<https://youtu.be/9QuTfFj3Oqw>); per
+l'inglese si veda «Stato dei testi». Quello descritto qui sotto e' il vecchio, con la grafica di prima
+della 2.0.0: non e' piu' nella scheda.
 
 Il file è `store/video/plinto-montaggio.webm`, generato con `npm run video` dal gioco vero:
 780×1688 (densità 2: a densità 3 il browser di registrazione perdeva fotogrammi proprio
