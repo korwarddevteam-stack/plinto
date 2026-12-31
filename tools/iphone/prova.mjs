@@ -88,7 +88,9 @@ async function foto(nome) {
   return `${f}.jpg`;
 }
 async function albero(nome) { await nativo(); writeFileSync(`${DIR}/${nome}.xml`, await d.getPageSource()); }
+const SOLO = process.env.SOLO ? new RegExp(process.env.SOLO) : null;
 async function passo(nome, fn) {
+  if (SOLO && !SOLO.test(nome)) return;
   const p = { nome }; esiti.passi.push(p);
   const t0 = Date.now();
   try { p.esito = (await fn()) ?? 'fatto'; } catch (e) {
@@ -316,6 +318,8 @@ async function comando(nomi, ms = 8000) {
 }
 await passo('aggiungi alla schermata Home', async () => {
   await parti(24, { grafica: 'leggera', animazioni: false }); const via = [];
+  // Un segno in ogni deposito: dall'icona si guarda quale si ritrova.
+  esiti.semi = await inPagina(() => { (async () => { document.cookie = 'segno=1; max-age=86400; path=/'; const c = await caches.open('segno'); await c.put('./segno', new Response('1')); window.__r = document.cookie; })().catch((e) => { window.__r = String(e); }); });
   await nativo(); await foto('safari-comandi'); await albero('safari-comandi');
   let c = await comando(['Condividi', 'Share', 'ShareButton'], 3000);
   if (!c) { const m = await comando(['Altro', 'More', 'MoreMenuButton', 'PageFormatMenuButton'], 5000); if (!m) throw new Error('Nessun «Altro» e nessun «Condividi»'); via.push(await m.getAttribute('label')); await m.click(); await dormi(1500); await foto('safari-altro'); await albero('safari-altro'); c = await comando(['Condividi', 'Share', 'ShareButton']); }
@@ -352,6 +356,21 @@ await passo('aperto dall\'icona', async () => {
   await apriIcona(); await foto('app-aperta'); await albero('app-aperta');
   const contesti = await d.execute('mobile: getContexts', { waitForWebviewMs: 8000 });
   return { contesti };
+});
+await passo('app: quanto e\' alta, e che cosa ritrova', async () => {
+  dove = ''; await pagina();
+  const misure = () => js(() => {
+    const h = (v) => { const e = document.createElement('div'); e.style.cssText = `position:fixed;top:0;height:${v};width:1px`; document.body.append(e); const r = e.getBoundingClientRect().height; e.remove(); return r; };
+    const b = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r ? [r.top, r.bottom] : null; };
+    return { inner: innerHeight, client: document.documentElement.clientHeight, visual: visualViewport.height, schermo: screen.height, scrollY, vh: h('100vh'), lvh: h('100lvh'), dvh: h('100dvh'), svh: h('100svh'), cento: h('100%'), sopra: h('env(safe-area-inset-top)'), sotto: h('env(safe-area-inset-bottom)'), app: b('.pl-app'), radice: b('#root'), standalone: navigator.standalone, media: matchMedia('(display-mode: standalone)').matches };
+  });
+  const r = { prima: await misure() };
+  r.ritrova = await inPagina(() => { (async () => { window.__r = { cookie: document.cookie, cache: await caches.keys(), locale: Object.keys(localStorage) }; })().catch((e) => { window.__r = String(e); }); });
+  for (const [nome, css] of [['vh', 'html,body,#root{height:100vh !important}'], ['lvh', 'html,body,#root{height:100lvh !important}'], ['schermo', `html,body,#root{height:${r.prima.schermo}px !important}`]]) {
+    await js((c) => { document.getElementById('prova-alta')?.remove(); const e = document.createElement('style'); e.id = 'prova-alta'; e.textContent = c; document.head.append(e); }, css);
+    await dormi(1500); r[nome] = await misure(); await foto(`alta-${nome}`);
+  }
+  return r;
 });
 await passo('senza rete: Safari', async () => {
   await nativo(); await d.updateSettings({ defaultActiveApplication: 'auto' });

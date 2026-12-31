@@ -21,8 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { telefono: iPhone 17, macchina: macos-26-intel }
-          - { telefono: iPhone SE (3rd generation), macchina: macos-26-intel }
           - { telefono: iPhone 17 Pro Max, macchina: macos-26-intel }
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +48,8 @@ jobs:
             ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -quiet
           ls ~/wda/Build/Products
       - name: Prova
+        env:
+          SOLO: "primo avvio|aggiungi|aperto|^app"
         run: node tools/iphone/prova.mjs "${{ matrix.telefono }}"
       - name: Registro degli strumenti
         if: always()
