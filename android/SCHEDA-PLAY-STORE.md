@@ -39,6 +39,9 @@ spesso manca agli altri. Niente «nuovo»: la guida di Google lo sconsiglia nell
 ```
 PLINTO è un puzzle a blocchi con una regola in più: oltre alle righe e alle colonne si eliminano anche i quadranti 3×3. Tre direzioni invece di due, e una mossa che ne chiude più di uno insieme vale molto di più.
 
+DUELLO CON UN AMICO
+Si gioca in due: 30 mosse, gli stessi pezzi, vince chi fa più punti. Giochi per primo e mandi il link a un amico: lui lo apre e gioca, anche se non ha l'app. Poi ti manda il risultato, e puoi rivedere le due partite. Siete vicini? Passatevi il telefono. Sei da solo? Sfida Plinto. Non serve un account: la partita è tutta dentro il link.
+
 UN CANTIERE IN 3D
 La griglia è in rilievo, con blocchi lucidi e un simbolo del cantiere per ogni colore: cono, martello, ingranaggio, casco, mattoni, chiave inglese. In alto c'è Plinto, che segue il tuo dito, esulta quando va bene e si preoccupa quando restano poche mosse. La mappa dei livelli è una città da girare col dito: ogni livello superato aggiunge un pezzetto all'opera, e ogni tre nasce una casa. Se il tuo telefono fa fatica, c'è la grafica Leggera: il gioco è lo stesso.
 
@@ -75,7 +78,7 @@ Dopo la prima apertura si gioca anche offline.
 ACCESSIBILE
 Ogni colore ha il suo simbolo, si gioca anche da tastiera, ci sono descrizioni per chi usa un lettore di schermo, e se nel telefono hai chiesto di ridurre le animazioni il gioco lo rispetta.
 ```
-*3210 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093).*
+*3569 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093); il 31 il Duello (PO-075), NON ancora inviato.*
 
 ## In inglese (Play Console → Traduzioni)
 
@@ -101,6 +104,9 @@ PLINTO - block puzzle
 
 ```
 PLINTO is a block puzzle with one extra rule: besides rows and columns, you also clear 3×3 quadrants. Three directions instead of two, and a move that closes more than one at once is worth far more.
+
+DUEL WITH A FRIEND
+A game for two: 30 moves, the same pieces, the most points wins. You play first and send the link to a friend: they open it and play, even without the app. Then they send you the result, and you can watch both games again. Sitting together? Pass the phone. On your own? Challenge Plinto. No account needed: the whole game is inside the link.
 
 A BUILDING SITE IN 3D
 The board stands out in relief, with glossy blocks and a building-site symbol for each colour: cone, hammer, gear, hard hat, bricks, wrench. At the top is Plinto, who follows your finger, cheers when things go well and worries when few moves are left. The level map is a city you turn with your finger: every level cleared adds a piece to the work, and every three a house appears. If your phone struggles, there are Light graphics: the game is the same.
@@ -138,7 +144,7 @@ After the first launch, it plays without a connection too.
 ACCESSIBLE
 Every colour has its own symbol, you can play from a keyboard, there are descriptions for people using a screen reader, and if you asked your phone to reduce motion, the game respects it.
 ```
-*3122 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093).*
+*3484 caratteri. Riscritta il 24 dicembre 2026 (PO-060); il 27 la regola di PLINTO Expert (PO-093); il 31 il Duello (PO-075), NON ancora inviato.*
 
 ## Note di rilascio della Torre («Novità»)
 
