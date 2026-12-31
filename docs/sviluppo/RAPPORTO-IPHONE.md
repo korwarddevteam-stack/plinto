@@ -24,6 +24,9 @@ ramo, parte a ogni push che li cambia). Schermate ed esiti in `docs/sviluppo/iph
    dall'icona mostra la guida del primo avvio: non trova i progressi di Safari. Chi segue il consiglio
    «Installa sul telefono» crede di averli persi. Restano in Safari, e si possono portare con
    Impostazioni > Salvataggio, ma nessuno lo dice.
+   Conta anche per un altro motivo, letto e non provato qui: Safari cancella i dati di un sito dopo
+   sette giorni d'uso di Safari senza toccare quel sito; l'app sulla schermata Home ha un conteggio suo
+   (https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
 2. **Voce nuova: istruzioni sbagliate.** `installa.apple` dice «Tocca il pulsante Condividi in
    basso». In iOS 26 la strada misurata e': «…» > Condividi > Visualizza altro > Aggiungi alla
    schermata Home.
