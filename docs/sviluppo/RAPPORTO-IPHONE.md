@@ -20,21 +20,21 @@ ramo, parte a ogni push che li cambia). Schermate ed esiti in `docs/sviluppo/iph
 - L'audio risulta attivo dopo essere usciti e rientrati. Che si senta davvero non e' verificabile.
 
 ## Difetti
-1. **Voce nuova: l'app dall'icona riparte da zero.** Con 24 livelli superati in Safari, aperta
+1. **PO-107: l'app dall'icona riparte da zero.** Con 24 livelli superati in Safari, aperta
    dall'icona mostra la guida del primo avvio: non trova i progressi di Safari. Chi segue il consiglio
    «Installa sul telefono» crede di averli persi. Restano in Safari, e si possono portare con
    Impostazioni > Salvataggio, ma nessuno lo dice.
    Conta anche per un altro motivo, letto e non provato qui: Safari cancella i dati di un sito dopo
    sette giorni d'uso di Safari senza toccare quel sito; l'app sulla schermata Home ha un conteggio suo
    (https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
-2. **Voce nuova: istruzioni sbagliate.** `installa.apple` dice «Tocca il pulsante Condividi in
+2. **PO-108: istruzioni sbagliate.** `installa.apple` dice «Tocca il pulsante Condividi in
    basso». In iOS 26 la strada misurata e': «…» > Condividi > Visualizza altro > Aggiungi alla
    schermata Home.
-3. **Voce nuova: la home scorre.** 141 px su iPhone SE, 50 su iPhone 17, 0 sul Pro Max. Su iPhone
+3. **PO-109: la home scorre.** 141 px su iPhone SE, 50 su iPhone 17, 0 sul Pro Max. Su iPhone
    c'e' in piu' il pulsante «Installa sul telefono», che su Android non compare.
-4. **Voce nuova: «Vibrazione» non fa niente.** `navigator.vibrate` non esiste in Safari, ma
+4. **PO-110: «Vibrazione» non fa niente.** `navigator.vibrate` non esiste in Safari, ma
    l'interruttore si vede ed e' acceso.
-5. **Voce nuova: fascia scura in basso** nell'app aperta dall'icona: lo sfondo non arriva al bordo.
+5. **PO-111: fascia scura in basso** nell'app aperta dall'icona: lo sfondo non arriva al bordo.
 
 ## Da non dare per certo
 - All'avvio del 3D lo schermo o la griglia sono rimasti vuoti per qualche secondo (iPhone 17, SE e
@@ -49,11 +49,11 @@ Sul ramo `claude/project-thread-p8zvu2`, non pubblicate. Foto in `docs/sviluppo/
 
 | Difetto | Correzione | Interruttore | Prima -> dopo |
 |---|---|---|---|
-| 1. L'app riparte da zero | «Copia i progressi» nella pagina «Installa»; nell'app, al primo avvio, «Ho gia' giocato nel browser» e «Incolla i progressi» (`InstallaApple.jsx`). Unisce, non cancella | `RIPRENDI_DAL_BROWSER` | nessuna strada indicata -> 24 livelli ritrovati (e2e) |
-| 2. Istruzioni | tre passi, validi con e senza «...» | stessa pagina | «Condividi in basso» -> strada misurata |
-| 3. La home scorre | «Installa l'app» sesta voce del menu (`VoceInstallaApple`); sotto i 630 px via il motto e meno respiri | `VOCE_INSTALLA_APPLE` e la regola `max-height: 630px` in `cantiere.css` | SE 141 -> 0 px (Safari del simulatore) |
-| 4. «Vibrazione» | non si mostra senza `navigator.vibrate` | `VIBRAZIONE_SOLO_SE_ESISTE` | acceso a vuoto -> assente |
-| 5. Fascia scura | altezza `100vh` nell'app su iOS (`app.css`) | la regola stessa | 894 px su 956 -> 956 |
+| 1 (PO-107). L'app riparte da zero | «Copia i progressi» nella pagina «Installa»; nell'app, al primo avvio, «Ho gia' giocato nel browser» e «Incolla i progressi» (`InstallaApple.jsx`). Unisce, non cancella | `RIPRENDI_DAL_BROWSER` | nessuna strada indicata -> 24 livelli ritrovati (e2e) |
+| 2 (PO-108). Istruzioni | tre passi, validi con e senza «...» | stessa pagina | «Condividi in basso» -> strada misurata |
+| 3 (PO-109). La home scorre | «Installa l'app» sesta voce del menu (`VoceInstallaApple`); sotto i 630 px via il motto e meno respiri | `VOCE_INSTALLA_APPLE` e la regola `max-height: 630px` in `cantiere.css` | SE 141 -> 0 px (Safari del simulatore) |
+| 4 (PO-110). «Vibrazione» | non si mostra senza `navigator.vibrate` | `VIBRAZIONE_SOLO_SE_ESISTE` | acceso a vuoto -> assente |
+| 5 (PO-111). Fascia scura | altezza `100vh` nell'app su iOS (`app.css`) | la regola stessa | 894 px su 956 -> 956 |
 
 Guardiano: `npm run e2e-iphone`, nel gate. Con le correzioni spente: 20 problemi (home a +76 px, cinque voci,
 progressi e istruzioni irraggiungibili, «Vibrazione» presente). Con le correzioni: verde. La fascia la guarda

@@ -259,3 +259,7 @@ Le decisioni del PO e della sessione madre, con data e motivo. Le più recenti i
 | 2026-12-27 | figlia | PO-092 | La Piazza resta nel codice, fuori dal gioco, tolta in due commit (ba06b82, 6d8e236): il 2 febbraio si annullano quelli. | Nessun interruttore in più da mantenere, e tornano insieme livelli, testi e prove |
 | 2026-12-27 | PO | PO-093 | La 2.4.0 si pubblica. | «Sì, fai il push e pubblica», sulla scheda |
 | 2026-12-27 | PO | PO-060 | La 2.4.1 si pubblica, con l'icona «Marchio a blocchi» sul sito. | «Sì, fai il push e pubblica», sulla scheda |
+| 2026-12-30 | PO | PO-107 | iPhone si prova nel simulatore gratuito di Apple, sulle macchine di GitHub; niente spese. | «ok vai di simulatore gratuito»; il PO non ha un iPhone |
+| 2026-12-31 | PO | PO-107 … PO-111 | Si correggono i difetti trovati su iPhone. | «risolvi tutto quello che riesci» |
+| 2026-12-31 | figlia | PO-107 | I progressi si copiano e si incollano a mano; non passano da soli con un cookie, l'unica cosa che iOS porta nell'app. | Un cookie parte verso il server a ogni richiesta: PLINTO promette che niente lascia il telefono |
+| 2026-12-31 | figlia | PO-109 | Sotto i 630 px di altezza la home perde il motto (e la riga di PLINTO Expert, che resta nel profilo). | Servivano 76 px senza toccare i pulsanti, che restano da 44 px in su |
