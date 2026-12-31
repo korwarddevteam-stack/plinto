@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <AppiumAUT>
-  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name="Safari" label="Safari" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="" processId="19196" bundleId="com.apple.mobilesafari">
+  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name="Safari" label="Safari" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="" processId="32270" bundleId="com.apple.mobilesafari">
     <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits=""/>
       <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="1" traits="">
@@ -11,7 +11,7 @@
                 <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                   <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                     <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
-                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="SafariWindow?View=Narrow&amp;BarsKeptMinimized=false&amp;UUID=7109B94D-35DD-42BF-B15E-A1814530FE1E&amp;UsingLoweredBar=true&amp;IsSecure=false&amp;IsTabBarAvailable=true" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
+                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="SafariWindow?View=Narrow&amp;BarsKeptMinimized=false&amp;UUID=25E7109F-D5CE-4A10-8E17-72AE114F7227&amp;UsingLoweredBar=true&amp;IsSecure=false&amp;IsTabBarAvailable=true" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                         <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                           <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="49" index="0" traits="">
@@ -20,7 +20,7 @@
                             </XCUIElementTypeOther>
                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="62" index="1" traits=""/>
                             <XCUIElementTypeScrollView type="XCUIElementTypeScrollView" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="2" traits="">
-                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="TabDocument?IsLoadedUsingDesktopUserAgent=false&amp;InReaderMode=false&amp;UUID=359544AD-1D9B-4D38-8A04-9395A30FF297&amp;IsPrivate=false&amp;IsPageLoaded=true&amp;WebViewProcessID=19226" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
+                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="TabDocument?IsLoadedUsingDesktopUserAgent=false&amp;InReaderMode=false&amp;UUID=BE474C9B-4706-476F-9107-67829411DF49&amp;IsPrivate=false&amp;IsPageLoaded=true&amp;WebViewProcessID=32370" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                                 <XCUIElementTypeWebView type="XCUIElementTypeWebView" name="WebView" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                                   <XCUIElementTypeWebView type="XCUIElementTypeWebView" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits="">
                                     <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="440" height="956" index="0" traits=""/>
@@ -176,8 +176,8 @@
                             <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="893" index="0" traits="">
                               <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="893" index="0" traits="">
                                 <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="440" height="893" index="0" traits="">
-                                  <XCUIElementTypeNavigationBar type="XCUIElementTypeNavigationBar" name="PLINTO" enabled="true" visible="false" accessible="false" x="0" y="10" width="440" height="122" index="0" traits="">
-                                    <XCUIElementTypeImage type="XCUIElementTypeImage" enabled="true" visible="false" accessible="true" x="30" y="30" width="65" height="65" index="0" traits="Image"/>
+                                  <XCUIElementTypeNavigationBar type="XCUIElementTypeNavigationBar" name="PLINTO — puzzle a blocchi" enabled="true" visible="false" accessible="false" x="0" y="10" width="440" height="122" index="0" traits="">
+                                    <XCUIElementTypeImage type="XCUIElementTypeImage" name="safari" label="safari" enabled="true" visible="false" accessible="true" x="30" y="30" width="65" height="65" index="0" traits="Image"/>
                                     <XCUIElementTypeOther type="XCUIElementTypeOther" name="LP.CaptionBar.TopCaption" label="PLINTO — puzzle a blocchi" enabled="true" visible="false" accessible="true" x="109" y="30" width="252" height="19" index="1" traits=""/>
                                     <XCUIElementTypeButton type="XCUIElementTypeButton" name="header.closeButton" label="Chiudi" enabled="true" visible="false" accessible="true" x="380" y="14" width="36" height="37" index="2" traits="Button"/>
                                     <XCUIElementTypeOther type="XCUIElementTypeOther" name="LP.CaptionBar.BottomCaption" label="localhost" enabled="true" visible="false" accessible="true" x="109" y="48" width="252" height="21" index="3" traits=""/>

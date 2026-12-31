@@ -4,17 +4,18 @@
  "passi": [
   {
    "nome": "primo avvio",
-   "errore": "Non arriva .pl-screen",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/01-errore-primo-avvio.jpg",
-   "secondi": 127
-  },
-  {
-   "nome": "home in 3D",
    "esito": {
     "scarto": {
      "x": 0,
      "y": 62
     },
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+    "lingua": "it-IT",
+    "webgl2": true,
+    "capace": true,
+    "vibra": false,
+    "condivide": true,
+    "webp": 0,
     "forma": {
      "finestra": [
       440,
@@ -35,13 +36,13 @@
      "sotto": []
     },
     "tela": {
-     "tele": 1,
-     "pronta": true,
+     "tele": 0,
+     "pronta": false,
      "tre": true,
      "lenta": null
     }
    },
-   "secondi": 401
+   "secondi": 75
   },
   {
    "nome": "aggiungi alla schermata Home",
@@ -51,7 +52,7 @@
     "Visualizza altro",
     "Aggiungi alla schermata Home"
    ],
-   "secondi": 213
+   "secondi": 359
   },
   {
    "nome": "aperto dall'icona",
@@ -61,14 +62,14 @@
       "id": "NATIVE_APP"
      },
      {
-      "id": "WEBVIEW_29100.2",
+      "id": "WEBVIEW_39431.2",
       "title": "PLINTO",
       "url": "http://localhost:4173/",
       "bundleId": "com.apple.SafariViewService"
      }
     ]
    },
-   "secondi": 49
+   "secondi": 87
   },
   {
    "nome": "app: quanto e' alta, e che cosa ritrova",
@@ -179,13 +180,36 @@
      "media": true
     }
    },
-   "secondi": 14
+   "secondi": 52
   },
   {
    "nome": "app: incolla i progressi di Safari",
-   "errore": "WebDriverError: A modal dialog was open, blocking this operation when running \"execute/sync\" with method \"POST\" and args \"() => document.querySelector('.pl-screen')?.innerText\"",
-   "foto": "docs/sviluppo/iphone/iphone-17-pro-max/20-errore-app-incolla-i-progressi-di-Saf.jpg",
-   "secondi": 59
+   "esito": {
+    "chiede": true,
+    "testo": "\nRiprendi da dove eri\nPorta i tuoi progressi\n\nFatto. Adesso hai 24 livelli superati.\n\nVAI ALLA HOME",
+    "livelloInHome": "LIVELLO 25",
+    "livelli": 24,
+    "forma": {
+     "finestra": [
+      440,
+      956
+     ],
+     "schermo": [
+      440,
+      956
+     ],
+     "scorreLaPagina": [
+      0,
+      0,
+      0
+     ],
+     "scorreLaSchermata": 0,
+     "fuori": [],
+     "tagliati": [],
+     "sotto": []
+    }
+   },
+   "secondi": 228
   }
  ],
  "ios": "26.5",
@@ -195,17 +219,22 @@
   [
    "^Installa sul telefono",
    1,
-   10122
+   14369
   ],
   [
    "^Copia i progressi",
    1,
-   1361
+   21012
   ],
   [
    "^Ho già giocato nel browser",
    1,
-   2579
+   8115
+  ],
+  [
+   "^Vai alla home",
+   1,
+   1991
   ]
  ]
 }
