@@ -67,7 +67,9 @@ Gate a pezzi: unitari verdi, tutti i controlli nel browser verdi, 300 livelli vi
 (184-200 rigirati: il server di prova era caduto a corsa finita, i livelli erano gia' vinti).
 
 **Riprova nel simulatore (iOS 26.5).** Fascia scura sparita su iPhone 17 (874 px su 874) e 17 Pro Max (956 su
-956). Home senza scorrimento in 3D su SE e Pro Max. Su iPhone 17 il simulatore ha aperto la grafica leggera: 0 px
+956). **Progressi incollati nell'app: provati** (17 Pro Max): copiati in
+Safari, icona, «Consenti», «Adesso hai 24 livelli superati», home su «Livello 25». Sul 17 la corsa si e' fermata alla
+richiesta di iOS, prima che lo strumento sapesse toccare «Consenti»; su SE il passo non e' arrivato in fondo. Home senza scorrimento in 3D su SE e Pro Max. Su iPhone 17 il simulatore ha aperto la grafica leggera: 0 px
 quella; il 3D a quella misura e' provato solo in Chromium (0 px). Il passo «primo avvio» su 17 e Pro Max risulta
 fallito per tempo scaduto sul simulatore lento; la foto mostra la schermata arrivata.
 
