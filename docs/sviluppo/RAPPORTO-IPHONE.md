@@ -73,4 +73,8 @@ richiesta di iOS, prima che lo strumento sapesse toccare «Consenti»; su SE il 
 quella; il 3D a quella misura e' provato solo in Chromium (0 px). Il passo «primo avvio» su 17 e Pro Max risulta
 fallito per tempo scaduto sul simulatore lento; la foto mostra la schermata arrivata.
 
+**Trovata nell'ultima foto e corretta:** nell'app la citta' della home si fermava ai margini di sicurezza (62 px in alto,
+34 in basso) e sotto restava una striscia di prato. Ora va da 0 a 956 px (`tre.css`). Provato in Chromium con gli stessi
+margini, dentro `e2e-iphone` (rosso senza la regola); nel simulatore non e' stato rifatto.
+
 Non provati: iPhone vero, coricato, fluidita', suono.

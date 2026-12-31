@@ -126,6 +126,26 @@ for (const grafica of ['leggera', '3d']) {
   await s.chiudi();
 }
 
+// ---------- 2 bis. Nell'app la citta' della home arriva ai bordi, sotto l'orologio e in fondo
+{
+  const { page, chiudi } = await apri({ w: 440, h: 956, app: true, grafica: '3d' });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34 } });
+  await page.waitForTimeout(500);
+  const m = await page.evaluate(() => {
+    const c = document.querySelector('.pl-citta--home')?.getBoundingClientRect();
+    return { app: getComputedStyle(document.querySelector('.pl-app')).paddingBottom, su: c?.top, giu: c?.bottom,
+      logo: document.querySelector('.pl-home .pl-logo')?.getBoundingClientRect().top, pie: document.querySelector('.pl-home__pie')?.getBoundingClientRect().bottom };
+  });
+  await page.screenshot({ path: `${OUT}/app-home-bordi.png` });
+  if (m.app !== '34px') errori.push(`BORDI: i margini finti non sono arrivati (${m.app})`);
+  if (m.su !== 0 || m.giu !== 956) errori.push(`BORDI: nell'app la citta' va da ${m.su} a ${m.giu}, non da 0 a 956`);
+  if (!(m.logo >= 62 && m.pie <= 922)) errori.push(`BORDI: marchio a ${m.logo} o pie' a ${m.pie} finiscono nei margini`);
+  if (await scorre(page, '.pl-home') > 0) errori.push("BORDI: la home dell'app scorre");
+  console.log(`  home dell'app: citta' ${m.su}-${m.giu}, marchio a ${m.logo}, pie' a ${m.pie}`);
+  await chiudi();
+}
+
 // ---------- 3. «Vibrazione» solo dove il telefono sa vibrare
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36';
 for (const [chi, opzioni, attesi] of [['iPhone', {}, 0], ['Android', { ua: ANDROID, vibra: true }, 1]]) {

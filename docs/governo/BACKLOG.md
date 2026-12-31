@@ -110,4 +110,4 @@ Stati: **aperta** · **in corso** · **in attesa del PO** · **chiusa**.
 | PO-108 | Prova iPhone: le istruzioni per installare dicono «Condividi in basso», su iOS 26 sta dentro «…» | pronta sul ramo per la 2.4.2, aspetta il sì del PO | `src/i18n/it.js`, `npm run e2e-iphone` |
 | PO-109 | Prova iPhone: la home scorre di 141 px su iPhone SE e di 50 su iPhone 17 | pronta sul ramo per la 2.4.2, aspetta il sì del PO | `src/ui/Installa.jsx`, `src/styles/cantiere.css`, `npm run e2e-iphone` |
 | PO-110 | Prova iPhone: l'interruttore «Vibrazione» c'è anche dove il browser non sa vibrare | pronta sul ramo per la 2.4.2, aspetta il sì del PO | `src/feel/vibrazione.js`, `npm run e2e-iphone` |
-| PO-111 | Prova iPhone: fascia scura di 62 px in basso nell'app aperta dall'icona | pronta sul ramo per la 2.4.2, aspetta il sì del PO | `src/styles/app.css`, `tests/css.test.js`, `tools/iphone/prova.mjs` |
+| PO-111 | Prova iPhone: fascia scura di 62 px in basso nell'app aperta dall'icona | pronta sul ramo per la 2.4.2, aspetta il sì del PO | `src/styles/app.css`, `src/styles/tre.css`, `tests/css.test.js`, `tools/iphone/prova.mjs` |

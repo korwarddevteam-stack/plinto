@@ -26,7 +26,8 @@ Difetti trovati provando la 2.4.1 nel simulatore di iPhone di Apple (iOS 26.5); 
 - **La home non scorre più** (PO-109) su iPhone SE (erano 141 px) e su iPhone 17 (50): «Installa» è la sesta voce del menu, e sotto
   i 630 px di altezza il motto lascia il posto. Vale anche per gli Android bassi.
 - **«Vibrazione» non si mostra** (PO-110) dove il browser non sa vibrare: su iPhone era accesa e non faceva niente.
-- **Niente fascia scura in basso** (PO-111) nell'app aperta dall'icona (62 px su iPhone 17 Pro Max).
+- **Niente fascia scura in basso** (PO-111) nell'app aperta dall'icona (62 px su iPhone 17 Pro Max). Anche la città della
+  home arriva ai bordi: si fermava 62 px sotto l'alto e 34 sopra il fondo, dove restava una striscia di prato.
 - Controllo nuovo: `npm run e2e-iphone`, rosso con le correzioni spente.
 
 ## [2.4.1] — 27 dicembre 2026 — Icona nuova

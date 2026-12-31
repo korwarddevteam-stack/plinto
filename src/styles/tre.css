@@ -65,6 +65,15 @@
 
 /* La home si appoggia in basso: sopra si vede la citta'. */
 .pl-home--tre { justify-content: flex-end; justify-content: safe flex-end; }
+/* Nell'app su iPhone la citta' si fermava ai margini di sicurezza: sopra restava una striscia
+   di cielo, sotto una di prato (34 px, vista nel simulatore il 31 dicembre 2026). La home si
+   allarga fino ai bordi e il margine lo tiene dentro, cosi' i pulsanti restano dov'erano. */
+@media (orientation: portrait) and (min-height: 631px) {
+  .pl-home--tre {
+    margin-block: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-bottom));
+    padding-top: calc(16px + env(safe-area-inset-top));
+  }
+}
 
 /* La mappa: titolo e schede in cima, il pannello in fondo, la citta' in mezzo. */
 .pl-mappa-tre > :not(.pl-citta) { position: relative; z-index: 1; }
